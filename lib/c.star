@@ -21,9 +21,10 @@ def c_package(
         else:
             flags = configure_flags or ["--prefix=/usr"]
         return "\n".join([
+            'for f in aclocal.m4 configure config.h.in Makefile.in doc/*.info; do [ -e "$f" ] && touch "$f" || true; done',
             "./configure " + " ".join(flags),
-            'make -j"$(nproc)"',
-            'make install DESTDIR="$OUT/out"',
+            'make -j"$(nproc)" MAKEINFO=true',
+            'make install DESTDIR="$OUT/out" MAKEINFO=true',
             'rm -f "$OUT/out/usr/lib/"*.la',
         ])
 
