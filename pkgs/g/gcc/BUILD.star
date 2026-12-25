@@ -33,7 +33,7 @@ c_package(
         'for s in $(find . -name "*.l" -o -name "*.y"); do b="${s%.*}"; for g in "$b.c" "$b.h"; do [ -e "$g" ] && touch "$g" || true; done; done',
         "mkdir -p build",
         "cd build",
-        "../configure --prefix=/usr --libdir=/usr/lib --libexecdir=/usr/libexec --enable-languages=c,c++ --disable-multilib --disable-bootstrap --disable-nls --disable-libsanitizer --disable-libvtv --disable-libquadmath --disable-libitm --disable-libssp --disable-libgomp --disable-plugin --without-zstd --without-isl --enable-default-pie --enable-default-ssp MAKEINFO=true",
+        "../configure --prefix=/usr --libdir=/usr/lib --libexecdir=/usr/libexec --enable-languages=c,c++ --disable-multilib --disable-bootstrap --disable-nls --disable-lto --disable-libstdcxx-pch --disable-libsanitizer --disable-libvtv --disable-libquadmath --disable-libitm --disable-libssp --disable-libgomp --disable-plugin --without-zstd --without-isl --enable-default-pie --enable-default-ssp MAKEINFO=true",
         'make -j"$(nproc)" MAKEINFO=true',
         'make install DESTDIR="$OUT/out" MAKEINFO=true',
         'ln -sf gcc "$OUT/out/usr/bin/cc"',

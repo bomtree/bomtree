@@ -14,7 +14,7 @@ c_package(
     runtime_deps = ["//pkgs/g/glibc"],
     outputs = ["out", "doc"],
     build_cmd = "\n".join([
-        "./Configure -des -Dprefix=/usr -Dvendorprefix=/usr -Duseshrplib=false -Dman1dir=none -Dman3dir=none",
+        './Configure -des -Dprefix=/usr -Dvendorprefix=/usr -Duseshrplib=false -Dman1dir=none -Dman3dir=none -Dcf_time="Thu Jan  1 00:00:00 UTC 1970" -Dmyhostname=bomtree-build -Dmydomain=.local -Dcf_by=bomtree -Dcf_email=bomtree@localhost',
         'make -j"$(nproc)"',
         'make install DESTDIR="$OUT/out"',
     ]),

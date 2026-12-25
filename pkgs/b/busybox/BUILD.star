@@ -29,6 +29,11 @@ package(
     ),
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     outputs = ["out"],
+    env = {
+        "KBUILD_BUILD_TIMESTAMP": "1970-01-01 00:00:00 UTC",
+        "KBUILD_BUILD_USER": "bomtree",
+        "KBUILD_BUILD_HOST": "bomtree-build",
+    },
     build_cmd = "\n".join([
         "make defconfig",
         "sed -i 's/^# CONFIG_STATIC is not set/CONFIG_STATIC=y/' .config",

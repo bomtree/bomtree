@@ -16,6 +16,7 @@ def _python(version, alias, hash, default = False):
         build_deps = ["//pkgs/g/gcc", "//pkgs/m/make", "//pkgs/p/pkg-config"],
         runtime_deps = ["//pkgs/g/glibc", "//pkgs/o/openssl:3", "//pkgs/z/zlib"],
         outputs = ["out", "dev", "doc", "debug"],
+        env = {"PYTHONHASHSEED": "0"},
         configure_flags = ["--prefix=/usr", "--libdir=/usr/lib", "--with-ensurepip=no", "--disable-test-modules"],
     )
 
