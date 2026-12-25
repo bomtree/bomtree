@@ -12,6 +12,10 @@ c_package(
     ),
     build_deps = ["//pkgs/l/linux-headers"],
     outputs = ["out", "dev", "debug"],
+    env = {
+        "CFLAGS": "-O2 -g0 -U_FORTIFY_SOURCE",
+        "CPPFLAGS": "-U_FORTIFY_SOURCE",
+    },
     build_cmd = "\n".join([
         'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
         "mkdir -p build",
