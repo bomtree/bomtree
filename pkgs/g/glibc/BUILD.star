@@ -12,10 +12,11 @@ c_package(
     ),
     outputs = ["out", "dev", "debug"],
     build_cmd = "\n".join([
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
         "mkdir -p build",
         "cd build",
-        "../configure --prefix=/usr --libdir=/usr/lib --disable-werror --enable-kernel=5.4 --without-selinux",
-        'make -j"$(nproc)"',
-        'make install DESTDIR="$OUT/out"',
+        "../configure --prefix=/usr --libdir=/usr/lib --disable-werror --enable-kernel=5.4 --without-selinux MAKEINFO=true",
+        'make -j"$(nproc)" MAKEINFO=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true',
     ]),
 )
