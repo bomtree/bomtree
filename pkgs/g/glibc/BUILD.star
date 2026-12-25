@@ -20,9 +20,9 @@ c_package(
         'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
         "mkdir -p build",
         "cd build",
-        "../configure --prefix=/usr --libdir=/usr/lib --disable-werror --enable-kernel=5.4 --without-selinux --disable-nscd --disable-profile libc_cv_slibdir=/usr/lib libc_cv_rtlddir=/usr/lib64 MAKEINFO=true",
-        'make -j"$(nproc)" MAKEINFO=true',
-        'make install DESTDIR="$OUT/out" MAKEINFO=true',
+        "../configure --prefix=/usr --libdir=/usr/lib --disable-werror --enable-kernel=5.4 --without-selinux --disable-nscd --disable-profile libc_cv_slibdir=/usr/lib libc_cv_rtlddir=/usr/lib64 MAKEINFO=:",
+        'make -j"$(nproc)" MAKEINFO=:',
+        'make install DESTDIR="$OUT/out" MAKEINFO=:',
         # Normalize any non-usr/ directories installed by glibc into merged-/usr layout.
         'for d in lib64 lib sbin bin; do if [ -d "$OUT/out/$d" ] && [ ! -L "$OUT/out/$d" ]; then mkdir -p "$OUT/out/usr/$d"; cp -a "$OUT/out/$d/." "$OUT/out/usr/$d/"; rm -rf "$OUT/out/$d"; fi; done',
         'if [ -d "$OUT/out/etc" ]; then mkdir -p "$OUT/out/usr/share/factory/etc"; cp -a "$OUT/out/etc/." "$OUT/out/usr/share/factory/etc/"; rm -rf "$OUT/out/etc"; fi',
