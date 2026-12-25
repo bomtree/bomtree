@@ -13,5 +13,11 @@ autotools_package(
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     runtime_deps = ["//pkgs/g/glibc"],
     outputs = ["out", "doc"],
-    configure_flags = ["--prefix=/usr", "--disable-nls"],
+    build_cmd = "\n".join([
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" -o -name "*.1" \\) -exec touch {} +',
+        "./configure --prefix=/usr --disable-nls",
+        'make -j"$(nproc)" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true HELP2MAN=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true HELP2MAN=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
 )
