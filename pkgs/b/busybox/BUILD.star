@@ -3,11 +3,17 @@ load("//lib/fetch.star", "https_tarball")
 _APPLETS = [
     "sh", "ash", "mount", "umount", "switch_root", "poweroff", "reboot",
     "findfs", "losetup", "insmod", "ls", "cat", "cp", "mv", "rm", "mkdir",
-    "ln", "touch", "grep", "sed", "awk", "head", "tail", "find", "uname",
-    "hostname", "sleep", "sync", "df", "free", "ps", "ip", "vi", "id",
-    "chmod", "readlink", "dirname", "basename", "cut", "tr", "wc", "sort",
-    "uniq", "dmesg", "clear", "env", "echo", "test", "[", "true", "false",
-    "seq", "setsid", "which", "xargs",
+    "ln", "touch", "grep", "egrep", "fgrep", "sed", "awk", "head", "tail",
+    "find", "uname", "hostname", "sleep", "sync", "df", "free", "ps", "ip",
+    "vi", "id", "chmod", "chown", "chgrp", "readlink", "realpath", "dirname",
+    "basename", "cut", "tr", "wc", "sort", "uniq", "dmesg", "clear", "env",
+    "echo", "printf", "pwd", "test", "[", "true", "false", "seq", "setsid",
+    "which", "xargs", "diff", "cmp", "expr", "install", "mktemp", "nproc",
+    "od", "rmdir", "stat", "tee", "tar", "gzip", "gunzip", "zcat", "bzip2",
+    "bunzip2", "bzcat", "xz", "unxz", "xzcat", "patch", "dd", "md5sum",
+    "sha256sum", "cksum", "whoami", "groups", "split", "comm", "fold",
+    "paste", "rev", "tac", "yes", "kill", "timeout", "date", "du", "nl",
+    "truncate", "tsort", "tty", "expand", "unexpand", "mkfifo", "mknod",
 ]
 
 package(

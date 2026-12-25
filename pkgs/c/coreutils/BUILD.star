@@ -14,5 +14,14 @@ autotools_package(
     runtime_deps = ["//pkgs/g/glibc"],
     outputs = ["out", "doc"],
     env = {"FORCE_UNSAFE_CONFIGURE": "1"},
-    configure_flags = ["--prefix=/usr", "--disable-nls"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--disable-nls",
+        "--without-gmp",
+        "--without-selinux",
+        "--without-openssl",
+        "--disable-acl",
+        "--disable-xattr",
+        "--disable-libcap",
+    ],
 )

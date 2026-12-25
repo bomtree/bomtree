@@ -18,7 +18,7 @@ autotools_package(
         'for s in $(find . -name "*.l" -o -name "*.y"); do b="${s%.*}"; for g in "$b.c" "$b.h"; do [ -e "$g" ] && touch "$g" || true; done; done',
         "mkdir -p build",
         "cd build",
-        "../configure --prefix=/usr --libdir=/usr/lib --disable-nls --disable-werror --enable-gprofng=no --with-system-zlib MAKEINFO=true",
+        "../configure --prefix=/usr --libdir=/usr/lib --disable-nls --disable-werror --enable-gprofng=no --enable-deterministic-archives --without-zstd --without-debuginfod --with-system-zlib MAKEINFO=true",
         'make -j"$(nproc)" MAKEINFO=true',
         'make install DESTDIR="$OUT/out" MAKEINFO=true',
         'rm -f "$OUT/out/usr/lib/"*.la',

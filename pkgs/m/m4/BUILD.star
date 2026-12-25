@@ -1,0 +1,17 @@
+load("//lib/fetch.star", "https_tarball")
+load("//lib/c.star", "autotools_package")
+
+autotools_package(
+    name = "m4",
+    version = "1.4.19",
+    license = "GPL-3.0-or-later",
+    src = https_tarball(
+        url = "https://ftp.gnu.org/gnu/m4/m4-1.4.19.tar.xz",
+        hash = "sha256:63aede5c6d33b6d9b13511cd0be2cac046f2e70fd0a07aa9573a04a82783af96",
+        strip_prefix = "m4-1.4.19",
+    ),
+    build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
+    runtime_deps = ["//pkgs/g/glibc"],
+    outputs = ["out", "doc"],
+    configure_flags = ["--prefix=/usr", "--disable-nls"],
+)

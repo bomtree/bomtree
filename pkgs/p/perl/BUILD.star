@@ -1,0 +1,21 @@
+load("//lib/fetch.star", "https_tarball")
+load("//lib/c.star", "c_package")
+
+c_package(
+    name = "perl",
+    version = "5.40.0",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    src = https_tarball(
+        url = "https://www.cpan.org/src/5.0/perl-5.40.0.tar.xz",
+        hash = "sha256:d5325300ad267624cb0b7d512cfdfcd74fa7fe00c455c5b51a6bd53e5e199ef9",
+        strip_prefix = "perl-5.40.0",
+    ),
+    build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
+    runtime_deps = ["//pkgs/g/glibc"],
+    outputs = ["out", "doc"],
+    build_cmd = "\n".join([
+        "./Configure -des -Dprefix=/usr -Dvendorprefix=/usr -Duseshrplib=false -Dman1dir=none -Dman3dir=none",
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
+)

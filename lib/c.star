@@ -11,6 +11,7 @@ def c_package(
     outputs = None,
     build_deps = None,
     runtime_deps = None,
+    source_deps = None,
     configure_flags = None,
     build_cmd = None,
     env = None,
@@ -41,6 +42,7 @@ def c_package(
         outputs = outputs or ["out", "dev"],
         build_deps = build_deps,
         runtime_deps = runtime_deps,
+        source_deps = source_deps,
         build_cmd = build_cmd if build_cmd != None else _default_cmd,
         env = env,
     )

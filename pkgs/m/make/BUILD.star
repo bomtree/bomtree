@@ -13,5 +13,5 @@ autotools_package(
     build_deps = ["//pkgs/g/gcc"],
     runtime_deps = ["//pkgs/g/glibc"],
     outputs = ["out", "doc"],
-    configure_flags = ["--prefix=/usr", "--disable-nls"],
+    configure_flags = ["--prefix=/usr", "--disable-nls", "--without-guile"],
 )
