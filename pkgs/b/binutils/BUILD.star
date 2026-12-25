@@ -15,6 +15,7 @@ autotools_package(
     outputs = ["out", "dev", "doc"],
     build_cmd = "\n".join([
         'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        'for s in $(find . -name "*.l" -o -name "*.y"); do b="${s%.*}"; for g in "$b.c" "$b.h"; do [ -e "$g" ] && touch "$g" || true; done; done',
         "mkdir -p build",
         "cd build",
         "../configure --prefix=/usr --libdir=/usr/lib --disable-nls --disable-werror --enable-gprofng=no --with-system-zlib MAKEINFO=true",
