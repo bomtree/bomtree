@@ -7,8 +7,11 @@ autotools_package(
     license = "GPL-3.0-or-later",
     src = https_tarball(
         url = "https://ftp.gnu.org/gnu/make/make-4.4.1.tar.gz",
-        hash = "sha256:0000000000000000000000000000000000000000000000000000000000000003",
+        hash = "sha256:dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3",
+        strip_prefix = "make-4.4.1",
     ),
+    build_deps = ["//pkgs/g/gcc"],
     runtime_deps = ["//pkgs/g/glibc"],
     outputs = ["out", "doc"],
+    configure_flags = ["--prefix=/usr", "--disable-nls"],
 )

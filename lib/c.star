@@ -24,6 +24,7 @@ def c_package(
             "./configure " + " ".join(flags),
             'make -j"$(nproc)"',
             'make install DESTDIR="$OUT/out"',
+            'rm -f "$OUT/out/usr/lib/"*.la',
         ])
 
     package(

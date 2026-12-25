@@ -7,7 +7,15 @@ c_package(
     license = "LGPL-2.1-or-later",
     src = https_tarball(
         url = "https://ftp.gnu.org/gnu/glibc/glibc-2.40.tar.xz",
-        hash = "sha256:0000000000000000000000000000000000000000000000000000000000000001",
+        hash = "sha256:19a890175e9263d748f627993de6f4b1af9cd21e03f080e4bfb3a1fac10205a2",
+        strip_prefix = "glibc-2.40",
     ),
     outputs = ["out", "dev", "debug"],
+    build_cmd = "\n".join([
+        "mkdir -p build",
+        "cd build",
+        "../configure --prefix=/usr --libdir=/usr/lib --disable-werror --enable-kernel=5.4 --without-selinux",
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
 )

@@ -7,8 +7,18 @@ autotools_package(
     license = "GPL-3.0-or-later",
     src = https_tarball(
         url = "https://ftp.gnu.org/gnu/binutils/binutils-2.43.1.tar.xz",
-        hash = "sha256:0000000000000000000000000000000000000000000000000000000000000010",
+        hash = "sha256:13f74202a3c4c51118b797a39ea4200d3f6cfbe224da6d1d95bb938480132dfd",
+        strip_prefix = "binutils-2.43.1",
     ),
+    build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     runtime_deps = ["//pkgs/g/glibc", "//pkgs/z/zlib"],
     outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        "mkdir -p build",
+        "cd build",
+        "../configure --prefix=/usr --libdir=/usr/lib --disable-nls --disable-werror --enable-gprofng=no --with-system-zlib",
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
 )
