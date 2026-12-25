@@ -17,7 +17,7 @@ autotools_package(
     configure_flags = [
         "--prefix=/usr",
         "--disable-nls",
-        "--without-gmp",
+        "--without-libgmp",
         "--without-selinux",
         "--without-openssl",
         "--disable-acl",
