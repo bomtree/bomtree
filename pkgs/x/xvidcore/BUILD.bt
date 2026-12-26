@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _xvidcore_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "cd build/generic",
+        "./configure --prefix=/usr --libdir=/usr/lib",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.a',
+        'find "$OUT/out" -name "*.la" -delete',
+        'chmod 755 "$OUT/out/usr/lib/"libxvidcore.so.* 2>/dev/null || true',
+    ])
+
+autotools_package(
+    name = "xvidcore",
+    version = "1.3.7",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.xvid.com/",
+    src = https_tarball(
+        url = "https://downloads.xvid.com/downloads/xvidcore-1.3.7.tar.gz",
+        hash = "sha256:abbdcbd39555691dd1c9b4d08f0a031376a3b211652c0d8b3b8aa9be1303ce2d",
+        strip_prefix = "xvidcore",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/y/yasm",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/y/yasm",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _xvidcore_build_cmd,
+)
