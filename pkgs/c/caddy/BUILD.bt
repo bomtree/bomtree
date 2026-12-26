@@ -28,7 +28,7 @@ go_binary(
         hash = "sha256:5c2e95ad9e688a18dd9d9099c8c132331e01e0bebd401183e8d9123372cf4fcc",
         strip_prefix = "caddy-2.8.4",
     ),
-    go = "//pkgs/g/go:1.23",
+    go = "//pkgs/g/go",
     runtime_deps = lambda ctx: [
         "//pkgs/c/ca-certificates",
     ] if ctx.target.os == "darwin" else [

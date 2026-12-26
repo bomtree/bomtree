@@ -13,6 +13,7 @@ def c_package(
     build_deps = None,
     runtime_deps = None,
     source_deps = None,
+    extra_srcs = None,
     configure_flags = None,
     build_cmd = None,
     test_cmd = None,
@@ -37,6 +38,8 @@ def c_package(
         extra["homepage"] = homepage
     if test_cmd:
         extra["test_cmd"] = test_cmd
+    if extra_srcs != None:
+        extra["extra_srcs"] = extra_srcs
 
     package(
         name = name,

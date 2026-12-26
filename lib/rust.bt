@@ -24,6 +24,7 @@ def cargo_binary(
     default = False,
     runtime_deps = None,
     crate_deps = None,
+    extra_srcs = None,
     outputs = None,
     build_cmd = "",
     test_cmd = None,
@@ -34,6 +35,8 @@ def cargo_binary(
         extra["homepage"] = homepage
     if test_cmd:
         extra["test_cmd"] = test_cmd
+    if extra_srcs != None:
+        extra["extra_srcs"] = extra_srcs
 
     package(
         name = name,
