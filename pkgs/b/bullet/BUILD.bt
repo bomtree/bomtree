@@ -1,0 +1,61 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _bullet_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DLIB_SUFFIX=",
+            "-DLIB_DESTINATION=lib",
+            "-DPKGCONFIG_INSTALL_PREFIX=lib/pkgconfig",
+            "-DINCLUDE_INSTALL_DIR=include/bullet",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_CPU_DEMOS=OFF",
+            "-DBUILD_BULLET2_DEMOS=OFF",
+            "-DBUILD_OPENGL3_DEMOS=OFF",
+            "-DBUILD_EXTRAS=ON",
+            "-DBUILD_BULLET_ROBOTICS_GUI_EXTRA=OFF",
+            "-DBUILD_UNIT_TESTS=OFF",
+            "-DBUILD_PYBULLET=OFF",
+            "-DBUILD_ENET=OFF",
+            "-DBUILD_CLSOCKET=OFF",
+            "-DBUILD_EGL=OFF",
+            "-DUSE_GLUT=OFF",
+            "-DUSE_GRAPHICAL_BENCHMARK=OFF",
+            "-DINSTALL_LIBS=ON",
+            "-DINSTALL_EXTRA_LIBS=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "bullet",
+    version = "3.25",
+    default = True,
+    license = "Zlib",
+    homepage = "https://pybullet.org/",
+    src = https_tarball(
+        url = "https://github.com/bulletphysics/bullet3/archive/refs/tags/3.25.tar.gz",
+        hash = "sha256:c45afb6399e3f68036ddb641c6bf6f552bf332d5ab6be62f7e6c54eda05ceb77",
+        strip_prefix = "bullet3-3.25",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _bullet_build_cmd,
+)
