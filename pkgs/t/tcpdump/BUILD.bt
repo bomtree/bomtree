@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _tcpdump_configure_flags(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--sbindir=/usr/bin",
+        "--with-crypto",
+        "--without-smi",
+    ]
+    if ctx.target.os == "darwin":
+        flags.append("--without-cap-ng")
+    else:
+        flags.append("--with-cap-ng")
+    return flags
+
+autotools_package(
+    name = "tcpdump",
+    version = "4.99.7",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://www.tcpdump.org/",
+    src = https_tarball(
+        url = "https://www.tcpdump.org/release/tcpdump-4.99.7.tar.xz",
+        hash = "sha256:39675dfa06fb0e99be8da5d4a1784acbaab58ae0870231d956ff7870cb99eec1",
+        strip_prefix = "tcpdump-4.99.7",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libpcap",
+        "//pkgs/o/openssl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libpcap",
+        "//pkgs/o/openssl",
+        "//pkgs/l/libcap-ng",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = _tcpdump_configure_flags,
+    test_cmd = "tcpdump --version | grep -q 4.99.7",
+)
