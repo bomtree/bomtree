@@ -3,16 +3,17 @@ load("//lib/c.bt", "autotools_package")
 
 autotools_package(
     name = "libmaxminddb",
-    version = "1.11.0",
+    version = "1.14.1",
     license = "Apache-2.0",
     homepage = "https://maxmind.github.io/libmaxminddb/",
     src = https_tarball(
-        url = "https://github.com/maxmind/libmaxminddb/releases/download/1.11.0/libmaxminddb-1.11.0.tar.gz",
-        hash = "sha256:b2eea79a96fed77ad4d6c39ec34fed83d45fcb75a31c58956813d58dcf30b19f",
-        strip_prefix = "libmaxminddb-1.11.0",
+        url = "https://github.com/maxmind/libmaxminddb/releases/download/1.14.1/libmaxminddb-1.14.1.tar.gz",
+        hash = "sha256:ca5c87d41339f8bc4daabb53e8a9356b3c995f2d2419b85d7bff823b2ecc252d",
+        strip_prefix = "libmaxminddb-1.14.1",
     ),
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     runtime_deps = ["//pkgs/g/glibc"],
     outputs = ["out", "dev", "doc"],
     configure_flags = ["--prefix=/usr", "--libdir=/usr/lib", "--disable-static"],
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libmaxminddb-* | tr \' \' \':\')" mmdblookup --version',
 )
