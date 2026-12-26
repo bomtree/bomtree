@@ -1,0 +1,89 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _squid_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libexecdir=/usr/lib/squid",
+        "--sysconfdir=/usr/share/factory/etc/squid",
+        "--localstatedir=/var",
+        "--with-openssl",
+        "--without-gnutls",
+        "--without-nettle",
+        "--without-mit-krb5",
+        "--without-heimdal-krb5",
+        "--without-ldap",
+        "--without-cap",
+        "--without-tdb",
+        "--disable-translation",
+        "--disable-auto-locale",
+        "--disable-strict-error-checking",
+        "--enable-auth-basic=none",
+        "--enable-auth-digest=none",
+        "--enable-auth-negotiate=none",
+        "--enable-auth-ntlm=none",
+        "--enable-external-acl-helpers=none",
+        "--enable-url-rewrite-helpers=none",
+        "--enable-storeid-rewrite-helpers=none",
+        "--enable-security-cert-validators=none",
+        "--enable-security-cert-generators=none",
+        "--enable-log-daemon-helpers=none",
+        "--disable-arch-native",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch -t 202001010001 {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        # Merged-/usr layout: remove empty /var state tree and any .la/.a files
+        'rm -rf "$OUT/out/var"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+
+autotools_package(
+    name = "squid",
+    version = "7.8",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.squid-cache.org/",
+    src = https_tarball(
+        url = "https://github.com/squid-cache/squid/releases/download/SQUID_7_8/squid-7.8.tar.xz",
+        hash = "sha256:52cd716f568faccbd3e237d77fd3518cbfe1548dfa2ebd8871b5a112e8ab0063",
+        strip_prefix = "squid-7.8",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+        "//pkgs/o/openssl",
+        "//pkgs/l/libxml2",
+        "//pkgs/e/expat",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+        "//pkgs/o/openssl",
+        "//pkgs/l/libxml2",
+        "//pkgs/e/expat",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl",
+        "//pkgs/l/libxml2",
+        "//pkgs/e/expat",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/o/openssl",
+        "//pkgs/l/libxml2",
+        "//pkgs/e/expat",
+    ],
+    outputs = ["out"],
+    env = {
+        "CFLAGS": "-O2 -g0",
+        "CXXFLAGS": "-O2 -g0",
+    },
+    build_cmd = _squid_build_cmd,
+    test_cmd = "squid -v",
+)
