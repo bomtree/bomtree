@@ -1,0 +1,49 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libharu_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=FALSE",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DLIBHPDF_EXAMPLES=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "libharu",
+    version = "2.4.6",
+    default = True,
+    license = "Zlib",
+    homepage = "http://libharu.org/",
+    src = https_tarball(
+        url = "https://github.com/libharu/libharu/archive/refs/tags/v2.4.6.tar.gz",
+        hash = "sha256:ec8f327520d1d354ce58b5d2af75b64f380cddc522437c169463b39760921348",
+        strip_prefix = "libharu-2.4.6",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+        "//pkgs/l/libpng",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libpng",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _libharu_build_cmd,
+    test_cmd = lambda ctx: "test -f /usr/lib/libhpdf.dylib" if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libharu-*/libhpdf.so* 2>/dev/null)"',
+)
