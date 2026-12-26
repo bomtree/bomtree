@@ -1,0 +1,43 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _libmpeg2_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        jobs = 'JOBS="$(sysctl -n hw.ncpu 2>/dev/null || echo 1)"'
+        copy_aux = ""
+    else:
+        jobs = 'JOBS="$(nproc 2>/dev/null || echo 1)"'
+        copy_aux = "cp /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub .auto/"
+    lines = [
+        jobs,
+        copy_aux,
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch -t 202001010000 {} +',
+        "./configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-static --disable-sdl --without-x",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]
+    return "\n".join([l for l in lines if l])
+
+autotools_package(
+    name = "libmpeg2",
+    version = "0.5.1",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://libmpeg2.sourceforge.io/",
+    src = https_tarball(
+        url = "https://download.videolan.org/contrib/libmpeg2/libmpeg2-0.5.1.tar.gz",
+        hash = "sha256:dee22e893cb5fc2b2b6ebd60b88478ab8556cb3b93f9a0d7ce8f3b61851871d4",
+        strip_prefix = "libmpeg2-0.5.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _libmpeg2_build_cmd,
+)
