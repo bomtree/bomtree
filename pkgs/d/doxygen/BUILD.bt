@@ -1,0 +1,50 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _doxygen_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-Dbuild_wizard=OFF",
+            "-Dbuild_doc=OFF",
+            "-Dbuild_search=OFF",
+            "-Dbuild_parse=OFF",
+            "-Dbuild_app=OFF",
+            "-Duse_libclang=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "doxygen",
+    version = "1.18.0",
+    default = True,
+    license = "GPL-2.0-only",
+    homepage = "https://www.doxygen.nl/",
+    src = https_tarball(
+        url = "https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.src.tar.gz",
+        hash = "sha256:a1deed70a6785bbec95a2b2a9e419dc7f7b223a9d74a8644ae611c8e2dcdd354",
+        strip_prefix = "doxygen-1.18.0",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/f/flex",
+        "//pkgs/b/bison",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out"],
+    build_cmd = _doxygen_build_cmd,
+)
