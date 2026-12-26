@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "hunspell",
+    version = "1.7.6",
+    default = True,
+    license = "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1",
+    homepage = "https://hunspell.github.io/",
+    src = https_tarball(
+        url = "https://github.com/hunspell/hunspell/releases/download/v1.7.6/hunspell-1.7.6.tar.gz",
+        hash = "sha256:9c650ace31d4d8cc1da925a9507c3de1d50f1a54857af2f72429f517d5d53467",
+        strip_prefix = "hunspell-1.7.6",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-nls",
+    ],
+)
