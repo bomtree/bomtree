@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libspiro",
+    version = "20261208",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://github.com/fontforge/libspiro",
+    src = https_tarball(
+        url = "https://github.com/fontforge/libspiro/releases/download/20261208/libspiro-dist-20261208.tar.gz",
+        hash = "sha256:26173531494e2da8661f59fde227449bbe447c1b5f88f78b416643be185d100b",
+        strip_prefix = "libspiro-20261208",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+)
