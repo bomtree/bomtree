@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _fast_float_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DFASTFLOAT_TEST=OFF",
+            "-DFASTFLOAT_BENCHMARKS=OFF",
+            "-DFASTFLOAT_SANITIZE=OFF",
+            "-DFASTFLOAT_INSTALL=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ])
+
+c_package(
+    name = "fast-float",
+    version = "9.0.2",
+    default = True,
+    license = "Apache-2.0 OR MIT OR BSL-1.0",
+    homepage = "https://github.com/fastfloat/fast_float",
+    src = https_tarball(
+        url = "https://github.com/fastfloat/fast_float/archive/refs/tags/v9.0.2.tar.gz",
+        hash = "sha256:9626c2e310e0ae2f96efb971ccfa612c92fe9a3a4b13620098bf95feaf9b25a6",
+        strip_prefix = "fast_float-9.0.2",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _fast_float_build_cmd,
+)
