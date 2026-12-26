@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "ragel",
+    version = "6.10",
+    default = True,
+    license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    homepage = "https://www.colm.net/open-source/ragel/",
+    src = https_tarball(
+        url = "https://www.colm.net/files/ragel/ragel-6.10.tar.gz",
+        hash = "sha256:5f156edb65d20b856d638dd9ee2dfb43285914d9aa2b6ec779dac0270cd56c3f",
+        strip_prefix = "ragel-6.10",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--mandir=/usr/share/man",
+    ],
+)
