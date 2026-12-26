@@ -1,0 +1,58 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _krb5_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--sbindir=/usr/bin",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--localstatedir=/var",
+        "--without-keyutils",
+        "--without-system-verto",
+        "--disable-pkinit",
+        "--disable-nls",
+        "--with-crypto-impl=openssl",
+        "--with-tls-impl=openssl",
+        "--disable-rpath",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "cd src",
+        'find . \\( -name aclocal.m4 -o -name configure -o -name "*.hin" -o -name Makefile.in \\) -exec touch -t 202001010000 {} +',
+        'find . \\( -name configure -o -name "*.hin" -o -name Makefile.in \\) -exec touch -t 202001010001 {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -rf "$OUT/out/var" "$OUT/out/run" "$OUT/out/etc"',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete 2>/dev/null || true',
+    ])
+
+c_package(
+    name = "krb5",
+    version = "1.22.5",
+    default = True,
+    license = "MIT",
+    homepage = "https://web.mit.edu/kerberos/",
+    src = https_tarball(
+        url = "https://kerberos.org/dist/krb5/1.22/krb5-1.22.5.tar.gz",
+        hash = "sha256:b46a99a5e56ea8f027e9315dd0a149f37b72257d56c61d415d6293d43674f43d",
+        strip_prefix = "krb5-1.22.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+        "//pkgs/b/bison",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _krb5_build_cmd,
+    test_cmd = "LD_LIBRARY_PATH=\"$(echo /usr/lib/bomtree/krb5-* | tr ' ' ':')\" krb5-config --version",
+)
