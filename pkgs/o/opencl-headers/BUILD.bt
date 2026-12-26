@@ -1,0 +1,45 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _opencl_headers_build_cmd(ctx):
+    cmds = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if ctx.target.os == "darwin":
+        cmds.append("sed -i '' 's|${CMAKE_INSTALL_FULL_INCLUDEDIR}|$ENV{DESTDIR}${CMAKE_INSTALL_FULL_INCLUDEDIR}|g' CMakeLists.txt")
+    cmds += [
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_TESTING=OFF",
+            "-DOPENCL_HEADERS_BUILD_TESTING=OFF",
+            "-DOPENCL_HEADERS_BUILD_CXX_TESTS=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ]
+    return "\n".join(cmds)
+
+c_package(
+    name = "opencl-headers",
+    version = "2026.12.21",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://github.com/KhronosGroup/OpenCL-Headers",
+    src = https_tarball(
+        url = "https://github.com/KhronosGroup/OpenCL-Headers/archive/refs/tags/v2026.12.21.tar.gz",
+        hash = "sha256:b9772a73e67dec655af06ba7f19c6b34f6f6b67f379728b5a44cf07e39eb2184",
+        strip_prefix = "OpenCL-Headers-2026.12.21",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _opencl_headers_build_cmd,
+)
