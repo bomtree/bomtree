@@ -1,0 +1,30 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "luajit",
+    version = "2.1.1795877850",
+    default = True,
+    license = "MIT",
+    homepage = "https://luajit.org/",
+    src = https_tarball(
+        url = "https://github.com/LuaJIT/LuaJIT/archive/b82d612fe6d4d9901e63cb9fb9d7ddd201b03180.tar.gz",
+        hash = "sha256:f3d3ac2702e8fac5e7db30d8ac8092e5180113f769d6f5ae0ac88d1f79c2ae9e",
+        strip_prefix = "LuaJIT-b82d612fe6d4d9901e63cb9fb9d7ddd201b03180",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" PREFIX=/usr MULTILIB=lib',
+        'make install DESTDIR="$OUT/out" PREFIX=/usr MULTILIB=lib',
+        'rm -f "$OUT/out/usr/lib/"libluajit-*.a',
+    ]),
+)
