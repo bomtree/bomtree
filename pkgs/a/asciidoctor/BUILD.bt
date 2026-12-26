@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _asciidoctor_build_cmd(ctx):
+    return "\n".join([
+        'SHARE="$OUT/out/usr/share/asciidoctor"',
+        'mkdir -p "$SHARE/bin" "$OUT/out/usr/bin" "$OUT/out/usr/share/man/man1"',
+        'cp -r lib "$SHARE/lib"',
+        'cp -r data "$SHARE/data"',
+        'cp bin/asciidoctor "$SHARE/bin/asciidoctor"',
+        'chmod 0755 "$SHARE/bin/asciidoctor"',
+        'if [ -f man/asciidoctor.1 ]; then cp man/asciidoctor.1 "$OUT/out/usr/share/man/man1/"; fi',
+        "cat <<'WRAPPER' > \"$OUT/out/usr/bin/asciidoctor\"",
+        "#!/bin/sh",
+        "if [ -d /usr/lib/bomtree ]; then",
+        "  for d in /usr/lib/bomtree/ruby-*; do",
+        '    [ -d "$d" ] && LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$d"',
+        "  done",
+        "  export LD_LIBRARY_PATH",
+        "fi",
+        'exec ruby -I/usr/share/asciidoctor/lib /usr/share/asciidoctor/bin/asciidoctor "$@"',
+        "WRAPPER",
+        'chmod 0755 "$OUT/out/usr/bin/asciidoctor"',
+    ])
+
+c_package(
+    name = "asciidoctor",
+    version = "2.0.26",
+    default = True,
+    license = "MIT",
+    homepage = "https://asciidoctor.org/",
+    src = https_tarball(
+        url = "https://github.com/asciidoctor/asciidoctor/archive/refs/tags/v2.0.26.tar.gz",
+        hash = "sha256:25c22b934bc0ae2448f2d73d4b2eba0c59e0521cf5e893fb0b0ad54a461bf066",
+        strip_prefix = "asciidoctor-2.0.26",
+    ),
+    build_deps = [],
+    runtime_deps = lambda ctx: [
+        "//pkgs/r/ruby",
+    ],
+    outputs = ["out"],
+    build_cmd = _asciidoctor_build_cmd,
+    test_cmd = "asciidoctor --version | grep -q 'Asciidoctor 2.0.26' && printf '= Hello\\n\\nWorld\\n' | asciidoctor -o - - | grep -q 'Hello'",
+)
