@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _slang_build_cmd(ctx):
+    cmds = []
+    if ctx.target.os != "darwin":
+        cmds.append("cp -f /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub autoconf/")
+    cmds.extend([
+        "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/usr/share/factory/etc --with-pcre --with-z --with-png --without-onig",
+        "make -j1",
+        'make -j1 install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.a "$OUT/out/usr/lib/"*.la',
+    ])
+    return "\n".join(cmds)
+
+c_package(
+    name = "s-lang",
+    version = "2.3.3",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.jedsoft.org/slang/",
+    src = https_tarball(
+        url = "https://www.jedsoft.org/releases/slang/slang-2.3.3.tar.bz2",
+        hash = "sha256:f9145054ae131973c61208ea82486d5dd10e3c5cdad23b7c4a0617743c8f5a18",
+        strip_prefix = "slang-2.3.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+        "//pkgs/p/pcre",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libpng",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+        "//pkgs/p/pcre",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libpng",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _slang_build_cmd,
+    test_cmd = lambda ctx: (
+        'slsh --version | grep -q "2.3.3"'
+        if ctx.target.os == "darwin"
+        else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/s-lang-* | tr \' \' \':\')" slsh --version | grep -q "2.3.3"'
+    ),
+)
