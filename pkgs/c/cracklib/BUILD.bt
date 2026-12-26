@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "cracklib",
+    version = "2.10.4",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://github.com/cracklib/cracklib",
+    src = https_tarball(
+        url = "https://github.com/cracklib/cracklib/releases/download/v2.10.4/cracklib-2.10.4.tar.xz",
+        hash = "sha256:503573391cfea3e1fca0b7ea0011c887f87f49cf2a97db9a54f92094e604b82b",
+        strip_prefix = "cracklib-2.10.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--without-python",
+        "--disable-nls",
+    ],
+)
