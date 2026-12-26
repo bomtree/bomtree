@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libass",
+    version = "0.17.5",
+    default = True,
+    license = "ISC",
+    homepage = "https://github.com/libass/libass",
+    src = https_tarball(
+        url = "https://github.com/libass/libass/releases/download/0.17.5/libass-0.17.5.tar.xz",
+        hash = "sha256:2dca25c0e0c837ddf00b52011b3f82cac1e4ddd3ad018227806b0c2288864acc",
+        strip_prefix = "libass-0.17.5",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/y/yasm",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/y/yasm",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/f/freetype",
+        "//pkgs/f/fribidi",
+        "//pkgs/f/fontconfig",
+        "//pkgs/h/harfbuzz",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/f/freetype",
+        "//pkgs/f/fribidi",
+        "//pkgs/f/fontconfig",
+        "//pkgs/h/harfbuzz",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-libunibreak",
+        "--disable-test",
+        "--disable-compare",
+        "--disable-profile",
+        "--disable-fuzz",
+    ],
+)
