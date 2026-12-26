@@ -1,0 +1,24 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "autoconf-archive",
+    version = "2026.11.11",
+    default = True,
+    license = "GPL-3.0-or-later WITH Autoconf-exception-3.0",
+    homepage = "https://www.gnu.org/software/autoconf-archive/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/autoconf-archive/autoconf-archive-2026.11.11.tar.xz",
+        hash = "sha256:2c18f15e2b3bb79e09622b27391df07d8608ce9f07fbfc7c1143fa683891ab26",
+        strip_prefix = "autoconf-archive-2026.11.11",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--datadir=/usr/share",
+    ],
+)
