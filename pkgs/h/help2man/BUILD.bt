@@ -1,0 +1,30 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "help2man",
+    version = "1.49.3",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/help2man/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/help2man/help2man-1.49.3.tar.xz",
+        hash = "sha256:4d7e4fdef2eca6afe07a2682151cea78781e0a4e8f9622142d9f70c083a2fd4f",
+        strip_prefix = "help2man-1.49.3",
+    ),
+    build_deps = lambda ctx: ["//pkgs/p/perl"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: ["//pkgs/p/perl"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/p/perl",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-nls",
+    ],
+)
