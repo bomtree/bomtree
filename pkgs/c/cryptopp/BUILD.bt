@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+# Repology effname: crypto++ (Bomtree package names disallow '+').
+c_package(
+    name = "cryptopp",
+    version = "8.9.0",
+    default = True,
+    license = "BSL-1.0",
+    homepage = "https://www.cryptopp.com/",
+    src = https_tarball(
+        url = "https://github.com/weidai11/cryptopp/archive/refs/tags/CRYPTOPP_8_9_0.tar.gz",
+        hash = "sha256:ab5174b9b5c6236588e15a1aa1aaecb6658cdbe09501c7981ac8db276a24d9ab",
+        strip_prefix = "cryptopp-CRYPTOPP_8_9_0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" -f GNUmakefile dynamic libcryptopp.pc PREFIX=/usr LIBDIR=/usr/lib',
+        'make -f GNUmakefile install-lib DESTDIR="$OUT/out" PREFIX=/usr LIBDIR=/usr/lib LDCONF=true',
+        'rm -f "$OUT/out/usr/lib/"*.a "$OUT/out/usr/lib/"*.la',
+    ]),
+)
