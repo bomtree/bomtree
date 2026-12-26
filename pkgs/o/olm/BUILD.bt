@@ -1,0 +1,45 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _olm_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DCMAKE_EXPORT_NO_PACKAGE_REGISTRY=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DOLM_TESTS=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "olm",
+    version = "3.2.16",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://gitlab.matrix.org/matrix-org/olm",
+    src = https_tarball(
+        url = "https://gitlab.matrix.org/matrix-org/olm/-/archive/3.2.16/olm-3.2.16.tar.gz",
+        hash = "sha256:1e90f9891009965fd064be747616da46b232086fe270b77605ec9bda34272a68",
+        strip_prefix = "olm-3.2.16",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _olm_build_cmd,
+)
