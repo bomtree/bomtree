@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "tcl-lang",
+    version = "9.0.5",
+    default = True,
+    license = "TCL",
+    homepage = "https://www.tcl-lang.org/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/tcl/Tcl/9.0.5/tcl9.0.5-src.tar.gz",
+        hash = "sha256:30976086a2aa577dca715736085d089ba32b4171f4fdac1798e115cf1b4e678d",
+        strip_prefix = "tcl9.0.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "cd unix",
+        "./configure --prefix=/usr --libdir=/usr/lib --enable-64bit --enable-shared",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'ln -sf tclsh9.0 "$OUT/out/usr/bin/tclsh"',
+        'find "$OUT/out" -name "*.la" -delete',
+    ]),
+)
