@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _kbd_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--disable-vlock",
+        "--disable-nls",
+        "--disable-tests",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete 2>/dev/null || true',
+    ])
+
+c_package(
+    name = "kbd",
+    version = "2.9.0",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://kbd-project.org/",
+    src = https_tarball(
+        url = "https://mirrors.edge.kernel.org/pub/linux/utils/kbd/kbd-2.9.0.tar.xz",
+        hash = "sha256:fb3197f17a99eb44d22a3a1a71f755f9622dd963e66acfdea1a45120951b02ed",
+        strip_prefix = "kbd-2.9.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/f/flex",
+        "//pkgs/b/bison",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _kbd_build_cmd,
+    test_cmd = "loadkeys --version && setfont --version",
+)
