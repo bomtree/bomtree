@@ -1,0 +1,63 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _hdf5_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=FALSE",
+            "-DHDF5_INSTALL_LIB_DIR=lib",
+            "-DHDF5_INSTALL_CMAKE_DIR=lib/cmake/hdf5",
+            "-DHDF5_INSTALL_DATA_DIR=share/doc/hdf5",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_STATIC_LIBS=OFF",
+            "-DHDF5_ONLY_SHARED_LIBS=ON",
+            "-DHDF5_BUILD_CPP_LIB=ON",
+            "-DHDF5_BUILD_HL_LIB=ON",
+            "-DHDF5_BUILD_TOOLS=ON",
+            "-DHDF5_BUILD_EXAMPLES=OFF",
+            "-DHDF5_BUILD_FORTRAN=OFF",
+            "-DHDF5_BUILD_JAVA=OFF",
+            "-DBUILD_TESTING=OFF",
+            "-DHDF5_ENABLE_ZLIB_SUPPORT=ON",
+            "-DHDF5_ENABLE_SZIP_SUPPORT=OFF",
+            "-DHDF5_USE_ZLIB_NG=OFF",
+            "-DHDF5_ALLOW_EXTERNAL_SUPPORT=NO",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "hdf5",
+    version = "2.3.1",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://www.hdfgroup.org/solutions/hdf5/",
+    src = https_tarball(
+        url = "https://github.com/HDFGroup/hdf5/releases/download/2.3.1/hdf5-2.3.1.tar.gz",
+        hash = "sha256:83775fe2e37f50d49ad4b18a60a86158fe2641b2473cb209206f8da042aa86bc",
+        strip_prefix = "hdf5-2.3.1",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _hdf5_build_cmd,
+    test_cmd = lambda ctx: "h5dump --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/hdf5-* | tr \' \' \':\')" h5dump --version',
+)
