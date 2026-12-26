@@ -1,0 +1,163 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _opencv_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'OPENJPEG_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/openjpeg-*; OJ_LIBDIR="$1"',
+        'set -- /usr/lib/cmake/openjpeg-*; OJ_CMAKE="$1"',
+        r"""if [ -d "$OJ_CMAKE" ] && [ -d "$OJ_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a "$OJ_CMAKE" ../bomtree-cmake/openjpeg && python3 -c 'import glob,re,sys
+d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)","set(PACKAGE_PREFIX_DIR \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' ../bomtree-cmake/openjpeg "$OJ_LIBDIR" libopenjp && OPENJPEG_DIR_FLAG="-DOpenJPEG_DIR=$PWD/../bomtree-cmake/openjpeg"; fi""",
+        'TBB_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/onetbb-*; TBB_LIBDIR="$1"',
+        'set -- /usr/lib/cmake/TBB; TBB_CMAKE="$1"',
+        r"""if [ -d "$TBB_CMAKE" ] && [ -d "$TBB_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a "$TBB_CMAKE" ../bomtree-cmake/TBB && python3 -c 'import glob,re,sys
+d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)","set(PACKAGE_PREFIX_DIR \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' ../bomtree-cmake/TBB "$TBB_LIBDIR" libtbb && TBB_DIR_FLAG="-DTBB_DIR=$PWD/../bomtree-cmake/TBB"; fi""",
+        " ".join([
+            "cmake -S . -B build",
+            "$OPENJPEG_DIR_FLAG",
+            "$TBB_DIR_FLAG",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_TESTS=OFF",
+            "-DBUILD_PERF_TESTS=OFF",
+            "-DBUILD_EXAMPLES=OFF",
+            "-DBUILD_DOCS=OFF",
+            "-DBUILD_JAVA=OFF",
+            "-DBUILD_opencv_java=OFF",
+            "-DBUILD_opencv_python2=OFF",
+            "-DBUILD_opencv_python3=OFF",
+            "-DBUILD_opencv_js=OFF",
+            "-DBUILD_opencv_apps=ON",
+            "-DOPENCV_GENERATE_PKGCONFIG=ON",
+            "-DOPENCV_GENERATE_SETUPVARS=OFF",
+            "-DENABLE_LTO=OFF",
+            "-DENABLE_THIN_LTO=OFF",
+            "-DENABLE_PRECOMPILED_HEADERS=OFF",
+            "-DENABLE_CCACHE=OFF",
+            "-DWITH_ZLIB=ON",
+            "-DBUILD_ZLIB=OFF",
+            "-DWITH_PNG=ON",
+            "-DBUILD_PNG=OFF",
+            "-DWITH_JPEG=ON",
+            "-DBUILD_JPEG=OFF",
+            "-DWITH_TIFF=ON",
+            "-DBUILD_TIFF=OFF",
+            "-DWITH_WEBP=ON",
+            "-DBUILD_WEBP=OFF",
+            "-DWITH_OPENJPEG=ON",
+            "-DBUILD_OPENJPEG=OFF",
+            "-DWITH_EIGEN=ON",
+            "-DWITH_TBB=ON",
+            "-DBUILD_TBB=OFF",
+            "-DWITH_PTHREADS_PF=ON",
+            "-DWITH_OPENMP=OFF",
+            "-DWITH_JASPER=OFF",
+            "-DBUILD_JASPER=OFF",
+            "-DWITH_OPENEXR=OFF",
+            "-DWITH_IPP=OFF",
+            "-DBUILD_IPP_IW=OFF",
+            "-DWITH_ITT=OFF",
+            "-DBUILD_ITT=OFF",
+            "-DWITH_LAPACK=OFF",
+            "-DBUILD_CLAPACK=OFF",
+            "-DWITH_CAROTENE=OFF",
+            "-DWITH_KLEIDICV=OFF",
+            "-DWITH_NDSRVP=OFF",
+            "-DWITH_HAL_RVV=OFF",
+            "-DWITH_FASTCV=OFF",
+            "-DWITH_ARMPL=OFF",
+            "-DWITH_FFMPEG=OFF",
+            "-DWITH_GSTREAMER=OFF",
+            "-DWITH_GTK=OFF",
+            "-DWITH_QT=OFF",
+            "-DWITH_WAYLAND=OFF",
+            "-DWITH_FRAMEBUFFER=OFF",
+            "-DWITH_V4L=OFF",
+            "-DWITH_1394=OFF",
+            "-DWITH_VTK=OFF",
+            "-DWITH_CUDA=OFF",
+            "-DWITH_OPENCL=OFF",
+            "-DWITH_OPENCLAMDFFT=OFF",
+            "-DWITH_OPENCLAMDBLAS=OFF",
+            "-DWITH_VA=OFF",
+            "-DWITH_VA_INTEL=OFF",
+            "-DWITH_OPENGL=OFF",
+            "-DWITH_AVIF=OFF",
+            "-DWITH_HARFBUZZ=OFF",
+            "-DBUILD_HARFBUZZ=OFF",
+            "-DWITH_OBSENSOR=OFF",
+            "-DOBSENSOR_USE_ORBBEC_SDK=OFF",
+            "-DWITH_ADE=OFF",
+            "-DWITH_ITALICFONT=OFF",
+            "-DWITH_UNIFONT=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "opencv",
+    version = "5.1.0",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://opencv.org/",
+    src = https_tarball(
+        url = "https://github.com/opencv/opencv/archive/refs/tags/5.1.0.tar.gz",
+        hash = "sha256:638c1dae7e37e45afea21aa217dc667ad7cf57acc66cdf652c074f1e0e5ad6d2",
+        strip_prefix = "opencv-5.1.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/t/tiff",
+        "//pkgs/l/libwebp",
+        "//pkgs/o/openjpeg",
+        "//pkgs/e/eigen",
+        "//pkgs/o/onetbb",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/t/tiff",
+        "//pkgs/l/libwebp",
+        "//pkgs/o/openjpeg",
+        "//pkgs/e/eigen",
+        "//pkgs/o/onetbb",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _opencv_build_cmd,
+    test_cmd = lambda ctx: "opencv_version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/opencv-* | tr \' \' \':\')" opencv_version',
+)
