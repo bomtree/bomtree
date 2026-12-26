@@ -1,0 +1,65 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _net_snmp_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--with-defaults",
+        "--with-openssl=/usr",
+        "--disable-embedded-perl",
+        "--without-perl-modules",
+        "--disable-manuals",
+        "--disable-static",
+        "--without-rpm",
+        "--without-nl",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch -t 202001010001 {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        # Merged-/usr layout: remove any /var or /etc state dirs and .la/.a files
+        'rm -rf "$OUT/out/var"',
+        'if [ -d "$OUT/out/etc" ]; then mkdir -p "$OUT/out/usr/share/factory/etc"; cp -a "$OUT/out/etc/." "$OUT/out/usr/share/factory/etc/"; rm -rf "$OUT/out/etc"; fi',
+        'if [ -d "$OUT/out/usr/sbin" ]; then mkdir -p "$OUT/out/usr/bin"; mv "$OUT/out/usr/sbin/"* "$OUT/out/usr/bin/"; rmdir "$OUT/out/usr/sbin"; fi',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+
+autotools_package(
+    name = "net-snmp",
+    version = "5.9.5.2",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://www.net-snmp.org/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/net-snmp/net-snmp/5.9.5.2/net-snmp-5.9.5.2.tar.gz",
+        hash = "sha256:16707719f833184a4b72835dac359ae188123b06b5e42817c00790d7dc1384bf",
+        strip_prefix = "net-snmp-5.9.5.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/o/openssl",
+        "//pkgs/p/pcre2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/f/file",
+        "//pkgs/p/pkg-config",
+        "//pkgs/o/openssl",
+        "//pkgs/p/pcre2",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl",
+        "//pkgs/p/pcre2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl",
+        "//pkgs/p/pcre2",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _net_snmp_build_cmd,
+    test_cmd = lambda ctx: "snmpget --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/net-snmp-* | tr " " ":")" snmpget --version',
+)
