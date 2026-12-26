@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libmspack",
+    version = "0.12alpha",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://www.cabextract.org.uk/libmspack/",
+    src = https_tarball(
+        url = "https://www.cabextract.org.uk/libmspack/libmspack-0.12alpha.tar.gz",
+        hash = "sha256:1834d1079a6e8db9546fa95d3a1fc2cf676124a8a60bbdd7f30b2db4eb4ad683",
+        strip_prefix = "libmspack-0.12alpha",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+)
