@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "libaio",
+    version = "0.3.113",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://pagure.io/libaio",
+    src = https_tarball(
+        url = "https://deb.debian.org/debian/pool/main/liba/libaio/libaio_0.3.113.orig.tar.gz",
+        hash = "sha256:2c44d1c5fd0d43752287c9ae1eb9c023f04ef848ea8d4aafa46e9aedb678200b",
+        strip_prefix = "libaio-0.3.113",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" prefix=/usr',
+        'make install DESTDIR="$OUT/out" prefix=/usr',
+        'rm -f "$OUT/out/usr/lib/libaio.a"',
+    ]),
+)
