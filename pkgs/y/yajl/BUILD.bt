@@ -4,6 +4,13 @@ load("//lib/c.bt", "c_package")
 def _yajl_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        """python3 -c '
+for path, tgt in [("reformatter/CMakeLists.txt", "json_reformat"), ("verify/CMakeLists.txt", "json_verify")]:
+    s = open(path).read()
+    s = s.replace("GET_TARGET_PROPERTY(binPath " + tgt + " LOCATION)", "")
+    s = s.replace("${binPath}", "$<TARGET_FILE:" + tgt + ">")
+    open(path, "w").write(s)
+'""",
         " ".join([
             "cmake -S . -B build",
             "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
@@ -33,6 +40,7 @@ c_package(
         "//pkgs/g/gcc",
         "//pkgs/m/make",
         "//pkgs/c/cmake",
+        "//pkgs/p/python",
     ],
     runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
