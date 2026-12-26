@@ -1,0 +1,34 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "flac",
+    version = "1.5.0",
+    default = True,
+    license = "BSD-3-Clause AND GPL-2.0-or-later",
+    homepage = "https://xiph.org/flac/",
+    src = https_tarball(
+        url = "https://github.com/xiph/flac/releases/download/1.5.0/flac-1.5.0.tar.xz",
+        hash = "sha256:f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920",
+        strip_prefix = "flac-1.5.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--disable-ogg",
+        "--disable-cpplibs",
+        "--disable-doxygen-docs",
+        "--disable-examples",
+        "--disable-thorough-tests",
+        "--disable-rpath",
+    ],
+)
