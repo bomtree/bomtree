@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libevdev",
+    version = "1.14.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://www.freedesktop.org/wiki/Software/libevdev/",
+    src = https_tarball(
+        url = "https://www.freedesktop.org/software/libevdev/libevdev-1.14.0.tar.xz",
+        hash = "sha256:5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332",
+        strip_prefix = "libevdev-1.14.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-gcov",
+    ],
+)
