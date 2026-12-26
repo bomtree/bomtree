@@ -1,0 +1,42 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "faac",
+    version = "2.2",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://github.com/knik0/faac",
+    src = https_tarball(
+        url = "https://github.com/knik0/faac/archive/refs/tags/faac-2.2.tar.gz",
+        hash = "sha256:a93963573907c83e26e8cfabbf80d3a9c360f06ea4ecf1ea6cb74a202494d8d9",
+        strip_prefix = "faac-faac-2.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "-Ddefault_library=shared",
+            "-Db_lto=false",
+            "-Dfrontend=true",
+        ]),
+        'ninja -C build -j"$JOBS"',
+        'DESTDIR="$OUT/out" ninja -C build install',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
+)
