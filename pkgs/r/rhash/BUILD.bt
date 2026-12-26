@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "rhash",
+    version = "1.4.7",
+    default = True,
+    license = "0BSD",
+    homepage = "https://github.com/rhash/RHash",
+    src = https_tarball(
+        url = "https://github.com/rhash/RHash/archive/refs/tags/v1.4.7.tar.gz",
+        hash = "sha256:fd0c9a540a542dfbdd3474edc2e15f4f77bc91db778e2581f6a2a80f1f5c82c6",
+        strip_prefix = "RHash-1.4.7",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl:3",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl:3",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "./configure --prefix=/usr --libdir=/usr/lib --pkgconfigdir=/usr/lib/pkgconfig --sysconfdir=/usr/share/factory/etc --enable-lib-shared --disable-lib-static --enable-openssl",
+        'make -j"$JOBS"',
+        'make install install-lib-headers install-lib-so-link install-pkg-config DESTDIR="$OUT/out"',
+    ]),
+)
