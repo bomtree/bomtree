@@ -1,0 +1,38 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "smartmontools",
+    version = "7.5",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.smartmontools.org/",
+    src = https_tarball(
+        url = "https://github.com/smartmontools/smartmontools/releases/download/RELEASE_7_5/smartmontools-7.5.tar.gz",
+        hash = "sha256:690b83ca331378da9ea0d9d61008c4b22dde391387b9bbad7f29387f2595f76e",
+        strip_prefix = "smartmontools-7.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--localstatedir=/var",
+        "--with-initscriptdir=no",
+        "--with-libsystemd=no",
+        "--with-systemdsystemunitdir=no",
+        "--with-libcap-ng=no",
+        "--with-selinux=no",
+        "--with-smartdscriptdir=/usr/share/smartmontools",
+        "--with-smartdplugindir=no",
+        "--with-nvme-devicescan=yes",
+    ],
+)
