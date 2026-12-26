@@ -1,0 +1,27 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "re2c",
+    version = "4.6",
+    default = True,
+    license = "LicenseRef-Public-Domain",
+    homepage = "https://re2c.org/",
+    src = https_tarball(
+        url = "https://github.com/skvadrik/re2c/releases/download/4.6/re2c-4.6.tar.xz",
+        hash = "sha256:75bf2696445e831d0d44e0d9f2909eeffc18c09757f222b2fb025f7e59fe130b",
+        strip_prefix = "re2c-4.6",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+    ],
+)
