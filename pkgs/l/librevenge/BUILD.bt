@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "librevenge",
+    version = "0.0.7",
+    default = True,
+    license = "MPL-2.0 OR LGPL-2.1-or-later",
+    homepage = "https://sourceforge.net/p/libwpd/wiki/librevenge/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/libwpd/librevenge/librevenge-0.0.7/librevenge-0.0.7.tar.xz",
+        hash = "sha256:8ffaf60e29ba53a2becb662502987044d718cd5a79ee0dee173a8839b0f31360",
+        strip_prefix = "librevenge-0.0.7",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/b/boost",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/b/boost",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--disable-tests",
+        "--disable-werror",
+        "--disable-weffc",
+        "--without-docs",
+    ],
+    test_cmd = lambda ctx: (
+        'test -n "$(ls /usr/lib/librevenge-0.0.*dylib 2>/dev/null)"'
+        if ctx.target.os == "darwin"
+        else 'test -n "$(ls /usr/lib/bomtree/librevenge-*/librevenge-0.0.so* 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/librevenge-*/librevenge-stream-0.0.so* 2>/dev/null)"'
+    ),
+)
