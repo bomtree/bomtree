@@ -104,7 +104,7 @@ jobs:
             PUSH_URL="${PUSH_URL}/${BOMTREE_R2_PREFIX}"
           fi
 
-          "$RUNNER_TEMP/bomtree" bootstrap --run \
+          set -- "$RUNNER_TEMP/bomtree" bootstrap --run \
             --store "$RUNNER_TEMP/store" \
             --work-dir "$RUNNER_TEMP/work" \
             --stages-file .bomtree-system/bootstrap/stages.bt \
@@ -116,6 +116,10 @@ jobs:
             --builder-id "github-actions-${{ matrix.arch }}" \
             --key-id "${BOMTREE_KEY_ID:-bootstrap-ci}" \
             --push-cache "$PUSH_URL"
+          if [ "$STAGE" != "3" ]; then
+            set -- "$@" --cache "$PUSH_URL" --keys .bomtree-system/install/keys.bt
+          fi
+          "$@"
 
       - name: Clean up signing key
         if: always()
