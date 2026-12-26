@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _muparser_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DENABLE_SAMPLES=OFF",
+            "-DENABLE_OPENMP=OFF",
+            "-DBUILD_SHARED_LIBS=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "muparser",
+    version = "2.3.5",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://beltoforion.de/article.php?a=muparser",
+    src = https_tarball(
+        url = "https://github.com/beltoforion/muparser/archive/refs/tags/v2.3.5.tar.gz",
+        hash = "sha256:20b43cc68c655665db83711906f01b20c51909368973116dfc8d7b3c4ddb5dd4",
+        strip_prefix = "muparser-2.3.5",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _muparser_build_cmd,
+)
