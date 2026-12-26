@@ -1,0 +1,61 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _openldap_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        " ".join([
+            "./configure",
+            "--prefix=/usr",
+            "--libdir=/usr/lib",
+            "--sbindir=/usr/bin",
+            "--sysconfdir=/usr/share/factory/etc",
+            "--disable-static",
+            "--disable-slapd",
+            "--disable-balancer",
+            "--without-cyrus-sasl",
+            "--with-tls=openssl",
+        ]),
+        'sed -i "s/^SUBDIRS=.*/SUBDIRS= include libraries clients/" Makefile',
+        'make depend',
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -rf "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out" -name "*.la" -o -name "*.a" | xargs -r rm -f',
+    ])
+
+autotools_package(
+    name = "openldap",
+    version = "2.7.2",
+    default = True,
+    license = "OLDAP-2.8",
+    homepage = "https://www.openldap.org/",
+    src = https_tarball(
+        url = "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.2.tgz",
+        hash = "sha256:aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2",
+        strip_prefix = "openldap-2.7.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl",
+        "//pkgs/l/libxcrypt",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl",
+        "//pkgs/l/libxcrypt",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _openldap_build_cmd,
+    test_cmd = lambda ctx: (
+        "ldapwhoami -VV 2>&1 | grep -qi openldap"
+        if ctx.target.os == "darwin"
+        else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/openldap-* | tr " " ":")" sh -c \'ldapwhoami -VV 2>&1 | grep -qi openldap\''
+    ),
+)
