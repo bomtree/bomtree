@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/fxamacker/cbor/v2",
     license = "NOASSERTION",
     versions = {
-        "2.6.0": https(
-            url = "https://proxy.golang.org/github.com/fxamacker/cbor/v2/@v/v2.6.0.zip",
-            hash = "sha256:bf807cfeffcebc47dc2fbeca4353e2a8abd67ee4f6eadb647de5d0ba4d765ea6",
+        "2.9.4": https(
+            url = "https://proxy.golang.org/github.com/fxamacker/cbor/v2/@v/v2.9.4.zip",
+            hash = "sha256:e7ed6a1be5e6d17bb123e20d5901fc72d2fc3a8ee384731fbbd697d4e7ce8022",
         ),
     },
 )

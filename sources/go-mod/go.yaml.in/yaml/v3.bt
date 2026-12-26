@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/go.yaml.in/yaml/v3",
+    license = "NOASSERTION",
+    versions = {
+        "3.0.5": https(
+            url = "https://proxy.golang.org/go.yaml.in/yaml/v3/@v/v3.0.5.zip",
+            hash = "sha256:f2d70caa35f66283aec58b889af8c5f07c374c5934be27a738c1215263e19205",
+        ),
+    },
+)

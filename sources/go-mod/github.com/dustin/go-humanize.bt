@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/dustin/go-humanize",
     license = "NOASSERTION",
     versions = {
-        "1.0.1": https(
-            url = "https://proxy.golang.org/github.com/dustin/go-humanize/@v/v1.0.1.zip",
-            hash = "sha256:319404ea84c8a4e2d3d83f30988b006e7dd04976de3e1a1a90484ad94679fa46",
+        "1.1.0": https(
+            url = "https://proxy.golang.org/github.com/dustin/go-humanize/@v/v1.1.0.zip",
+            hash = "sha256:b87af6613bff30e9b4f7e7b8e740eabcd921dee3bf0bda563af2278e1be9aaed",
         ),
     },
 )

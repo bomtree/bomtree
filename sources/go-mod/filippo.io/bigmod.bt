@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/filippo.io/bigmod",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.0": https(
+            url = "https://proxy.golang.org/filippo.io/bigmod/@v/v0.1.0.zip",
+            hash = "sha256:9ec2983484705ffc070add73d821264474b4f21574f36ac6dd4b9354067e04c5",
+        ),
+    },
+)

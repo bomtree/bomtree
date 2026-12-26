@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/munnerz/goautoneg",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.0-20191010083416-a7dc8b61c822": https(
+            url = "https://proxy.golang.org/github.com/munnerz/goautoneg/@v/v0.0.0-20191010083416-a7dc8b61c822.zip",
+            hash = "sha256:3d7ce17916779890be02ea6b3dd6345c3c30c1df502ad9d8b5b9b310e636afd9",
+        ),
+    },
+)

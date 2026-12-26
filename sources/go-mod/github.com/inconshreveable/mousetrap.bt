@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/inconshreveable/mousetrap",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.0": https(
+            url = "https://proxy.golang.org/github.com/inconshreveable/mousetrap/@v/v1.1.0.zip",
+            hash = "sha256:526674de624d7db108cfe7653ef110ccdfd97bc85026254224815567928ed243",
+        ),
+    },
+)

@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/google/s2a-go",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.10": https(
+            url = "https://proxy.golang.org/github.com/google/s2a-go/@v/v0.1.10.zip",
+            hash = "sha256:ca159ad823afc391e34e03d99507af65a9b8b14e98536c4d27d270b66df07888",
+        ),
+    },
+)

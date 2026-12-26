@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/Masterminds/sprig/v3",
     license = "NOASSERTION",
     versions = {
-        "3.2.3": https(
-            url = "https://proxy.golang.org/github.com/!masterminds/sprig/v3/@v/v3.2.3.zip",
-            hash = "sha256:2c533a1f9e700498bff05b051656e1024ffade38fe9a3e8bdfc439ee51d4821b",
+        "3.3.0": https(
+            url = "https://proxy.golang.org/github.com/!masterminds/sprig/v3/@v/v3.3.0.zip",
+            hash = "sha256:c731370f7601711d1df9b4b0c9bb8488fc381b32fd3e7de97a03673e8287b719",
         ),
     },
 )

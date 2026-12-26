@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/smallstep/linkedca",
+    license = "NOASSERTION",
+    versions = {
+        "0.26.0": https(
+            url = "https://proxy.golang.org/github.com/smallstep/linkedca/@v/v0.26.0.zip",
+            hash = "sha256:fe6aa19617735793c77f182cd8fbaf4404537fc66745562ae7112ec4192e776f",
+        ),
+    },
+)

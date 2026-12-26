@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/nlnwa/whatwg-url",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.2": https(
+            url = "https://proxy.golang.org/github.com/nlnwa/whatwg-url/@v/v0.6.2.zip",
+            hash = "sha256:7504942d9ed9df4d58c6ae8ea94c837fd715e4159d9a02fe2f321ab130140c18",
+        ),
+    },
+)

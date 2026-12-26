@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/go.opentelemetry.io/otel/exporters/prometheus",
+    license = "NOASSERTION",
+    versions = {
+        "0.68.0": https(
+            url = "https://proxy.golang.org/go.opentelemetry.io/otel/exporters/prometheus/@v/v0.68.0.zip",
+            hash = "sha256:b823df4cd5ad9329d98f2d97823e257aad9e34b3158010f2cc2c56729a9e6ed2",
+        ),
+    },
+)

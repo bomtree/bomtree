@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/ccoveille/go-safecast/v2",
+    license = "NOASSERTION",
+    versions = {
+        "2.0.1": https(
+            url = "https://proxy.golang.org/github.com/ccoveille/go-safecast/v2/@v/v2.0.1.zip",
+            hash = "sha256:15bc111d710a96e70ab84dc055f85b11fd1c1256c52d522fa3f9abe3660dcd21",
+        ),
+    },
+)

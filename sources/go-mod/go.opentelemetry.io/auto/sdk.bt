@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/go.opentelemetry.io/auto/sdk",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.1": https(
+            url = "https://proxy.golang.org/go.opentelemetry.io/auto/sdk/@v/v1.2.1.zip",
+            hash = "sha256:a08a16fc0a7041cdb875f47a260a56000632212c85f65a302a043c76380c8335",
+        ),
+    },
+)

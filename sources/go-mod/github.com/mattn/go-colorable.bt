@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/mattn/go-colorable",
     license = "NOASSERTION",
     versions = {
-        "0.1.13": https(
-            url = "https://proxy.golang.org/github.com/mattn/go-colorable/@v/v0.1.13.zip",
-            hash = "sha256:08be322dcc584a9fcfde5caf0cf878b4e11cd98f252e32bc704e92c5a4ba9d15",
+        "0.1.15": https(
+            url = "https://proxy.golang.org/github.com/mattn/go-colorable/@v/v0.1.15.zip",
+            hash = "sha256:221144f51cc5eeda0a72bd7b5832181b94240c1d760bde0b3428895e63e63339",
         ),
     },
 )

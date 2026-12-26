@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/go-sql-driver/mysql",
     license = "NOASSERTION",
     versions = {
-        "1.7.1": https(
-            url = "https://proxy.golang.org/github.com/go-sql-driver/mysql/@v/v1.7.1.zip",
-            hash = "sha256:5d3436cafe5d147d1f56cca6917f155b0e337b7d5df9f2f8b8be33584a7b1e2d",
+        "1.10.1": https(
+            url = "https://proxy.golang.org/github.com/go-sql-driver/mysql/@v/v1.10.1.zip",
+            hash = "sha256:540ca42579d19f7e548cda1a47f39cd26e1231577def50078ff9ab4c65b6dd7e",
         ),
     },
 )

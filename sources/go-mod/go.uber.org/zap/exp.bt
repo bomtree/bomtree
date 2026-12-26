@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/go.uber.org/zap/exp",
     license = "NOASSERTION",
     versions = {
-        "0.2.0": https(
-            url = "https://proxy.golang.org/go.uber.org/zap/exp/@v/v0.2.0.zip",
-            hash = "sha256:5d759e957c3f3e51cb739decafad4e75e78a781b34b01008676ad2e4fbc50edc",
+        "0.3.0": https(
+            url = "https://proxy.golang.org/go.uber.org/zap/exp/@v/v0.3.0.zip",
+            hash = "sha256:1a71ce6ea8df554dc002af9d18d6f1083a9b2782ee0c971b929314e86e8aebd3",
         ),
     },
 )

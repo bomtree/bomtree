@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/miekg/dns",
     license = "NOASSERTION",
     versions = {
-        "1.1.59": https(
-            url = "https://proxy.golang.org/github.com/miekg/dns/@v/v1.1.59.zip",
-            hash = "sha256:45cdb3a8abcd517af82c4dc11ef0416d85313f0f0b9e9f2ab297cfb42c0358ff",
+        "1.1.73": https(
+            url = "https://proxy.golang.org/github.com/miekg/dns/@v/v1.1.73.zip",
+            hash = "sha256:bbed3c53b503db53002598615bf9bdb59918a6f9d72bd9151e0c52ab19e22a6f",
         ),
     },
 )

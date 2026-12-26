@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/dunglas/httpsfv",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.1": https(
+            url = "https://proxy.golang.org/github.com/dunglas/httpsfv/@v/v1.1.1.zip",
+            hash = "sha256:ffe3cc4ea57463c120e913bc5bfe188ddc196f29715e84257d5e5a5e7b41bc8b",
+        ),
+    },
+)

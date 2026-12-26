@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/go.opentelemetry.io/contrib/propagators/aws",
     license = "NOASSERTION",
     versions = {
-        "1.17.0": https(
-            url = "https://proxy.golang.org/go.opentelemetry.io/contrib/propagators/aws/@v/v1.17.0.zip",
-            hash = "sha256:d64eda7f38ba37ceaa3c3ccaa7d4d3baa0bf94a5e09a45f4ffa693c8ac96a11f",
+        "1.46.0": https(
+            url = "https://proxy.golang.org/go.opentelemetry.io/contrib/propagators/aws/@v/v1.46.0.zip",
+            hash = "sha256:ecdad453f00fcd677ddff7a95797a01154c185d61c92174565a4432d1ab3ee03",
         ),
     },
 )

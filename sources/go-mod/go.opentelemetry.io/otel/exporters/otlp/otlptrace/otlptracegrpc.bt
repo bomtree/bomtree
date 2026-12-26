@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc",
     license = "NOASSERTION",
     versions = {
-        "1.21.0": https(
-            url = "https://proxy.golang.org/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc/@v/v1.21.0.zip",
-            hash = "sha256:f7613a2d5c2dc952721d32b63705e418346fff879d8739e03b2110d4b2469306",
+        "1.46.0": https(
+            url = "https://proxy.golang.org/go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc/@v/v1.46.0.zip",
+            hash = "sha256:dc5ff4f8efd9bb09577b3a9fbf1d13a50d72692618a4b6202d0274f568f0e441",
         ),
     },
 )

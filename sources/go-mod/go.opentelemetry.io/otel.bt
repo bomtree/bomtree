@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/go.opentelemetry.io/otel",
     license = "NOASSERTION",
     versions = {
-        "1.24.0": https(
-            url = "https://proxy.golang.org/go.opentelemetry.io/otel/@v/v1.24.0.zip",
-            hash = "sha256:4aebfe22b33a77bfab346224c3cd0d2da6cb8992318b104f33e9bf5e533effa5",
+        "1.46.0": https(
+            url = "https://proxy.golang.org/go.opentelemetry.io/otel/@v/v1.46.0.zip",
+            hash = "sha256:5f1b7d702ee2e6e41880ef279a6c7ecae78f7867f5b3e92a3a87828d472501a9",
         ),
     },
 )

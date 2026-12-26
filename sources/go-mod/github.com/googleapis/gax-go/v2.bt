@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/googleapis/gax-go/v2",
+    license = "NOASSERTION",
+    versions = {
+        "2.25.0": https(
+            url = "https://proxy.golang.org/github.com/googleapis/gax-go/v2/@v/v2.25.0.zip",
+            hash = "sha256:f63e2901e3b2127bff1bed39f2c393887f8dbd38ad4b874ff55eefee4a7c26af",
+        ),
+    },
+)

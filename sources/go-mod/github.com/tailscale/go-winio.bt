@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/tailscale/go-winio",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.0-20231025203758-c4f33415bf55": https(
+            url = "https://proxy.golang.org/github.com/tailscale/go-winio/@v/v0.0.0-20231025203758-c4f33415bf55.zip",
+            hash = "sha256:0433037071e067ec3cc0600db97a31b2296b852ade8688b4aad990f7ecbd1a37",
+        ),
+    },
+)

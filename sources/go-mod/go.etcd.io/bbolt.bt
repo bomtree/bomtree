@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/go.etcd.io/bbolt",
     license = "NOASSERTION",
     versions = {
-        "1.3.9": https(
-            url = "https://proxy.golang.org/go.etcd.io/bbolt/@v/v1.3.9.zip",
-            hash = "sha256:412ac7f1928d89b1a5efc240ece45e02150c0e02374a0dd550fd0695b2f37c8e",
+        "1.5.0": https(
+            url = "https://proxy.golang.org/go.etcd.io/bbolt/@v/v1.5.0.zip",
+            hash = "sha256:2c350ca36afba707b917529a8049b001c71915c99c152d5e2600ed4bac6fbc37",
         ),
     },
 )

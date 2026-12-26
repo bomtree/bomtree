@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/KimMachineGun/automemlimit",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.0": https(
+            url = "https://proxy.golang.org/github.com/!kim!machine!gun/automemlimit/@v/v1.0.0.zip",
+            hash = "sha256:6a5fe12efb160d2a56bb20c68d3e186293d6a68a89d694efa9032e332024fee2",
+        ),
+    },
+)

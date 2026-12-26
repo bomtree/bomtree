@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/coreos/go-oidc/v3",
+    license = "NOASSERTION",
+    versions = {
+        "3.21.0": https(
+            url = "https://proxy.golang.org/github.com/coreos/go-oidc/v3/@v/v3.21.0.zip",
+            hash = "sha256:cb2ec6d0b1e492fe1090e181bac867dfb3ad32a9b8e51add807c1d29d42bbc16",
+        ),
+    },
+)

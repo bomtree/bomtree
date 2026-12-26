@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/cloudflare/circl",
+    license = "NOASSERTION",
+    versions = {
+        "1.6.5": https(
+            url = "https://proxy.golang.org/github.com/cloudflare/circl/@v/v1.6.5.zip",
+            hash = "sha256:aa6391f45b543ee70c2d57e137c426e318fb98be81f61aa07ab5663fcf667708",
+        ),
+    },
+)

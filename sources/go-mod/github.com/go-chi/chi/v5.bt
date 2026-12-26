@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/go-chi/chi/v5",
     license = "NOASSERTION",
     versions = {
-        "5.0.12": https(
-            url = "https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.0.12.zip",
-            hash = "sha256:d64106bdfc26ca0ba3d8bfb008abbebafe7e75a9460c5307ea94d423360afd97",
+        "5.4.0": https(
+            url = "https://proxy.golang.org/github.com/go-chi/chi/v5/@v/v5.4.0.zip",
+            hash = "sha256:9ad4c02fc179b71081c86a7166bc871e0a816d5a803da5053ea9ed4cfd97422f",
         ),
     },
 )

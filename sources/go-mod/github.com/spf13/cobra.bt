@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/spf13/cobra",
     license = "NOASSERTION",
     versions = {
-        "1.8.0": https(
-            url = "https://proxy.golang.org/github.com/spf13/cobra/@v/v1.8.0.zip",
-            hash = "sha256:ba12924bbf9b40c3dfaddee45fb971a43908eb73fe0ffbbf7fd9e659e285c99c",
+        "1.10.2": https(
+            url = "https://proxy.golang.org/github.com/spf13/cobra/@v/v1.10.2.zip",
+            hash = "sha256:a00aae6fcd631e0fde52c98604452ff70e1b73c3b8a560d68db15aff5e26872d",
         ),
     },
 )

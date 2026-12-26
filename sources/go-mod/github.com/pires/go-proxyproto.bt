@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/pires/go-proxyproto",
     license = "NOASSERTION",
     versions = {
-        "0.7.0": https(
-            url = "https://proxy.golang.org/github.com/pires/go-proxyproto/@v/v0.7.0.zip",
-            hash = "sha256:5ba5921ebf2f5d1186268740ebf6e594e4512fcbb503f2974b1038781a5920f8",
+        "0.15.0": https(
+            url = "https://proxy.golang.org/github.com/pires/go-proxyproto/@v/v0.15.0.zip",
+            hash = "sha256:2237420b2bf86755a4ef462d7b9eff2d66f87756dc8d247bb7a47e0c8702094a",
         ),
     },
 )
