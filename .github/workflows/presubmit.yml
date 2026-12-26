@@ -1,0 +1,173 @@
+name: Presubmit Build Changed
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base_rev:
+        description: Base Git revision to diff against (defaults to PR base commit)
+        type: string
+        default: ""
+      head_rev:
+        description: Head Git revision to evaluate and build (defaults to HEAD)
+        type: string
+        default: ""
+      bomtree_system_rev:
+        description: bomtree/bomtree-system Git revision to build bomtree from
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  presubmit:
+    timeout-minutes: 350
+    concurrency:
+      group: presubmit-${{ github.event.pull_request.number || github.ref }}-${{ matrix.arch }}
+      cancel-in-progress: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bomtree/bomtree-system
+          ref: ${{ inputs.bomtree_system_rev || 'main' }}
+          path: .bomtree-system
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .bomtree-system/go.mod
+
+      - name: Build bomtree
+        run: (cd .bomtree-system && CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bomtree" ./cmd/bomtree)
+
+      - name: Detect changed input hashes
+        id: diff
+        env:
+          INPUT_BASE_REV: ${{ inputs.base_rev || '' }}
+          INPUT_HEAD_REV: ${{ inputs.head_rev || '' }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+
+          if [ -n "$INPUT_BASE_REV" ]; then
+            if ! git rev-parse --verify "${INPUT_BASE_REV}^{commit}" >/dev/null 2>&1; then
+              git fetch --no-tags origin "$INPUT_BASE_REV"
+            fi
+            BASE_SHA="$(git rev-parse --verify "${INPUT_BASE_REV}^{commit}")"
+          elif git rev-parse --verify "HEAD^2" >/dev/null 2>&1; then
+            BASE_SHA="$(git rev-parse --verify "HEAD^1^{commit}")"
+          elif [ -n "$PR_BASE_SHA" ]; then
+            if ! git rev-parse --verify "${PR_BASE_SHA}^{commit}" >/dev/null 2>&1; then
+              git fetch --no-tags origin "$PR_BASE_SHA"
+            fi
+            BASE_SHA="$(git rev-parse --verify "${PR_BASE_SHA}^{commit}")"
+          else
+            BASE_SHA="$(git rev-parse --verify "HEAD~1^{commit}")"
+          fi
+
+          if [ -n "$INPUT_HEAD_REV" ]; then
+            if ! git rev-parse --verify "${INPUT_HEAD_REV}^{commit}" >/dev/null 2>&1; then
+              git fetch --no-tags origin "$INPUT_HEAD_REV"
+            fi
+            HEAD_SHA="$(git rev-parse --verify "${INPUT_HEAD_REV}^{commit}")"
+          else
+            HEAD_SHA="$(git rev-parse --verify "HEAD^{commit}")"
+          fi
+
+          # Ensure both commits are reachable from local refs when bomtree clones file://$GITHUB_WORKSPACE.
+          git branch -f presubmit-base "$BASE_SHA"
+          git branch -f presubmit-head "$HEAD_SHA"
+
+          python3 .github/scripts/presubmit_changed.py \
+            --repo "$GITHUB_WORKSPACE" \
+            --base "$BASE_SHA" \
+            --head "$HEAD_SHA" \
+            --bomtree "$RUNNER_TEMP/bomtree" \
+            --store "$RUNNER_TEMP/eval-store" \
+            --arch "$ARCH" \
+            --out-json "$RUNNER_TEMP/changed.json" \
+            --out-refs "$RUNNER_TEMP/changed-refs.txt" \
+            --summary "$GITHUB_STEP_SUMMARY"
+
+          CHANGED_COUNT="$(grep -c . "$RUNNER_TEMP/changed-refs.txt" || true)"
+          {
+            echo "base_sha=${BASE_SHA}"
+            echo "head_sha=${HEAD_SHA}"
+            echo "changed_count=${CHANGED_COUNT}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install Stage 0 host build tools and enable unprivileged userns
+        if: steps.diff.outputs.changed_count != '0'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bison gawk m4 perl texinfo flex python3 patch rsync ca-certificates
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Bootstrap base store and build changed packages
+        if: steps.diff.outputs.changed_count != '0'
+        env:
+          BASE_SHA: ${{ steps.diff.outputs.base_sha }}
+          HEAD_SHA: ${{ steps.diff.outputs.head_sha }}
+          ARCH: ${{ matrix.arch }}
+          CACHE_URL: ${{ vars.BOMTREE_CACHE_URL || 'https://cache.bomtree.org' }}
+        run: |
+          set -euo pipefail
+
+          # Only pass --cache when the endpoint answers 200 or 404 (HTTPBackend treats only 404 as miss).
+          HTTP_CODE="$(curl -sS -o /dev/null --connect-timeout 5 --max-time 10 -w '%{http_code}' "${CACHE_URL%/}/realisations/__probe__.json" || true)"
+          USE_CACHE=""
+          if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "404" ]; then
+            USE_CACHE="$CACHE_URL"
+            echo "Remote binary cache reachable (HTTP ${HTTP_CODE}): ${USE_CACHE}"
+          else
+            echo "::warning::Remote binary cache ${CACHE_URL} returned HTTP ${HTTP_CODE:-error}; proceeding without --cache"
+          fi
+
+          set -- "$RUNNER_TEMP/bomtree" bootstrap --run \
+            --store "$RUNNER_TEMP/store" \
+            --work-dir "$RUNNER_TEMP/work" \
+            --stages-file .bomtree-system/bootstrap/stages.bt \
+            --arch "$ARCH" \
+            --stage 1 \
+            --repo "file://${GITHUB_WORKSPACE}" \
+            --rev "$BASE_SHA"
+          if [ -n "$USE_CACHE" ]; then
+            set -- "$@" --cache "$USE_CACHE" --keys .bomtree-system/install/keys.bt
+          fi
+          "$@"
+
+          cat > "$RUNNER_TEMP/pr.bt" <<EOF
+          repos = {
+              "bomtree": repo(
+                  url = "file://${GITHUB_WORKSPACE}",
+                  rev = "${HEAD_SHA}",
+              ),
+          }
+          EOF
+
+          mapfile -t CHANGED_REFS < "$RUNNER_TEMP/changed-refs.txt"
+          set -- "$RUNNER_TEMP/bomtree" build \
+            --store "$RUNNER_TEMP/store" \
+            --target "$ARCH" \
+            -f "$RUNNER_TEMP/pr.bt"
+          if [ -n "$USE_CACHE" ]; then
+            set -- "$@" --cache "$USE_CACHE" --keys .bomtree-system/install/keys.bt
+          fi
+          set -- "$@" "${CHANGED_REFS[@]}"
+          "$@"
