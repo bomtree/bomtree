@@ -4,6 +4,7 @@ load("//lib/c.bt", "c_package")
 def _doxygen_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        """python3 -c 'p="CMakeLists.txt"; s=open(p).read(); old="set(CMAKE_INTERPROCEDURAL_OPTIMIZATION TRUE)"; assert old in s; open(p,"w").write(s.replace(old,"set(CMAKE_INTERPROCEDURAL_OPTIMIZATION FALSE)"))'""",
         " ".join([
             "cmake -S . -B build",
             "-DCMAKE_BUILD_TYPE=Release",
