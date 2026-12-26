@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libyaml",
+    version = "0.2.7",
+    default = True,
+    license = "MIT",
+    homepage = "https://pyyaml.org/wiki/LibYAML",
+    src = https_tarball(
+        url = "https://github.com/yaml/libyaml/releases/download/0.2.7/yaml-0.2.7.tar.gz",
+        hash = "sha256:0c39256b8be0fc689f5c7bfdea1bc9f3fb1fd648468fd3cc6fd375e09ffb6f13",
+        strip_prefix = "yaml-0.2.7",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+)
