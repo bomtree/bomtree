@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "automake",
+    version = "1.20",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/automake/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/automake/automake-1.20.tar.xz",
+        hash = "sha256:f6f34dad4cbe395715762b0710f7c511e39bd5cf777e6b95818ccbecf7714248",
+        strip_prefix = "automake-1.20",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+        "//pkgs/a/autoconf",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/a/autoconf",
+        "//pkgs/p/perl",
+    ],
+    outputs = ["out", "doc"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" -o -name "*.1" \\) -exec touch {} +',
+        "PERL=/usr/bin/perl ./configure --prefix=/usr",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true HELP2MAN=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true HELP2MAN=true',
+    ]),
+)
