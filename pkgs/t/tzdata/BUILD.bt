@@ -1,0 +1,36 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _tzdata_build_cmd(ctx):
+    return "\n".join([
+        'AWK_BIN="$(command -v gawk || command -v awk)"',
+        'ZIC_BIN="$(command -v zic || { [ -x /usr/sbin/zic ] && echo /usr/sbin/zic; } || echo /usr/bin/zic)"',
+        'find . -maxdepth 1 -type f -exec touch -t 202001010000 {} +',
+        'touch -t 202001010001 version leapseconds',
+        'make AWK="$AWK_BIN" VERSION=2026f VERSION_DEPS= main.zi tzdata.zi',
+        'mkdir -p "$OUT/out/usr/share/zoneinfo"',
+        '"$ZIC_BIN" -d "$OUT/out/usr/share/zoneinfo" -L /dev/null main.zi',
+        'install -m 0644 tzdata.zi leapseconds iso3166.tab zone.tab zone1970.tab zonenow.tab "$OUT/out/usr/share/zoneinfo/"',
+    ])
+
+c_package(
+    name = "tzdata",
+    version = "2026f",
+    default = True,
+    license = "LicenseRef-Public-Domain",
+    homepage = "https://www.iana.org/time-zones",
+    src = https_tarball(
+        url = "https://data.iana.org/time-zones/releases/tzdata2026f.tar.gz",
+        hash = "sha256:01b4a91cec5167ed48c11e8ab78f2048cead78ce94b0cafcad0ae8c5a3044d3d",
+        strip_prefix = "",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/m/make",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _tzdata_build_cmd,
+    test_cmd = "test -f /usr/share/zoneinfo/UTC && test -f /usr/share/zoneinfo/Europe/Berlin && test -f /usr/share/zoneinfo/tzdata.zi",
+)
