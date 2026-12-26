@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "libotr",
+    version = "4.1.1",
+    default = True,
+    license = "LGPL-2.1-only AND GPL-2.0-only",
+    homepage = "https://otr.cypherpunks.ca/",
+    src = https_tarball(
+        url = "https://otr.cypherpunks.ca/libotr-4.1.1.tar.gz",
+        hash = "sha256:8b3b182424251067a952fb4e6c7b95a21e644fbb27fbd5f8af2b2ed87ca419f5",
+        strip_prefix = "libotr-4.1.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libgcrypt",
+        "//pkgs/l/libgpg-error",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libgcrypt",
+        "//pkgs/l/libgpg-error",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        'printf \'#!/bin/sh\\nexec gpgrt-config libgcrypt "$@"\\n\' > "$PWD/libgcrypt-config"',
+        'chmod +x "$PWD/libgcrypt-config"',
+        'LIBGCRYPT_CONFIG="$PWD/libgcrypt-config" ./configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-static',
+        'make -j"$JOBS" SUBDIRS="src toolkit" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install SUBDIRS="src toolkit" DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
+    test_cmd = lambda ctx: "echo '' | otr_parse" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libotr-* | tr " " ":")" sh -c "echo | otr_parse"',
+)
