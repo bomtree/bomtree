@@ -1,0 +1,64 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _aom_build_deps(ctx):
+    if ctx.target.os == "darwin":
+        deps = ["//pkgs/c/cmake"]
+        if ctx.target.arch == "x86_64":
+            deps.append("//pkgs/y/yasm")
+        return deps
+    deps = [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/perl",
+    ]
+    if ctx.target.arch == "x86_64":
+        deps.append("//pkgs/y/yasm")
+    return deps
+
+def _aom_build_cmd(ctx):
+    cmake_args = [
+        "cmake -S . -B ../aom-build",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DCMAKE_SKIP_RPATH=ON",
+        "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=FALSE",
+        "-DBUILD_SHARED_LIBS=ON",
+        "-DENABLE_TESTS=OFF",
+        "-DENABLE_DOCS=OFF",
+        "-DENABLE_EXAMPLES=ON",
+        "-DENABLE_TOOLS=ON",
+    ]
+    if ctx.target.arch == "x86_64" and ctx.target.os != "darwin":
+        cmake_args.append("-DCMAKE_ASM_NASM_COMPILER=/usr/bin/yasm")
+        cmake_args.append("-DAS_EXECUTABLE=/usr/bin/yasm")
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join(cmake_args),
+        'cmake --build ../aom-build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install ../aom-build',
+        'rm -f "$OUT/out/usr/lib/libaom.a" "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "aom",
+    version = "3.15.3",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://aomedia.googlesource.com/aom/",
+    src = https_tarball(
+        url = "https://storage.googleapis.com/aom-releases/libaom-3.15.3.tar.gz",
+        hash = "sha256:12c01dc731ed7b5a999e28120b45bf58a002ba3435a4ba2cfbc1e084a27c9c04",
+        strip_prefix = "libaom-3.15.3",
+    ),
+    build_deps = _aom_build_deps,
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _aom_build_cmd,
+    test_cmd = lambda ctx: "aomdec --help >/dev/null" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/aom-* | tr \' \' \':\')" aomdec --help >/dev/null',
+)
