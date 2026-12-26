@@ -1,0 +1,68 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _tinyxml_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "\n".join([
+            "c++ -O2 -fPIC -DTIXML_USE_STL -c tinyxml.cpp tinyxmlerror.cpp tinyxmlparser.cpp tinystr.cpp",
+            "c++ -dynamiclib -install_name /usr/lib/libtinyxml.0.dylib -o libtinyxml.0.dylib tinyxml.o tinyxmlerror.o tinyxmlparser.o tinystr.o",
+            'install -d "$OUT/out/usr/lib/pkgconfig" "$OUT/out/usr/include"',
+            'install -m755 libtinyxml.0.dylib "$OUT/out/usr/lib/libtinyxml.0.dylib"',
+            'ln -sf libtinyxml.0.dylib "$OUT/out/usr/lib/libtinyxml.dylib"',
+            'install -m644 tinyxml.h tinystr.h "$OUT/out/usr/include/"',
+            "cat <<'EOF' > \"$OUT/out/usr/lib/pkgconfig/tinyxml.pc\"",
+            "prefix=/usr",
+            "exec_prefix=${prefix}",
+            "libdir=${exec_prefix}/lib",
+            "includedir=${prefix}/include",
+            "",
+            "Name: TinyXml",
+            "Description: Simple, small, C++ XML parser",
+            "Version: 2.6.2",
+            "Libs: -L${libdir} -ltinyxml",
+            "Cflags: -I${includedir} -DTIXML_USE_STL",
+            "EOF",
+        ])
+    return "\n".join([
+        "g++ -O2 -fPIC -DTIXML_USE_STL -c tinyxml.cpp tinyxmlerror.cpp tinyxmlparser.cpp tinystr.cpp",
+        "g++ -shared -Wl,-soname,libtinyxml.so.0 -o libtinyxml.so.0.2.6.2 tinyxml.o tinyxmlerror.o tinyxmlparser.o tinystr.o",
+        'install -d "$OUT/out/usr/lib/pkgconfig" "$OUT/out/usr/include"',
+        'install -m755 libtinyxml.so.0.2.6.2 "$OUT/out/usr/lib/libtinyxml.so.0.2.6.2"',
+        'ln -sf libtinyxml.so.0.2.6.2 "$OUT/out/usr/lib/libtinyxml.so.0"',
+        'ln -sf libtinyxml.so.0 "$OUT/out/usr/lib/libtinyxml.so"',
+        'install -m644 tinyxml.h tinystr.h "$OUT/out/usr/include/"',
+        "cat <<'EOF' > \"$OUT/out/usr/lib/pkgconfig/tinyxml.pc\"",
+        "prefix=/usr",
+        "exec_prefix=${prefix}",
+        "libdir=${exec_prefix}/lib",
+        "includedir=${prefix}/include",
+        "",
+        "Name: TinyXml",
+        "Description: Simple, small, C++ XML parser",
+        "Version: 2.6.2",
+        "Libs: -L${libdir} -ltinyxml",
+        "Cflags: -I${includedir} -DTIXML_USE_STL",
+        "EOF",
+    ])
+
+c_package(
+    name = "tinyxml",
+    version = "2.6.2",
+    default = True,
+    license = "Zlib",
+    homepage = "https://sourceforge.net/projects/tinyxml/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/tinyxml/tinyxml/2.6.2/tinyxml_2_6_2.tar.gz",
+        hash = "sha256:15bdfdcec58a7da30adc87ac2b078e4417dbe5392f3afb719f9ba6d062645593",
+        strip_prefix = "tinyxml",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _tinyxml_build_cmd,
+)
