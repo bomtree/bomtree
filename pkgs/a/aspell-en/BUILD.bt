@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _aspell_en_build_cmd(ctx):
+    cmds = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if ctx.target.os != "darwin":
+        cmds.append('export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/aspell-* | tr \' \' \':\')${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"')
+    cmds += [
+        "sed -i 's/`which /`command -v /g' configure",
+        "./configure --vars ASPELL=/usr/bin/aspell PREZIP=/usr/bin/prezip-bin",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+    ]
+    return "\n".join(cmds)
+
+c_package(
+    name = "aspell-en",
+    version = "2026.02.25-0",
+    default = True,
+    license = "MIT",
+    homepage = "http://aspell.net/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/aspell/dict/en/aspell6-en-2026.02.25-0.tar.bz2",
+        hash = "sha256:77a5cb437c45d1115f3b593802c20651d8c93803ed1073278dc1a1240016f10d",
+        strip_prefix = "aspell6-en-2026.02.25-0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/a/aspell",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/a/aspell",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [
+        "//pkgs/a/aspell",
+    ],
+    outputs = ["out"],
+    build_cmd = _aspell_en_build_cmd,
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/aspell-* | tr \' \' \':\')" sh -c \'echo "helo world" | aspell -l en list | grep -qx helo\'',
+)
