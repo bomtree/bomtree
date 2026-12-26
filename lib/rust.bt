@@ -26,8 +26,15 @@ def cargo_binary(
     crate_deps = None,
     outputs = None,
     build_cmd = "",
+    test_cmd = None,
     env = None,
 ):
+    extra = {}
+    if homepage:
+        extra["homepage"] = homepage
+    if test_cmd:
+        extra["test_cmd"] = test_cmd
+
     package(
         name = name,
         version = version,
@@ -43,5 +50,5 @@ def cargo_binary(
         source_deps = crate_deps,
         build_cmd = build_cmd,
         env = env,
-        **({"homepage": homepage} if homepage else {})
+        **extra
     )
