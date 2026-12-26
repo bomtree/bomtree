@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/golang/snappy",
     license = "NOASSERTION",
     versions = {
-        "0.0.4": https(
-            url = "https://proxy.golang.org/github.com/golang/snappy/@v/v0.0.4.zip",
-            hash = "sha256:ea4545ca44ee990554094df6de440386a440a5bd99106e048939409d63beb423",
+        "1.0.0": https(
+            url = "https://proxy.golang.org/github.com/golang/snappy/@v/v1.0.0.zip",
+            hash = "sha256:d712fef567e361d17e879f80ea53ebfdf529185a6bc74a2aa1996133ddd0a930",
         ),
     },
 )

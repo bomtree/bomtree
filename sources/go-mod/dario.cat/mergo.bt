@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/dario.cat/mergo",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.2": https(
+            url = "https://proxy.golang.org/dario.cat/mergo/@v/v1.0.2.zip",
+            hash = "sha256:67d2e9d83ca57d3a8ce1a0e0e626a7c03753b3966b58b41b95e97ca4e7b2c640",
+        ),
+    },
+)

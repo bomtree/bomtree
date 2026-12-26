@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/DeRuina/timberjack",
+    license = "NOASSERTION",
+    versions = {
+        "1.4.8": https(
+            url = "https://proxy.golang.org/github.com/!de!ruina/timberjack/@v/v1.4.8.zip",
+            hash = "sha256:b3aad505eb58e03d5200ff4eab62aaa5c55d57b003b4c7060a2748ff819677f1",
+        ),
+    },
+)

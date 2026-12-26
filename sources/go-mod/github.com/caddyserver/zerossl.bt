@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/caddyserver/zerossl",
     license = "NOASSERTION",
     versions = {
-        "0.1.3": https(
-            url = "https://proxy.golang.org/github.com/caddyserver/zerossl/@v/v0.1.3.zip",
-            hash = "sha256:773d36c57cc620e91d439b1c73abf1e4e83fdc99da877f8dc1e834d5663ae9be",
+        "0.1.6": https(
+            url = "https://proxy.golang.org/github.com/caddyserver/zerossl/@v/v0.1.6.zip",
+            hash = "sha256:4400e0452af8c6cc4749296996de77fcccebd4b705d69603edd8fd0929f4873c",
         ),
     },
 )

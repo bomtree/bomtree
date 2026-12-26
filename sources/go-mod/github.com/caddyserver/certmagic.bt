@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/caddyserver/certmagic",
     license = "NOASSERTION",
     versions = {
-        "0.21.3": https(
-            url = "https://proxy.golang.org/github.com/caddyserver/certmagic/@v/v0.21.3.zip",
-            hash = "sha256:451828bb3bc16d1d51e46971423fb26fed2ff464b23beb8e21a8e074d848180c",
+        "0.25.6": https(
+            url = "https://proxy.golang.org/github.com/caddyserver/certmagic/@v/v0.25.6.zip",
+            hash = "sha256:992977535c6131eddf8209a9827717aefb0bfd9c8a25d51dda7a18ee9c4cb4fc",
         ),
     },
 )

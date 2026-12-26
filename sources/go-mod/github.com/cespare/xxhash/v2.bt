@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/cespare/xxhash/v2",
     license = "NOASSERTION",
     versions = {
-        "2.2.0": https(
-            url = "https://proxy.golang.org/github.com/cespare/xxhash/v2/@v/v2.2.0.zip",
-            hash = "sha256:fc180cdb0c00fbffbd39b774a72cdb5f0c32ace25370d5135195918a8c3fbd25",
+        "2.3.0": https(
+            url = "https://proxy.golang.org/github.com/cespare/xxhash/v2/@v/v2.3.0.zip",
+            hash = "sha256:145a26cdc7c49db566017b807c4989ee7f7ddeb569423e9cb99f995fac3621d3",
         ),
     },
 )

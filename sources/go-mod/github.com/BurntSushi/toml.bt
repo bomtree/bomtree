@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/BurntSushi/toml",
     license = "NOASSERTION",
     versions = {
-        "1.3.2": https(
-            url = "https://proxy.golang.org/github.com/!burnt!sushi/toml/@v/v1.3.2.zip",
-            hash = "sha256:5de246a0cb4c256f3fd5d0db8a08a114f58af0c2e193bbf0ad9012104adbb6b2",
+        "1.6.0": https(
+            url = "https://proxy.golang.org/github.com/!burnt!sushi/toml/@v/v1.6.0.zip",
+            hash = "sha256:01f03d6c3f4bfee108bda3202407b54ac0c295b8302a1315512f12ac05011fd8",
         ),
     },
 )

@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/smallstep/certificates",
     license = "NOASSERTION",
     versions = {
-        "0.26.1": https(
-            url = "https://proxy.golang.org/github.com/smallstep/certificates/@v/v0.26.1.zip",
-            hash = "sha256:9f15a9a7dda3070f04a2ed2840b28427254af7c4243d6089ec53e1db6ad381bd",
+        "0.30.2": https(
+            url = "https://proxy.golang.org/github.com/smallstep/certificates/@v/v0.30.2.zip",
+            hash = "sha256:7f8d8b9bc0ff69bed8334750b41a486f1d942c5993be8ab3b399a6b8a3d790e4",
         ),
     },
 )

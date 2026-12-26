@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/smallstep/scep",
     license = "NOASSERTION",
     versions = {
-        "0.0.0-20231024192529-aee96d7ad34d": https(
-            url = "https://proxy.golang.org/github.com/smallstep/scep/@v/v0.0.0-20231024192529-aee96d7ad34d.zip",
-            hash = "sha256:d737c1f2b423828f31120b25f4bf36503abd3449251b66b2d5360316d9c958a4",
+        "0.0.0-20260331191114-261f960a40d1": https(
+            url = "https://proxy.golang.org/github.com/smallstep/scep/@v/v0.0.0-20260331191114-261f960a40d1.zip",
+            hash = "sha256:45afca525fb6216b99bac250d643469fcff73a7d9b3d03b770efb37d0c0a9a4b",
         ),
     },
 )

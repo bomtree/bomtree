@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/go-logr/logr",
     license = "NOASSERTION",
     versions = {
-        "1.4.1": https(
-            url = "https://proxy.golang.org/github.com/go-logr/logr/@v/v1.4.1.zip",
-            hash = "sha256:27d1c8d411fd8e42dc6202991d70afa630089700f1d002de5454d6c26f93674c",
+        "1.4.4": https(
+            url = "https://proxy.golang.org/github.com/go-logr/logr/@v/v1.4.4.zip",
+            hash = "sha256:3ab107c1d280ce798eaa744efd595982fa709d4023f3f38d24189827483c1710",
         ),
     },
 )

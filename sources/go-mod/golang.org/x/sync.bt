@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/golang.org/x/sync",
     license = "NOASSERTION",
     versions = {
-        "0.7.0": https(
-            url = "https://proxy.golang.org/golang.org/x/sync/@v/v0.7.0.zip",
-            hash = "sha256:20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22",
+        "0.23.0": https(
+            url = "https://proxy.golang.org/golang.org/x/sync/@v/v0.23.0.zip",
+            hash = "sha256:c19a11baba5c1a093cb4fd2f6d0d8d79673c97a82cb0fe2d693c9b6ad84f0f82",
         ),
     },
 )

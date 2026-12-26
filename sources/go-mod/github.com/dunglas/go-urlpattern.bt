@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/dunglas/go-urlpattern",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.0": https(
+            url = "https://proxy.golang.org/github.com/dunglas/go-urlpattern/@v/v1.0.0.zip",
+            hash = "sha256:e05c7627e4bbfbd2464de1ae52401115f240cdda9c501bf8eb281f1820d58317",
+        ),
+    },
+)

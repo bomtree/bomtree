@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/go.opentelemetry.io/contrib/propagators/b3",
     license = "NOASSERTION",
     versions = {
-        "1.17.0": https(
-            url = "https://proxy.golang.org/go.opentelemetry.io/contrib/propagators/b3/@v/v1.17.0.zip",
-            hash = "sha256:8666931f5ff0dc6e4fa095e832f69b80c55fc584fa5b924fb9785ee42fafa20f",
+        "1.46.0": https(
+            url = "https://proxy.golang.org/go.opentelemetry.io/contrib/propagators/b3/@v/v1.46.0.zip",
+            hash = "sha256:5197526d82397d8cce07576fe22b2688315f26093ab1b23e4b5f4e0ea3dc9ea3",
         ),
     },
 )

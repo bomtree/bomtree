@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/antlr4-go/antlr/v4",
     license = "NOASSERTION",
     versions = {
-        "4.13.0": https(
-            url = "https://proxy.golang.org/github.com/antlr4-go/antlr/v4/@v/v4.13.0.zip",
-            hash = "sha256:e8da99b695f242026fcd1877a0ecd248a5a2ec58c042670e7b3a68910c99447a",
+        "4.13.1": https(
+            url = "https://proxy.golang.org/github.com/antlr4-go/antlr/v4/@v/v4.13.1.zip",
+            hash = "sha256:2fb455ab1f46e53a3cfa678306a6e405f291b34858222db9240335c018ae9554",
         ),
     },
 )

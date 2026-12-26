@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/cel.dev/cel-go",
+    license = "NOASSERTION",
+    versions = {
+        "0.32.0": https(
+            url = "https://proxy.golang.org/cel.dev/cel-go/@v/v0.32.0.zip",
+            hash = "sha256:4252fb5048b91124eab60b86783c6ecb92c63c8a499a0bb1d9fc4611d34a368e",
+        ),
+    },
+)

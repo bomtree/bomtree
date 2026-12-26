@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/google.golang.org/grpc/cmd/protoc-gen-go-grpc",
+    license = "NOASSERTION",
+    versions = {
+        "1.6.2": https(
+            url = "https://proxy.golang.org/google.golang.org/grpc/cmd/protoc-gen-go-grpc/@v/v1.6.2.zip",
+            hash = "sha256:6c79e1f21272c7b841b9640164482fd741cf4e5a4636039a4f0594d9743222c6",
+        ),
+    },
+)

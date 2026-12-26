@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/dlclark/regexp2/v2",
+    license = "NOASSERTION",
+    versions = {
+        "2.8.0": https(
+            url = "https://proxy.golang.org/github.com/dlclark/regexp2/v2/@v/v2.8.0.zip",
+            hash = "sha256:5b1e9db197296ea5bc744e8b3b767b678e3d4a42ae4676607e6b9641f43f8185",
+        ),
+    },
+)

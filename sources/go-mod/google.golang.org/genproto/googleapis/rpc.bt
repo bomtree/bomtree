@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/google.golang.org/genproto/googleapis/rpc",
     license = "NOASSERTION",
     versions = {
-        "0.0.0-20240429193739-8cf5692501f6": https(
-            url = "https://proxy.golang.org/google.golang.org/genproto/googleapis/rpc/@v/v0.0.0-20240429193739-8cf5692501f6.zip",
-            hash = "sha256:cacda40006f197c49508988c36369e45a8cbfdaa081fba3caf1701fadaecb820",
+        "0.0.0-20260921155816-b14227669459": https(
+            url = "https://proxy.golang.org/google.golang.org/genproto/googleapis/rpc/@v/v0.0.0-20260921155816-b14227669459.zip",
+            hash = "sha256:d6f2a8edbc6bb73c7808414c4d8fa5c3a7b36578799e4944eebd45354627a940",
         ),
     },
 )

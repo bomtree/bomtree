@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/go-jose/go-jose/v3",
     license = "NOASSERTION",
     versions = {
-        "3.0.3": https(
-            url = "https://proxy.golang.org/github.com/go-jose/go-jose/v3/@v/v3.0.3.zip",
-            hash = "sha256:0a458b334fe70af15c3355b7c1e4d08fb4a7b2bab243d09a12ac810e1dc57339",
+        "3.0.5": https(
+            url = "https://proxy.golang.org/github.com/go-jose/go-jose/v3/@v/v3.0.5.zip",
+            hash = "sha256:4e7e6b60541ab03bd402e573fc2c1264297e661726c5f53529ca14ae58625a27",
         ),
     },
 )

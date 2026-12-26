@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/mholt/acmez/v3",
+    license = "NOASSERTION",
+    versions = {
+        "3.1.7": https(
+            url = "https://proxy.golang.org/github.com/mholt/acmez/v3/@v/v3.1.7.zip",
+            hash = "sha256:9fcc0101e17905935b0e324c7a65fb68c8d635717f56841f4179558b84b6e604",
+        ),
+    },
+)

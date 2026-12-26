@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/smallstep/cli-utils",
+    license = "NOASSERTION",
+    versions = {
+        "0.12.2": https(
+            url = "https://proxy.golang.org/github.com/smallstep/cli-utils/@v/v0.12.2.zip",
+            hash = "sha256:34d6c02c130c71f44f1b0424447f7f7b7b0541c691751e3ff77bcd78efdc3c60",
+        ),
+    },
+)

@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/google/certificate-transparency-go",
     license = "NOASSERTION",
     versions = {
-        "1.1.8-0.20240110162603-74a5dd331745": https(
-            url = "https://proxy.golang.org/github.com/google/certificate-transparency-go/@v/v1.1.8-0.20240110162603-74a5dd331745.zip",
-            hash = "sha256:cc512c2fc870ef1acdac97b5b7411516f2a3d2f5fcfbf152ab3384521a575f0e",
+        "1.3.3": https(
+            url = "https://proxy.golang.org/github.com/google/certificate-transparency-go/@v/v1.3.3.zip",
+            hash = "sha256:2728bdcc12bd62dfa29cbc5211dd4e25ca471a806dd0ab2400177a9a45733641",
         ),
     },
 )

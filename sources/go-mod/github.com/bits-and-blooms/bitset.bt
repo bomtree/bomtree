@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/bits-and-blooms/bitset",
+    license = "NOASSERTION",
+    versions = {
+        "1.25.0": https(
+            url = "https://proxy.golang.org/github.com/bits-and-blooms/bitset/@v/v1.25.0.zip",
+            hash = "sha256:8b48caf440a842f8a10b15ccd20c99ca39492dc320187823435be64c62c05169",
+        ),
+    },
+)

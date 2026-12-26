@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/jackc/pgservicefile",
     license = "NOASSERTION",
     versions = {
-        "0.0.0-20221227161230-091c0ba34f0a": https(
-            url = "https://proxy.golang.org/github.com/jackc/pgservicefile/@v/v0.0.0-20221227161230-091c0ba34f0a.zip",
-            hash = "sha256:1f8bdf75b2a0d750e56c2a94b1d1b0b5be4b29d6df056aebd997162c29bfd8ab",
+        "0.0.0-20240606120523-5a60cdf6a761": https(
+            url = "https://proxy.golang.org/github.com/jackc/pgservicefile/@v/v0.0.0-20240606120523-5a60cdf6a761.zip",
+            hash = "sha256:c9e31c91aebf96eb246bd410d1849cc7666d955a1e20ca2eba1c30b4eb89335f",
         ),
     },
 )

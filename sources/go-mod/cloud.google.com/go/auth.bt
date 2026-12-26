@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/cloud.google.com/go/auth",
+    license = "NOASSERTION",
+    versions = {
+        "0.23.3": https(
+            url = "https://proxy.golang.org/cloud.google.com/go/auth/@v/v0.23.3.zip",
+            hash = "sha256:3a32e5a8f27f1d7e89a79d1937be520fa6eb4fd207147c39c765316b8ec07e2b",
+        ),
+    },
+)

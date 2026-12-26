@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/kylelemons/godebug",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.0": https(
+            url = "https://proxy.golang.org/github.com/kylelemons/godebug/@v/v1.1.0.zip",
+            hash = "sha256:dbbd0ce8c2f4932bb03704d73026b21af12bd68d5b8f4798dbf10a487a2b6d13",
+        ),
+    },
+)

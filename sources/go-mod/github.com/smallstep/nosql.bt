@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/smallstep/nosql",
     license = "NOASSERTION",
     versions = {
-        "0.6.1": https(
-            url = "https://proxy.golang.org/github.com/smallstep/nosql/@v/v0.6.1.zip",
-            hash = "sha256:85547a1573576d930017465df32f2fe0f4a621f8c0c072f441d7ed95653628fa",
+        "0.8.0": https(
+            url = "https://proxy.golang.org/github.com/smallstep/nosql/@v/v0.8.0.zip",
+            hash = "sha256:4eef4995d4c7fb7a5e28a7653f2e3e7e3f69e44d8e9db575d091e9e70c1e6374",
         ),
     },
 )

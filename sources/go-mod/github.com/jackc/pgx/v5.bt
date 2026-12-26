@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/jackc/pgx/v5",
+    license = "NOASSERTION",
+    versions = {
+        "5.11.0": https(
+            url = "https://proxy.golang.org/github.com/jackc/pgx/v5/@v/v5.11.0.zip",
+            hash = "sha256:ada62e95244336484f86c274e04a6845f0c494c93b69d24f2ac4181b7c58b11d",
+        ),
+    },
+)

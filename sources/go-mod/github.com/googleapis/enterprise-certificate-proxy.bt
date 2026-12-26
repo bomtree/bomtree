@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/googleapis/enterprise-certificate-proxy",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.22": https(
+            url = "https://proxy.golang.org/github.com/googleapis/enterprise-certificate-proxy/@v/v0.3.22.zip",
+            hash = "sha256:5dcbaf987a58b76ebf5d4929bd26a86089b1f3ec28751b52c72a234c540fbc65",
+        ),
+    },
+)

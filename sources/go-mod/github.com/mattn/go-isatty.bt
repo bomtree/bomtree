@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/mattn/go-isatty",
     license = "NOASSERTION",
     versions = {
-        "0.0.20": https(
-            url = "https://proxy.golang.org/github.com/mattn/go-isatty/@v/v0.0.20.zip",
-            hash = "sha256:f2d5f89ca451577e17464b9bb596dc0d0ecececb5eaa63622c41b57cd0b7b8cc",
+        "0.0.24": https(
+            url = "https://proxy.golang.org/github.com/mattn/go-isatty/@v/v0.0.24.zip",
+            hash = "sha256:4fcffec0bae0ad4af7bf96e2497a817d85de64af19ffe31d82bda362148234b8",
         ),
     },
 )

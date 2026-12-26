@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/dgraph-io/ristretto",
     license = "NOASSERTION",
     versions = {
-        "0.1.0": https(
-            url = "https://proxy.golang.org/github.com/dgraph-io/ristretto/@v/v0.1.0.zip",
-            hash = "sha256:4e37b5bef341edcd3b836808198a6f49ffc6e89aa2118371f4b83510e57f8a42",
+        "0.2.0": https(
+            url = "https://proxy.golang.org/github.com/dgraph-io/ristretto/@v/v0.2.0.zip",
+            hash = "sha256:6c01759fe85131dab5426a3dcd4f64f3dbaec8cbdf66885707a2b7c86c4e52e1",
         ),
     },
 )

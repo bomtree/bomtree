@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/golang.org/x/tools",
+    license = "NOASSERTION",
+    versions = {
+        "0.50.0": https(
+            url = "https://proxy.golang.org/golang.org/x/tools/@v/v0.50.0.zip",
+            hash = "sha256:74da5c066c6e4e1a44eff7938cb180341a39c5136852c41660c070fd5b850a03",
+        ),
+    },
+)

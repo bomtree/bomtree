@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/prometheus/common",
     license = "NOASSERTION",
     versions = {
-        "0.48.0": https(
-            url = "https://proxy.golang.org/github.com/prometheus/common/@v/v0.48.0.zip",
-            hash = "sha256:62f8ef01a9303e8767a035de11b10ef05ec100275109ab17734af21dbc22fa09",
+        "0.71.0": https(
+            url = "https://proxy.golang.org/github.com/prometheus/common/@v/v0.71.0.zip",
+            hash = "sha256:d78a22ba3919910cb3bc8a1953b1e0b930f16363c6ca6d13d613e4845f921716",
         ),
     },
 )

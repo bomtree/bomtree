@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/sirupsen/logrus",
     license = "NOASSERTION",
     versions = {
-        "1.9.3": https(
-            url = "https://proxy.golang.org/github.com/sirupsen/logrus/@v/v1.9.3.zip",
-            hash = "sha256:4501f4e6b858bfdd997671fcdd2f647a3178b29b6b4d1344caa7c07517121dd0",
+        "1.10.2": https(
+            url = "https://proxy.golang.org/github.com/sirupsen/logrus/@v/v1.10.2.zip",
+            hash = "sha256:73a40737da86682dd536ec2c87dff0f589eeeed81873362b08ed009818747b52",
         ),
     },
 )

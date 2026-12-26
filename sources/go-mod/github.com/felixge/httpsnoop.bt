@@ -5,9 +5,9 @@ go_module_versions(
     name = "go-mod/github.com/felixge/httpsnoop",
     license = "NOASSERTION",
     versions = {
-        "1.0.4": https(
-            url = "https://proxy.golang.org/github.com/felixge/httpsnoop/@v/v1.0.4.zip",
-            hash = "sha256:75aa471311265e9860df0e523400b4650ed0c1a33262786a421f07226792e494",
+        "1.1.0": https(
+            url = "https://proxy.golang.org/github.com/felixge/httpsnoop/@v/v1.1.0.zip",
+            hash = "sha256:e3405a361843f8e69f64e41b523512925cd50fd5ea108b7912534922c31b00e7",
         ),
     },
 )
