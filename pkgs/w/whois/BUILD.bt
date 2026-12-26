@@ -1,0 +1,38 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "whois",
+    version = "5.6.6",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://github.com/rfc1036/whois",
+    src = https_tarball(
+        url = "https://deb.debian.org/debian/pool/main/w/whois/whois_5.6.6.tar.xz",
+        hash = "sha256:121a3b0467ad64a0e7034b44e71bd1cf28a2e4cca82886d40804ce1fac6494c0",
+        strip_prefix = "work",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+        "//pkgs/l/libidn2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+        "//pkgs/l/libidn2",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libidn2",
+    ],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        # Build whois only; mkpasswd requires libcrypt/libxcrypt which is not yet on main.
+        'make -j"$JOBS" prefix=/usr HAVE_ICONV=1 whois',
+        'make prefix=/usr install-whois BASEDIR="$OUT/out"',
+    ]),
+    test_cmd = "whois --version",
+)
