@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "dosfstools",
+    version = "4.2",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://github.com/dosfstools/dosfstools",
+    src = https_tarball(
+        url = "https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz",
+        hash = "sha256:64926eebf90092dca21b14259a5301b7b98e7b1943e8a201c7d726084809b527",
+        strip_prefix = "dosfstools-4.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--enable-compat-symlinks",
+    ],
+)
