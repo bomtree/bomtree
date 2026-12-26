@@ -17,6 +17,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -37,6 +38,7 @@ from presubmit_changed import (  # noqa: E402
 )
 
 EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+HTTP_USER_AGENT = "bomtree-postsubmit-cache/1"
 _DURATION_TOKEN_RE = re.compile(r"(\d+)([smhd])")
 _DURATION_UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 
@@ -147,7 +149,7 @@ def cache_has_realisation(cache_url: str, input_hash: str) -> tuple[bool, str | 
         if not parsed.netloc:
             return False, f"HTTP cache URL missing host: {raw}"
         full_url = f"{raw.rstrip('/')}/{rel_path}"
-        headers: dict[str, str] = {}
+        headers: dict[str, str] = {"User-Agent": HTTP_USER_AGENT}
         token = os.environ.get("BOMTREE_CACHE_TOKEN", "")
         if token:
             headers["Authorization"] = f"Bearer {token}"
@@ -852,6 +854,63 @@ def push_realisation(
     return True, (res.stdout or "").strip()
 
 
+def emit_warning(title: str, message: str) -> None:
+    clean_title = re.sub(r"[\r\n]+", " ", title).strip()
+    clean_msg = re.sub(r"[\r\n]+", " ", message).strip()
+    if len(clean_msg) > 300:
+        clean_msg = clean_msg[:297] + "..."
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        safe_title = (
+            clean_title.replace("%", "%25")
+            .replace("\r", "%0D")
+            .replace("\n", "%0A")
+            .replace(":", "%3A")
+            .replace(",", "%2C")
+        )
+        safe_msg = (
+            clean_msg.replace("%", "%25")
+            .replace("\r", "%0D")
+            .replace("\n", "%0A")
+        )
+        print(f"::warning title={safe_title}::{safe_msg}", flush=True)
+    else:
+        sys.stderr.write(f"warning: {clean_title}: {clean_msg}\n")
+        sys.stderr.flush()
+
+
+def run_build_streaming(cmd: list[str]) -> tuple[int, str, str]:
+    """Run bomtree build while streaming stderr live and capturing stdout JSON and the last stderr line."""
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        errors="replace",
+    )
+    stdout_chunks: list[str] = []
+
+    def _read_stdout() -> None:
+        assert proc.stdout is not None
+        for chunk in proc.stdout:
+            stdout_chunks.append(chunk)
+
+    reader = threading.Thread(target=_read_stdout, daemon=True)
+    reader.start()
+
+    last_err_line = ""
+    assert proc.stderr is not None
+    for line in proc.stderr:
+        sys.stderr.write(line)
+        sys.stderr.flush()
+        stripped = line.strip()
+        if stripped:
+            last_err_line = stripped
+
+    reader.join()
+    rc = proc.wait()
+    return rc, "".join(stdout_chunks), last_err_line
+
+
 def cmd_build_and_push(args: argparse.Namespace) -> int:
     plan = json.loads(Path(args.plan_json).read_text(encoding="utf-8"))
     allowlist = set(plan.get("allowlist") or [])
@@ -920,15 +979,17 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                 sys.stderr.write(
                     f"refusing to build/push {target_ref}: license {target_lic!r} is not in allowlist\n"
                 )
+                err_msg = f"license {target_lic!r} not in allowlist"
                 failed_items.append(
                     {
                         "package": target["package"],
                         "version": target["version"],
                         "ref": target_ref,
                         "stage": "allowlist",
-                        "error": f"license {target_lic!r} not in allowlist",
+                        "error": err_msg,
                     }
                 )
+                emit_warning(f"Package skipped ({args.arch})", f"{target_ref}: {err_msg}")
                 continue
 
             print(f"=== Building {target_ref} ({target_lic}) ===", flush=True)
@@ -949,31 +1010,37 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                 target_ref,
             ]
             # Stream stderr live to the GitHub Actions log while capturing BuildResult JSON on stdout.
-            proc = subprocess.run(build_cmd, stdout=subprocess.PIPE, stderr=None, text=True)
-            if proc.returncode != 0:
+            rc, build_stdout, last_err = run_build_streaming(build_cmd)
+            if rc != 0:
+                err_msg = f"bomtree build exited with status {rc}"
+                if last_err:
+                    err_msg = f"{err_msg}: {last_err}"
                 failed_items.append(
                     {
                         "package": target["package"],
                         "version": target["version"],
                         "ref": target_ref,
                         "stage": "build",
-                        "error": f"bomtree build exited with status {proc.returncode}",
+                        "error": err_msg,
                     }
                 )
+                emit_warning(f"Package build failed ({args.arch})", f"{target_ref}: {err_msg}")
                 continue
 
             try:
-                build_res = json.loads(proc.stdout)
+                build_res = json.loads(build_stdout)
             except json.JSONDecodeError as exc:
+                err_msg = f"invalid JSON from bomtree build: {exc}"
                 failed_items.append(
                     {
                         "package": target["package"],
                         "version": target["version"],
                         "ref": target_ref,
                         "stage": "build",
-                        "error": f"invalid JSON from bomtree build: {exc}",
+                        "error": err_msg,
                     }
                 )
+                emit_warning(f"Package build failed ({args.arch})", f"{target_ref}: {err_msg}")
                 continue
 
             nodes = build_res.get("nodes") or {}
@@ -1085,6 +1152,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                             "error": msg,
                         }
                     )
+                    emit_warning(f"Package cache push failed ({args.arch})", f"{item_ref}: {msg}")
 
     all_skipped = [
         {
@@ -1182,7 +1250,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
         lines.append("| Package | Ref | Stage | Error |")
         lines.append("| --- | --- | --- | --- |")
         for item in failed_items:
-            err_msg = item["error"].replace("|", "\\|")
+            err_msg = re.sub(r"[\r\n]+", " ", item["error"]).replace("|", "\\|").strip()
             lines.append(
                 f"| `{item['package']}:{item['version']}` | `{item['ref']}` | "
                 f"`{item['stage']}` | {err_msg} |"
@@ -1196,6 +1264,17 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
         f"deferred_cap={deferred_cap} deferred_time={len(deferred_time_items)} "
         f"skipped={len(all_skipped)} failed={len(failed_items)}"
     )
+    if failed_items and getattr(args, "continue_on_error", False):
+        refs = [item["ref"] for item in failed_items]
+        if len(refs) > 10:
+            failed_summary = ", ".join(refs[:10]) + f", ... (+{len(refs) - 10} more)"
+        else:
+            failed_summary = ", ".join(refs)
+        emit_warning(
+            f"Postsubmit cache finished with {len(failed_items)} failure(s) ({args.arch})",
+            f"Continuing despite package failures: {failed_summary}",
+        )
+        return 0
     return 1 if failed_items else 0
 
 
@@ -1269,6 +1348,11 @@ def build_parser() -> argparse.ArgumentParser:
         type=int,
         default=0,
         help="optional soft wall-clock limit in minutes before deferring remaining targets (0 = unlimited)",
+    )
+    p_push.add_argument(
+        "--continue-on-error",
+        action="store_true",
+        help="emit warnings and exit 0 when individual package builds or pushes fail",
     )
     p_push.add_argument("--summary", help="optional path to append Markdown summary")
 
