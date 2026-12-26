@@ -1,0 +1,67 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _ruby_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        # Bomtree's content-addressed source store omits tar mtimes, so restore
+        # Ruby's release-tarball timestamp ordering to prevent make from invoking
+        # BASERUBY to regenerate pre-built parser, encoding, prism, and ripper files.
+        'find . -type f -exec touch -t 202001010000 {} +',
+        'touch -t 202001010001 configure depend enc/depend ext/ripper/ripper.y',
+        'touch -t 202001010002 \\',
+        '  *.rbinc *.inc id.c id.h lex.c parse.c parse.h miniprelude.c probes.dmyh \\',
+        '  enc/jis/props.h enc/trans/*.c enc/unicode/18.0.0/*.h \\',
+        '  ext/etc/constdefs.h ext/rbconfig/sizeof/*.c \\',
+        '  ext/ripper/eventids1.c ext/ripper/eventids1.h ext/ripper/eventids2table.c \\',
+        '  ext/ripper/ripper.c ext/ripper/ripper_init.c \\',
+        '  ext/socket/constdefs.c ext/socket/constdefs.h \\',
+        '  lib/ruby/prism/*.rb \\',
+        '  prism/.srcs.mk.time prism/api_node.c prism/ast.h prism/diagnostic.c \\',
+        '  prism/internal/diagnostic.h prism/json.c prism/node.c \\',
+        '  prism/prettyprint.c prism/serialize.c prism/tokens.c',
+        './configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-install-doc --disable-install-static-library --disable-yjit --disable-zjit --with-baseruby=no',
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"libruby*-static.a',
+    ])
+
+autotools_package(
+    name = "ruby",
+    version = "4.1.0",
+    default = True,
+    license = "Ruby OR BSD-2-Clause",
+    homepage = "https://www.ruby-lang.org/",
+    src = https_tarball(
+        url = "https://cache.ruby-lang.org/pub/ruby/4.1/ruby-4.1.0.tar.xz",
+        hash = "sha256:8376efd7f7bc01d7ab3af91da06f84eac2116092a06f1d01123eef4c0aba0236",
+        strip_prefix = "ruby-4.1.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libyaml",
+        "//pkgs/l/libffi",
+        "//pkgs/g/gmp",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libyaml",
+        "//pkgs/l/libffi",
+        "//pkgs/g/gmp",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _ruby_build_cmd,
+    test_cmd = lambda ctx: (
+        'ruby -e \'require "openssl"; require "zlib"; require "yaml"; require "fiddle"; require "ripper"; puts "#{RUBY_VERSION} ok"\''
+        if ctx.target.os == "darwin"
+        else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/ruby-* | tr " " ":")" ruby -e \'require "openssl"; require "zlib"; require "yaml"; require "fiddle"; require "ripper"; puts "#{RUBY_VERSION} ok"\''
+    ),
+)
