@@ -1,0 +1,54 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _protobuf_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DCMAKE_CXX_STANDARD=17",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-Dprotobuf_BUILD_SHARED_LIBS=ON",
+            "-Dprotobuf_BUILD_TESTS=OFF",
+            "-Dprotobuf_BUILD_CONFORMANCE=OFF",
+            "-Dprotobuf_BUILD_EXAMPLES=OFF",
+            "-Dprotobuf_LOCAL_DEPENDENCIES_ONLY=ON",
+            "-Dprotobuf_WITH_ZLIB=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "protobuf",
+    version = "37.1",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://protobuf.dev/",
+    src = https_tarball(
+        url = "https://github.com/protocolbuffers/protobuf/releases/download/v37.1/protobuf-37.1.tar.gz",
+        hash = "sha256:860ce50b453364b758cec7edd13d9adbb999e00eca5a535bc5bbe5c0d2e7cb61",
+        strip_prefix = "protobuf-37.1",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/a/abseil-cpp",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/a/abseil-cpp",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _protobuf_build_cmd,
+)
