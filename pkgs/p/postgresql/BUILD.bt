@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "postgresql",
+    version = "16.16",
+    default = True,
+    license = "PostgreSQL",
+    homepage = "https://www.postgresql.org/",
+    src = https_tarball(
+        url = "https://ftp.postgresql.org/pub/source/v16.16/postgresql-16.16.tar.bz2",
+        hash = "sha256:9d5cd8633043b75740d5d59749c6b7365e6aeb53c47098b1a5e80bb18f87881a",
+        strip_prefix = "postgresql-16.16",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/b/bison",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name Makefile.in \\) -exec touch {} +',
+        'for s in $(find . -name "*.l" -o -name "*.y"); do b="${s%.*}"; for g in "$b.c" "$b.h"; do [ -e "$g" ] && touch "$g" || true; done; done',
+        "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/usr/share/factory/etc --without-readline --without-icu --with-openssl --with-zlib",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'for d in "$OUT/out/sbin" "$OUT/out/usr/sbin"; do if [ -d "$d" ]; then mkdir -p "$OUT/out/usr/bin" && cp -a "$d/." "$OUT/out/usr/bin/" && rm -rf "$d"; fi; done',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete 2>/dev/null || true',
+    ]),
+)
