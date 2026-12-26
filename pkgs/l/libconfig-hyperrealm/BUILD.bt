@@ -1,18 +1,38 @@
 load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
+def _libconfig_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_EXAMPLES=OFF",
+            "-DBUILD_TESTS=OFF",
+            "-DBUILD_FUZZERS=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
 c_package(
     name = "libconfig-hyperrealm",
-    version = "1.7.3",
+    version = "1.8.3",
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://hyperrealm.github.io/libconfig/",
     src = https_tarball(
-        url = "https://github.com/hyperrealm/libconfig/releases/download/v1.7.3/libconfig-1.7.3.tar.gz",
-        hash = "sha256:545166d6cac037744381d1e9cc5a5405094e7bfad16a411699bcff40bbb31ee7",
-        strip_prefix = "libconfig-1.7.3",
+        url = "https://github.com/hyperrealm/libconfig/archive/refs/tags/v1.8.3.tar.gz",
+        hash = "sha256:683f723d647befcdb36e1a4a61a83ae8c89dc7959ca872a7407b6c8152104162",
+        strip_prefix = "libconfig-1.8.3",
     ),
-    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
         "//pkgs/g/gcc",
         "//pkgs/m/make",
     ],
@@ -20,14 +40,7 @@ c_package(
         "//pkgs/g/glibc",
         "//pkgs/g/gcc",
     ],
-    outputs = ["out", "dev", "doc"],
-    build_cmd = "\n".join([
-        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
-        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
-        'touch lib/scanner.c lib/scanner.h lib/grammar.c lib/grammar.h',
-        "./configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-static --disable-examples --disable-tests",
-        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
-        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
-        'rm -f "$OUT/out/usr/lib/"*.la',
-    ]),
+    outputs = ["out", "dev"],
+    build_cmd = _libconfig_build_cmd,
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libconfig-hyperrealm-*/libconfig*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libconfig-hyperrealm-*/libconfig.so* 2>/dev/null)"',
 )
