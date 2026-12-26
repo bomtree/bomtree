@@ -1,0 +1,45 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libsass_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "\n".join([
+            'JOBS="$(sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+            'make -j"$JOBS" BUILD=shared PREFIX=/usr LIBSASS_VERSION=3.6.6',
+            'make install-shared DESTDIR="$OUT/out" BUILD=shared PREFIX=/usr LIBSASS_VERSION=3.6.6',
+            'mkdir -p "$OUT/out/usr/lib/pkgconfig"',
+            'sed -e "s|@prefix@|/usr|g" -e "s|@exec_prefix@|/usr|g" -e "s|@libdir@|/usr/lib|g" -e "s|@includedir@|/usr/include|g" -e "s|@VERSION@|3.6.6|g" src/support/libsass.pc.in > "$OUT/out/usr/lib/pkgconfig/libsass.pc"',
+        ])
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" BUILD=shared PREFIX=/usr LIBSASS_VERSION=3.6.6 LDFLAGS="-Wl,-soname,libsass.so.1 -O2 -fPIC -std=c++11"',
+        'make install-shared DESTDIR="$OUT/out" BUILD=shared PREFIX=/usr LIBSASS_VERSION=3.6.6',
+        'mv "$OUT/out/usr/lib/libsass.so" "$OUT/out/usr/lib/libsass.so.1.0.0"',
+        'ln -sf libsass.so.1.0.0 "$OUT/out/usr/lib/libsass.so.1"',
+        'ln -sf libsass.so.1 "$OUT/out/usr/lib/libsass.so"',
+        'mkdir -p "$OUT/out/usr/lib/pkgconfig"',
+        'sed -e "s|@prefix@|/usr|g" -e "s|@exec_prefix@|/usr|g" -e "s|@libdir@|/usr/lib|g" -e "s|@includedir@|/usr/include|g" -e "s|@VERSION@|3.6.6|g" src/support/libsass.pc.in > "$OUT/out/usr/lib/pkgconfig/libsass.pc"',
+    ])
+
+c_package(
+    name = "libsass",
+    version = "3.6.6",
+    default = True,
+    license = "MIT",
+    homepage = "https://sass-lang.com/libsass/",
+    src = https_tarball(
+        url = "https://github.com/sass/libsass/archive/refs/tags/3.6.6.tar.gz",
+        hash = "sha256:11f0bb3709a4f20285507419d7618f3877a425c0131ea8df40fe6196129df15d",
+        strip_prefix = "libsass-3.6.6",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libsass_build_cmd,
+)
