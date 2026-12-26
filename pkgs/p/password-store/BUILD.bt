@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "password-store",
+    version = "1.7.4",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.passwordstore.org/",
+    src = https_tarball(
+        url = "https://deb.debian.org/debian/pool/main/p/password-store/password-store_1.7.4.orig.tar.xz",
+        hash = "sha256:cfa9faf659f2ed6b38e7a7c3fb43e177d00edbacc6265e6e32215ff40e3793c0",
+        strip_prefix = "password-store-1.7.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [
+        "//pkgs/b/bash",
+        "//pkgs/g/git",
+        "//pkgs/t/tree-steve-baker",
+    ],
+    outputs = ["out"],
+    build_cmd = 'make PREFIX=/usr WITH_ALLCOMP=yes install DESTDIR="$OUT/out"',
+    test_cmd = "pass version",
+)
