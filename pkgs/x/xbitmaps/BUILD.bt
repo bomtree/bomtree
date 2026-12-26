@@ -1,0 +1,24 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xbitmaps",
+    version = "1.1.4",
+    default = True,
+    license = "MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/data/bitmaps",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/data/xbitmaps-1.1.4.tar.xz",
+        hash = "sha256:895722f136e21e728c52f2d99fd2dae95018b9ddad1bac1f29d61bcd6593721d",
+        strip_prefix = "xbitmaps-1.1.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--datadir=/usr/share",
+    ],
+)
