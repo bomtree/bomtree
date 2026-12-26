@@ -1,0 +1,81 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _imlib2_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        " ".join([
+            "./configure",
+            "--prefix=/usr",
+            "--libdir=/usr/lib",
+            "--enable-shared",
+            "--disable-static",
+            "--without-x",
+            "--without-avif",
+            "--without-heif",
+            "--without-j2k",
+            "--without-jxl",
+            "--without-ps",
+            "--without-raw",
+            "--without-svg",
+            "--without-y4m",
+            "--without-id3",
+            "--with-jpeg",
+            "--with-png",
+            "--with-tiff",
+            "--with-gif",
+            "--with-webp",
+            "--with-zlib",
+            "--with-bz2",
+            "--with-lzma",
+        ]),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete',
+    ])
+
+autotools_package(
+    name = "imlib2",
+    version = "1.13.0",
+    default = True,
+    license = "Imlib2",
+    homepage = "https://docs.enlightenment.org/api/imlib2/html/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/enlightenment/imlib2-src/1.13.0/imlib2-1.13.0.tar.xz",
+        hash = "sha256:97d06c64f576de8a28b7e1ed78de0f7d11ec24db1823f1a0398b349515ff7216",
+        strip_prefix = "imlib2-1.13.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/libpng",
+        "//pkgs/t/tiff",
+        "//pkgs/g/giflib",
+        "//pkgs/l/libwebp",
+        "//pkgs/f/freetype",
+        "//pkgs/z/zlib",
+        "//pkgs/b/bzip2",
+        "//pkgs/x/xz",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/libpng",
+        "//pkgs/t/tiff",
+        "//pkgs/g/giflib",
+        "//pkgs/l/libwebp",
+        "//pkgs/f/freetype",
+        "//pkgs/z/zlib",
+        "//pkgs/b/bzip2",
+        "//pkgs/x/xz",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _imlib2_build_cmd,
+    test_cmd = lambda ctx: "imlib2_conv -h" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/imlib2-* | tr \' \' \':\')" imlib2_conv -h',
+)
