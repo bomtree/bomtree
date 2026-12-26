@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libpciaccess_build_cmd(ctx):
+    lines = [
+        "meson setup build --prefix=/usr --libdir=/usr/lib --buildtype=release -Dzlib=enabled -Dlinux-rom-fallback=false -Dinstall-scanpci=false",
+        "meson compile -C build",
+        'python3 -c \'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))\'',
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+    ]
+    return "\n".join(lines)
+
+c_package(
+    name = "libpciaccess",
+    version = "0.19.1",
+    default = True,
+    license = "MIT",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libpciaccess",
+    src = https_tarball(
+        url = "https://www.x.org/releases/individual/lib/libpciaccess-0.19.1.tar.xz",
+        hash = "sha256:4fe577ca49bc019a6a7d2250ce17c1b9be50d8e3035959dd51f8c2cf900ebe49",
+        strip_prefix = "libpciaccess-0.19.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libpciaccess_build_cmd,
+)
