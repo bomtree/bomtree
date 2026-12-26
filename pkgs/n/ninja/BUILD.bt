@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _ninja_build_cmd(ctx):
+    return "\n".join([
+        "python3 configure.py --bootstrap",
+        'install -Dm755 ninja "$OUT/out/usr/bin/ninja"',
+        'install -Dm644 misc/bash-completion "$OUT/out/usr/share/bash-completion/completions/ninja"',
+        'install -Dm644 misc/zsh-completion "$OUT/out/usr/share/zsh/site-functions/_ninja"',
+    ])
+
+c_package(
+    name = "ninja",
+    version = "1.13.2",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://ninja-build.org/",
+    src = https_tarball(
+        url = "https://github.com/ninja-build/ninja/archive/refs/tags/v1.13.2.tar.gz",
+        hash = "sha256:974d6b2f4eeefa25625d34da3cb36bdcebe7fbce40f4c16ac0835fd1c0cbae17",
+        strip_prefix = "ninja-1.13.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out"],
+    build_cmd = _ninja_build_cmd,
+)
