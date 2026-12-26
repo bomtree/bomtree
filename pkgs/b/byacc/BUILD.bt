@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "byacc",
+    version = "20260126",
+    default = True,
+    license = "LicenseRef-Public-Domain",
+    homepage = "https://invisible-island.net/byacc/",
+    src = https_tarball(
+        url = "https://invisible-island.net/archives/byacc/byacc-20260126.tgz",
+        hash = "sha256:b618c5fb44c2f5f048843db90f7d1b24f78f47b07913c8c7ba8c942d3eb24b00",
+        strip_prefix = "byacc-20260126",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--program-prefix=b",
+        "--enable-btyacc",
+    ],
+    test_cmd = "byacc -V",
+)
