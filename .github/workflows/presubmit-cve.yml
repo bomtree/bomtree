@@ -55,8 +55,6 @@ jobs:
         id: cve
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          EVENT_NAME: ${{ github.event_name }}
-          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
           INPUT_BASE_REV: ${{ inputs.base_rev || '' }}
           INPUT_HEAD_REV: ${{ inputs.head_rev || '' }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
@@ -108,10 +106,6 @@ jobs:
           EXIT_CODE=$?
           set -e
 
-          if [ "$EVENT_NAME" = "pull_request" ] && [ -s "$RUNNER_TEMP/comment-artifact/comment.md" ]; then
-            printf '%s\n' "$PR_NUMBER" > "$RUNNER_TEMP/comment-artifact/pr_number.txt"
-          fi
-
           echo "exit_code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
 
       - name: Upload PR comment artifact
@@ -119,9 +113,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: cve-pr-comment
-          path: |
-            ${{ runner.temp }}/comment-artifact/comment.md
-            ${{ runner.temp }}/comment-artifact/pr_number.txt
+          path: ${{ runner.temp }}/comment-artifact/comment.md
           if-no-files-found: ignore
           retention-days: 7
 
