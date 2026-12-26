@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _soxr_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_TESTS=OFF",
+            "-DWITH_OPENMP=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "soxr",
+    version = "0.1.3",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://sourceforge.net/projects/soxr/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/soxr/soxr-0.1.3-Source.tar.xz",
+        hash = "sha256:b111c15fdc8c029989330ff559184198c161100a59312f5dc19ddeb9b5a15889",
+        strip_prefix = "soxr-0.1.3-Source",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _soxr_build_cmd,
+)
