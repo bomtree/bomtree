@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "alsa-lib",
+    version = "1.2.16.1",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://www.alsa-project.org/",
+    src = https_tarball(
+        url = "https://www.alsa-project.org/files/pub/lib/alsa-lib-1.2.16.1.tar.bz2",
+        hash = "sha256:f740db7f488255944ffd4428416ee3390a96742856916433df468c281436480e",
+        strip_prefix = "alsa-lib-1.2.16.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/linux-headers",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--without-debug",
+        "--disable-python",
+    ],
+)
