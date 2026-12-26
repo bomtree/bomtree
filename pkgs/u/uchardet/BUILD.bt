@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _uchardet_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_STATIC=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "uchardet",
+    version = "0.0.8",
+    default = True,
+    license = "MPL-1.1 OR GPL-2.0-or-later OR LGPL-2.1-or-later",
+    homepage = "https://www.freedesktop.org/wiki/Software/uchardet/",
+    src = https_tarball(
+        url = "https://www.freedesktop.org/software/uchardet/releases/uchardet-0.0.8.tar.xz",
+        hash = "sha256:e97a60cfc00a1c147a674b097bb1422abd9fa78a2d9ce3f3fdcc2e78a34ac5f0",
+        strip_prefix = "uchardet-0.0.8",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _uchardet_build_cmd,
+)
