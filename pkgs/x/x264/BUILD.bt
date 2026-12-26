@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _x264_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--enable-shared",
+        "--disable-cli",
+    ]
+    # Upstream x264 requires nasm >= 2.13 (yasm 1.3.0 lacks AVX-512 support).
+    if ctx.target.arch == "x86_64":
+        flags.append("--disable-asm")
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+    ])
+
+c_package(
+    name = "x264",
+    version = "0.165.20250608",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.videolan.org/developers/x264.html",
+    src = https_tarball(
+        url = "https://code.videolan.org/videolan/x264/-/archive/b35605ace3ddf7c1a5d67a2eb553f034aef41d55/x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
+        hash = "sha256:6eeb82934e69fd51e043bd8c5b0d152839638d1ce7aa4eea65a3fedcf83ff224",
+        strip_prefix = "x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _x264_build_cmd,
+)
