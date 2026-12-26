@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "dmidecode",
+    version = "3.7",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.nongnu.org/dmidecode/",
+    src = https_tarball(
+        url = "https://download.savannah.gnu.org/releases/dmidecode/dmidecode-3.7.tar.xz",
+        hash = "sha256:2c3aed12c85a1e6a9410d406d5e417c455466dc1bc7c89278bb32cf7cad91e8a",
+        strip_prefix = "dmidecode-3.7",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" prefix=/usr sbindir=/usr/bin compdir=/usr/share/bash-completion/completions',
+        'make install DESTDIR="$OUT/out" prefix=/usr sbindir=/usr/bin compdir=/usr/share/bash-completion/completions',
+    ]),
+)
