@@ -1,0 +1,34 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "libdaemon",
+    version = "0.14",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://0pointer.de/lennart/projects/libdaemon/",
+    src = https_tarball(
+        url = "https://0pointer.de/lennart/projects/libdaemon/libdaemon-0.14.tar.gz",
+        hash = "sha256:fd23eb5f6f986dcc7e708307355ba3289abe03cc381fc47a80bca4a50aa6b834",
+        strip_prefix = "libdaemon-0.14",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = lambda ctx: "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ] + ([] if ctx.target.os == "darwin" else [
+        "cp /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub .",
+    ]) + [
+        "./configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-static --disable-lynx --disable-examples",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
+)
