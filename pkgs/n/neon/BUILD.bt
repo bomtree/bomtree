@@ -1,0 +1,42 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "neon",
+    version = "0.37.1",
+    default = True,
+    license = "LGPL-2.0-or-later",
+    homepage = "https://notroj.github.io/neon/",
+    src = https_tarball(
+        url = "https://notroj.github.io/neon/neon-0.37.1.tar.gz",
+        hash = "sha256:a99b7262525a454d1065cf76dd17240fd808dfc4ef15636990ff83a5d0d9e740",
+        strip_prefix = "neon-0.37.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl:3",
+        "//pkgs/e/expat",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl:3",
+        "//pkgs/e/expat",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--with-ssl=openssl",
+        "--with-expat",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-nls",
+        "--without-gssapi",
+        "--without-libproxy",
+    ],
+)
