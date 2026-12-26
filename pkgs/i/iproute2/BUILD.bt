@@ -1,0 +1,34 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "iproute2",
+    version = "7.4.0",
+    default = True,
+    license = "GPL-2.0-only",
+    homepage = "https://wiki.linuxfoundation.org/networking/iproute2",
+    src = https_tarball(
+        url = "https://mirrors.edge.kernel.org/pub/linux/utils/net/iproute2/iproute2-7.4.0.tar.xz",
+        hash = "sha256:4aeec92e1997e8a01ed67dd3677f243dd8c4342f972e82e7cd57dfdad92ec250",
+        strip_prefix = "iproute2-7.4.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/f/flex",
+        "//pkgs/b/bison",
+        "//pkgs/l/linux-headers",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "./configure --prefix=/usr --libdir=/usr/lib",
+        'make -j"$JOBS" PREFIX=/usr SBINDIR=/usr/bin LIBDIR=/usr/lib CONF_ETC_DIR=/usr/share/factory/etc/iproute2 NETNS_RUN_DIR=/run/netns NETNS_ETC_DIR=/etc/netns',
+        'make install DESTDIR="$OUT/out" PREFIX=/usr SBINDIR=/usr/bin LIBDIR=/usr/lib CONF_ETC_DIR=/usr/share/factory/etc/iproute2 NETNS_RUN_DIR=/run/netns NETNS_ETC_DIR=/etc/netns',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
+)
