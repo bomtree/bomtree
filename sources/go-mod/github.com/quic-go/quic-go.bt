@@ -1,5 +1,5 @@
-load("//lib/fetch.star", "git")
-load("//lib/go.star", "go_module_versions")
+load("//lib/fetch.bt", "git")
+load("//lib/go.bt", "go_module_versions")
 
 go_module_versions(
     name = "go-mod/github.com/quic-go/quic-go",

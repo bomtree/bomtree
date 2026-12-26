@@ -1,4 +1,4 @@
-load("//lib/fetch.star", "https_tarball")
+load("//lib/fetch.bt", "https_tarball")
 
 _APPLETS = [
     "sh", "ash", "mount", "umount", "switch_root", "poweroff", "reboot",

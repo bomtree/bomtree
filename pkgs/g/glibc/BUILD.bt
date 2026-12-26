@@ -1,5 +1,5 @@
-load("//lib/fetch.star", "https_tarball")
-load("//lib/c.star", "c_package")
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
 
 c_package(
     name = "glibc",

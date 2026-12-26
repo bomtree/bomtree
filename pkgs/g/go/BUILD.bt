@@ -1,4 +1,4 @@
-load("//lib/fetch.star", "https_tarball")
+load("//lib/fetch.bt", "https_tarball")
 
 def _go(version, alias, hash, default = False):
     package(

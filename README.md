@@ -8,23 +8,23 @@ The CLI, daemon, sandbox, bootstrap orchestrator, and OS image scripts live in t
 
 ```text
 bomtree/
-├── REPO.star                      # Repository metadata (schema_version, supported_platforms)
+├── REPO.bt                      # Repository metadata (schema_version, supported_platforms)
 ├── lib/
-│   ├── fetch.star                 # Phase 1 fetch constructors: https, https_tarball, git, oci
-│   ├── c.star                     # c_package / autotools_package helpers
-│   ├── go.star                    # go_binary / go_module_versions helpers
-│   ├── rust.star                  # cargo_binary / crate_versions helpers
-│   └── systemd.star               # systemd_service / factory_config helpers
+│   ├── fetch.bt                 # Phase 1 fetch constructors: https, https_tarball, git, oci
+│   ├── c.bt                     # c_package / autotools_package helpers
+│   ├── go.bt                    # go_binary / go_module_versions helpers
+│   ├── rust.bt                  # cargo_binary / crate_versions helpers
+│   └── systemd.bt               # systemd_service / factory_config helpers
 ├── pkgs/
 │   └── <first-letter>/<pkg>/
-│       └── BUILD.star             # Binary package recipe(s)
+│       └── BUILD.bt             # Binary package recipe(s)
 └── sources/
     ├── c/                         # First-class C source deps (gmp, mpfr, mpc, ...)
     ├── go-mod/                    # Imported Go module source deps (via bomtree import)
     └── cargo/                     # Imported Rust crate source deps (via bomtree import)
 ```
 
-Supported target architectures in `REPO.star` are `x86_64` and `aarch64`.
+Supported target architectures in `REPO.bt` are `x86_64` and `aarch64`.
 
 ## Package Reference & Pinning Syntax
 
@@ -41,7 +41,7 @@ Examples:
 - `bomtree#nginx[http3,-geoip]` — toggle feature flags
 - `bomtree@v2026.12@abc1234#nginx` — pin tag `v2026.12` and verify its commit SHA starts with `abc1234` (4–40 lowercase hex chars)
 
-Inside this repository's `.star` files, reference other packages with intra-repo labels:
+Inside this repository's `.bt` files, reference other packages with intra-repo labels:
 
 - `//pkgs/g/glibc`
 - `//pkgs/o/openssl:3`
@@ -53,7 +53,7 @@ Inside this repository's `.star` files, reference other packages with intra-repo
 
 ### 1. Place the file and compute the upstream SHA-256
 
-Create `pkgs/<first-letter>/<name>/BUILD.star` (for example, `pkgs/n/nginx/BUILD.star`). Compute the real archive hash — Bomtree never accepts unverified downloads in Phase 1:
+Create `pkgs/<first-letter>/<name>/BUILD.bt` (for example, `pkgs/n/nginx/BUILD.bt`). Compute the real archive hash — Bomtree never accepts unverified downloads in Phase 1:
 
 ```bash
 curl -fsSL https://example.org/foo-1.2.3.tar.xz | sha256sum
@@ -61,13 +61,13 @@ curl -fsSL https://example.org/foo-1.2.3.tar.xz | sha256sum
 
 Prefix the hex digest with `sha256:`.
 
-### 2. C / Autotools package (`//lib/c.star`)
+### 2. C / Autotools package (`//lib/c.bt`)
 
 `c_package` (and its alias `autotools_package`) wraps `package()` with sensible defaults (`kind = "binary"`, `outputs = ["out", "dev"]`, `purl = "pkg:bomtree/<name>@<version>"`).
 
 ```starlark
-load("//lib/fetch.star", "https_tarball")
-load("//lib/c.star", "autotools_package")
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
 
 autotools_package(
     name = "pcre2",
@@ -106,14 +106,14 @@ runtime_deps = lambda ctx: [
 ] + (["//pkgs/l/libmaxminddb"] if ctx.features.geoip else []),
 ```
 
-See [pkgs/n/nginx/BUILD.star](pkgs/n/nginx/BUILD.star) for a full example.
+See [pkgs/n/nginx/BUILD.bt](pkgs/n/nginx/BUILD.bt) for a full example.
 
-### 3. Services & Factory Configs (`//lib/systemd.star`)
+### 3. Services & Factory Configs (`//lib/systemd.bt`)
 
 Packages must **never** ship mutable files directly in `/etc`. Place defaults under `/usr/share/factory/etc/` and systemd unit files under `/usr/lib/systemd/system/`. On `bomtree apply`, Bomtree syncs factory configs into `/etc` with 3-way merge tracking.
 
 ```starlark
-load("//lib/systemd.star", "systemd_service", "factory_config")
+load("//lib/systemd.bt", "systemd_service", "factory_config")
 
 unit = systemd_service(
     name = "myapp",
@@ -125,7 +125,7 @@ unit = systemd_service(
 
 Write `unit` to `"$OUT/out/usr/lib/systemd/system/myapp.service"`, and use `factory_config("myapp/myapp.conf", content)` to emit a shell snippet that writes `"$OUT/out/usr/share/factory/etc/myapp/myapp.conf"`.
 
-### 4. Go & Rust packages (`//lib/go.star`, `//lib/rust.star`) and `source_deps`
+### 4. Go & Rust packages (`//lib/go.bt`, `//lib/rust.bt`) and `source_deps`
 
 Go modules, Rust crates, and bundled C source archives are modeled as first-class `kind = "source"` packages under `sources/`. This gives Bomtree offline Phase 2 builds and exact SPDX 3.0 / CycloneDX 1.6 SBOMs.
 
@@ -144,8 +144,8 @@ Pass `--verify` when importing `Cargo.lock` to download and verify crate checksu
 Then reference the imported modules/crates in `go_binary` (via `go_deps`) or `cargo_binary` (via `crate_deps`):
 
 ```starlark
-load("//lib/fetch.star", "https_tarball")
-load("//lib/go.star", "go_binary")
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/go.bt", "go_binary")
 
 go_binary(
     name = "caddy",
@@ -167,18 +167,18 @@ go_binary(
 
 During Phase 2, Bomtree exposes `source_deps` read-only at `/src/deps/<name>@<ver>` and automatically synthesizes offline registries at `/src/bridges/goproxy` (`GOPROXY=file:///src/bridges/goproxy`, `GOSUMDB=off`, `GOFLAGS=-mod=mod`) and `/src/bridges/cargo-vendor` (`CARGO_NET_OFFLINE=true`).
 
-For C packages that bundle source tarballs (such as GCC building in-tree GMP, MPFR, and MPC), pass `source_deps` to `c_package(...)` and copy them from `/src/deps/...` inside `build_cmd` — see [pkgs/g/gcc/BUILD.star](pkgs/g/gcc/BUILD.star) and `sources/c/{gmp,mpfr,mpc}.star`.
+For C packages that bundle source tarballs (such as GCC building in-tree GMP, MPFR, and MPC), pass `source_deps` to `c_package(...)` and copy them from `/src/deps/...` inside `build_cmd` — see [pkgs/g/gcc/BUILD.bt](pkgs/g/gcc/BUILD.bt) and `sources/c/{gmp,mpfr,mpc}.bt`.
 
 ### 5. Multiple versions and aliases
 
-A single `BUILD.star` can declare multiple versions of the same package using `aliases` and `default = True` (see [pkgs/p/python/BUILD.star](pkgs/p/python/BUILD.star)):
+A single `BUILD.bt` can declare multiple versions of the same package using `aliases` and `default = True` (see [pkgs/p/python/BUILD.bt](pkgs/p/python/BUILD.bt)):
 
 ```starlark
 _python("3.12.7", "3.12", "sha256:...", default = False)
 _python("3.13.0", "3.13", "sha256:...", default = True)
 ```
 
-### 6. Phase 1 Fetch Handlers (`//lib/fetch.star`)
+### 6. Phase 1 Fetch Handlers (`//lib/fetch.bt`)
 
 | Constructor | Fields | Purpose |
 | :--- | :--- | :--- |
@@ -201,13 +201,13 @@ Phase 2 builds run inside isolated Linux namespaces (`user`, `mount`, `net`, `pi
 - **Merged-`/usr` layout**: install binaries into `$OUT/out/usr/bin` (or `usr/sbin`), libraries into `usr/lib`, and headers into `usr/include`. Avoid leaving top-level `/etc`, `/var`, `/run`, `/lib`, `/lib64`, or `/sbin` directories in `$OUT/out`.
 - **Private RPATH isolation**: after Phase 2 finishes, Bomtree relocates shared libraries (`*.so`, `*.so.*`) from `usr/lib` into `/usr/lib/bomtree/<pkg>-<hash>/`, moves headers/`pkgconfig`/`*.a`/unversioned `*.so` symlinks into `dev`, and automatically injects `-L` and `DT_RUNPATH` for every declared direct `runtime_deps` package via compiler/linker wrappers. (`glibc` and `gcc` keep their base runtime libraries in `/usr/lib`.)
 - **Common pitfalls**:
-  - **Equal normalized mtimes**: Bomtree normalizes source file mtimes, which can make `make` try to regenerate pre-built autotools, `*.info`, `*.1` manpages, or flex/bison outputs (`*.c`/`*.cc`/`*.h`/`*.hh`). `lib/c.star` touches standard autotools and `*.info` files and passes `MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true`. For packages with pre-generated lex/yacc or manpage files, touch them explicitly (see `pkgs/b/binutils/BUILD.star`, `pkgs/b/bison/BUILD.star`, `pkgs/g/gcc/BUILD.star`, `pkgs/m/m4/BUILD.star`).
+  - **Equal normalized mtimes**: Bomtree normalizes source file mtimes, which can make `make` try to regenerate pre-built autotools, `*.info`, `*.1` manpages, or flex/bison outputs (`*.c`/`*.cc`/`*.h`/`*.hh`). `lib/c.bt` touches standard autotools and `*.info` files and passes `MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true`. For packages with pre-generated lex/yacc or manpage files, touch them explicitly (see `pkgs/b/binutils/BUILD.bt`, `pkgs/b/bison/BUILD.bt`, `pkgs/g/gcc/BUILD.bt`, `pkgs/m/m4/BUILD.bt`).
   - **Implicit host-library detection**: explicitly disable optional host libraries (e.g., `--without-libgmp`, `--without-zstd`, `--without-debuginfod`, `--without-curses`, `--without-guile`, `--disable-nls`) so Stage 0 builds do not leak host distro libraries.
-  - **Perl truthiness with `SOURCE_DATE_EPOCH=0`**: scripts using `$ENV{'SOURCE_DATE_EPOCH'} || time()` treat `"0"` as falsy (see `pkgs/o/openssl/BUILD.star` for patching `||` to `//`).
+  - **Perl truthiness with `SOURCE_DATE_EPOCH=0`**: scripts using `$ENV{'SOURCE_DATE_EPOCH'} || time()` treat `"0"` as falsy (see `pkgs/o/openssl/BUILD.bt` for patching `||` to `//`).
 
 ## Testing & Verifying a Package
 
-Commit your changes locally (Bomtree evaluates Git commits, not uncommitted working trees), create a temporary `bomtree.star` pointing to your local checkout:
+Commit your changes locally (Bomtree evaluates Git commits, not uncommitted working trees), create a temporary `bomtree.bt` pointing to your local checkout:
 
 ```starlark
 repos = {
@@ -222,17 +222,17 @@ Then evaluate, build, run, and inspect the SBOM:
 
 ```bash
 # Inspect the evaluated dependency DAG without fetching or building
-bomtree eval -f bomtree.star --tree bomtree#mypkg
+bomtree eval -f bomtree.bt --tree bomtree#mypkg
 
 # Build with host /usr layered underneath (dev / Stage-0 mode)
-bomtree build --store /tmp/bt-store -f bomtree.star --host-toolchain bomtree#mypkg
+bomtree build --store /tmp/bt-store -f bomtree.bt --host-toolchain bomtree#mypkg
 
 # Build against a native Bomtree /usr (zero host /usr)
-bomtree build --store /tmp/bt-store -f bomtree.star --extra-usr /path/to/stage-usr bomtree#mypkg
+bomtree build --store /tmp/bt-store -f bomtree.bt --extra-usr /path/to/stage-usr bomtree#mypkg
 
 # Run a command inside the package's isolated namespace
-bomtree run --store /tmp/bt-store -f bomtree.star bomtree#mypkg -- mypkg --version
+bomtree run --store /tmp/bt-store -f bomtree.bt bomtree#mypkg -- mypkg --version
 
 # Emit SPDX 3.0 or CycloneDX 1.6 SBOM JSON
-bomtree sbom --store /tmp/bt-store -f bomtree.star --format spdx bomtree#mypkg
+bomtree sbom --store /tmp/bt-store -f bomtree.bt --format spdx bomtree#mypkg
 ```

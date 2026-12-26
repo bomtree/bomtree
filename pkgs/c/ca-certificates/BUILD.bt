@@ -1,4 +1,4 @@
-load("//lib/fetch.star", "https")
+load("//lib/fetch.bt", "https")
 
 package(
     name = "ca-certificates",

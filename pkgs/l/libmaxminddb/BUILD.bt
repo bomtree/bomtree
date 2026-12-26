@@ -1,5 +1,5 @@
-load("//lib/fetch.star", "https_tarball")
-load("//lib/c.star", "autotools_package")
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
 
 autotools_package(
     name = "libmaxminddb",

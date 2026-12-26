@@ -1,5 +1,5 @@
-load("//lib/fetch.star", "https_tarball")
-load("//lib/go.star", "go_binary")
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/go.bt", "go_binary")
 
 go_binary(
     name = "caddy",
