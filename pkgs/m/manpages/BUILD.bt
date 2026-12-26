@@ -1,0 +1,24 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "manpages",
+    version = "6.21",
+    default = True,
+    license = "Linux-man-pages-copyleft AND GPL-2.0-or-later AND BSD-3-Clause AND MIT",
+    homepage = "https://www.kernel.org/doc/man-pages/",
+    src = https_tarball(
+        url = "https://mirrors.edge.kernel.org/pub/linux/docs/man-pages/man-pages-6.21.tar.xz",
+        hash = "sha256:074b40760c7cf9ad5c8c26e92616435d433870a5d78cbaf6269aeea11b833aa6",
+        strip_prefix = "man-pages-6.21",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -R -j"$JOBS" prefix=/usr DESTDIR="$OUT/out" install',
+    ]),
+)
