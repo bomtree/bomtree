@@ -1,0 +1,37 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _talloc_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "export PYTHON=python3 PYTHONHASHSEED=1 WAF_MAKE=1",
+        "./configure --prefix=/usr --libdir=/usr/lib --disable-python --bundled-libraries=NONE",
+        'python3 ./buildtools/bin/waf build -j"$JOBS"',
+        'DESTDIR="$OUT/out" python3 ./buildtools/bin/waf install',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+    ])
+
+c_package(
+    name = "talloc",
+    version = "2.6.0",
+    default = True,
+    license = "LGPL-3.0-or-later",
+    homepage = "https://talloc.samba.org/",
+    src = https_tarball(
+        url = "https://www.samba.org/ftp/talloc/talloc-2.6.0.tar.gz",
+        hash = "sha256:26e4cfaaf37ef924b453079fcc08ef5deb612caf6579b11fe29ebedd6f60d93d",
+        strip_prefix = "talloc-2.6.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _talloc_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'ls /usr/lib/bomtree/talloc-*/libtalloc.so.2 >/dev/null',
+)
