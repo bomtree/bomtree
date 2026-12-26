@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "cfitsio",
+    version = "4.8.0",
+    default = True,
+    license = "CFITSIO",
+    homepage = "https://heasarc.gsfc.nasa.gov/fitsio/",
+    src = https_tarball(
+        url = "https://heasarc.gsfc.nasa.gov/FTP/software/fitsio/c/cfitsio-4.8.0.tar.gz",
+        hash = "sha256:eaf067d2df06a8d46da0041d2e57328b259c6de67d97dc4764081b013760cd73",
+        strip_prefix = "cfitsio-4.8.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+        "//pkgs/c/curl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+        "//pkgs/c/curl",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--enable-reentrant",
+    ],
+)
