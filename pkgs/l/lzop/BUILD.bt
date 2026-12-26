@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "lzop",
+    version = "1.04",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.lzop.org/",
+    src = https_tarball(
+        url = "https://www.lzop.org/download/lzop-1.04.tar.gz",
+        hash = "sha256:7e72b62a8a60aff5200a047eea0773a8fb205caf7acbe1774d95147f305a2f41",
+        strip_prefix = "lzop-1.04",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/lzo",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/lzo",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+    ],
+)
