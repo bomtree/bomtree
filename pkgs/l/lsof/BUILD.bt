@@ -1,0 +1,34 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "lsof",
+    version = "4.99.7",
+    default = True,
+    license = "LicenseRef-lsof",
+    homepage = "https://github.com/lsof-org/lsof",
+    src = https_tarball(
+        url = "https://github.com/lsof-org/lsof/releases/download/4.99.7/lsof-4.99.7.tar.gz",
+        hash = "sha256:4a10391aab0b8ce1f539e82a1966693b2a6cf225972a6504ebb7ec4fa71675de",
+        strip_prefix = "lsof-4.99.7",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        # Avoid requiring groff/soelim just to expand the two .so includes in Lsof.8.
+        'sed -i "s|soelim < Lsof.8 > \\$@|true|" Makefile.in',
+        "./configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-static",
+        'awk \'/^\\.so / { f = $2; while ((getline l < f) > 0) print l; close(f); next } { print }\' Lsof.8 > lsof.man',
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
+)
