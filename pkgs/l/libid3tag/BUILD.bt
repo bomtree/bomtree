@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libid3tag_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "libid3tag",
+    version = "0.16.4",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://codeberg.org/tenacityteam/libid3tag",
+    src = https_tarball(
+        url = "https://codeberg.org/tenacityteam/libid3tag/archive/0.16.4.tar.gz",
+        hash = "sha256:2e9058af51e5f3881c13c55a9790abb9870812cc0f5917b6f3e825c6ae9b9f39",
+        strip_prefix = "libid3tag",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/g/gperf",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/g/gperf",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libid3tag_build_cmd,
+)
