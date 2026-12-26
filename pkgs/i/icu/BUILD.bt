@@ -1,0 +1,42 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _icu_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "cd source",
+        " ".join([
+            "./configure",
+            "--prefix=/usr",
+            "--libdir=/usr/lib",
+            "--disable-static",
+            "--disable-tests",
+            "--disable-samples",
+        ]),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "icu",
+    version = "79.1",
+    default = True,
+    license = "Unicode-3.0",
+    homepage = "https://icu.unicode.org/",
+    src = https_tarball(
+        url = "https://github.com/unicode-org/icu/releases/download/release-79.1/icu4c-79.1-sources.tgz",
+        hash = "sha256:06fa63ecb521048f8082f12ad988f6b678d90cbd88aafce24cbc94902b191d99",
+        strip_prefix = "icu",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _icu_build_cmd,
+)
