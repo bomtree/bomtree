@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "hwdata",
+    version = "0.414",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://github.com/vcrhonek/hwdata",
+    src = https_tarball(
+        url = "https://github.com/vcrhonek/hwdata/archive/refs/tags/v0.414.tar.gz",
+        hash = "sha256:553944a95d4ffedab13745a16a9fa552394f05b273b4a8318b11b0d456b23159",
+        strip_prefix = "hwdata-0.414",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        "./configure --prefix=/usr --datadir=/usr/share --disable-blacklist",
+        "make RELEASE=1",
+        'make install DESTDIR="$OUT/out" RELEASE=1',
+    ]),
+)
