@@ -23,14 +23,14 @@ def _cppcheck_build_cmd(ctx):
 
 c_package(
     name = "cppcheck",
-    version = "2.23.0",
+    version = "2.23.1",
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://cppcheck.sourceforge.io/",
     src = https_tarball(
-        url = "https://github.com/danmar/cppcheck/archive/refs/tags/2.23.0.tar.gz",
-        hash = "sha256:ea25fe22db2b8570f8a08b38ffd1d669ef08428a84e64a22089e5a9c5a1d17b6",
-        strip_prefix = "cppcheck-2.23.0",
+        url = "https://github.com/danmar/cppcheck/archive/refs/tags/2.23.1.tar.gz",
+        hash = "sha256:1d28cafa6605cb3cab438ba5f0437148ffc08686aa171fb662b7e1875f682618",
+        strip_prefix = "cppcheck-2.23.1",
     ),
     build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
