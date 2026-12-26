@@ -1,0 +1,25 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "sparsehash",
+    version = "2.0.4",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://github.com/sparsehash/sparsehash",
+    src = https_tarball(
+        url = "https://github.com/sparsehash/sparsehash/archive/refs/tags/sparsehash-2.0.4.tar.gz",
+        hash = "sha256:8cd1a95827dfd8270927894eb77f62b4087735cbede953884647f16c521c7e58",
+        strip_prefix = "sparsehash-sparsehash-2.0.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+    ],
+)
