@@ -15,19 +15,27 @@ from __future__ import annotations
 import argparse
 import ast
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 
 SOURCE_REF_RE = re.compile(r"^//sources/([^:#\s]+)(?::([^#\s\[]+))?")
 
 
-def run(cmd: list[str], *, check: bool = True, cwd: str | None = None) -> subprocess.CompletedProcess[str]:
-    res = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+def run(
+    cmd: list[str],
+    *,
+    check: bool = True,
+    cwd: str | None = None,
+    env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
+    res = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd, env=env)
     if check and res.returncode != 0:
         sys.stderr.write(f"error: command failed ({res.returncode}): {' '.join(cmd)}\n")
         if res.stdout:
@@ -80,13 +88,47 @@ def find_used_sources_via_eval(
         ws_path = tmp_path / "bomtree.bt"
 
         run(["git", "init", "--bare", "--quiet", str(mirror_dir)])
-        run(["git", "-C", str(repo), "push", "--quiet", str(mirror_dir), f"{head_sha}:refs/heads/eval-head"])
+
+        is_shallow = (
+            run(["git", "-C", str(repo), "rev-parse", "--is-shallow-repository"]).stdout.strip() == "true"
+        )
+        if is_shallow:
+            snap_dir = tmp_path / "snapshot"
+            snap_dir.mkdir(parents=True, exist_ok=True)
+            arch = subprocess.run(
+                ["git", "-C", str(repo), "archive", "--format=tar", head_sha],
+                capture_output=True,
+            )
+            if arch.returncode != 0:
+                sys.stderr.write(
+                    f"error: git archive {head_sha} failed:\n{arch.stderr.decode('utf-8', 'replace')}\n"
+                )
+                sys.exit(arch.returncode or 1)
+            with tarfile.open(fileobj=io.BytesIO(arch.stdout), mode="r:") as tf:
+                tf.extractall(snap_dir)
+            snap_env = dict(
+                os.environ,
+                GIT_AUTHOR_NAME="bomtree-cleanup",
+                GIT_AUTHOR_EMAIL="cleanup@bomtree.local",
+                GIT_AUTHOR_DATE="1970-01-01T00:00:00Z",
+                GIT_COMMITTER_NAME="bomtree-cleanup",
+                GIT_COMMITTER_EMAIL="cleanup@bomtree.local",
+                GIT_COMMITTER_DATE="1970-01-01T00:00:00Z",
+            )
+            run(["git", "-C", str(snap_dir), "init", "-b", "main", "--quiet"], env=snap_env)
+            run(["git", "-C", str(snap_dir), "add", "-A"], env=snap_env)
+            run(["git", "-C", str(snap_dir), "commit", "--quiet", "-m", "snapshot"], env=snap_env)
+            eval_rev = run(["git", "-C", str(snap_dir), "rev-parse", "HEAD"]).stdout.strip()
+            run(["git", "-C", str(snap_dir), "push", "--quiet", str(mirror_dir), f"{eval_rev}:refs/heads/eval-head"])
+        else:
+            eval_rev = head_sha
+            run(["git", "-C", str(repo), "push", "--quiet", str(mirror_dir), f"{head_sha}:refs/heads/eval-head"])
 
         ws_content = (
             "repos = {\n"
             '    "bomtree": repo(\n'
             f'        url = {json.dumps("file://" + mirror_dir.as_posix())},\n'
-            f'        rev = {json.dumps(head_sha)},\n'
+            f'        rev = {json.dumps(eval_rev)},\n'
             "    ),\n"
             "}\n"
         )
