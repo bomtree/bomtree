@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "readline",
+    version = "8.3",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://tiswww.case.edu/php/chet/readline/rltop.html",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/readline/readline-8.3.tar.gz",
+        hash = "sha256:fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc",
+        strip_prefix = "readline-8.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure --prefix=/usr --libdir=/usr/lib --with-curses --disable-static --enable-shared",
+        'make -j"$JOBS" SHLIB_LIBS="-lncursesw"',
+        'make install DESTDIR="$OUT/out" SHLIB_LIBS="-lncursesw"',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+    ]),
+    test_cmd = lambda ctx: (
+        'test -n "$(ls /usr/lib/libreadline*.dylib 2>/dev/null)"'
+        if ctx.target.os == "darwin"
+        else 'test -n "$(ls /usr/lib/bomtree/readline-*/libreadline.so* 2>/dev/null)"'
+    ),
+)
