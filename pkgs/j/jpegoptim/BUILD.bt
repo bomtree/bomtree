@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "jpegoptim",
+    version = "1.5.7",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://github.com/tjko/jpegoptim",
+    src = https_tarball(
+        url = "https://github.com/tjko/jpegoptim/releases/download/v1.5.7/jpegoptim-1.5.7.tar.gz",
+        hash = "sha256:2a445c03ec6cd9d0b2474ae2db039ff0a54554ebcf44e69e41d86c3e821dae92",
+        strip_prefix = "jpegoptim-1.5.7",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libjpeg-turbo",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libjpeg-turbo",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+    ],
+    test_cmd = "jpegoptim --version",
+)
