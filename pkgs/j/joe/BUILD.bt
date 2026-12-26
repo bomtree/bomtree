@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _joe_build_cmd(ctx):
+    cfg_env = "" if ctx.target.os == "darwin" else 'LIBS="-lncursesw" '
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'if [ -f /usr/share/libtool/build-aux/config.guess ]; then cp /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub .; fi',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        cfg_env + "./configure --prefix=/usr --sysconfdir=/usr/share/factory/etc",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+    ])
+
+c_package(
+    name = "joe",
+    version = "4.8",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://joe-editor.sourceforge.io/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/joe-editor/JOE%20sources/joe-4.8/joe-4.8.tar.gz",
+        hash = "sha256:6995b28ee20dcdbbcb5a45a4c110642dc96d67748aea27450c74cdb4dd07cc20",
+        strip_prefix = "joe-4.8",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+    ],
+    outputs = ["out"],
+    build_cmd = _joe_build_cmd,
+    test_cmd = "TERM=xterm joe --version",
+)
