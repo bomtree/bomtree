@@ -1,0 +1,37 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _lm_sensors_build_cmd(ctx):
+    make_vars = "PREFIX=/usr SBINDIR=/usr/bin LIBDIR=/usr/lib MANDIR=/usr/share/man ETCDIR=/usr/share/factory/etc BUILD_STATIC_LIB=0"
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" ' + make_vars + " all",
+        'make ' + make_vars + ' DESTDIR="$OUT/out" install',
+        'find "$OUT/out/usr/lib" \\( -name "*.la" -o -name "*.a" \\) -delete 2>/dev/null || true',
+    ])
+
+c_package(
+    name = "lm-sensors",
+    version = "3.6.2",
+    default = True,
+    license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    homepage = "https://github.com/lm-sensors/lm-sensors",
+    src = https_tarball(
+        url = "https://github.com/lm-sensors/lm-sensors/archive/refs/tags/V3-6-2.tar.gz",
+        hash = "sha256:c6a0587e565778a40d88891928bf8943f27d353f382d5b745a997d635978a8f0",
+        strip_prefix = "lm-sensors-3-6-2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/f/flex",
+        "//pkgs/b/bison",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _lm_sensors_build_cmd,
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/lm-sensors-* | tr \' \' \':\')" sensors --version',
+)
