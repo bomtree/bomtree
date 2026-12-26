@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xmlsec",
+    version = "1.3.13",
+    default = True,
+    license = "MIT",
+    homepage = "https://www.aleksey.com/xmlsec/",
+    src = https_tarball(
+        url = "https://github.com/lsh123/xmlsec/releases/download/1.3.13/xmlsec1-1.3.13.tar.gz",
+        hash = "sha256:7e500061eed734c55d74c786998e7562e55b1aaa72a2dff8ce3130b4c5b832d5",
+        strip_prefix = "xmlsec1-1.3.13",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxslt",
+        "//pkgs/o/openssl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxslt",
+        "//pkgs/o/openssl",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxslt",
+        "//pkgs/o/openssl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxslt",
+        "//pkgs/o/openssl",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--with-default-crypto=openssl",
+        "--with-openssl=/usr",
+        "--without-nss",
+        "--without-gnutls",
+        "--without-gcrypt",
+        "--disable-docs",
+        "--disable-static",
+        "--disable-mans",
+    ],
+    test_cmd = lambda ctx: "xmlsec1 --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/xmlsec-* | tr " " ":")" xmlsec1 --version',
+)
