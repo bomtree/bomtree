@@ -1,7 +1,7 @@
 load("//lib/fetch.bt", "https_tarball")
-load("//lib/c.bt", "autotools_package")
+load("//lib/c.bt", "c_package")
 
-autotools_package(
+c_package(
     name = "nasm",
     version = "3.02",
     default = True,
@@ -21,5 +21,12 @@ autotools_package(
         "//pkgs/z/zlib",
     ],
     outputs = ["out", "doc"],
-    configure_flags = ["--prefix=/usr"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "touch -t 202001010000 configure.ac autoconf/aclocal.m4",
+        "touch -t 202001010001 configure",
+        "./configure --prefix=/usr",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
 )
