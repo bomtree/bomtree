@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "tree-sitter",
+    version = "0.27.3",
+    default = True,
+    license = "MIT",
+    homepage = "https://tree-sitter.github.io/tree-sitter/",
+    src = https_tarball(
+        url = "https://github.com/tree-sitter/tree-sitter/archive/refs/tags/v0.27.3.tar.gz",
+        hash = "sha256:4aa0c32f52ea3088a26e96caded6c663ff8f10069a0e11011f15f320c0e0e0d7",
+        strip_prefix = "tree-sitter-0.27.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" PREFIX=/usr',
+        'make install PREFIX=/usr DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/libtree-sitter.a"',
+    ]),
+)
