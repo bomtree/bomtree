@@ -1,0 +1,38 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "tmux",
+    version = "3.8a",
+    default = True,
+    license = "ISC",
+    homepage = "https://github.com/tmux/tmux",
+    src = https_tarball(
+        url = "https://github.com/tmux/tmux/releases/download/3.8a/tmux-3.8a.tar.gz",
+        hash = "sha256:fabf29af2d69e2760f3d07aed912f281907290a25ec4459e31e4b8cff154d0c9",
+        strip_prefix = "tmux-3.8a",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/b/bison",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libevent",
+        "//pkgs/n/ncurses",
+        "//pkgs/u/utf8proc",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libevent",
+        "//pkgs/n/ncurses",
+        "//pkgs/u/utf8proc",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--enable-utf8proc",
+    ],
+    test_cmd = 'LC_ALL=C tmux -V 2>&1 | grep -qE "tmux 3\\.8a|need UTF-8 locale"',
+)
