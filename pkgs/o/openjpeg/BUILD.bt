@@ -1,0 +1,47 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "openjpeg",
+    version = "2.5.4",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://www.openjpeg.org/",
+    src = https_tarball(
+        url = "https://github.com/uclouvain/openjpeg/archive/refs/tags/v2.5.4.tar.gz",
+        hash = "sha256:a695fbe19c0165f295a8531b1e4e855cd94d0875d2f88ec4b61080677e27188a",
+        strip_prefix = "openjpeg-2.5.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_STATIC_LIBS=OFF",
+            "-DBUILD_CODEC=OFF",
+            "-DBUILD_DOC=OFF",
+            "-DBUILD_UNIT_TESTS=OFF",
+            "-DBUILD_TESTING=OFF",
+            "-DBUILD_JPIP=OFF",
+            "-DBUILD_VIEWER=OFF",
+            "-DBUILD_JAVA=OFF",
+            "-DBUILD_THIRDPARTY=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
+)
