@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libpipeline",
+    version = "1.5.8",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://libpipeline.gitlab.io/libpipeline/",
+    src = https_tarball(
+        url = "https://download.savannah.nongnu.org/releases/libpipeline/libpipeline-1.5.8.tar.gz",
+        hash = "sha256:1b1203ca152ccd63983c3f2112f7fe6fa5afd453218ede5153d1b31e11bb8405",
+        strip_prefix = "libpipeline-1.5.8",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+)
