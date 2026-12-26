@@ -5,7 +5,7 @@ def _jasper_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         " ".join([
-            "cmake -S . -B build",
+            "cmake -S . -B ../jasper-build",
             "-DCMAKE_BUILD_TYPE=Release",
             "-DCMAKE_INSTALL_PREFIX=/usr",
             "-DCMAKE_INSTALL_LIBDIR=lib",
@@ -19,8 +19,8 @@ def _jasper_build_cmd(ctx):
             "-DJAS_ENABLE_LATEX=OFF",
             "-DJAS_ENABLE_PROGRAMS=ON",
         ]),
-        'cmake --build build -j"$JOBS"',
-        'DESTDIR="$OUT/out" cmake --install build',
+        'cmake --build ../jasper-build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install ../jasper-build',
         'rm -f "$OUT/out/usr/lib/"*.la',
     ])
 
