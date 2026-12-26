@@ -1,0 +1,76 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _cyrus_sasl_build_cmd(ctx):
+    cmds = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if ctx.target.os != "darwin":
+        cmds.extend([
+            "cp /usr/share/libtool/build-aux/config.guess config/config.guess",
+            "cp /usr/share/libtool/build-aux/config.sub config/config.sub",
+        ])
+    cmds.extend([
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        " ".join([
+            'CFLAGS="${CFLAGS:-} -O2 -Wno-implicit-function-declaration"',
+            "./configure",
+            "--prefix=/usr",
+            "--libdir=/usr/lib",
+            "--sbindir=/usr/bin",
+            "--sysconfdir=/usr/share/factory/etc",
+            "--with-plugindir=/usr/lib/sasl2",
+            "--enable-shared",
+            "--disable-static",
+            "--disable-gssapi",
+            "--disable-krb4",
+            "--without-pam",
+            "--without-ldap",
+            "--without-des",
+            "--with-openssl=/usr",
+            "--with-dblib=gdbm",
+            "--enable-sql",
+            "--with-sqlite3=/usr",
+            "--without-mysql",
+            "--without-pgsql",
+            "--disable-sample",
+        ]),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" -name "*.la" -delete',
+        'rm -rf "$OUT/out/var" "$OUT/out/run"',
+    ])
+    return "\n".join(cmds)
+
+autotools_package(
+    name = "cyrus-sasl",
+    version = "2.1.28",
+    default = True,
+    license = "BSD-3-Clause-Attribution",
+    homepage = "https://www.cyrusimap.org/sasl/",
+    src = https_tarball(
+        url = "https://github.com/cyrusimap/cyrus-sasl/releases/download/cyrus-sasl-2.1.28/cyrus-sasl-2.1.28.tar.gz",
+        hash = "sha256:7ccfc6abd01ed67c1a0924b353e526f1b766b21f42d4562ee635a8ebfc5bb38c",
+        strip_prefix = "cyrus-sasl-2.1.28",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/libtool",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl",
+        "//pkgs/g/gdbm",
+        "//pkgs/s/sqlite",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl",
+        "//pkgs/g/gdbm",
+        "//pkgs/s/sqlite",
+        "//pkgs/l/libxcrypt",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _cyrus_sasl_build_cmd,
+    test_cmd = lambda ctx: "saslauthd -v" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/cyrus-sasl-* | tr \' \' \':\')" saslauthd -v',
+)
