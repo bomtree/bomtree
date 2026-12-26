@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _expat_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        'sed -i.bak "s|xmlwf\\.1: xmlwf\\.xml|xmlwf.1:|" doc/Makefile.in',
+        "./configure --prefix=/usr --libdir=/usr/lib --disable-static --without-examples --without-tests --without-docbook",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "expat",
+    version = "2.11.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://libexpat.github.io/",
+    src = https_tarball(
+        url = "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz",
+        hash = "sha256:61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa",
+        strip_prefix = "expat-2.11.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _expat_build_cmd,
+)
