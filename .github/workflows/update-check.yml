@@ -1,0 +1,127 @@
+name: Update Check
+
+on:
+  schedule:
+    # Run every 6 hours at :15 UTC (~400 requests/day -> full repo checked roughly daily).
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      max_requests:
+        description: Maximum total outbound HTTP requests for this run
+        type: string
+        default: "100"
+      kind:
+        description: Package kind filter
+        type: choice
+        default: all
+        options: ["all", "binary", "source"]
+      packages:
+        description: Optional comma/space-separated package filter (bypasses recheck/backoff intervals)
+        type: string
+        default: ""
+      reset_state:
+        description: Ignore existing cached state and start fresh
+        type: boolean
+        default: false
+      bomtree_system_rev:
+        description: bomtree/bomtree-system Git revision to build bomtree from
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-check
+  cancel-in-progress: false
+
+jobs:
+  check-updates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bomtree/bomtree-system
+          ref: ${{ inputs.bomtree_system_rev || 'main' }}
+          path: .bomtree-system
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .bomtree-system/go.mod
+
+      - name: Build bomtree
+        run: (cd .bomtree-system && CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bomtree" ./cmd/bomtree)
+
+      - name: Restore update-check state
+        if: ${{ inputs.reset_state != true }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/update-state
+          key: update-check-state-${{ github.run_id }}
+          restore-keys: |
+            update-check-state-
+
+      - name: Check upstream package updates
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MAX_REQUESTS: ${{ inputs.max_requests || '100' }}
+          PKG_KIND: ${{ inputs.kind || 'all' }}
+          PKG_FILTER: ${{ inputs.packages || '' }}
+          RESET_STATE: ${{ inputs.reset_state || false }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/update-state" "$RUNNER_TEMP/out"
+          EXTRA_ARGS=()
+          if [ "$RESET_STATE" = "true" ]; then
+            EXTRA_ARGS+=(--reset-state)
+          fi
+          if [ -n "${PKG_FILTER// /}" ]; then
+            EXTRA_ARGS+=(--packages "$PKG_FILTER")
+          fi
+          python3 .github/scripts/check_updates.py \
+            --repo "$GITHUB_WORKSPACE" \
+            --bomtree "$RUNNER_TEMP/bomtree" \
+            --config .github/update-check-config.json \
+            --state "$RUNNER_TEMP/update-state/state.json" \
+            --max-requests "$MAX_REQUESTS" \
+            --kind "$PKG_KIND" \
+            --out-json "$RUNNER_TEMP/out/updates.json" \
+            --out-md "$RUNNER_TEMP/out/updates.md" \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Check if state file exists
+        id: state_check
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/update-state/state.json" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            mkdir -p "$RUNNER_TEMP/out"
+            cp "$RUNNER_TEMP/update-state/state.json" "$RUNNER_TEMP/out/state.json"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save update-check state
+        if: always() && steps.state_check.outputs.exists == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/update-state
+          key: update-check-state-${{ github.run_id }}
+
+      - name: Upload package updates artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-updates
+          path: |
+            ${{ runner.temp }}/out/updates.json
+            ${{ runner.temp }}/out/updates.md
+            ${{ runner.temp }}/out/state.json
+          retention-days: 30
+          if-no-files-found: warn
