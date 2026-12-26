@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "aspell",
+    version = "0.60.8.3",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "http://aspell.net/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/aspell/aspell-0.60.8.3.tar.gz",
+        hash = "sha256:0534eae11132405120d11e46bf595bd5dd189bc124ba77a5dd6aae861b48a162",
+        strip_prefix = "aspell-0.60.8.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-static --disable-curses",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete',
+    ]),
+)
