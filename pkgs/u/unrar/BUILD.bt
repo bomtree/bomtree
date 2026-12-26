@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "unrar",
+    version = "7.3.3",
+    default = True,
+    license = "LicenseRef-UnRAR",
+    homepage = "https://www.rarlab.com/rar_add.htm",
+    src = https_tarball(
+        url = "https://www.rarlab.com/rar/unrarsrc-7.3.3.tar.gz",
+        hash = "sha256:d4221a218c58be33154e0aba4249b6f5eb022e9f72fa7ba3d61906f63be8c970",
+        strip_prefix = "unrar",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out"],
+    build_cmd = lambda ctx: "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" -f makefile' + ("" if ctx.target.os == "darwin" else " CXX=g++"),
+        'make -f makefile install DESTDIR="$OUT/out/usr"',
+    ]),
+)
