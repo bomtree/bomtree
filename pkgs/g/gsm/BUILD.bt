@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "gsm",
+    version = "1.0.24",
+    default = True,
+    license = "TU-Berlin-1.0",
+    homepage = "https://www.quut.com/gsm/",
+    src = https_tarball(
+        url = "https://www.quut.com/gsm/gsm-1.0.24.tar.gz",
+        hash = "sha256:a3c40c6471928383f4abfcb2e8f24012a1f562be2f17b8d672145d5986681a92",
+        strip_prefix = "gsm-1.0-pl24",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = "\n".join([
+        'set -e',
+        'GSM_SRCS="add code debug decode long_term lpc preprocess rpe gsm_destroy gsm_decode gsm_encode gsm_explode gsm_implode gsm_create gsm_print gsm_option short_term table"',
+        'TOAST_SRCS="toast toast_lin toast_ulaw toast_alaw toast_audio"',
+        'CFLAGS="-O2 -fPIC -DNeedFunctionPrototypes=1 -DSASR -DWAV49 -DHAS_STDLIB_H -DHAS_STRING_H -DHAS_FCNTL_H -DHAS_FSTAT -Iinc"',
+        'mkdir -p lib bin',
+        'for s in $GSM_SRCS; do gcc $CFLAGS -c "src/$s.c" -o "src/$s.o"; done',
+        'gcc -shared -Wl,-soname,libgsm.so.1 -o lib/libgsm.so.1.0.24 $(for s in $GSM_SRCS; do echo "src/$s.o"; done)',
+        'ln -sf libgsm.so.1.0.24 lib/libgsm.so.1',
+        'ln -sf libgsm.so.1 lib/libgsm.so',
+        'for s in $TOAST_SRCS; do gcc $CFLAGS -c "src/$s.c" -o "src/$s.o"; done',
+        'gcc -o bin/toast $(for s in $TOAST_SRCS; do echo "src/$s.o"; done) -Llib -lgsm',
+        'mkdir -p "$OUT/out/usr/lib" "$OUT/out/usr/bin" "$OUT/out/usr/include/gsm" "$OUT/out/usr/share/man/man1" "$OUT/out/usr/share/man/man3"',
+        'cp -d lib/libgsm.so* "$OUT/out/usr/lib/"',
+        'cp bin/toast "$OUT/out/usr/bin/toast"',
+        'ln -sf toast "$OUT/out/usr/bin/untoast"',
+        'ln -sf toast "$OUT/out/usr/bin/tcat"',
+        'cp inc/gsm.h "$OUT/out/usr/include/gsm/gsm.h"',
+        'cp inc/gsm.h "$OUT/out/usr/include/gsm.h"',
+        'cp man/toast.1 "$OUT/out/usr/share/man/man1/"',
+        'cp man/gsm.3 man/gsm_explode.3 man/gsm_option.3 man/gsm_print.3 "$OUT/out/usr/share/man/man3/"',
+    ]),
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/gsm-* | tr \' \' \':\')" sh -c \'printf "" | toast | untoast > /dev/null\'',
+)
