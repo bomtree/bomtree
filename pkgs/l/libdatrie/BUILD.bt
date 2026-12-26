@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libdatrie",
+    version = "0.2.14",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://github.com/tlwg/libdatrie",
+    src = https_tarball(
+        url = "https://github.com/tlwg/libdatrie/releases/download/v0.2.14/libdatrie-0.2.14.tar.xz",
+        hash = "sha256:f04095010518635b51c2313efa4f290b7db828d6273e39b2b8858f859dfe81d5",
+        strip_prefix = "libdatrie-0.2.14",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-doxygen-doc",
+    ],
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libdatrie-* | tr \' \' \':\')" sh -c \'trietool --version 2>&1 | grep -q 0.2.14\'',
+)
