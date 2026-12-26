@@ -1,0 +1,67 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _xdelta_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    if is_darwin:
+        lib_flags = "-dynamiclib -install_name /usr/lib/libxdelta3.3.dylib -o libxdelta3.3.3.0.dylib"
+        lib_install = "\n".join([
+            'cp libxdelta3.3.3.0.dylib "$OUT/out/usr/lib/"',
+            'ln -sf libxdelta3.3.0.dylib "$OUT/out/usr/lib/libxdelta3.3.dylib"',
+            'ln -sf libxdelta3.3.dylib "$OUT/out/usr/lib/libxdelta3.dylib"',
+        ])
+    else:
+        lib_flags = "-shared -Wl,-soname,libxdelta3.so.3 -o libxdelta3.so.3.3.0"
+        lib_install = "\n".join([
+            'cp libxdelta3.so.3.3.0 "$OUT/out/usr/lib/"',
+            'ln -sf libxdelta3.so.3.3.0 "$OUT/out/usr/lib/libxdelta3.so.3"',
+            'ln -sf libxdelta3.so.3 "$OUT/out/usr/lib/libxdelta3.so"',
+        ])
+    return "\n".join([
+        'set -e',
+        'cat > config.h <<\'EOF\'',
+        '#ifndef XDELTA3_CONFIG_H',
+        '#define XDELTA3_CONFIG_H',
+        '#define SIZEOF_SIZE_T __SIZEOF_SIZE_T__',
+        '#define SIZEOF_UNSIGNED_INT __SIZEOF_INT__',
+        '#define SIZEOF_UNSIGNED_LONG __SIZEOF_LONG__',
+        '#define SIZEOF_UNSIGNED_LONG_LONG __SIZEOF_LONG_LONG__',
+        '#define HAVE_LZMA_H 1',
+        '#endif',
+        'EOF',
+        'COMMON_CFLAGS="-O2 -std=c99 -fno-builtin -I. -DHAVE_CONFIG_H=1 -DXD3_USE_LARGESIZET=1 -DREGRESSION_TEST=0 -DSECONDARY_DJW=1 -DSECONDARY_FGK=0 -DSECONDARY_LZMA=1 -DXD3_DEBUG=0"',
+        'cc $COMMON_CFLAGS -DXD3_MAIN=1 xdelta3.c -o xdelta3 -llzma -lm',
+        'cc $COMMON_CFLAGS -fPIC ' + lib_flags + ' -DXD3_MAIN=0 xdelta3.c -llzma -lm',
+        'mkdir -p "$OUT/out/usr/bin" "$OUT/out/usr/lib/pkgconfig" "$OUT/out/usr/include" "$OUT/out/usr/share/man/man1"',
+        'install -m 0755 xdelta3 "$OUT/out/usr/bin/xdelta3"',
+        lib_install,
+        'install -m 0644 xdelta3.h "$OUT/out/usr/include/xdelta3.h"',
+        'install -m 0644 xdelta3.1 "$OUT/out/usr/share/man/man1/xdelta3.1"',
+        'sed -e \'s|@CMAKE_INSTALL_LIBDIR@|lib|g\' -e \'s|@PROJECT_DESCRIPTION@|VCDIFF (RFC 3284) delta compression library and tool|g\' -e \'s|@PROJECT_HOMEPAGE_URL@|https://github.com/jmacd/xdelta|g\' -e \'s|@PROJECT_VERSION@|3.3.0|g\' -e \'s|@XD3_PC_REQUIRES@|liblzma|g\' -e \'s|@XD3_PC_CFLAGS@|-DSIZEOF_SIZE_T=8 -DSIZEOF_UNSIGNED_INT=4 -DSIZEOF_UNSIGNED_LONG=8 -DSIZEOF_UNSIGNED_LONG_LONG=8 -DXD3_USE_LARGESIZET=1|g\' cmake/xdelta3.pc.in > "$OUT/out/usr/lib/pkgconfig/xdelta3.pc"',
+    ])
+
+c_package(
+    name = "xdelta",
+    version = "3.3.0",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://github.com/jmacd/xdelta",
+    src = https_tarball(
+        url = "https://github.com/jmacd/xdelta/releases/download/v3.3.0/xdelta3-3.3.0.tar.gz",
+        hash = "sha256:6e6e8497325b8c06e099fb6be126059c91412fe074ef6db8607c3f93c2b755fb",
+        strip_prefix = "xdelta3-3.3.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/x/xz",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/x/xz",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _xdelta_build_cmd,
+    test_cmd = "xdelta3 -V",
+)
