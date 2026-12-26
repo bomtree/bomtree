@@ -1,0 +1,53 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _ccache_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DDEPS=LOCAL",
+            "-DENABLE_TESTING=OFF",
+            "-DENABLE_DOCUMENTATION=OFF",
+            "-DREDIS_STORAGE_BACKEND=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "ccache",
+    version = "4.14.4",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://ccache.dev/",
+    src = https_tarball(
+        url = "https://github.com/ccache/ccache/releases/download/v4.14.4/ccache-4.14.4.tar.xz",
+        hash = "sha256:0f07db5da857f9aec867069799f643c8c44f11318521bfcaeb5633159f57310b",
+        strip_prefix = "ccache-4.14.4",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zstd",
+        "//pkgs/f/fmt",
+        "//pkgs/x/xxhash",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/z/zstd",
+        "//pkgs/f/fmt",
+        "//pkgs/x/xxhash",
+    ],
+    outputs = ["out"],
+    build_cmd = _ccache_build_cmd,
+    test_cmd = "ccache --version",
+)
