@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _sqlite_configure_flags(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--disable-static",
+        "--disable-static-shell",
+        "--disable-readline",
+        "--disable-rpath",
+        "--fts4",
+        "--fts5",
+        "--rtree",
+        "--dbstat",
+        "--column-metadata",
+    ]
+    if ctx.target.os != "darwin":
+        flags.append("--soname=legacy")
+    return flags
+
+c_package(
+    name = "sqlite",
+    version = "3.55.0",
+    aliases = {"3": "3.55.0"},
+    default = True,
+    license = "blessing",
+    homepage = "https://www.sqlite.org/",
+    src = https_tarball(
+        url = "https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz",
+        hash = "sha256:1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8",
+        strip_prefix = "sqlite-autoconf-3550000",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    env = {
+        "CFLAGS": "-O2 -DSQLITE_ENABLE_UNLOCK_NOTIFY=1 -DSQLITE_SECURE_DELETE=1",
+    },
+    configure_flags = _sqlite_configure_flags,
+)
