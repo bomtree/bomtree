@@ -1,0 +1,57 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _zxing_cpp_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DZXING_READERS=ON",
+            "-DZXING_WRITERS=ON",
+            "-DZXING_C_API=ON",
+            "-DZXING_USE_BUNDLED_ZINT=ON",
+            "-DZXING_DEPENDENCIES=LOCAL",
+            "-DZXING_EXAMPLES=OFF",
+            "-DZXING_EXAMPLES_QT=OFF",
+            "-DZXING_BLACKBOX_TESTS=OFF",
+            "-DZXING_UNIT_TESTS=OFF",
+            "-DZXING_TEST_DOTNET=OFF",
+            "-DZXING_TEST_GO=OFF",
+            "-DZXING_TEST_INSTALL=OFF",
+            "-DZXING_PYTHON_MODULE=OFF",
+            "-DZXING_DOXYGEN=OFF",
+            "-DZXING_CLANG_TIDY=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "zxing-cpp",
+    version = "3.2.2",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://github.com/zxing-cpp/zxing-cpp",
+    src = https_tarball(
+        url = "https://github.com/zxing-cpp/zxing-cpp/releases/download/v3.2.2/zxing-cpp-3.2.2.tar.gz",
+        hash = "sha256:b862b3207e482f9259be0f9bde70c009e632969d0caf35807143c80153182dfb",
+        strip_prefix = "zxing-cpp-3.2.2",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _zxing_cpp_build_cmd,
+)
