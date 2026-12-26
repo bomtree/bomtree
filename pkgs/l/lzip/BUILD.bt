@@ -1,0 +1,30 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "lzip",
+    version = "1.26",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.nongnu.org/lzip/",
+    src = https_tarball(
+        url = "https://download.savannah.gnu.org/releases/lzip/lzip-1.26.tar.gz",
+        hash = "sha256:641cf30961525cbe3b340cc883436c8854e9f5032f459f444de4782b621e6572",
+        strip_prefix = "lzip-1.26",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "./configure --prefix=/usr",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
+)
