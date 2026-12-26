@@ -1,6 +1,33 @@
 load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
+def _glibc_build_cmd(ctx):
+    if ctx.target.arch == "aarch64":
+        rtlddir = "/usr/lib"
+        ld_ensure = 'if [ ! -e "$OUT/out/usr/lib/ld-linux-aarch64.so.1" ] && [ -e "$OUT/out/usr/lib64/ld-linux-aarch64.so.1" ]; then mkdir -p "$OUT/out/usr/lib"; ln -sf ../lib64/ld-linux-aarch64.so.1 "$OUT/out/usr/lib/ld-linux-aarch64.so.1"; fi'
+        ld_check = 'test -e "$OUT/out/usr/lib/ld-linux-aarch64.so.1"'
+    else:
+        rtlddir = "/usr/lib64"
+        ld_ensure = 'if [ "$(uname -m)" = "x86_64" ] && [ ! -e "$OUT/out/usr/lib64/ld-linux-x86-64.so.2" ] && [ -e "$OUT/out/usr/lib/ld-linux-x86-64.so.2" ]; then mkdir -p "$OUT/out/usr/lib64"; ln -sf ../lib/ld-linux-x86-64.so.2 "$OUT/out/usr/lib64/ld-linux-x86-64.so.2"; fi'
+        ld_check = 'test -e "$OUT/out/usr/lib64/ld-linux-x86-64.so.2" || [ "$(uname -m)" != "x86_64" ]'
+    return "\n".join([
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "mkdir -p build",
+        "cd build",
+        "../configure --prefix=/usr --libdir=/usr/lib --disable-werror --enable-kernel=5.4 --without-selinux --disable-nscd --disable-profile libc_cv_slibdir=/usr/lib libc_cv_rtlddir=" + rtlddir + " MAKEINFO=:",
+        'make -j"$(nproc)" MAKEINFO=:',
+        'make install DESTDIR="$OUT/out" MAKEINFO=:',
+        # Normalize any non-usr/ directories installed by glibc into merged-/usr layout.
+        'for d in lib64 lib sbin bin; do if [ -d "$OUT/out/$d" ] && [ ! -L "$OUT/out/$d" ]; then mkdir -p "$OUT/out/usr/$d"; cp -a "$OUT/out/$d/." "$OUT/out/usr/$d/"; rm -rf "$OUT/out/$d"; fi; done',
+        'if [ -d "$OUT/out/etc" ]; then mkdir -p "$OUT/out/usr/share/factory/etc"; cp -a "$OUT/out/etc/." "$OUT/out/usr/share/factory/etc/"; rm -rf "$OUT/out/etc"; fi',
+        # Guarantee arch-specific dynamic linker path exists for PT_INTERP.
+        ld_ensure,
+        # Verify core runtime & linker script exist.
+        'test -e "$OUT/out/usr/lib/libc.so.6"',
+        'test -e "$OUT/out/usr/lib/libc.so"',
+        ld_check,
+    ])
+
 c_package(
     name = "glibc",
     version = "2.40",
@@ -16,21 +43,5 @@ c_package(
         "CFLAGS": "-O2 -g0 -U_FORTIFY_SOURCE",
         "CPPFLAGS": "-U_FORTIFY_SOURCE",
     },
-    build_cmd = "\n".join([
-        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
-        "mkdir -p build",
-        "cd build",
-        "../configure --prefix=/usr --libdir=/usr/lib --disable-werror --enable-kernel=5.4 --without-selinux --disable-nscd --disable-profile libc_cv_slibdir=/usr/lib libc_cv_rtlddir=/usr/lib64 MAKEINFO=:",
-        'make -j"$(nproc)" MAKEINFO=:',
-        'make install DESTDIR="$OUT/out" MAKEINFO=:',
-        # Normalize any non-usr/ directories installed by glibc into merged-/usr layout.
-        'for d in lib64 lib sbin bin; do if [ -d "$OUT/out/$d" ] && [ ! -L "$OUT/out/$d" ]; then mkdir -p "$OUT/out/usr/$d"; cp -a "$OUT/out/$d/." "$OUT/out/usr/$d/"; rm -rf "$OUT/out/$d"; fi; done',
-        'if [ -d "$OUT/out/etc" ]; then mkdir -p "$OUT/out/usr/share/factory/etc"; cp -a "$OUT/out/etc/." "$OUT/out/usr/share/factory/etc/"; rm -rf "$OUT/out/etc"; fi',
-        # Guarantee /usr/lib64/ld-linux-x86-64.so.2 exists for x86_64 PT_INTERP.
-        'if [ "$(uname -m)" = "x86_64" ] && [ ! -e "$OUT/out/usr/lib64/ld-linux-x86-64.so.2" ] && [ -e "$OUT/out/usr/lib/ld-linux-x86-64.so.2" ]; then mkdir -p "$OUT/out/usr/lib64"; ln -sf ../lib/ld-linux-x86-64.so.2 "$OUT/out/usr/lib64/ld-linux-x86-64.so.2"; fi',
-        # Verify core runtime & linker script exist.
-        'test -e "$OUT/out/usr/lib/libc.so.6"',
-        'test -e "$OUT/out/usr/lib/libc.so"',
-        'test -e "$OUT/out/usr/lib64/ld-linux-x86-64.so.2" || [ "$(uname -m)" != "x86_64" ]',
-    ]),
+    build_cmd = _glibc_build_cmd,
 )

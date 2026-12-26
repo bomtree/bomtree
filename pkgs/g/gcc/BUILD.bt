@@ -29,6 +29,7 @@ c_package(
         'cp -a /src/deps/c/mpfr@4.2.1 mpfr',
         'cp -a /src/deps/c/mpc@1.3.1 mpc',
         "sed -i -e '/m64=/s/lib64/lib/' gcc/config/i386/t-linux64",
+        "sed -i -e '/mabi.lp64=/s/lib64/lib/' gcc/config/aarch64/t-aarch64-linux",
         'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" -o -name "*.gmo" \\) -exec touch {} +',
         'for s in $(find . -name "*.l" -o -name "*.y"); do b="${s%.*}"; for g in "$b.c" "$b.cc" "$b.h" "$b.hh"; do [ -e "$g" ] && touch "$g" || true; done; done',
         "mkdir -p build",
