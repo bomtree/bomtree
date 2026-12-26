@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _minicom_build_cmd(ctx):
+    cfg_env = "" if ctx.target.os == "darwin" else 'LIBS="-lncursesw" '
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'if [ -f /usr/share/libtool/build-aux/config.guess ]; then cp /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub .; fi',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        cfg_env + "./configure --prefix=/usr --sysconfdir=/usr/share/factory/etc --disable-nls --disable-lockdev --enable-lock-dir=/run/lock --enable-dfl-port=/dev/ttyS0",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+    ])
+
+c_package(
+    name = "minicom",
+    version = "2.11.1",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://salsa.debian.org/minicom-team/minicom",
+    src = https_tarball(
+        url = "https://salsa.debian.org/minicom-team/minicom/-/archive/2.11.1/minicom-2.11.1.tar.bz2",
+        hash = "sha256:87cf0da91af0531357cd61b8e1906b907edd2c9ef82f9ae74c277e1893d0f98c",
+        strip_prefix = "minicom-2.11.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+    ],
+    outputs = ["out"],
+    build_cmd = _minicom_build_cmd,
+    test_cmd = "minicom --version",
+)
