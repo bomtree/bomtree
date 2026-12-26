@@ -1,0 +1,22 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "poppler-data",
+    version = "0.4.12",
+    kind = "binary",
+    default = True,
+    license = "BSD-3-Clause AND GPL-2.0-only",
+    purl = "pkg:bomtree/poppler-data@0.4.12",
+    homepage = "https://poppler.freedesktop.org/",
+    src = https_tarball(
+        url = "https://poppler.freedesktop.org/poppler-data-0.4.12.tar.gz",
+        hash = "sha256:c835b640a40ce357e1b83666aabd95edffa24ddddd49b8daff63adb851cdab74",
+        strip_prefix = "poppler-data-0.4.12",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = 'make install prefix=/usr DESTDIR="$OUT/out"',
+)
