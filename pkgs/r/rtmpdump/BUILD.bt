@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _rtmpdump_build_cmd(ctx):
+    sys_arg = "SYS=darwin" if ctx.target.os == "darwin" else "SYS=posix"
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" ' + sys_arg + ' CRYPTO=OPENSSL OPT="${CFLAGS:--O2}" prefix=/usr libdir=/usr/lib sbindir=/usr/bin mandir=/usr/share/man',
+        'make ' + sys_arg + ' CRYPTO=OPENSSL prefix=/usr libdir=/usr/lib sbindir=/usr/bin mandir=/usr/share/man install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/librtmp.a" "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "rtmpdump",
+    version = "2.6",
+    default = True,
+    license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    homepage = "https://rtmpdump.mplayerhq.hu/",
+    src = https_tarball(
+        url = "https://deb.debian.org/debian/pool/main/r/rtmpdump/rtmpdump_2.6.orig.tar.xz",
+        hash = "sha256:f88e141ea3e126574dce24dca364f209560e13097fbba9c7f6b2f47a9a167646",
+        strip_prefix = "rtmpdump-2.6",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _rtmpdump_build_cmd,
+    test_cmd = "LD_LIBRARY_PATH=\"$(echo /usr/lib/bomtree/rtmpdump-* | tr ' ' ':')\" rtmpdump -h 2>&1 | grep -q RTMPDump",
+)
