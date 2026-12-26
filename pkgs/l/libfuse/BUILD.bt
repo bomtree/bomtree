@@ -1,0 +1,59 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libfuse_build_cmd(ctx):
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--sysconfdir=/usr/share/factory/etc",
+            "--buildtype=release",
+            "--default-library=shared",
+            "-Dutils=false",
+            "-Dexamples=false",
+            "-Dtests=false",
+            "-Duseroot=false",
+            "-Dinitscriptdir=",
+            "-Dudevrulesdir=",
+        ]),
+        'ninja -C build -j"$JOBS"',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append(
+            """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'"""
+        )
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "libfuse",
+    version = "3.18.3",
+    default = True,
+    license = "LGPL-2.1-only",
+    homepage = "https://github.com/libfuse/libfuse",
+    src = https_tarball(
+        url = "https://github.com/libfuse/libfuse/releases/download/fuse-3.18.3/fuse-3.18.3.tar.gz",
+        hash = "sha256:bcd19582c5e30f7fe45dd86a5540e998590aa01903afc7ebcbeea6c8ac5421ee",
+        strip_prefix = "fuse-3.18.3",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libfuse_build_cmd,
+)
