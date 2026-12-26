@@ -1,0 +1,73 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _mutt_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        " ".join([
+            "./configure",
+            "--prefix=/usr",
+            "--libdir=/usr/lib",
+            "--sysconfdir=/usr/share/factory/etc",
+            "--with-ssl",
+            "--with-gdbm",
+            "--with-idn2",
+            "--disable-doc",
+            "--disable-nls",
+            "--enable-imap",
+            "--enable-pop",
+            "--enable-smtp",
+            "--enable-hcache",
+            "--disable-gpgme",
+            "--with-mailpath=/var/mail",
+            "--without-gss",
+            "--without-sasl",
+            "--without-bdb",
+            "--without-tokyocabinet",
+            "--without-qdbm",
+            "--without-kyotocabinet",
+            "--without-lmdb",
+        ]),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" DOTLOCK_GROUP="" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'chmod -R u-s,g-s "$OUT/out"',
+        'find "$OUT/out" -name "*.la" | xargs -r rm -f',
+    ])
+
+autotools_package(
+    name = "mutt",
+    version = "2.5.0",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "http://www.mutt.org/",
+    src = https_tarball(
+        url = "https://ftp.osuosl.org/pub/mutt/mutt-2.5.0.tar.gz",
+        hash = "sha256:79f6570357a8b9c85360e60c7729e7df271916781a4f3eb53b01b644dc4faa09",
+        strip_prefix = "mutt-2.5.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+        "//pkgs/o/openssl",
+        "//pkgs/g/gdbm",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libidn2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+        "//pkgs/o/openssl",
+        "//pkgs/g/gdbm",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libidn2",
+    ],
+    outputs = ["out"],
+    build_cmd = _mutt_build_cmd,
+    test_cmd = "mutt -v | grep -q 'Mutt 2.5.0'",
+)
