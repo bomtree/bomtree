@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libtasn1",
+    version = "4.21.0",
+    default = True,
+    license = "LGPL-2.1-or-later AND GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/libtasn1/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/libtasn1/libtasn1-4.21.0.tar.gz",
+        hash = "sha256:1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87",
+        strip_prefix = "libtasn1-4.21.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-doc",
+        "--disable-gtk-doc",
+        "--disable-valgrind-tests",
+    ],
+)
