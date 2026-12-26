@@ -1,0 +1,57 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libical_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DLIBICAL_STATIC=OFF",
+            "-DLIBICAL_GLIB=OFF",
+            "-DLIBICAL_BUILD_DOCS=OFF",
+            "-DLIBICAL_GLIB_BUILD_DOCS=OFF",
+            "-DLIBICAL_CXX_BINDINGS=OFF",
+            "-DLIBICAL_JAVA_BINDINGS=OFF",
+            "-DLIBICAL_GOBJECT_INTROSPECTION=OFF",
+            "-DLIBICAL_BUILD_TESTING=OFF",
+            "-DLIBICAL_BUILD_EXAMPLES=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "libical",
+    version = "4.0.9",
+    default = True,
+    license = "LGPL-2.1-only OR MPL-2.0",
+    homepage = "https://github.com/libical/libical",
+    src = https_tarball(
+        url = "https://github.com/libical/libical/releases/download/v4.0.9/libical-4.0.9.tar.gz",
+        hash = "sha256:7f3769bc420694630b81bd0a49a7031efabaca78d6b797afd276ab8f045b1e58",
+        strip_prefix = "libical-4.0.9",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/i/icu",
+        "//pkgs/l/libxml2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/i/icu",
+        "//pkgs/l/libxml2",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libical_build_cmd,
+)
