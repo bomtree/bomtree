@@ -1,0 +1,27 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "dejagnu",
+    version = "1.6.3",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/dejagnu/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/dejagnu/dejagnu-1.6.3.tar.gz",
+        hash = "sha256:87daefacd7958b4a69f88c6856dbd1634261963c414079d0c371f589cd66a2e3",
+        strip_prefix = "dejagnu-1.6.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--mandir=/usr/share/man",
+        "--infodir=/usr/share/info",
+    ],
+    test_cmd = "dejagnu --version",
+)
