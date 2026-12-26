@@ -1,0 +1,42 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "libsrtp",
+    version = "2.8.3",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://github.com/cisco/libsrtp",
+    src = https_tarball(
+        url = "https://github.com/cisco/libsrtp/archive/refs/tags/v2.8.3.tar.gz",
+        hash = "sha256:dd658603493bfca0c66acee174c9655083a267f56f69d92a9d931300eb21b059",
+        strip_prefix = "libsrtp-2.8.3",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "meson setup build --prefix=/usr --libdir=lib --buildtype=release --default-library=shared -Dcrypto-library=openssl -Dtests=disabled -Dpcap-tests=disabled -Dfuzzer=disabled -Ddoc=disabled",
+        'ninja -C build -j"$JOBS"',
+        """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'find "$OUT/out" -name "*.la" -delete',
+    ]),
+)
