@@ -1,0 +1,30 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "nghttp3",
+    version = "1.20.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://nghttp2.org/nghttp3/",
+    src = https_tarball(
+        url = "https://github.com/ngtcp2/nghttp3/releases/download/v1.20.0/nghttp3-1.20.0.tar.xz",
+        hash = "sha256:f1a1e398cf4351e9f9949165cb8e5051888762e1c69dc0b0d47deb348d1d7864",
+        strip_prefix = "nghttp3-1.20.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--enable-lib-only",
+    ],
+)
