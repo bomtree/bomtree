@@ -1,0 +1,37 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _gmp_configure_flags(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--enable-cxx",
+    ]
+    if ctx.target.os != "darwin" and ctx.target.arch == "x86_64":
+        flags.append("--enable-fat")
+    return flags
+
+autotools_package(
+    name = "gmp",
+    version = "6.3.0",
+    default = True,
+    license = "LGPL-3.0-or-later",
+    homepage = "https://gmplib.org/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz",
+        hash = "sha256:a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898",
+        strip_prefix = "gmp-6.3.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/m/m4",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = _gmp_configure_flags,
+)
