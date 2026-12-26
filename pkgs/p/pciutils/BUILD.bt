@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "pciutils",
+    version = "3.15.0",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://mj.ucw.cz/sw/pciutils/",
+    src = https_tarball(
+        url = "https://cdn.kernel.org/pub/software/utils/pciutils/pciutils-3.15.0.tar.xz",
+        hash = "sha256:c02940f430841ecf158d5d9a50007afc4d5353c8678a2455003ca0b2c4e9f5ff",
+        strip_prefix = "pciutils-3.15.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" PREFIX=/usr SBINDIR=/usr/bin LIBDIR=/usr/lib SHARED=yes ZLIB=yes DNS=no HWDB=no LIBKMOD=no STRIP=',
+        'make install install-lib DESTDIR="$OUT/out" PREFIX=/usr SBINDIR=/usr/bin LIBDIR=/usr/lib SHARED=yes ZLIB=yes DNS=no HWDB=no LIBKMOD=no STRIP=',
+    ]),
+)
