@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _mandoc_build_cmd(ctx):
+    cc_line = 'echo "CC=cc" >> configure.local' if ctx.target.os == "darwin" else 'echo "CC=gcc" >> configure.local'
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "cat > configure.local <<'EOF'",
+        "PREFIX=/usr",
+        "BINDIR=/usr/bin",
+        "SBINDIR=/usr/bin",
+        "BIN_FROM_SBIN=.",
+        "MANDIR=/usr/share/man",
+        "MANM_MANCONF=man.conf",
+        "HAVE_WCHAR=1",
+        'LN="ln -sf"',
+        "EOF",
+        cc_line,
+        "./configure",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+    ])
+
+c_package(
+    name = "mandoc",
+    version = "1.14.6",
+    default = True,
+    license = "ISC AND BSD-3-Clause",
+    homepage = "https://mandoc.bsd.lv/",
+    src = https_tarball(
+        url = "https://mandoc.bsd.lv/snapshots/mandoc-1.14.6.tar.gz",
+        hash = "sha256:8bf0d570f01e70a6e124884088870cbed7537f36328d512909eb10cd53179d9c",
+        strip_prefix = "mandoc-1.14.6",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _mandoc_build_cmd,
+    test_cmd = "printf '.Dd\\n.Dt TEST 1\\n.Sh NAME\\n.Nm test\\n.Nd ok\\n' | mandoc -T ascii | grep -q ok",
+)
