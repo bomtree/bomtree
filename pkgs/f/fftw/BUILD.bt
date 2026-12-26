@@ -1,0 +1,54 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _fftw_build_cmd(ctx):
+    common_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--enable-threads",
+    ]
+    double_flags = common_flags + (["--enable-sse2"] if ctx.target.arch == "x86_64" else [])
+    single_flags = common_flags + ["--enable-single"]
+    if ctx.target.arch == "x86_64":
+        single_flags.append("--enable-sse2")
+    elif ctx.target.arch == "aarch64":
+        # FFTW only supports NEON for single precision.
+        single_flags.append("--enable-neon")
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "mkdir -p build-double build-single",
+        "cd build-double",
+        "../configure " + " ".join(double_flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        "cd ../build-single",
+        "../configure " + " ".join(single_flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+autotools_package(
+    name = "fftw",
+    version = "3.3.11",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.fftw.org/",
+    src = https_tarball(
+        url = "https://www.fftw.org/fftw-3.3.11.tar.gz",
+        hash = "sha256:5630c24cdeb33b131612f7eb4b1a9934234754f9f388ff8617458d0be6f239a1",
+        strip_prefix = "fftw-3.3.11",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _fftw_build_cmd,
+)
