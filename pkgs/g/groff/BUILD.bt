@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "groff",
+    version = "1.25.0",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/groff/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/groff/groff-1.25.0.tar.gz",
+        hash = "sha256:24d103a07eb79e418963bce206c8771b649871f83bda2fd4c2e65529c1c56921",
+        strip_prefix = "groff-1.25.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/perl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/p/perl",
+    ],
+    outputs = ["out", "doc"],
+    env = {"PAGE": "letter"},
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" -o -name "*.1" -o -name "*.5" -o -name "*.7" \\) -exec touch {} +',
+        'for s in $(find . -name "*.y" -o -name "*.ypp"); do b="${s%.*}"; for g in "$b.c" "$b.h" "$b.cpp" "$b.hpp" "$b.cc" "$b.hh"; do [ -e "$g" ] && touch "$g" || true; done; done',
+        "PAGE=letter ./configure --prefix=/usr --without-x --with-doc=no --with-uchardet=no --without-urw-fonts",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la 2>/dev/null || true',
+    ]),
+)
