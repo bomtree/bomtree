@@ -1,0 +1,24 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "util-macros",
+    version = "1.20.2",
+    default = True,
+    license = "MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/util/macros",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/util/util-macros-1.20.2.tar.xz",
+        hash = "sha256:9ac269eba24f672d7d7b3574e4be5f333d13f04a7712303b1821b2a51ac82e8e",
+        strip_prefix = "util-macros-1.20.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--datadir=/usr/share",
+    ],
+)
