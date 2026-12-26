@@ -1,0 +1,47 @@
+load("//lib/fetch.star", "https_tarball")
+load("//lib/c.star", "autotools_package")
+
+autotools_package(
+    name = "curl",
+    version = "8.24.0",
+    default = True,
+    license = "curl",
+    src = https_tarball(
+        url = "https://github.com/curl/curl/releases/download/curl-8_24_0/curl-8.24.0.tar.gz",
+        hash = "sha256:879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4",
+        strip_prefix = "curl-8.24.0",
+    ),
+    build_deps = ["//pkgs/g/gcc", "//pkgs/m/make", "//pkgs/p/pkg-config"],
+    runtime_deps = [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+        "//pkgs/c/ca-certificates",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--enable-threaded-resolver",
+        "--with-openssl",
+        "--with-zlib",
+        "--with-ca-bundle=/etc/ssl/certs/ca-certificates.crt",
+        "--without-ca-path",
+        "--without-libpsl",
+        "--without-brotli",
+        "--without-zstd",
+        "--without-nghttp2",
+        "--without-nghttp3",
+        "--without-ngtcp2",
+        "--without-quiche",
+        "--without-libidn2",
+        "--without-libssh2",
+        "--without-libssh",
+        "--without-libgsasl",
+        "--without-gssapi",
+        "--without-libuv",
+        "--disable-ldap",
+        "--disable-ldaps",
+    ],
+)
