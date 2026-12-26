@@ -1,0 +1,38 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _sassc_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "\n".join([
+            'cc -O2 -DSASSC_VERSION=\'"3.6.2"\' sassc.c -o sassc -lsass -lm',
+            'install -Dm755 sassc "$OUT/out/usr/bin/sassc"',
+        ])
+    return "\n".join([
+        'gcc -O2 -fPIC -DSASSC_VERSION=\'"3.6.2"\' sassc.c -o sassc -lsass -lm -ldl',
+        'install -Dm755 sassc "$OUT/out/usr/bin/sassc"',
+    ])
+
+c_package(
+    name = "sassc",
+    version = "3.6.2",
+    default = True,
+    license = "MIT",
+    homepage = "https://sass-lang.com/libsass/",
+    src = https_tarball(
+        url = "https://github.com/sass/sassc/archive/refs/tags/3.6.2.tar.gz",
+        hash = "sha256:608dc9002b45a91d11ed59e352469ecc05e4f58fc1259fc9a9f5b8f0f8348a03",
+        strip_prefix = "sassc-3.6.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libsass",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libsass",
+    ],
+    outputs = ["out"],
+    build_cmd = _sassc_build_cmd,
+    test_cmd = "sassc --version",
+)
