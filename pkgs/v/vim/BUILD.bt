@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "vim",
+    version = "9.2.1600",
+    default = True,
+    license = "Vim",
+    homepage = "https://www.vim.org/",
+    src = https_tarball(
+        url = "https://github.com/vim/vim/archive/refs/tags/v9.2.1600.tar.gz",
+        hash = "sha256:3a3c61eb631256b2eb20f19a4f5e5b2cf1b835a992e73ca48730908c56d5b7d0",
+        strip_prefix = "vim-9.2.1600",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--with-features=huge",
+        "--with-tlib=ncursesw",
+        "--enable-multibyte",
+        "--disable-gui",
+        "--without-x",
+        "--disable-nls",
+        "--disable-gpm",
+        "--disable-acl",
+        "--disable-selinux",
+        "--disable-canberra",
+        "--disable-libsodium",
+    ],
+    test_cmd = 'vim --version | grep -q "Vi IMproved 9.2"',
+)
