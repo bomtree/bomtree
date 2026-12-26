@@ -1,0 +1,59 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _openvpn_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--sbindir=/usr/bin",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--disable-static",
+        "--disable-plugin-auth-pam",
+        "--disable-dco",
+        "--disable-selinux",
+        "--disable-systemd",
+        "--disable-pkcs11",
+        "--disable-unit-tests",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete 2>/dev/null || true',
+    ])
+
+c_package(
+    name = "openvpn",
+    version = "2.7.10",
+    default = True,
+    license = "GPL-2.0-only",
+    homepage = "https://openvpn.net/",
+    src = https_tarball(
+        url = "https://github.com/OpenVPN/openvpn/releases/download/v2.7.10/openvpn-2.7.10.tar.gz",
+        hash = "sha256:0584613ade97a5ab67bf3e7b99feaaf6a70d50f8a2600a66cc32ed2458d64d63",
+        strip_prefix = "openvpn-2.7.10",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl",
+        "//pkgs/l/lzo",
+        "//pkgs/l/lz4",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl",
+        "//pkgs/l/lzo",
+        "//pkgs/l/lz4",
+        "//pkgs/l/libcap-ng",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _openvpn_build_cmd,
+    test_cmd = "openvpn --version 2>&1 | grep -q 2.7.10",
+)
