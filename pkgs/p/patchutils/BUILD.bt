@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "patchutils",
+    version = "0.4.5",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "http://cyberelk.net/tim/software/patchutils/",
+    src = https_tarball(
+        url = "https://github.com/twaugh/patchutils/releases/download/0.4.5/patchutils-0.4.5.tar.xz",
+        hash = "sha256:8386a35a4d2d3cbc28fdcc93c5be007c382c78e3ee079070139f0d822e013325",
+        strip_prefix = "patchutils-0.4.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/p/perl",
+    ],
+    outputs = ["out"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--without-pcre2",
+        "--disable-fuzzing",
+    ],
+    test_cmd = "filterdiff --version && interdiff --version",
+)
