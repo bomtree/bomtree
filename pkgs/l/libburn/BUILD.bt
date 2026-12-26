@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libburn",
+    version = "1.5.8",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://dev.lovelyhq.com/libburnia/web/wiki/LibBurn",
+    src = https_tarball(
+        url = "https://files.libburnia-project.org/releases/libburn-1.5.8.tar.gz",
+        hash = "sha256:8e24dd99f5b7cafbecf0116d61b619ee89098e20263e6f47c793aaf4a98d6473",
+        strip_prefix = "libburn-1.5.8",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-libcdio",
+        "--disable-ldconfig-at-install",
+    ],
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libburn-* | tr \' \' \':\')" cdrskin --version',
+)
