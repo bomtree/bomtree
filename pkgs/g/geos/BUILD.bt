@@ -1,0 +1,47 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _geos_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_TESTING=OFF",
+            "-DBUILD_DOCUMENTATION=OFF",
+            "-DBUILD_BENCHMARKS=OFF",
+            "-DBUILD_WEBSITE=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "geos",
+    version = "3.14.2",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://libgeos.org/",
+    src = https_tarball(
+        url = "https://github.com/libgeos/geos/releases/download/3.14.2/geos-3.14.2.tar.bz2",
+        hash = "sha256:f447cda182fb1ae439b531d71d0b2f0efc420a1b4d963be9c9be723bba804e40",
+        strip_prefix = "geos-3.14.2",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _geos_build_cmd,
+    test_cmd = lambda ctx: "geosop --help" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/geos-* | tr \' \' \':\')" geosop --help',
+)
