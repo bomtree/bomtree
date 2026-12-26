@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "mtdev",
+    version = "1.1.7",
+    default = True,
+    license = "MIT",
+    homepage = "https://bitmath.org/code/mtdev/",
+    src = https_tarball(
+        url = "https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2",
+        hash = "sha256:a107adad2101fecac54ac7f9f0e0a0dd155d954193da55c2340c97f2ff1d814e",
+        strip_prefix = "mtdev-1.1.7",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+)
