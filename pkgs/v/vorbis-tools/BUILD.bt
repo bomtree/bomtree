@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "vorbis-tools",
+    version = "1.4.3",
+    default = True,
+    license = "GPL-2.0-only",
+    homepage = "https://xiph.org/vorbis/",
+    src = https_tarball(
+        url = "https://downloads.xiph.org/releases/vorbis/vorbis-tools-1.4.3.tar.gz",
+        hash = "sha256:a1fe3ddc6777bdcebf6b797e7edfe0437954b24756ffcc8c6b816b63e0460dde",
+        strip_prefix = "vorbis-tools-1.4.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libogg",
+        "//pkgs/l/libvorbis",
+        "//pkgs/f/flac",
+        "//pkgs/o/opus",
+        "//pkgs/o/opusfile",
+        "//pkgs/l/libao",
+        "//pkgs/c/curl",
+        "//pkgs/s/speex",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libogg",
+        "//pkgs/l/libvorbis",
+        "//pkgs/f/flac",
+        "//pkgs/o/opus",
+        "//pkgs/o/opusfile",
+        "//pkgs/l/libao",
+        "//pkgs/c/curl",
+        "//pkgs/s/speex",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-nls",
+        "--without-kate",
+    ],
+    test_cmd = "oggenc --version && ogg123 --version",
+)
