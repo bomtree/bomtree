@@ -236,3 +236,7 @@ bomtree run --store /tmp/bt-store -f bomtree.bt bomtree#mypkg -- mypkg --version
 # Emit SPDX 3.0 or CycloneDX 1.6 SBOM JSON
 bomtree sbom --store /tmp/bt-store -f bomtree.bt --format spdx bomtree#mypkg
 ```
+
+## License
+
+The `.bt` package recipes and helpers in this repository are licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for details. Upstream software built by these recipes remains under each package's own declared `license`.
