@@ -1,0 +1,122 @@
+name: Bootstrap Binary Cache
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [bomtree-system-updated]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: Bootstrap stage to build and publish (1 = Stage 0->1, 3 = full self-hosted verification)
+        type: choice
+        default: "1"
+        options: ["1", "2", "3"]
+      bomtree_rev:
+        description: bomtree/bomtree Git revision to bootstrap (defaults to triggering commit SHA)
+        type: string
+        default: ""
+      bomtree_system_rev:
+        description: bomtree/bomtree-system Git revision to build bomtree from
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    timeout-minutes: 350
+    environment: bootstrap-cache
+    concurrency:
+      group: bootstrap-cache-${{ matrix.arch }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Validate required Environment secrets and variables
+        env:
+          BOMTREE_SIGNING_KEY: ${{ secrets.BOMTREE_SIGNING_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          BOMTREE_S3_ENDPOINT: ${{ vars.BOMTREE_S3_ENDPOINT || secrets.BOMTREE_S3_ENDPOINT }}
+          BOMTREE_R2_BUCKET: ${{ vars.BOMTREE_R2_BUCKET || secrets.BOMTREE_R2_BUCKET }}
+        run: |
+          missing=""
+          for name in BOMTREE_SIGNING_KEY R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY BOMTREE_S3_ENDPOINT BOMTREE_R2_BUCKET; do
+            val="$(eval "printf '%s' \"\${${name}:-}\"")"
+            if [ -z "$val" ]; then
+              missing="${missing} ${name}"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "Missing required bootstrap-cache Environment secrets/variables:${missing}" >&2
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bomtree/bomtree-system
+          ref: ${{ inputs.bomtree_system_rev || 'main' }}
+          token: ${{ secrets.BOMTREE_SYSTEM_TOKEN || github.token }}
+          path: .bomtree-system
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .bomtree-system/go.mod
+
+      - name: Install Stage 0 host build tools and enable unprivileged userns
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bison gawk m4 perl texinfo flex python3 patch rsync ca-certificates
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Build bomtree
+        run: (cd .bomtree-system && CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bomtree" ./cmd/bomtree)
+
+      - name: Compile bootstrap packages, sign, and push to R2
+        env:
+          BOMTREE_SIGNING_KEY: ${{ secrets.BOMTREE_SIGNING_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_REGION: auto
+          BOMTREE_S3_ENDPOINT: ${{ vars.BOMTREE_S3_ENDPOINT || secrets.BOMTREE_S3_ENDPOINT }}
+          BOMTREE_R2_BUCKET: ${{ vars.BOMTREE_R2_BUCKET || secrets.BOMTREE_R2_BUCKET }}
+          BOMTREE_R2_PREFIX: ${{ vars.BOMTREE_R2_PREFIX || '' }}
+          BOMTREE_KEY_ID: ${{ vars.BOMTREE_KEY_ID || '' }}
+        run: |
+          set -euo pipefail
+          (umask 077 && printf '%s\n' "$BOMTREE_SIGNING_KEY" > "$RUNNER_TEMP/builder.key")
+          chmod 0600 "$RUNNER_TEMP/builder.key"
+
+          STAGE="${{ inputs.stage || '1' }}"
+          BOMTREE_REV="${{ inputs.bomtree_rev || github.sha }}"
+          PUSH_URL="s3://${BOMTREE_R2_BUCKET}"
+          if [ -n "$BOMTREE_R2_PREFIX" ]; then
+            PUSH_URL="${PUSH_URL}/${BOMTREE_R2_PREFIX}"
+          fi
+
+          "$RUNNER_TEMP/bomtree" bootstrap --run \
+            --store "$RUNNER_TEMP/store" \
+            --work-dir "$RUNNER_TEMP/work" \
+            --stages-file .bomtree-system/bootstrap/stages.bt \
+            --arch "${{ matrix.arch }}" \
+            --stage "$STAGE" \
+            --repo "https://github.com/bomtree/bomtree.git" \
+            --rev "$BOMTREE_REV" \
+            --sign-key "$RUNNER_TEMP/builder.key" \
+            --builder-id "github-actions-${{ matrix.arch }}" \
+            --key-id "${BOMTREE_KEY_ID:-bootstrap-ci}" \
+            --push-cache "$PUSH_URL"
+
+      - name: Clean up signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/builder.key"
