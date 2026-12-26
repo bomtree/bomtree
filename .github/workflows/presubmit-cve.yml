@@ -1,0 +1,141 @@
+name: Presubmit CVE Check
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base_rev:
+        description: Base Git revision to diff against (defaults to PR base commit)
+        type: string
+        default: ""
+      head_rev:
+        description: Head Git revision to evaluate (defaults to HEAD)
+        type: string
+        default: ""
+      bomtree_system_rev:
+        description: bomtree/bomtree-system Git revision to build bomtree from
+        type: string
+        default: main
+      delta_only:
+        description: Check only the daily delta CVE feed instead of the full CVE archive
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: presubmit-cve-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cve-check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bomtree/bomtree-system
+          ref: ${{ inputs.bomtree_system_rev || 'main' }}
+          path: .bomtree-system
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .bomtree-system/go.mod
+
+      - name: Build bomtree
+        run: (cd .bomtree-system && CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bomtree" ./cmd/bomtree)
+
+      - name: Check changed packages for new HIGH/CRITICAL CVEs
+        id: cve
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          INPUT_BASE_REV: ${{ inputs.base_rev || '' }}
+          INPUT_HEAD_REV: ${{ inputs.head_rev || '' }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
+          DELTA_ONLY: ${{ inputs.delta_only || false }}
+        run: |
+          set -euo pipefail
+
+          if [ -n "$INPUT_BASE_REV" ]; then
+            if ! git rev-parse --verify "${INPUT_BASE_REV}^{commit}" >/dev/null 2>&1; then
+              git fetch --no-tags origin "$INPUT_BASE_REV"
+            fi
+            BASE_SHA="$(git rev-parse --verify "${INPUT_BASE_REV}^{commit}")"
+          elif git rev-parse --verify "HEAD^2" >/dev/null 2>&1; then
+            BASE_SHA="$(git rev-parse --verify "HEAD^1^{commit}")"
+          elif [ -n "$PR_BASE_SHA" ]; then
+            if ! git rev-parse --verify "${PR_BASE_SHA}^{commit}" >/dev/null 2>&1; then
+              git fetch --no-tags origin "$PR_BASE_SHA"
+            fi
+            BASE_SHA="$(git rev-parse --verify "${PR_BASE_SHA}^{commit}")"
+          else
+            BASE_SHA="$(git rev-parse --verify "HEAD~1^{commit}")"
+          fi
+
+          if [ -n "$INPUT_HEAD_REV" ]; then
+            if ! git rev-parse --verify "${INPUT_HEAD_REV}^{commit}" >/dev/null 2>&1; then
+              git fetch --no-tags origin "$INPUT_HEAD_REV"
+            fi
+            HEAD_SHA="$(git rev-parse --verify "${INPUT_HEAD_REV}^{commit}")"
+          else
+            HEAD_SHA="$(git rev-parse --verify "HEAD^{commit}")"
+          fi
+
+          mkdir -p "$RUNNER_TEMP/comment-artifact"
+          EXTRA_ARGS=()
+          if [ "$DELTA_ONLY" = "true" ]; then
+            EXTRA_ARGS+=(--delta)
+          fi
+
+          set +e
+          python3 .github/scripts/presubmit_cve.py \
+            --repo "$GITHUB_WORKSPACE" \
+            --base "$BASE_SHA" \
+            --head "$HEAD_SHA" \
+            --bomtree "$RUNNER_TEMP/bomtree" \
+            --out-json "$RUNNER_TEMP/cve-diff.json" \
+            --out-comment "$RUNNER_TEMP/comment-artifact/comment.md" \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            "${EXTRA_ARGS[@]}"
+          EXIT_CODE=$?
+          set -e
+
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -s "$RUNNER_TEMP/comment-artifact/comment.md" ]; then
+            printf '%s\n' "$PR_NUMBER" > "$RUNNER_TEMP/comment-artifact/pr_number.txt"
+          fi
+
+          echo "exit_code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload PR comment artifact
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cve-pr-comment
+          path: |
+            ${{ runner.temp }}/comment-artifact/comment.md
+            ${{ runner.temp }}/comment-artifact/pr_number.txt
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload CVE presubmit report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cve-presubmit-report
+          path: ${{ runner.temp }}/cve-diff.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Fail if new HIGH/CRITICAL CVEs were introduced
+        if: steps.cve.outputs.exit_code != '0'
+        run: |
+          echo "CVE presubmit failed: PR introduced one or more new HIGH or CRITICAL CVEs." >&2
+          exit 1
