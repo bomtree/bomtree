@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "jemalloc",
+    version = "5.4.0",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://jemalloc.net/",
+    src = https_tarball(
+        url = "https://github.com/jemalloc/jemalloc/releases/download/5.4.0/jemalloc-5.4.0.tar.bz2",
+        hash = "sha256:200776fac271093e7c2f21edd6d62657ecd2be578d9328633f2a86bfa6ef4f1d",
+        strip_prefix = "jemalloc-5.4.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-doc",
+    ],
+)
