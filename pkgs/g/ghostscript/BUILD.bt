@@ -1,0 +1,67 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _ghostscript_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        # Remove bundled copies of system-provided libraries so configure links against Bomtree packages.
+        "rm -rf freetype libpng zlib",
+        " ".join([
+            "./configure",
+            "--prefix=/usr",
+            "--libdir=/usr/lib",
+            "--sysconfdir=/usr/share/factory/etc",
+            "--disable-cups",
+            "--disable-gtk",
+            "--disable-dbus",
+            "--without-x",
+            "--enable-dynamic",
+            "--disable-hidden-visibility",
+            "--enable-fontconfig",
+            "--without-tesseract",
+            "--without-libidn",
+            "--without-libpaper",
+            "--with-libiconv=no",
+        ]),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" -name "*.la" -delete',
+        'rm -rf "$OUT/out/var" "$OUT/out/run" "$OUT/out/etc"',
+    ])
+
+autotools_package(
+    name = "ghostscript",
+    version = "10.08.1",
+    default = True,
+    license = "AGPL-3.0-or-later",
+    homepage = "https://www.ghostscript.com/",
+    src = https_tarball(
+        url = "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/ghostscript-10.08.1.tar.xz",
+        hash = "sha256:d0fd005b1c4bdefdc7f4810c944854475579cd0d64dfdb4aca45203d8744eca8",
+        strip_prefix = "ghostscript-10.08.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/f/freetype",
+        "//pkgs/f/fontconfig",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libpng",
+        "//pkgs/t/tiff",
+        "//pkgs/l/lcms",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/f/freetype",
+        "//pkgs/f/fontconfig",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libpng",
+        "//pkgs/t/tiff",
+        "//pkgs/l/lcms",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _ghostscript_build_cmd,
+    test_cmd = "gs --version",
+)
