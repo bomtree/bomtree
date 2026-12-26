@@ -12,7 +12,8 @@ package(
     ),
     outputs = ["out"],
     build_cmd = "\n".join([
-        'install -Dm644 cacert-2024-11-26.pem "$OUT/out/usr/share/factory/etc/ssl/certs/ca-certificates.crt"',
-        'install -Dm644 cacert-2024-11-26.pem "$OUT/out/usr/etc/ssl/certs/ca-certificates.crt"',
+        'mkdir -p "$OUT/out/usr/share/factory/etc/ssl/certs" "$OUT/out/usr/etc/ssl/certs"',
+        'install -m 644 cacert-2024-11-26.pem "$OUT/out/usr/share/factory/etc/ssl/certs/ca-certificates.crt"',
+        'install -m 644 cacert-2024-11-26.pem "$OUT/out/usr/etc/ssl/certs/ca-certificates.crt"',
     ]),
 )

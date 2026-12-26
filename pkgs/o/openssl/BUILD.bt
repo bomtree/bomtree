@@ -1,6 +1,24 @@
 load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
+def _openssl_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        cfg_target = "darwin64-arm64-cc"
+        sed_cmd = "sed -i '' \"s/|| time()/\\/\\/ time()/\" util/mkbuildinf.pl"
+    elif ctx.target.arch == "aarch64":
+        cfg_target = "linux-aarch64"
+        sed_cmd = 'sed -i "s/|| time()/\\/\\/ time()/" util/mkbuildinf.pl'
+    else:
+        cfg_target = "linux-x86_64"
+        sed_cmd = 'sed -i "s/|| time()/\\/\\/ time()/" util/mkbuildinf.pl'
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        sed_cmd,
+        "./Configure " + cfg_target + " --prefix=/usr --libdir=lib --openssldir=/etc/ssl shared no-tests",
+        'make -j"$JOBS"',
+        'make install_sw DESTDIR="$OUT/out"',
+    ])
+
 c_package(
     name = "openssl",
     version = "3.3.2",
@@ -12,13 +30,8 @@ c_package(
         hash = "sha256:2e8a40b01979afe8be0bbfb3de5dc1c6709fedb46d6c89c10da114ab5fc3d281",
         strip_prefix = "openssl-3.3.2",
     ),
-    build_deps = ["//pkgs/g/gcc", "//pkgs/m/make", "//pkgs/p/perl"],
-    runtime_deps = ["//pkgs/g/glibc"],
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/g/gcc", "//pkgs/m/make", "//pkgs/p/perl"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/g/glibc"],
     outputs = ["out", "dev", "doc", "debug"],
-    build_cmd = "\n".join([
-        'sed -i "s/|| time()/\\/\\/ time()/" util/mkbuildinf.pl',
-        "./Configure linux-x86_64 --prefix=/usr --libdir=lib --openssldir=/etc/ssl shared no-tests",
-        'make -j"$(nproc)"',
-        'make install_sw DESTDIR="$OUT/out"',
-    ]),
+    build_cmd = _openssl_build_cmd,
 )

@@ -10,12 +10,13 @@ c_package(
         hash = "sha256:9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23",
         strip_prefix = "zlib-1.3.1",
     ),
-    build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
-    runtime_deps = ["//pkgs/g/glibc"],
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/g/gcc", "//pkgs/m/make"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/g/glibc"],
     outputs = ["out", "dev", "debug"],
     build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         "./configure --prefix=/usr --libdir=/usr/lib",
-        'make -j"$(nproc)"',
+        'make -j"$JOBS"',
         'make install DESTDIR="$OUT/out"',
     ]),
 )
