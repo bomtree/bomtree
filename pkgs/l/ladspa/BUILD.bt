@@ -1,0 +1,36 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _ladspa_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -C src -j"$JOBS" targets CC=cc CPP=c++ CFLAGS="-I. -Wall -O2 -fPIC -DDEFAULT_LADSPA_PATH=/usr/lib/ladspa/" CXXFLAGS="-I. -Wall -O2 -fPIC -DDEFAULT_LADSPA_PATH=/usr/lib/ladspa/"',
+        'mkdir -p "$OUT/out/usr/bin" "$OUT/out/usr/include" "$OUT/out/usr/lib/ladspa"',
+        'make -C src install INSTALL_PLUGINS_DIR="$OUT/out/usr/lib/ladspa/" INSTALL_INCLUDE_DIR="$OUT/out/usr/include/" INSTALL_BINARY_DIR="$OUT/out/usr/bin/"',
+    ])
+
+c_package(
+    name = "ladspa",
+    version = "1.17",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://www.ladspa.org/",
+    src = https_tarball(
+        url = "https://www.ladspa.org/download/ladspa_sdk_1.17.tgz",
+        hash = "sha256:27d24f279e4b81bd17ecbdcc38e4c42991bb388826c0b200067ce0eb59d3da5b",
+        strip_prefix = "ladspa_sdk_1.17",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/libsndfile",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/l/libsndfile",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _ladspa_build_cmd,
+    test_cmd = "LADSPA_PATH=/usr/lib/ladspa listplugins | grep -q amp",
+)
