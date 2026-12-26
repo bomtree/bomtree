@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xorgproto",
+    version = "2026.1",
+    default = True,
+    license = "MIT",
+    homepage = "https://www.x.org/",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/proto/xorgproto-2026.1.tar.xz",
+        hash = "sha256:f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290",
+        strip_prefix = "xorgproto-2026.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--datadir=/usr/share",
+    ],
+)
