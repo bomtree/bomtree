@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "pixman",
+    version = "0.42.2",
+    default = True,
+    license = "MIT",
+    homepage = "https://www.pixman.org/",
+    src = https_tarball(
+        url = "https://www.cairographics.org/releases/pixman-0.42.2.tar.gz",
+        hash = "sha256:ea1480efada2fd948bc75366f7c349e1c96d3297d09a3fe62626e38e234a625e",
+        strip_prefix = "pixman-0.42.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-gtk",
+        "--disable-libpng",
+    ],
+)
