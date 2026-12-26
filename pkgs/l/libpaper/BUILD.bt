@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libpaper",
+    version = "2.2.8",
+    default = True,
+    license = "LGPL-2.1-or-later AND GPL-3.0-or-later AND MIT",
+    homepage = "https://github.com/rrthomas/libpaper",
+    src = https_tarball(
+        url = "https://github.com/rrthomas/libpaper/releases/download/v2.2.8/libpaper-2.2.8.tar.gz",
+        hash = "sha256:1e330571690191874eca415ec76889dd11bab9887a2302d6a3665cd081c4d77b",
+        strip_prefix = "libpaper-2.2.8",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--sysconfdir=/usr/share/factory/etc",
+    ],
+)
