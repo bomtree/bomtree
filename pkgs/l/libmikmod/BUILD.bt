@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libmikmod",
+    version = "3.3.18",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://mikmod.sourceforge.net/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/mikmod/libmikmod/3.3.18/libmikmod-3.3.18.tar.gz",
+        hash = "sha256:5d875a9e15a5579bf35fbbda163f7dc5ac445d50afd67e6bb726e2c72d15439a",
+        strip_prefix = "libmikmod-3.3.18",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-alsa",
+        "--disable-pulseaudio",
+    ],
+)
