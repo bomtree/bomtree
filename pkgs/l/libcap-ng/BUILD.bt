@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libcap-ng",
+    version = "0.8.5",
+    default = True,
+    license = "LGPL-2.1-or-later AND GPL-2.0-or-later",
+    homepage = "https://people.redhat.com/sgrubb/libcap-ng/",
+    src = https_tarball(
+        url = "https://people.redhat.com/sgrubb/libcap-ng/libcap-ng-0.8.5.tar.gz",
+        hash = "sha256:3ba5294d1cbdfa98afaacfbc00b6af9ed2b83e8a21817185dfd844cc8c7ac6ff",
+        strip_prefix = "libcap-ng-0.8.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/linux-headers",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--without-python",
+        "--without-python3",
+    ],
+)
