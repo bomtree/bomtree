@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _jasper_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DJAS_ENABLE_SHARED=ON",
+            "-DJAS_PACKAGING=ON",
+            "-DJAS_ENABLE_LIBJPEG=ON",
+            "-DJAS_ENABLE_LIBHEIF=OFF",
+            "-DJAS_ENABLE_OPENGL=OFF",
+            "-DJAS_ENABLE_DOC=OFF",
+            "-DJAS_ENABLE_LATEX=OFF",
+            "-DJAS_ENABLE_PROGRAMS=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "jasper",
+    version = "4.2.9",
+    default = True,
+    license = "JasPer-2.0",
+    homepage = "https://www.ece.uvic.ca/~frodo/jasper/",
+    src = https_tarball(
+        url = "https://github.com/jasper-software/jasper/releases/download/version-4.2.9/jasper-4.2.9.tar.gz",
+        hash = "sha256:f71cf643937a5fcaedcfeb30a22ba406912948ad4413148214df280afc425454",
+        strip_prefix = "jasper-4.2.9",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libjpeg-turbo",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libjpeg-turbo",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _jasper_build_cmd,
+)
