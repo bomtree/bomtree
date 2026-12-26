@@ -1,0 +1,47 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _highway_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_TESTING=OFF",
+            "-DHWY_ENABLE_TESTS=OFF",
+            "-DHWY_ENABLE_EXAMPLES=OFF",
+            "-DHWY_ENABLE_CONTRIB=ON",
+            "-DHWY_ENABLE_INSTALL=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "highway-simd-library",
+    version = "1.4.0",
+    default = True,
+    license = "Apache-2.0 OR BSD-3-Clause",
+    homepage = "https://github.com/google/highway",
+    src = https_tarball(
+        url = "https://github.com/google/highway/releases/download/1.4.0/highway-1.4.0.tar.gz",
+        hash = "sha256:36f672ab48ddb3c8555e9e89e16fe400cd7d16c6eb455a1a3d0c146a63ababdc",
+        strip_prefix = "highway-1.4.0",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _highway_build_cmd,
+)
