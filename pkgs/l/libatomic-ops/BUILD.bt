@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libatomic-ops",
+    version = "7.10.0",
+    default = True,
+    license = "MIT AND GPL-2.0-or-later",
+    homepage = "https://github.com/bdwgc/libatomic_ops",
+    src = https_tarball(
+        url = "https://github.com/bdwgc/libatomic_ops/releases/download/v7.10.0/libatomic_ops-7.10.0.tar.gz",
+        hash = "sha256:0db3ebff755db170f65e74a64ec4511812e9ee3185c232eeffeacd274190dfb0",
+        strip_prefix = "libatomic_ops-7.10.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+)
