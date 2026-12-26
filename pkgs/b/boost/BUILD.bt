@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _boost_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'mkdir -p "$OUT/out/usr"',
+        './bootstrap.sh --prefix="$OUT/out/usr" --libdir="$OUT/out/usr/lib" --without-icu --without-libraries=python,mpi,graph_parallel',
+        " ".join([
+            "./b2",
+            '-j"$JOBS"',
+            "install",
+            "--without-python",
+            "--without-mpi",
+            "--without-graph_parallel",
+            "link=shared",
+            "runtime-link=shared",
+            "variant=release",
+            "threading=multi",
+            "-sNO_ZLIB=1",
+            "-sNO_BZIP2=1",
+            "-sNO_LZMA=1",
+            "-sNO_ZSTD=1",
+        ]),
+    ])
+
+c_package(
+    name = "boost",
+    version = "1.93.0",
+    default = True,
+    license = "BSL-1.0",
+    homepage = "https://www.boost.org/",
+    src = https_tarball(
+        url = "https://github.com/boostorg/boost/releases/download/boost-1.93.0/boost-1.93.0-b2-nodocs.tar.xz",
+        hash = "sha256:1baff5ff15cf3a36b09711761b2487bab4ad8a32b752419e60ea0c99ee04320f",
+        strip_prefix = "boost-1.93.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _boost_build_cmd,
+)
