@@ -1,0 +1,56 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _vulkan_loader_build_cmd(ctx):
+    flags = [
+        "cmake -S . -B build",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DCMAKE_SKIP_RPATH=ON",
+        "-DBUILD_TESTS=OFF",
+        "-DBUILD_WERROR=OFF",
+    ]
+    if ctx.target.os != "darwin":
+        flags.extend([
+            "-DBUILD_WSI_XCB_SUPPORT=OFF",
+            "-DBUILD_WSI_XLIB_SUPPORT=OFF",
+            "-DBUILD_WSI_XLIB_XRANDR_SUPPORT=OFF",
+            "-DBUILD_WSI_WAYLAND_SUPPORT=OFF",
+            "-DBUILD_WSI_DIRECTFB_SUPPORT=OFF",
+        ])
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join(flags),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "vulkan-loader",
+    version = "1.4.370.0",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://github.com/KhronosGroup/Vulkan-Loader",
+    src = https_tarball(
+        url = "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz",
+        hash = "sha256:9cee8f35624609197e5d9893867bd49b6be2c527099925bf782c916883abaff3",
+        strip_prefix = "Vulkan-Loader-vulkan-sdk-1.4.370.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/v/vulkan-headers",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/v/vulkan-headers",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _vulkan_loader_build_cmd,
+)
