@@ -1,7 +1,12 @@
 # Go binary and first-class Go module source package helpers.
 
-def go_module_versions(name, license, versions, homepage = ""):
+def go_module_versions(name, license, versions, homepage = "", maintainer = ""):
     mod = name.removeprefix("go-mod/")
+    extra = {}
+    if homepage:
+        extra["homepage"] = homepage
+    if maintainer:
+        extra["maintainer"] = maintainer
     for ver, src in versions.items():
         package(
             name = name,
@@ -10,7 +15,7 @@ def go_module_versions(name, license, versions, homepage = ""):
             license = license,
             purl = "pkg:golang/{m}@v{v}".format(m = mod, v = ver),
             src = src,
-            **({"homepage": homepage} if homepage else {})
+            **extra
         )
 
 def go_binary(
@@ -20,6 +25,7 @@ def go_binary(
     src,
     go,
     homepage = "",
+    maintainer = "",
     aliases = None,
     default = False,
     runtime_deps = None,
@@ -33,6 +39,8 @@ def go_binary(
     extra = {}
     if homepage:
         extra["homepage"] = homepage
+    if maintainer:
+        extra["maintainer"] = maintainer
     if test_cmd:
         extra["test_cmd"] = test_cmd
     if extra_srcs != None:
