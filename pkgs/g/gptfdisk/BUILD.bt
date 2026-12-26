@@ -1,0 +1,36 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "gptfdisk",
+    version = "1.0.10",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.rodsbooks.com/gdisk/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/gptfdisk/gptfdisk/1.0.10/gptfdisk-1.0.10.tar.gz",
+        hash = "sha256:2abed61bc6d2b9ec498973c0440b8b804b7a72d7144069b5a9209b2ad693a282",
+        strip_prefix = "gptfdisk-1.0.10",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/popt",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/u/util-linux",
+        "//pkgs/p/popt",
+    ],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" gdisk sgdisk fixparts',
+        'mkdir -p "$OUT/out/usr/bin" "$OUT/out/usr/share/man/man8"',
+        'install -m 0755 gdisk sgdisk fixparts "$OUT/out/usr/bin/"',
+        'install -m 0644 gdisk.8 sgdisk.8 fixparts.8 "$OUT/out/usr/share/man/man8/"',
+    ]),
+    test_cmd = "sgdisk --version",
+)
