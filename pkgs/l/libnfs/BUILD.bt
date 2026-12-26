@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libnfs_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON -DENABLE_TESTS=OFF -DENABLE_DOCUMENTATION=OFF -DENABLE_UTILS=OFF -DENABLE_EXAMPLES=OFF",
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ])
+
+c_package(
+    name = "libnfs",
+    version = "8.0.1",
+    default = True,
+    license = "LGPL-2.1-or-later AND BSD-3-Clause",
+    homepage = "https://github.com/sahlberg/libnfs",
+    src = https_tarball(
+        url = "https://github.com/sahlberg/libnfs/archive/refs/tags/libnfs-8.0.1.tar.gz",
+        hash = "sha256:03653086471ceddd846077151adc6fda9ebc47118010a196e27f4f2e3e5e32f0",
+        strip_prefix = "libnfs-libnfs-8.0.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libnfs_build_cmd,
+    test_cmd = "test -n \"$(ls /usr/lib/bomtree/libnfs-*/libnfs.so* 2>/dev/null)\"",
+)
