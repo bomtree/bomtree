@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "strace",
+    version = "7.4",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://strace.io/",
+    src = https_tarball(
+        url = "https://github.com/strace/strace/releases/download/v7.4/strace-7.4.tar.xz",
+        hash = "sha256:0f25f761009ddf1da342570ee30ebcda48306a30a88c3689aa99f7ee8f4ec2b4",
+        strip_prefix = "strace-7.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/linux-headers",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--enable-mpers=check",
+    ],
+)
