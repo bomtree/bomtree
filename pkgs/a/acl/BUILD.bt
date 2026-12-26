@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "acl",
+    version = "2.4.0",
+    default = True,
+    license = "LGPL-2.1-or-later AND GPL-2.0-or-later",
+    homepage = "https://savannah.nongnu.org/projects/acl",
+    src = https_tarball(
+        url = "https://download.savannah.nongnu.org/releases/acl/acl-2.4.0.tar.xz",
+        hash = "sha256:e661131456d2708a01c614a0f400e11d7d1bfaeb6f3e74b75bb980b72f0161a3",
+        strip_prefix = "acl-2.4.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/a/attr",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-nls",
+    ],
+)
