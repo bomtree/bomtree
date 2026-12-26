@@ -1,0 +1,59 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "gnupg",
+    version = "2.5.25",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://gnupg.org/",
+    src = https_tarball(
+        url = "https://gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.25.tar.bz2",
+        hash = "sha256:cb92f9dd4815d2206682a0eb93e9dec884cf9bcead374ae6a7ca91df9f250091",
+        strip_prefix = "gnupg-2.5.25",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libgpg-error",
+        "//pkgs/l/libgcrypt",
+        "//pkgs/l/libassuan",
+        "//pkgs/l/libksba",
+        "//pkgs/n/npth",
+        "//pkgs/s/sqlite",
+        "//pkgs/z/zlib",
+        "//pkgs/b/bzip2",
+        "//pkgs/l/libusb",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libgpg-error",
+        "//pkgs/l/libgcrypt",
+        "//pkgs/l/libassuan",
+        "//pkgs/l/libksba",
+        "//pkgs/n/npth",
+        "//pkgs/s/sqlite",
+        "//pkgs/z/zlib",
+        "//pkgs/b/bzip2",
+        "//pkgs/l/libusb",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--sbindir=/usr/bin",
+        "--disable-gnutls",
+        "--disable-ntbtls",
+        "--disable-ldap",
+        "--disable-doc",
+        "--disable-nls",
+        "--without-readline",
+        "--disable-tpm2d",
+        "--disable-tests",
+    ],
+    test_cmd = "gpg --version | grep -q 2.5.25",
+)
