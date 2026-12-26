@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _ecm_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_DOC=OFF",
+            "-DBUILD_TESTING=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ])
+
+c_package(
+    name = "extra-cmake-modules",
+    version = "6.33.0",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://invent.kde.org/frameworks/extra-cmake-modules",
+    src = https_tarball(
+        url = "https://github.com/KDE/extra-cmake-modules/archive/refs/tags/v6.33.0.tar.gz",
+        hash = "sha256:85726eaf9c3a73d2666b34d8bea24a9b9154e1985d6742ca579cbef1bc5a3675",
+        strip_prefix = "extra-cmake-modules-6.33.0",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _ecm_build_cmd,
+)
