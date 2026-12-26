@@ -1,0 +1,62 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _proj_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_TESTING=OFF",
+            "-DBUILD_PROJSYNC=ON",
+            "-DENABLE_TIFF=ON",
+            "-DENABLE_CURL=ON",
+            "-DNLOHMANN_JSON_ORIGIN=external",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "proj",
+    version = "9.9.1",
+    default = True,
+    license = "MIT",
+    homepage = "https://proj.org/",
+    src = https_tarball(
+        url = "https://github.com/OSGeo/PROJ/releases/download/9.9.1/proj-9.9.1.tar.gz",
+        hash = "sha256:26b62002f5ab5c8b0ea77172b7dcff32e01a69b080e473f3a3b8bf2de5e23fc6",
+        strip_prefix = "proj-9.9.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/s/sqlite",
+        "//pkgs/n/nlohmann-json",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/s/sqlite",
+        "//pkgs/n/nlohmann-json",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/s/sqlite",
+        "//pkgs/t/tiff",
+        "//pkgs/c/curl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/s/sqlite",
+        "//pkgs/t/tiff",
+        "//pkgs/c/curl",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _proj_build_cmd,
+    test_cmd = lambda ctx: "proj" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/proj-* | tr \' \' \':\')" proj',
+)
