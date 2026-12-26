@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _asio_build_cmd(ctx):
+    return "\n".join([
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch -t 202001010001 {} +',
+        "./configure --prefix=/usr --libdir=/usr/lib --without-boost --without-openssl",
+        'make SUBDIRS=include MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install SUBDIRS=include DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install-noarch_pkgconfigDATA DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+autotools_package(
+    name = "asio",
+    version = "1.40.0",
+    default = True,
+    license = "BSL-1.0",
+    homepage = "https://think-async.com/Asio/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/asio/asio/1.40.0%20%28Stable%29/asio-1.40.0.tar.bz2",
+        hash = "sha256:e5a837381f48370cff194b926589da81582091f22676bf6f5f7c27ffd66abdfe",
+        strip_prefix = "asio-1.40.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [],
+    outputs = ["out", "dev"],
+    build_cmd = _asio_build_cmd,
+)
