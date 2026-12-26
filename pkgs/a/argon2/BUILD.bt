@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "argon2",
+    version = "20190702",
+    default = True,
+    license = "CC0-1.0 OR Apache-2.0",
+    homepage = "https://github.com/P-H-C/phc-winner-argon2",
+    src = https_tarball(
+        url = "https://github.com/P-H-C/phc-winner-argon2/archive/refs/tags/20190702.tar.gz",
+        hash = "sha256:daf972a89577f8772602bf2eb38b6a3dd3d922bf5724d45e7f9589b5e830442c",
+        strip_prefix = "phc-winner-argon2-20190702",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" PREFIX=/usr LIBRARY_REL=lib ARGON2_VERSION=20190702 OPTTARGET=none',
+        'make install DESTDIR="$OUT/out" PREFIX=/usr LIBRARY_REL=lib ARGON2_VERSION=20190702 OPTTARGET=none',
+        'rm -f "$OUT/out/usr/lib/libargon2.a"',
+    ]),
+)
