@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "giflib",
+    version = "6.1.3",
+    default = True,
+    license = "MIT",
+    homepage = "https://giflib.sourceforge.net/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/giflib/giflib-6.x/giflib-6.1.3.tar.gz",
+        hash = "sha256:b65b66b99f0424b93525f987386f22fc5efb9da2bfc92ad4a532249aaffbab0e",
+        strip_prefix = "giflib-6.1.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" PREFIX=/usr shared-lib static-lib gifbuild giffix giftext giftool gifclrmp',
+        'make PREFIX=/usr DESTDIR="$OUT/out" install-bin install-include install-shared-lib install-man',
+    ]),
+)
