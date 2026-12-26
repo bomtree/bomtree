@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _unzip_build_cmd(ctx):
+    cc = "cc" if ctx.target.os == "darwin" else "gcc"
+    cflags = "-O2 -Wno-implicit-function-declaration -Wno-implicit-int -Wno-incompatible-pointer-types"
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" -f unix/Makefile generic CC="' + cc + ' ' + cflags + '" LOCAL_UNZIP="' + cflags + '"',
+        'make -f unix/Makefile prefix="$OUT/out/usr" MANDIR="$OUT/out/usr/share/man/man1" install',
+    ])
+
+c_package(
+    name = "unzip",
+    version = "6.0",
+    default = True,
+    license = "Info-ZIP",
+    homepage = "https://infozip.sourceforge.net/UnZip.html",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/infozip/UnZip%206.x%20%28latest%29/UnZip%206.0/unzip60.tar.gz",
+        hash = "sha256:036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37",
+        strip_prefix = "unzip60",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _unzip_build_cmd,
+)
