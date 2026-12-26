@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xcb-proto",
+    version = "1.17.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://xcb.freedesktop.org/",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/proto/xcb-proto-1.17.0.tar.xz",
+        hash = "sha256:2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c",
+        strip_prefix = "xcb-proto-1.17.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--datadir=/usr/share",
+    ],
+)
