@@ -1,12 +1,6 @@
 load("//lib/fetch.bt", "https_tarball")
 
 _GO_BOOTSTRAP = {
-    "1.22.6": {
-        ("linux", "x86_64"): ("linux", "amd64", "sha256:999805bed7d9039ec3da1a53bfbcafc13e367da52aa823cb60b68ba22d44c616"),
-        ("linux", "aarch64"): ("linux", "arm64", "sha256:c15fa895341b8eaf7f219fada25c36a610eb042985dc1a912410c1c90098eaf2"),
-        ("darwin", "aarch64"): ("darwin", "arm64", "sha256:ebac39fd44fc22feed1bb519af431c84c55776e39b30f4fd62930da9c0cfd1e3"),
-        ("darwin", "x86_64"): ("darwin", "amd64", "sha256:9c3c0124b01b5365f73a1489649f78f971ecf84844ad9ca58fde133096ddb61b"),
-    },
     "1.24.6": {
         ("linux", "x86_64"): ("linux", "amd64", "sha256:bbca37cc395c974ffa4893ee35819ad23ebb27426df87af92e93a9ec66ef8712"),
         ("linux", "aarch64"): ("linux", "arm64", "sha256:124ea6033a8bf98aa9fbab53e58d134905262d45a022af3a90b73320f3c3afd5"),
@@ -70,7 +64,7 @@ def _go_build_cmd(ctx):
     ])
     return "\n".join(lines)
 
-def _go(version, alias, hash, default = False, bootstrap_version = "1.22.6"):
+def _go(version, alias, hash, default = False, bootstrap_version = "1.24.6"):
     package(
         name = "go",
         version = version,
@@ -91,6 +85,4 @@ def _go(version, alias, hash, default = False, bootstrap_version = "1.22.6"):
         build_cmd = _go_build_cmd,
     )
 
-_go("1.23.2", "1.23", "sha256:36930162a93df417d90bd22c6e14daff4705baac2b02418edda671cdfa9cd07f", default = False)
-_go("1.24.3", "1.24", "sha256:229c08b600b1446798109fae1f569228102c8473caba8104b6418cb5bc032878", default = False)
 _go("1.27.5", "1.27", "sha256:72b8bac669666b1a72706f0703babf8936f316183afd4cdc479adb2a59b34779", default = True, bootstrap_version = "1.24.6")
