@@ -1,0 +1,30 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "fdk-aac",
+    version = "3.0.0",
+    default = True,
+    license = "LicenseRef-FDK-AAC",
+    homepage = "https://sourceforge.net/projects/opencore-amr/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/opencore-amr/fdk-aac/fdk-aac-3.0.0.tar.gz",
+        hash = "sha256:70b95857b958fb8f794489307a87845dde4cc1fcea060f3f29f40e4b2fe16c82",
+        strip_prefix = "fdk-aac-3.0.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+)
