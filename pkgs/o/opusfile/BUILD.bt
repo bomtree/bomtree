@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "opusfile",
+    version = "0.12",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://opus-codec.org/",
+    src = https_tarball(
+        url = "https://downloads.xiph.org/releases/opus/opusfile-0.12.tar.gz",
+        hash = "sha256:118d8601c12dd6a44f52423e68ca9083cc9f2bfe72da7a8c1acb22a80ae3550b",
+        strip_prefix = "opusfile-0.12",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/opus",
+        "//pkgs/l/libogg",
+        "//pkgs/o/openssl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/opus",
+        "//pkgs/l/libogg",
+        "//pkgs/o/openssl",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-doc",
+        "--disable-examples",
+    ],
+)
