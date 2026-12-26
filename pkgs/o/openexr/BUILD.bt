@@ -1,0 +1,91 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _openexr_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'IMATH_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/imath-*; IMATH_LIBDIR="$1"',
+        'set -- /usr/lib/cmake/Imath; IMATH_CMAKE="$1"',
+        r"""if [ -d "$IMATH_CMAKE" ] && [ -d "$IMATH_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a "$IMATH_CMAKE" ../bomtree-cmake/Imath && python3 -c 'import glob,re,sys
+d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)","set(PACKAGE_PREFIX_DIR \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' ../bomtree-cmake/Imath "$IMATH_LIBDIR" libImath && IMATH_DIR_FLAG="-DImath_DIR=$PWD/../bomtree-cmake/Imath"; fi""",
+        'LIBDEFLATE_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/libdeflate-*; LIBDEFLATE_LIBDIR="$1"',
+        'set -- /usr/lib/cmake/libdeflate; LIBDEFLATE_CMAKE="$1"',
+        r"""if [ -d "$LIBDEFLATE_CMAKE" ] && [ -d "$LIBDEFLATE_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a "$LIBDEFLATE_CMAKE" ../bomtree-cmake/libdeflate && python3 -c 'import glob,re,sys
+d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)","set(PACKAGE_PREFIX_DIR \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' ../bomtree-cmake/libdeflate "$LIBDEFLATE_LIBDIR" libdeflate && LIBDEFLATE_DIR_FLAG="-Dlibdeflate_DIR=$PWD/../bomtree-cmake/libdeflate"; fi""",
+        " ".join([
+            "cmake -S . -B build",
+            "$IMATH_DIR_FLAG",
+            "$LIBDEFLATE_DIR_FLAG",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=FALSE",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_TESTING=OFF",
+            "-DOPENEXR_BUILD_EXAMPLES=OFF",
+            "-DOPENEXR_BUILD_TOOLS=ON",
+            "-DOPENEXR_INSTALL_TOOLS=ON",
+            "-DOPENEXR_BUILD_PYTHON=OFF",
+            "-DOPENEXR_INSTALL_DOCS=OFF",
+            "-DBUILD_WEBSITE=OFF",
+            "-DOPENEXR_USE_TBB=OFF",
+            "-DOPENEXR_FORCE_INTERNAL_IMATH=OFF",
+            "-DOPENEXR_FORCE_INTERNAL_DEFLATE=OFF",
+            "-DOPENEXR_FORCE_INTERNAL_OPENJPH=ON",
+            "-DOPENEXR_FORCE_INTERNAL_ZSTD=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "openexr",
+    version = "3.5.5",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://openexr.com/",
+    src = https_tarball(
+        url = "https://github.com/AcademySoftwareFoundation/openexr/releases/download/v3.5.5/openexr-3.5.5.tar.gz",
+        hash = "sha256:66699e84a31fb787461f0fdbeff7507479ae4096119d3a12670f9baedb8288eb",
+        strip_prefix = "openexr-3.5.5",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/i/imath",
+        "//pkgs/l/libdeflate",
+        "//pkgs/z/zstd",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/i/imath",
+        "//pkgs/l/libdeflate",
+        "//pkgs/z/zstd",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _openexr_build_cmd,
+    test_cmd = lambda ctx: "exrinfo --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/openexr-* | tr \' \' \':\')" exrinfo --version',
+)
