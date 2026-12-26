@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "hwloc",
+    version = "2.16.0",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://www.open-mpi.org/projects/hwloc/",
+    src = https_tarball(
+        url = "https://download.open-mpi.org/release/hwloc/v2.16/hwloc-2.16.0.tar.bz2",
+        hash = "sha256:ad05eb466b915a4f0e0228173d7e09974ac38760c38d5b6f060254c050fca12d",
+        strip_prefix = "hwloc-2.16.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libxml2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libxml2",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/bin --enable-shared --disable-static --disable-cairo --disable-cuda --disable-opencl --disable-gl --disable-nvml --disable-rsmi --disable-levelzero --disable-pci",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete',
+    ]),
+)
