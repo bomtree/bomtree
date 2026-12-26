@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _lz4_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" PREFIX=/usr LIBDIR=/usr/lib BUILD_STATIC=no',
+        'make install PREFIX=/usr LIBDIR=/usr/lib BUILD_STATIC=no DESTDIR="$OUT/out"',
+    ])
+
+c_package(
+    name = "lz4",
+    version = "1.12.0",
+    default = True,
+    license = "BSD-2-Clause AND GPL-2.0-or-later",
+    homepage = "https://lz4.org/",
+    src = https_tarball(
+        url = "https://github.com/lz4/lz4/releases/download/v1.12.0/lz4-1.12.0.tar.gz",
+        hash = "sha256:90da509d3f0e5d4c6457ab1046a32c986a8e0785ab899086df1cffbcc2220954",
+        strip_prefix = "lz4-1.12.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _lz4_build_cmd,
+)
