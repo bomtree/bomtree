@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "mtools",
+    version = "4.0.50",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/mtools/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/mtools/mtools-4.0.50.tar.bz2",
+        hash = "sha256:f3a58e6cfc2634b03c240442548e3b00103692357afc28e1e7104744dd6478b5",
+        strip_prefix = "mtools-4.0.50",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--without-x",
+    ],
+)
