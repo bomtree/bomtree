@@ -1,0 +1,36 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "texinfo",
+    version = "7.3",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/texinfo/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/texinfo/texinfo-7.3.tar.xz",
+        hash = "sha256:51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e",
+        strip_prefix = "texinfo-7.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/perl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/p/perl",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" -o -name "*.1" -o -name "*.5" \\) -exec touch {} +',
+        "./configure --prefix=/usr --disable-nls --disable-perl-xs",
+        'sleep 1 && find . -name "*.gmo" -exec touch {} +',
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true HELP2MAN=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true HELP2MAN=true',
+        'rm -f "$OUT/out/usr/lib/"*.la 2>/dev/null || true',
+    ]),
+)
