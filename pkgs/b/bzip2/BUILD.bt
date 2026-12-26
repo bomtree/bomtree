@@ -1,0 +1,72 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _bzip2_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "\n".join([
+            'JOBS="$(sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+            'CFLAGS="-fPIC -O2 -D_FILE_OFFSET_BITS=64"',
+            'OBJS="blocksort.o huffman.o crctable.o randtable.o compress.o decompress.o bzlib.o"',
+            'for f in blocksort huffman crctable randtable compress decompress bzlib; do cc $CFLAGS -c "$f.c" -o "$f.o"; done',
+            'cc -dynamiclib -install_name /usr/lib/libbz2.1.0.dylib -compatibility_version 1.0.0 -current_version 1.0.8 -o libbz2.1.0.8.dylib $OBJS',
+            'ln -sf libbz2.1.0.8.dylib libbz2.1.0.dylib',
+            'ln -sf libbz2.1.0.dylib libbz2.dylib',
+            'cc $CFLAGS -o bzip2-shared bzip2.c -L. -lbz2',
+            'cc $CFLAGS -o bzip2recover bzip2recover.c',
+            'mkdir -p "$OUT/out/usr/bin" "$OUT/out/usr/lib" "$OUT/out/usr/include" "$OUT/out/usr/share/man/man1"',
+            'install -m755 libbz2.1.0.8.dylib "$OUT/out/usr/lib/libbz2.1.0.8.dylib"',
+            'ln -sf libbz2.1.0.8.dylib "$OUT/out/usr/lib/libbz2.1.0.dylib"',
+            'ln -sf libbz2.1.0.dylib "$OUT/out/usr/lib/libbz2.dylib"',
+            'install -m755 bzip2-shared "$OUT/out/usr/bin/bzip2"',
+            'ln -sf bzip2 "$OUT/out/usr/bin/bunzip2"',
+            'ln -sf bzip2 "$OUT/out/usr/bin/bzcat"',
+            'install -m755 bzip2recover "$OUT/out/usr/bin/bzip2recover"',
+            'install -m755 bzgrep bzmore bzdiff "$OUT/out/usr/bin/"',
+            'ln -sf bzgrep "$OUT/out/usr/bin/bzegrep"',
+            'ln -sf bzgrep "$OUT/out/usr/bin/bzfgrep"',
+            'ln -sf bzmore "$OUT/out/usr/bin/bzless"',
+            'ln -sf bzdiff "$OUT/out/usr/bin/bzcmp"',
+            'install -m644 bzlib.h "$OUT/out/usr/include/bzlib.h"',
+            'install -m644 bzip2.1 "$OUT/out/usr/share/man/man1/bzip2.1"',
+        ])
+    return "\n".join([
+        'make -f Makefile-libbz2_so CC=gcc CFLAGS="-fpic -fPIC -Wall -Winline -O2 -D_FILE_OFFSET_BITS=64"',
+        'gcc -O2 -D_FILE_OFFSET_BITS=64 -o bzip2recover bzip2recover.c',
+        'mkdir -p "$OUT/out/usr/bin" "$OUT/out/usr/lib" "$OUT/out/usr/include" "$OUT/out/usr/share/man/man1"',
+        'install -m755 libbz2.so.1.0.8 "$OUT/out/usr/lib/libbz2.so.1.0.8"',
+        'ln -sf libbz2.so.1.0.8 "$OUT/out/usr/lib/libbz2.so.1.0"',
+        'ln -sf libbz2.so.1.0 "$OUT/out/usr/lib/libbz2.so"',
+        'install -m755 bzip2-shared "$OUT/out/usr/bin/bzip2"',
+        'ln -sf bzip2 "$OUT/out/usr/bin/bunzip2"',
+        'ln -sf bzip2 "$OUT/out/usr/bin/bzcat"',
+        'install -m755 bzip2recover "$OUT/out/usr/bin/bzip2recover"',
+        'install -m755 bzgrep bzmore bzdiff "$OUT/out/usr/bin/"',
+        'ln -sf bzgrep "$OUT/out/usr/bin/bzegrep"',
+        'ln -sf bzgrep "$OUT/out/usr/bin/bzfgrep"',
+        'ln -sf bzmore "$OUT/out/usr/bin/bzless"',
+        'ln -sf bzdiff "$OUT/out/usr/bin/bzcmp"',
+        'install -m644 bzlib.h "$OUT/out/usr/include/bzlib.h"',
+        'install -m644 bzip2.1 "$OUT/out/usr/share/man/man1/bzip2.1"',
+    ])
+
+c_package(
+    name = "bzip2",
+    version = "1.0.8",
+    default = True,
+    license = "bzip2-1.0.6",
+    homepage = "https://sourceware.org/bzip2/",
+    src = https_tarball(
+        url = "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
+        hash = "sha256:ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269",
+        strip_prefix = "bzip2-1.0.8",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _bzip2_build_cmd,
+)
