@@ -1,0 +1,42 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _cscope_build_cmd(ctx):
+    make_extra = 'LEXLIB="" ' if ctx.target.os == "darwin" else 'CURSES_LIBS="-lncursesw" LEXLIB="" '
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'if [ -f /usr/share/libtool/build-aux/config.guess ]; then cp /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub .; fi',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        "./configure --prefix=/usr",
+        'make -j"$JOBS" ' + make_extra + "MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true",
+        'make install ' + make_extra + 'DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+    ])
+
+c_package(
+    name = "cscope",
+    version = "15.9",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://cscope.sourceforge.net/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/cscope/cscope/v15.9/cscope-15.9.tar.gz",
+        hash = "sha256:c5505ae075a871a9cd8d9801859b0ff1c09782075df281c72c23e72115d9f159",
+        strip_prefix = "cscope-15.9",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/f/flex",
+        "//pkgs/b/bison",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+    ],
+    outputs = ["out"],
+    build_cmd = _cscope_build_cmd,
+    test_cmd = "cscope -V",
+)
