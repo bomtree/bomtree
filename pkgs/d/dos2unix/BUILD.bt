@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "dos2unix",
+    version = "7.5.8",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://sourceforge.net/projects/dos2unix/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/dos2unix/dos2unix/7.5.8/dos2unix-7.5.8.tar.gz",
+        hash = "sha256:2f45beb650f3e84c3b8ae7f284d250c270166d0e1bba5a023e1cc64e1f6c4232",
+        strip_prefix = "dos2unix-7.5.8",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" ENABLE_NLS= prefix=/usr',
+        'make install DESTDIR="$OUT/out" ENABLE_NLS= prefix=/usr',
+    ]),
+)
