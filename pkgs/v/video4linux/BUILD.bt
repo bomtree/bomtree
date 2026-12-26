@@ -1,0 +1,78 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _video4linux_build_cmd(ctx):
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--sbindir=bin",
+            "--sysconfdir=/usr/share/factory/etc",
+            "--buildtype=release",
+            "-Ddoxygen-doc=disabled",
+            "-Dqvidcap=disabled",
+            "-Dqv4l2=disabled",
+            "-Dlibdvbv5=disabled",
+            "-Dbpf=disabled",
+            "-Djpeg=disabled",
+            "-Dv4l2-tracer=disabled",
+            "-Dgconv=disabled",
+            "-Dudevdir=/usr/lib/udev",
+            "-Dsystemdsystemunitdir=/usr/lib/systemd/system",
+        ]),
+        'ninja -C build -j"$JOBS"',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append(
+            """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'"""
+        )
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'if [ -d "$OUT/out/usr/sbin" ]; then mkdir -p "$OUT/out/usr/bin" && mv "$OUT/out/usr/sbin/"* "$OUT/out/usr/bin/" && rmdir "$OUT/out/usr/sbin"; fi',
+        'find "$OUT/out" -name "*.la" -o -name "*.a" | xargs -r rm -f',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "video4linux",
+    version = "1.32.0",
+    default = True,
+    license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    homepage = "https://linuxtv.org/wiki/index.php/V4l-utils",
+    src = https_tarball(
+        url = "https://linuxtv.org/downloads/v4l-utils/v4l-utils-1.32.0.tar.xz",
+        hash = "sha256:6828828a17775526eb93fb258a9294d1d1073d633c344dd71ecd4e7a1ffb7dfc",
+        strip_prefix = "v4l-utils-1.32.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/python",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/perl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/python",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/perl",
+        "//pkgs/l/linux-headers",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/e/elfutils",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/e/elfutils",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _video4linux_build_cmd,
+    test_cmd = lambda ctx: (
+        "v4l2-ctl --version"
+        if ctx.target.os == "darwin"
+        else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/video4linux-* | tr " " ":")" v4l2-ctl --version'
+    ),
+)
