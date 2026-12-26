@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "nmap",
+    version = "7.993",
+    default = True,
+    license = "LicenseRef-NPSL-0.95",
+    homepage = "https://nmap.org/",
+    src = https_tarball(
+        url = "https://nmap.org/dist/nmap-7.993.tar.bz2",
+        hash = "sha256:270e55f04915bfcecb5db8feb959d4c5ba86a48c094520a4f1c07571e1c79c59",
+        strip_prefix = "nmap-7.993",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl:3",
+        "//pkgs/p/pcre2",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/o/openssl:3",
+        "//pkgs/p/pcre2",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        "./configure --prefix=/usr --with-openssl --with-libpcre --with-libz --without-zenmap --without-ndiff --with-libpcap=included --with-liblua=included --with-liblinear=included --with-libssh2=no",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la 2>/dev/null || true',
+    ]),
+)
