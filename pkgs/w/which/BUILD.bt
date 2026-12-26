@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "which",
+    version = "2.26",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://savannah.gnu.org/projects/which/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/which/which-2.26.tar.gz",
+        hash = "sha256:758dc7d6fb44b9a2812a2884cacc6d19227dd3258d165357381a752cfa94f4b2",
+        strip_prefix = "which-2.26",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+    ],
+)
