@@ -1,0 +1,57 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libmad_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        jobs = 'JOBS="$(sysctl -n hw.ncpu 2>/dev/null || echo 1)"'
+        copy_aux = ""
+    else:
+        jobs = 'JOBS="$(nproc 2>/dev/null || echo 1)"'
+        copy_aux = "cp /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub ."
+    lines = [
+        jobs,
+        copy_aux,
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch -t 202001010000 {} +',
+        'sed -i -e "s/ -fforce-mem//" -e "s/ -fforce-addr//" -e "s/ -fcse-skip-blocks//" -e "s/ -fregmove//" configure',
+        "./configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-static --enable-fpm=64bit",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+        'mkdir -p "$OUT/out/usr/lib/pkgconfig"',
+        "cat <<'EOF' > \"$OUT/out/usr/lib/pkgconfig/mad.pc\"",
+        "prefix=/usr",
+        "exec_prefix=${prefix}",
+        "libdir=${exec_prefix}/lib",
+        "includedir=${prefix}/include",
+        "",
+        "Name: mad",
+        "Description: MPEG audio decoder",
+        "Version: 0.15.1b",
+        "Libs: -L${libdir} -lmad",
+        "Cflags: -I${includedir}",
+        "EOF",
+    ]
+    return "\n".join([l for l in lines if l])
+
+c_package(
+    name = "libmad",
+    version = "0.15.1b",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.underbit.com/products/mad/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/mad/libmad/0.15.1b/libmad-0.15.1b.tar.gz",
+        hash = "sha256:bbfac3ed6bfbc2823d3775ebb931087371e142bb0e9bb1bee51a76a6e0078690",
+        strip_prefix = "libmad-0.15.1b",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libmad_build_cmd,
+)
