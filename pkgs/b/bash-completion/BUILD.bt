@@ -1,0 +1,24 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "bash-completion",
+    version = "2.19.0",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://github.com/scop/bash-completion",
+    src = https_tarball(
+        url = "https://github.com/scop/bash-completion/releases/download/2.19.0/bash-completion-2.19.0.tar.xz",
+        hash = "sha256:2cd4103fedb5ab801d5dcee45fecc894a5452a76c9d4986039692b2f8899829f",
+        strip_prefix = "bash-completion-2.19.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+    ],
+    runtime_deps = ["//pkgs/b/bash"],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--sysconfdir=/usr/share/factory/etc",
+    ],
+)
