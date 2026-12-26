@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _id3lib_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        'if [ -f /usr/share/libtool/build-aux/config.guess ]; then cp -f /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub .; fi',
+        "sed -i 's/iomanip\\.h/iomanip/g' configure",
+        "sed -i '/#include <string>/a #include <cstring>' include/id3/id3lib_strings.h",
+        "sed -i '/#include <string.h>/a #include <cstring>' include/id3/writers.h || sed -i '1i #include <cstring>' include/id3/writers.h",
+        "sed -i 's/int main( *unsigned int argc/int main(int argc/g; s/int main( *unsigned argc/int main(int argc/g' examples/*.cpp",
+        'export CXXFLAGS="${CXXFLAGS:-} -O2 -std=gnu++14 -include cstring -include cstdlib"',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" \\( -name "*.la" -o -name "*.a" \\) -delete 2>/dev/null || true',
+    ])
+
+c_package(
+    name = "id3lib",
+    version = "3.8.3",
+    default = True,
+    license = "LGPL-2.0-or-later",
+    homepage = "https://id3lib.sourceforge.net/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/id3lib/id3lib/3.8.3/id3lib-3.8.3.tar.gz",
+        hash = "sha256:2749cc3c0cd7280b299518b1ddf5a5bcfe2d1100614519b68702230e26c7d079",
+        strip_prefix = "id3lib-3.8.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _id3lib_build_cmd,
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/id3lib-* | tr \' \' \':\')" id3info --version',
+)
