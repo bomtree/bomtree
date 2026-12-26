@@ -1,0 +1,24 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xtrans",
+    version = "1.6.0",
+    default = True,
+    license = "MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxtrans",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/xtrans-1.6.0.tar.xz",
+        hash = "sha256:faafea166bf2451a173d9d593352940ec6404145c5d1da5c213423ce4d359e92",
+        strip_prefix = "xtrans-1.6.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--datadir=/usr/share",
+    ],
+)
