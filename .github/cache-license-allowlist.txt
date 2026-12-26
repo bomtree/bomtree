@@ -1,0 +1,10 @@
+# SPDX license expressions allowed for automatic binary cache publishing on postsubmit.
+# Exact match against each package's `license` field; blank lines and '#' comments are ignored.
+MIT
+GPL-3.0-or-later
+BSD-3-Clause
+GPL-2.0-or-later
+LGPL-2.1-or-later
+Apache-2.0
+BSD-2-Clause
+GPL-2.0-only
