@@ -6,6 +6,7 @@ package(
     kind = "binary",
     license = "MPL-2.0",
     purl = "pkg:bomtree/ca-certificates@20241126",
+    homepage = "https://curl.se/docs/caextract.html",
     src = https(
         url = "https://curl.se/ca/cacert-2024-11-26.pem",
         hash = "sha256:bb1782d281fe60d4a2dcf41bc229abe3e46c280212597d4abcc25bddf667739b",

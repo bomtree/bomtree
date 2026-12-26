@@ -5,6 +5,7 @@ autotools_package(
     name = "binutils",
     version = "2.43.1",
     license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/binutils/",
     src = https_tarball(
         url = "https://ftp.gnu.org/gnu/binutils/binutils-2.43.1.tar.xz",
         hash = "sha256:13f74202a3c4c51118b797a39ea4200d3f6cfbe224da6d1d95bb938480132dfd",
