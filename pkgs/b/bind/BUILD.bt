@@ -1,0 +1,57 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "bind",
+    version = "9.18.50",
+    default = True,
+    license = "MPL-2.0",
+    homepage = "https://www.isc.org/bind/",
+    src = https_tarball(
+        url = "https://downloads.isc.org/isc/bind9/9.18.50/bind-9.18.50.tar.xz",
+        hash = "sha256:a24f93be94712a8c11752294410f2f8a2510ec7fdc931d207fc61cdf30e54f4d",
+        strip_prefix = "bind-9.18.50",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libuv",
+        "//pkgs/o/openssl:3",
+        "//pkgs/l/libxml2",
+        "//pkgs/j/json-c",
+        "//pkgs/n/nghttp2",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libuv",
+        "//pkgs/o/openssl:3",
+        "//pkgs/l/libxml2",
+        "//pkgs/j/json-c",
+        "//pkgs/n/nghttp2",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--localstatedir=/var",
+        "--disable-linux-caps",
+        "--disable-geoip",
+        "--with-lmdb=no",
+        "--with-readline=no",
+        "--with-libidn2=no",
+        "--without-gssapi",
+        "--with-jemalloc=no",
+        "--with-libxml2=yes",
+        "--with-json-c=yes",
+        "--with-zlib=yes",
+        "--enable-doh",
+        "--with-libnghttp2=yes",
+    ],
+)
