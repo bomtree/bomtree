@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _simde_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "-Dtests=false",
+            "-Dsleef=disabled",
+        ]),
+        'meson compile -C build -j"$JOBS"',
+        """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "simde",
+    version = "0.8.4",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/simd-everywhere/simde",
+    src = https_tarball(
+        url = "https://github.com/simd-everywhere/simde/archive/refs/tags/v0.8.4.tar.gz",
+        hash = "sha256:922bd25ef695f5e518418170c9b91f14255eee9216447d63bc2bb61d92d39cd0",
+        strip_prefix = "simde-0.8.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = [],
+    outputs = ["out", "dev"],
+    build_cmd = _simde_build_cmd,
+)
