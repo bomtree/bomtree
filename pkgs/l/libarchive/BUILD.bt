@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libarchive",
+    version = "3.8.12",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://www.libarchive.org/",
+    src = https_tarball(
+        url = "https://github.com/libarchive/libarchive/releases/download/v3.8.12/libarchive-3.8.12.tar.xz",
+        hash = "sha256:eee4c0cd98fd69ca77fa1d8aaca8fc5ecbb93551f3f577ab4fa81cee86faa950",
+        strip_prefix = "libarchive-3.8.12",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--with-zlib",
+        "--with-openssl",
+        "--without-bz2lib",
+        "--without-libb2",
+        "--without-iconv",
+        "--without-lz4",
+        "--without-zstd",
+        "--without-lzma",
+        "--without-lzo2",
+        "--without-cng",
+        "--without-xml2",
+        "--without-expat",
+        "--disable-acl",
+        "--disable-xattr",
+    ],
+)
