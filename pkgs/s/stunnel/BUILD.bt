@@ -1,0 +1,36 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "stunnel",
+    version = "5.83",
+    default = True,
+    license = "GPL-2.0-or-later WITH LicenseRef-OpenSSL-exception",
+    homepage = "https://www.stunnel.org/",
+    src = https_tarball(
+        url = "https://www.stunnel.org/downloads/stunnel-5.83.tar.gz",
+        hash = "sha256:986a39247ba6531a2c5c460cd2f74beb15160e8f3ce452c37ba3622444701ff2",
+        strip_prefix = "stunnel-5.83",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl:3",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl:3",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        'touch doc/*.8.in doc/*.html.in',
+        "./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/usr/share/factory/etc --localstatedir=/var --disable-systemd --disable-libwrap --disable-static",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -rf "$OUT/out/var"',
+        'find "$OUT/out" -name "*.la" -delete',
+    ]),
+)
