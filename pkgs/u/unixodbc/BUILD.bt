@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "unixodbc",
+    version = "2.3.14",
+    default = True,
+    license = "LGPL-2.1-or-later AND GPL-2.0-or-later",
+    homepage = "https://www.unixodbc.org/",
+    src = https_tarball(
+        url = "https://www.unixodbc.org/unixODBC-2.3.14.tar.gz",
+        hash = "sha256:4e2814de3e01fc30b0b9f75e83bb5aba91ab0384ee951286504bb70205524771",
+        strip_prefix = "unixODBC-2.3.14",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-readline",
+    ],
+)
