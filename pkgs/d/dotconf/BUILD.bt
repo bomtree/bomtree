@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _dotconf_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        compile_lines = [
+            'cc -O2 -Wall -fPIC -dynamiclib -install_name /usr/lib/libdotconf.0.dylib -o "$OUT/out/usr/lib/libdotconf.0.0.1.dylib" src/dotconf.c',
+            'ln -sf libdotconf.0.0.1.dylib "$OUT/out/usr/lib/libdotconf.0.dylib"',
+            'ln -sf libdotconf.0.dylib "$OUT/out/usr/lib/libdotconf.dylib"',
+        ]
+    else:
+        compile_lines = [
+            'gcc -O2 -Wall -fPIC -shared -Wl,-soname,libdotconf.so.0 -o "$OUT/out/usr/lib/libdotconf.so.0.0.1" src/dotconf.c',
+            'ln -sf libdotconf.so.0.0.1 "$OUT/out/usr/lib/libdotconf.so.0"',
+            'ln -sf libdotconf.so.0 "$OUT/out/usr/lib/libdotconf.so"',
+        ]
+    return "\n".join([
+        'mkdir -p "$OUT/out/usr/lib/pkgconfig" "$OUT/out/usr/include"',
+    ] + compile_lines + [
+        'install -m 0644 src/dotconf.h "$OUT/out/usr/include/dotconf.h"',
+        'sed -e "s|@prefix@|/usr|g" -e "s|@exec_prefix@|/usr|g" -e "s|@libdir@|/usr/lib|g" -e "s|@includedir@|/usr/include|g" -e "s|@VERSION@|1.4.1|g" dotconf.pc.in > "$OUT/out/usr/lib/pkgconfig/dotconf.pc"',
+    ])
+
+c_package(
+    name = "dotconf",
+    version = "1.4.1",
+    default = True,
+    license = "LGPL-2.1-only",
+    homepage = "https://github.com/williamh/dotconf",
+    src = https_tarball(
+        url = "https://github.com/williamh/dotconf/archive/refs/tags/v1.4.1.tar.gz",
+        hash = "sha256:5922c46cacf99b2ecc4853d28a2bda4a489292e73276e604bd9cba29dfca892d",
+        strip_prefix = "dotconf-1.4.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _dotconf_build_cmd,
+    test_cmd = "test -n \"$(ls /usr/lib/bomtree/dotconf-*/libdotconf.so* 2>/dev/null)\"",
+)
