@@ -1,6 +1,6 @@
 # Rust binary and first-class crate source package helpers.
 
-def crate_versions(name, license, versions):
+def crate_versions(name, license, versions, homepage = ""):
     crate = name.removeprefix("cargo/")
     for ver, src in versions.items():
         package(
@@ -10,6 +10,7 @@ def crate_versions(name, license, versions):
             license = license,
             purl = "pkg:cargo/{c}@{v}".format(c = crate, v = ver),
             src = src,
+            **({"homepage": homepage} if homepage else {})
         )
 
 def cargo_binary(
@@ -18,6 +19,7 @@ def cargo_binary(
     license,
     src,
     rustc,
+    homepage = "",
     aliases = None,
     default = False,
     runtime_deps = None,
@@ -41,4 +43,5 @@ def cargo_binary(
         source_deps = crate_deps,
         build_cmd = build_cmd,
         env = env,
+        **({"homepage": homepage} if homepage else {})
     )

@@ -5,6 +5,7 @@ def c_package(
     version,
     src,
     license,
+    homepage = "",
     aliases = None,
     default = False,
     features = None,
@@ -46,6 +47,7 @@ def c_package(
         source_deps = source_deps,
         build_cmd = build_cmd if build_cmd != None else _default_cmd,
         env = env,
+        **({"homepage": homepage} if homepage else {})
     )
 
 def autotools_package(**kwargs):
