@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "mypaint-brushes",
+    version = "2.0.2",
+    default = True,
+    license = "CC0-1.0",
+    homepage = "https://github.com/mypaint/mypaint-brushes",
+    src = https_tarball(
+        url = "https://github.com/mypaint/mypaint-brushes/releases/download/v2.0.2/mypaint-brushes-2.0.2.tar.xz",
+        hash = "sha256:7984a74edef94571d872d0629b224abaa956a36f632f5c5516b33d22e49eb566",
+        strip_prefix = "mypaint-brushes-2.0.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        "touch -t 202001010000 configure.ac",
+        "touch -t 202001010001 aclocal.m4",
+        "touch -t 202001010002 configure Makefile.in",
+        "./configure --prefix=/usr --datadir=/usr/share",
+        "make ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true",
+        'make install DESTDIR="$OUT/out" ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+    ]),
+    test_cmd = "test -f /usr/share/pkgconfig/mypaint-brushes-2.0.pc",
+)
