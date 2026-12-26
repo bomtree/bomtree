@@ -1,0 +1,67 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _cairo_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "-Dfontconfig=enabled",
+            "-Dfreetype=enabled",
+            "-Dpng=enabled",
+            "-Dzlib=enabled",
+            "-Dtee=enabled",
+            "-Dxcb=disabled",
+            "-Dxlib=disabled",
+            "-Dglib=disabled",
+            "-Dlzo=disabled",
+            "-Dspectre=disabled",
+            "-Dtests=disabled",
+            "-Dsymbol-lookup=disabled",
+            "-Dgtk_doc=false",
+        ]),
+        'meson compile -C build -j"$JOBS"',
+        """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "cairo-graphics-library",
+    version = "1.18.6",
+    default = True,
+    license = "LGPL-2.1-only OR MPL-1.1",
+    homepage = "https://www.cairographics.org/",
+    src = https_tarball(
+        url = "https://www.cairographics.org/releases/cairo-1.18.6.tar.xz",
+        hash = "sha256:1c767308174337a74694da0f3ec069c271452163a1ef4540964c50c301f157d4",
+        strip_prefix = "cairo-1.18.6",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/pixman",
+        "//pkgs/f/freetype",
+        "//pkgs/f/fontconfig",
+        "//pkgs/l/libpng",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/p/pixman",
+        "//pkgs/f/freetype",
+        "//pkgs/f/fontconfig",
+        "//pkgs/l/libpng",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _cairo_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'ls /usr/lib/bomtree/cairo-graphics-library-*/libcairo.so.2 >/dev/null',
+)
