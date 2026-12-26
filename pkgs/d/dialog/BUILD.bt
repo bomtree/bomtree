@@ -1,0 +1,49 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _dialog_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--with-ncursesw",
+        "--disable-nls",
+        "--enable-widec",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+        'rmdir "$OUT/out/usr/lib" 2>/dev/null || true',
+    ])
+
+c_package(
+    name = "dialog",
+    version = "1.3-20260721",
+    default = True,
+    license = "LGPL-2.1-only",
+    homepage = "https://invisible-island.net/dialog/",
+    src = https_tarball(
+        url = "https://invisible-island.net/archives/dialog/dialog-1.3-20260721.tgz",
+        hash = "sha256:62bdf59057d4f760a1cc2217827f07887b4a3eebf694c25eacd4803d2171cdc6",
+        strip_prefix = "dialog-1.3-20260721",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _dialog_build_cmd,
+    test_cmd = "dialog --version | grep -q 1.3-20260721",
+)
