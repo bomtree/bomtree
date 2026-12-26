@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _onetbb_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DTBB_TEST=OFF",
+            "-DTBB_STRICT=OFF",
+            "-DTBB_ENABLE_IPO=OFF",
+            "-DTBB_DISABLE_HWLOC_AUTOMATIC_SEARCH=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "onetbb",
+    version = "2023.3.0",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://github.com/uxlfoundation/oneTBB",
+    src = https_tarball(
+        url = "https://github.com/uxlfoundation/oneTBB/archive/refs/tags/v2023.3.0.tar.gz",
+        hash = "sha256:f2d7d19d8ae965723bf28d39325c29b1eee4c2f7529adbd8a5853017014e0c20",
+        strip_prefix = "oneTBB-2023.3.0",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _onetbb_build_cmd,
+)
