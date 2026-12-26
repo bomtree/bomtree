@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "redis",
+    version = "8.12.2",
+    default = True,
+    license = "AGPL-3.0-only OR SSPL-1.0 OR LicenseRef-RSAL-2.0",
+    homepage = "https://redis.io/",
+    src = https_tarball(
+        url = "https://download.redis.io/releases/redis-8.12.2.tar.gz",
+        hash = "sha256:4e8d8d5d9922eff2357a1c091bf1dc88438c3cded5dd1a826b38d0a8dd667c00",
+        strip_prefix = "redis-8.12.2",
+    ),
+    build_deps = lambda ctx: ["//pkgs/o/openssl", "//pkgs/p/pkgconf"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/o/openssl",
+        "//pkgs/p/pkgconf",
+    ],
+    runtime_deps = lambda ctx: ["//pkgs/o/openssl"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl",
+    ],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -C src -j"$JOBS" BUILD_TLS=yes USE_SYSTEMD=no OPTIMIZATION="-O2"',
+        'make -C src install BUILD_TLS=yes USE_SYSTEMD=no OPTIMIZATION="-O2" PREFIX="$OUT/out/usr"',
+        'mkdir -p "$OUT/out/usr/share/factory/etc/redis"',
+        'cp redis.conf sentinel.conf "$OUT/out/usr/share/factory/etc/redis/"',
+    ]),
+)
