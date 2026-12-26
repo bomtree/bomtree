@@ -1,0 +1,53 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _librsync_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_RDIFF=ON",
+            "-DENABLE_COMPRESSION=OFF",
+            "-DUSE_LIBB2=OFF",
+            "-DENABLE_TRACE=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "librsync",
+    version = "2.3.4",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://librsync.github.io/",
+    src = https_tarball(
+        url = "https://github.com/librsync/librsync/archive/refs/tags/v2.3.4.tar.gz",
+        hash = "sha256:a0dedf9fff66d8e29e7c25d23c1f42beda2089fb4eac1b36e6acd8a29edfbd1f",
+        strip_prefix = "librsync-2.3.4",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/popt",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/p/popt",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _librsync_build_cmd,
+    test_cmd = lambda ctx: "rdiff --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/librsync-* | tr " " ":")" rdiff --version',
+)
