@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "yasm",
+    version = "1.3.0",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "http://yasm.tortall.net/",
+    src = https_tarball(
+        url = "https://github.com/yasm/yasm/releases/download/v1.3.0/yasm-1.3.0.tar.gz",
+        hash = "sha256:3dce6601b495f5b3d45b59f7d2492a340ee7e84b5beca17e48f862502bd5603f",
+        strip_prefix = "yasm-1.3.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-nls",
+    ],
+)
