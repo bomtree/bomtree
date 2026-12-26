@@ -1,0 +1,38 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _lmdb_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        extra = ' SOEXT=.dylib SOVER=liblmdb.1.dylib VERSION_OPT="-Wl,-current_version,1.0"'
+    else:
+        extra = ""
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -C libraries/liblmdb -j"$JOBS" prefix=/usr' + extra,
+        'make -C libraries/liblmdb install prefix=/usr DESTDIR="$OUT/out"' + extra,
+        'rm -f "$OUT/out/usr/lib/liblmdb.a"',
+        'mkdir -p "$OUT/out/usr/lib/pkgconfig"',
+        'cp libraries/liblmdb/lmdb.pc "$OUT/out/usr/lib/pkgconfig/lmdb.pc"',
+    ])
+
+c_package(
+    name = "lmdb",
+    version = "1.0.2",
+    default = True,
+    license = "OLDAP-2.8",
+    homepage = "https://www.symas.com/lmdb",
+    src = https_tarball(
+        url = "https://github.com/LMDB/lmdb/archive/refs/tags/LMDB_1.0.2.tar.gz",
+        hash = "sha256:17e4cb8e80874fccc1ff6f7d5fdb62f029624967d001ff40c47c0fb7a5b42d7d",
+        strip_prefix = "lmdb-LMDB_1.0.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _lmdb_build_cmd,
+)
