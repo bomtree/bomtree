@@ -1,0 +1,37 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libcdio-paranoia",
+    version = "10.2+2.0.2",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/libcdio/",
+    src = https_tarball(
+        url = "https://github.com/libcdio/libcdio-paranoia/releases/download/release-10.2%2B2.0.2/libcdio-paranoia-10.2%2B2.0.2.tar.bz2",
+        hash = "sha256:186892539dedd661276014d71318c8c8f97ecb1250a86625256abd4defbf0d0c",
+        strip_prefix = "libcdio-paranoia-10.2+2.0.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libcdio",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libcdio",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-example-progs",
+    ],
+    test_cmd = lambda ctx: "cd-paranoia -V" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libcdio-paranoia-* | tr " " ":")" cd-paranoia -V',
+)
