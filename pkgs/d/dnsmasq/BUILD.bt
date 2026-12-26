@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "dnsmasq",
+    version = "2.93",
+    default = True,
+    license = "GPL-2.0-only OR GPL-3.0-only",
+    homepage = "https://thekelleys.org.uk/dnsmasq/doc.html",
+    src = https_tarball(
+        url = "https://thekelleys.org.uk/dnsmasq/dnsmasq-2.93.tar.xz",
+        hash = "sha256:0c00d4e5c97c8306e5fb932b348b34269c9c29a0e7df0e8e82958b407092bc19",
+        strip_prefix = "dnsmasq-2.93",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" PREFIX=/usr BINDIR=/usr/bin',
+        'make install DESTDIR="$OUT/out" PREFIX=/usr BINDIR=/usr/bin',
+    ]),
+)
