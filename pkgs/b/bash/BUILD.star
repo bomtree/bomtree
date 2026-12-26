@@ -13,6 +13,9 @@ autotools_package(
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     runtime_deps = ["//pkgs/g/glibc"],
     outputs = ["out", "doc"],
-    env = {"bash_cv_termcap_lib": "gnutermcap"},
+    env = {
+        "bash_cv_termcap_lib": "gnutermcap",
+        "CFLAGS": "-O2 -Wno-implicit-function-declaration",
+    },
     configure_flags = ["--prefix=/usr", "--without-bash-malloc", "--without-curses", "--disable-nls"],
 )
