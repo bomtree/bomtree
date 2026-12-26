@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _glm_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DGLM_BUILD_TESTS=OFF",
+            "-DGLM_BUILD_LIBRARY=OFF",
+            "-DGLM_BUILD_INSTALL=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ])
+
+c_package(
+    name = "glm",
+    version = "1.0.3",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/g-truc/glm",
+    src = https_tarball(
+        url = "https://github.com/g-truc/glm/archive/refs/tags/1.0.3.tar.gz",
+        hash = "sha256:6775e47231a446fd086d660ecc18bcd076531cfedd912fbd66e576b118607001",
+        strip_prefix = "glm-1.0.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = [],
+    outputs = ["out", "dev"],
+    build_cmd = _glm_build_cmd,
+)
