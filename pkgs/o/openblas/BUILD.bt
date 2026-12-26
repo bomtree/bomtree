@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _openblas_build_cmd(ctx):
+    target_cpu = "ARMV8" if ctx.target.arch == "aarch64" else "CORE2"
+    make_vars = " ".join([
+        "DYNAMIC_ARCH=1",
+        "TARGET=" + target_cpu,
+        "USE_THREAD=1",
+        "USE_OPENMP=0",
+        "NUM_THREADS=64",
+        "NO_FORTRAN=1",
+        "PREFIX=/usr",
+    ])
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" ' + make_vars + " shared",
+        'make ' + make_vars + ' NO_STATIC=1 DESTDIR="$OUT/out" install',
+        'rm -f "$OUT/out/usr/lib/"*.a "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "openblas",
+    version = "0.3.34",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://www.openblas.net/",
+    src = https_tarball(
+        url = "https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.34/OpenBLAS-0.3.34.tar.gz",
+        hash = "sha256:cd7e129868320cc2d033afa920e31202dfe0b8066a5b66661900ccc0f197dfed",
+        strip_prefix = "OpenBLAS-0.3.34",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _openblas_build_cmd,
+    test_cmd = lambda ctx: "test -f /usr/lib/libopenblas.dylib" if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/openblas-*/libopenblas.so* 2>/dev/null)"',
+)
