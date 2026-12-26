@@ -1,0 +1,37 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "vulkan-headers",
+    version = "1.4.370.0",
+    default = True,
+    license = "Apache-2.0 OR MIT",
+    homepage = "https://github.com/KhronosGroup/Vulkan-Headers",
+    src = https_tarball(
+        url = "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz",
+        hash = "sha256:e5c30210ffe513138552c12f5e3cc98224c9982df6ed93a4b7c76e7a8524ac1e",
+        strip_prefix = "Vulkan-Headers-vulkan-sdk-1.4.370.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DVULKAN_HEADERS_ENABLE_TESTS=OFF",
+            "-DVULKAN_HEADERS_ENABLE_INSTALL=ON",
+            "-DVULKAN_HEADERS_ENABLE_MODULE=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ]),
+)
