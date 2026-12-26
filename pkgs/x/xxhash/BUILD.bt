@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "xxhash",
+    version = "0.8.4",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://xxhash.com/",
+    src = https_tarball(
+        url = "https://github.com/Cyan4973/xxHash/archive/refs/tags/v0.8.4.tar.gz",
+        hash = "sha256:5738270935e7c3d38a79b3adf7c9692566ce7895a25f67de43ad52ab504acd32",
+        strip_prefix = "xxHash-0.8.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" PREFIX=/usr LIBDIR=/usr/lib',
+        'make install PREFIX=/usr LIBDIR=/usr/lib DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/libxxhash.a"',
+    ]),
+)
