@@ -1,0 +1,67 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _jbigkit_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "\n".join([
+            'CC="${CC:-clang}"',
+            'mkdir -p "$OUT/out/usr/bin" "$OUT/out/usr/lib" "$OUT/out/usr/include" "$OUT/out/usr/share/man/man1"',
+            '$CC -O2 -fPIC -dynamiclib -install_name @rpath/libjbig.2.dylib -o libjbig/libjbig.2.2.dylib libjbig/jbig.c libjbig/jbig_ar.c',
+            '$CC -O2 -fPIC -dynamiclib -install_name @rpath/libjbig85.2.dylib -o libjbig/libjbig85.2.2.dylib libjbig/jbig85.c libjbig/jbig_ar.c',
+            'ln -sf libjbig.2.2.dylib libjbig/libjbig.2.dylib',
+            'ln -sf libjbig.2.2.dylib libjbig/libjbig.dylib',
+            'ln -sf libjbig85.2.2.dylib libjbig/libjbig85.2.dylib',
+            'ln -sf libjbig85.2.2.dylib libjbig/libjbig85.dylib',
+            'for t in pbmtojbg jbgtopbm; do $CC -O2 -Ilibjbig pbmtools/$t.c -Llibjbig -ljbig -Wl,-rpath,/usr/lib -o pbmtools/$t; done',
+            'for t in pbmtojbg85 jbgtopbm85; do $CC -O2 -Ilibjbig pbmtools/$t.c -Llibjbig -ljbig85 -Wl,-rpath,/usr/lib -o pbmtools/$t; done',
+            'install -m755 libjbig/libjbig.2.2.dylib libjbig/libjbig85.2.2.dylib "$OUT/out/usr/lib/"',
+            'ln -sf libjbig.2.2.dylib "$OUT/out/usr/lib/libjbig.2.dylib"',
+            'ln -sf libjbig.2.2.dylib "$OUT/out/usr/lib/libjbig.dylib"',
+            'ln -sf libjbig85.2.2.dylib "$OUT/out/usr/lib/libjbig85.2.dylib"',
+            'ln -sf libjbig85.2.2.dylib "$OUT/out/usr/lib/libjbig85.dylib"',
+            'install -m755 pbmtools/pbmtojbg pbmtools/jbgtopbm pbmtools/pbmtojbg85 pbmtools/jbgtopbm85 "$OUT/out/usr/bin/"',
+            'install -m644 libjbig/jbig.h libjbig/jbig85.h libjbig/jbig_ar.h "$OUT/out/usr/include/"',
+            'install -m644 pbmtools/pbmtojbg.1 pbmtools/jbgtopbm.1 "$OUT/out/usr/share/man/man1/"',
+        ])
+    return "\n".join([
+        'CC="${CC:-gcc}"',
+        'mkdir -p "$OUT/out/usr/bin" "$OUT/out/usr/lib" "$OUT/out/usr/include" "$OUT/out/usr/share/man/man1"',
+        '$CC -O2 -fPIC -shared -Wl,-soname,libjbig.so.2 -o libjbig/libjbig.so.2.2 libjbig/jbig.c libjbig/jbig_ar.c',
+        '$CC -O2 -fPIC -shared -Wl,-soname,libjbig85.so.2 -o libjbig/libjbig85.so.2.2 libjbig/jbig85.c libjbig/jbig_ar.c',
+        'ln -sf libjbig.so.2.2 libjbig/libjbig.so.2',
+        'ln -sf libjbig.so.2.2 libjbig/libjbig.so',
+        'ln -sf libjbig85.so.2.2 libjbig/libjbig85.so.2',
+        'ln -sf libjbig85.so.2.2 libjbig/libjbig85.so',
+        'for t in pbmtojbg jbgtopbm; do $CC -O2 -Ilibjbig pbmtools/$t.c -Llibjbig -ljbig -o pbmtools/$t; done',
+        'for t in pbmtojbg85 jbgtopbm85; do $CC -O2 -Ilibjbig pbmtools/$t.c -Llibjbig -ljbig85 -o pbmtools/$t; done',
+        'install -m755 libjbig/libjbig.so.2.2 libjbig/libjbig85.so.2.2 "$OUT/out/usr/lib/"',
+        'ln -sf libjbig.so.2.2 "$OUT/out/usr/lib/libjbig.so.2"',
+        'ln -sf libjbig.so.2.2 "$OUT/out/usr/lib/libjbig.so"',
+        'ln -sf libjbig85.so.2.2 "$OUT/out/usr/lib/libjbig85.so.2"',
+        'ln -sf libjbig85.so.2.2 "$OUT/out/usr/lib/libjbig85.so"',
+        'install -m755 pbmtools/pbmtojbg pbmtools/jbgtopbm pbmtools/pbmtojbg85 pbmtools/jbgtopbm85 "$OUT/out/usr/bin/"',
+        'install -m644 libjbig/jbig.h libjbig/jbig85.h libjbig/jbig_ar.h "$OUT/out/usr/include/"',
+        'install -m644 pbmtools/pbmtojbg.1 pbmtools/jbgtopbm.1 "$OUT/out/usr/share/man/man1/"',
+    ])
+
+c_package(
+    name = "jbigkit",
+    version = "2.2",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.cl.cam.ac.uk/~mgk25/jbigkit/",
+    src = https_tarball(
+        url = "https://www.cl.cam.ac.uk/~mgk25/jbigkit/download/jbigkit-2.2.tar.gz",
+        hash = "sha256:3302109c93b7befbffa3cfe8bceb4355f19dea0ee7dcb5f33710b1648bf6645c",
+        strip_prefix = "jbigkit-2.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _jbigkit_build_cmd,
+)
