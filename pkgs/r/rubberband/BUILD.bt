@@ -1,0 +1,74 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _rubberband_build_cmd(ctx):
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "-Ddefault_library=shared",
+            "-Dfft=fftw",
+            "-Dresampler=libsamplerate",
+            "-Djni=disabled",
+            "-Dvamp=disabled",
+            "-Dladspa=disabled",
+            "-Dlv2=disabled",
+            "-Dtests=disabled",
+        ]),
+        'ninja -C build -j"$JOBS"',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append(
+            """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'"""
+        )
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'find "$OUT/out" -name "*.la" -o -name "*.a" | xargs -r rm -f',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "rubberband",
+    version = "4.0.0",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://breakfastquay.com/rubberband/",
+    src = https_tarball(
+        url = "https://breakfastquay.com/files/releases/rubberband-4.0.0.tar.bz2",
+        hash = "sha256:af050313ee63bc18b35b2e064e5dce05b276aaf6d1aa2b8a82ced1fe2f8028e9",
+        strip_prefix = "rubberband-4.0.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/python",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/python",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libsndfile",
+        "//pkgs/l/libsamplerate",
+        "//pkgs/f/fftw",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/l/libsndfile",
+        "//pkgs/l/libsamplerate",
+        "//pkgs/f/fftw",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _rubberband_build_cmd,
+    test_cmd = lambda ctx: (
+        "rubberband --version && rubberband-r3 --version"
+        if ctx.target.os == "darwin"
+        else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/rubberband-* | tr " " ":")" sh -c \'rubberband --version && rubberband-r3 --version\''
+    ),
+)
