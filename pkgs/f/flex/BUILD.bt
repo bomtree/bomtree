@@ -1,0 +1,34 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "flex",
+    version = "2.7.26",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://github.com/westes/flex",
+    src = https_tarball(
+        url = "https://github.com/westes/flex/releases/download/v2.7.26/flex-2.7.26.tar.gz",
+        hash = "sha256:418b74589bac73cfedf49730422a8ec6bc20f68ff564e9e65aa9a8873f18f0bc",
+        strip_prefix = "flex-2.7.26",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/m/m4",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/m/m4",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" -o -name "*.1" \\) -exec touch {} +',
+        'touch src/scan.c src/parse.c src/parse.h 2>/dev/null || true',
+        "./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-nls",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true dist_man_MANS=',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true dist_man_MANS=',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
+)
