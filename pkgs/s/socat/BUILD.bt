@@ -1,0 +1,30 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "socat",
+    version = "1.8.1.3",
+    default = True,
+    license = "GPL-2.0-only",
+    homepage = "http://www.dest-unreach.org/socat/",
+    src = https_tarball(
+        url = "http://www.dest-unreach.org/socat/download/socat-1.8.1.3.tar.gz",
+        hash = "sha256:06602ffd591e98c75b3dc1d66f0f19136cc666b0b2d95caad987d6ab2cb28097",
+        strip_prefix = "socat-1.8.1.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl:3",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openssl:3",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--disable-readline",
+    ],
+)
