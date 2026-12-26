@@ -109,6 +109,14 @@ runtime_deps = lambda ctx: [
 
 See [pkgs/n/nginx/BUILD.bt](pkgs/n/nginx/BUILD.bt) for a full example.
 
+### Post-build smoke tests (`test_cmd`)
+
+Binary packages can specify an optional `test_cmd` (a shell string or `lambda ctx: ...`). Bomtree runs it after finalization (library relocation, `DT_RUNPATH` / Mach-O fixups) inside a network-isolated sandbox containing only the installed package output and its declared `runtime_deps`, with `PKG_NAME` and `PKG_VERSION` set in the environment. If `test_cmd` exits non-zero, the build fails without committing the package to the store (pass `--no-test` to `bomtree build` to skip).
+
+```starlark
+test_cmd = 'mytool --version | grep -q "$PKG_VERSION"'
+```
+
 ### 3. Services & Factory Configs (`//lib/systemd.bt`)
 
 Packages must **never** ship mutable files directly in `/etc`. Place defaults under `/usr/share/factory/etc/` and systemd unit files under `/usr/lib/systemd/system/`. On `bomtree apply`, Bomtree syncs factory configs into `/etc` with 3-way merge tracking.

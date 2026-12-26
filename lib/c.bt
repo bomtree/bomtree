@@ -15,6 +15,7 @@ def c_package(
     source_deps = None,
     configure_flags = None,
     build_cmd = None,
+    test_cmd = None,
     env = None,
 ):
     def _default_cmd(ctx):
@@ -30,6 +31,12 @@ def c_package(
             'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
             'rm -f "$OUT/out/usr/lib/"*.la',
         ])
+
+    extra = {}
+    if homepage:
+        extra["homepage"] = homepage
+    if test_cmd:
+        extra["test_cmd"] = test_cmd
 
     package(
         name = name,
@@ -47,7 +54,7 @@ def c_package(
         source_deps = source_deps,
         build_cmd = build_cmd if build_cmd != None else _default_cmd,
         env = env,
-        **({"homepage": homepage} if homepage else {})
+        **extra
     )
 
 def autotools_package(**kwargs):
