@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libmnl",
+    version = "1.0.5",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://www.netfilter.org/projects/libmnl/",
+    src = https_tarball(
+        url = "https://www.netfilter.org/pub/libmnl/libmnl-1.0.5.tar.bz2",
+        hash = "sha256:274b9b919ef3152bfb3da3a13c950dd60d6e2bcd54230ffeca298d03b40d0525",
+        strip_prefix = "libmnl-1.0.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+)
