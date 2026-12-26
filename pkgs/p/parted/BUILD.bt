@@ -1,0 +1,49 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _parted_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--disable-device-mapper",
+        "--disable-nls",
+        "--without-readline",
+        "--disable-static",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        'touch -t 202001010000 libparted/labels/pt-limit.gperf && chmod u+w libparted/labels/pt-limit.c && touch -t 202001010001 libparted/labels/pt-limit.c',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete',
+    ])
+
+c_package(
+    name = "parted",
+    version = "3.8",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/parted/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/parted/parted-3.8.tar.xz",
+        hash = "sha256:a2b7811f47b0ddb1f7b1d0aa456f7c1270da70708ce231c2fe054c7199eafa63",
+        strip_prefix = "parted-3.8",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/u/util-linux",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/u/util-linux",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _parted_build_cmd,
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/parted-* | tr \' \' \':\')" parted --version',
+)
