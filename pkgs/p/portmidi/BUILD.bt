@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _portmidi_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_PORTMIDI_TESTS=OFF",
+            "-DBUILD_JAVA_NATIVE_INTERFACE=OFF",
+            "-DBUILD_DOC=OFF",
+            "-DUSE_SNDIO=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "portmidi",
+    version = "2.0.8",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/PortMidi/portmidi",
+    src = https_tarball(
+        url = "https://github.com/PortMidi/portmidi/archive/refs/tags/v2.0.8.tar.gz",
+        hash = "sha256:f21201d4cc233638d7bb6ee29ee6dece54f6c9c1aeb7989bc978001caaf2f666",
+        strip_prefix = "portmidi-2.0.8",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/a/alsa-lib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _portmidi_build_cmd,
+)
