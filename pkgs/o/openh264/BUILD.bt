@@ -1,0 +1,55 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _openh264_build_cmd(ctx):
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if ctx.target.arch == "x86_64":
+        lines.extend([
+            'mkdir -p "$PWD/.bt-bin"',
+            'ln -sf "$(command -v yasm)" "$PWD/.bt-bin/nasm"',
+            'export PATH="$PWD/.bt-bin:$PATH"',
+        ])
+    lines.extend([
+        "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dtests=disabled",
+        'ninja -C build -j"$JOBS"',
+        "python3 -c 'import pickle; p=\"build/meson-private/install.dat\"; d=pickle.load(open(p,\"rb\")); [setattr(t,\"rpath_dirs_to_remove\",type(t.rpath_dirs_to_remove)(x for x in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in (x if isinstance(x,bytes) else x.encode()))) for t in d.targets if getattr(t,\"rpath_dirs_to_remove\",None)]; pickle.dump(d,open(p,\"wb\"))'",
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+    ])
+    return "\n".join(lines)
+
+def _openh264_build_deps(ctx):
+    if ctx.target.os == "darwin":
+        return ["//pkgs/m/meson", "//pkgs/n/ninja"] + (["//pkgs/y/yasm"] if ctx.target.arch == "x86_64" else [])
+    deps = [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/python",
+        "//pkgs/p/pkg-config",
+    ]
+    if ctx.target.arch == "x86_64":
+        deps.append("//pkgs/y/yasm")
+    return deps
+
+c_package(
+    name = "openh264",
+    version = "2.7.0",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://www.openh264.org/",
+    src = https_tarball(
+        url = "https://github.com/cisco/openh264/archive/refs/tags/v2.7.0.tar.gz",
+        hash = "sha256:5178775c8b440073e70920e97d195efff721c0e56d0a78cc82c919e95d54924d",
+        strip_prefix = "openh264-2.7.0",
+    ),
+    build_deps = _openh264_build_deps,
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _openh264_build_cmd,
+)
