@@ -1,0 +1,36 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _exiftool_build_cmd(ctx):
+    lines = [
+        "perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr",
+        "make",
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete 2>/dev/null || true',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append('sed -i "1s|^#!/usr/bin/env perl|#!/usr/bin/perl|" "$OUT/out/usr/bin/exiftool"')
+    return "\n".join(lines)
+
+c_package(
+    name = "exiftool",
+    version = "13.71",
+    default = True,
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://exiftool.org/",
+    src = https_tarball(
+        url = "https://github.com/exiftool/exiftool/archive/refs/tags/13.71.tar.gz",
+        hash = "sha256:271030b6882de268b7a6b45d62289b549b1560bb2803df135c421b78f62856c7",
+        strip_prefix = "exiftool-13.71",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/perl",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/perl",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _exiftool_build_cmd,
+    test_cmd = "exiftool -ver",
+)
