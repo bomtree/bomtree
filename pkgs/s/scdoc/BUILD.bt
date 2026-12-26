@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "scdoc",
+    version = "1.11.5",
+    default = True,
+    license = "MIT",
+    homepage = "https://sr.ht/~sircmpwn/scdoc/",
+    src = https_tarball(
+        url = "https://git.sr.ht/~sircmpwn/scdoc/archive/1.11.5.tar.gz",
+        hash = "sha256:98780bbdf16c1bce89ef3a8c0f537ac6e4ea77087b609e7698857614488a2a62",
+        strip_prefix = "scdoc-1.11.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" PREFIX=/usr',
+        'make install PREFIX=/usr DESTDIR="$OUT/out"',
+    ]),
+)
