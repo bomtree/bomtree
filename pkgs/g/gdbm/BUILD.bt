@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "gdbm",
+    version = "1.26",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org.ua/software/gdbm/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/gdbm/gdbm-1.26.tar.gz",
+        hash = "sha256:6a24504a14de4a744103dcb936be976df6fbe88ccff26065e54c1c47946f4a5e",
+        strip_prefix = "gdbm-1.26",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-static --enable-libgdbm-compat --without-readline",
+        # Tarball ships pre-generated parser/lexer outputs; touch after configure so equal mtimes don't invoke bison/flex.
+        "touch tools/gram.c tools/gram.h tools/lex.c",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
+)
