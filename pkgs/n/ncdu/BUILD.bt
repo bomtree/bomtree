@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "ncdu",
+    version = "1.22",
+    default = True,
+    license = "MIT",
+    homepage = "https://dev.yorhel.nl/ncdu",
+    src = https_tarball(
+        url = "https://dev.yorhel.nl/download/ncdu-1.22.tar.gz",
+        hash = "sha256:0ad6c096dc04d5120581104760c01b8f4e97d4191d6c9ef79654fa3c691a176b",
+        strip_prefix = "ncdu-1.22",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+    ],
+    test_cmd = 'ncdu --version | grep -q "ncdu 1.22"',
+)
