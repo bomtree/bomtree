@@ -1,0 +1,30 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "apr",
+    version = "1.7.6",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://apr.apache.org/",
+    src = https_tarball(
+        url = "https://downloads.apache.org/apr/apr-1.7.6.tar.bz2",
+        hash = "sha256:49030d92d2575da735791b496dc322f3ce5cff9494779ba8cc28c7f46c5deb32",
+        strip_prefix = "apr-1.7.6",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--with-installbuilddir=/usr/share/apr/build-1",
+    ],
+)
