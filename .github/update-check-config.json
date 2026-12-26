@@ -1,4 +1,8 @@
 {
   "_comment": "Optional per-package overrides keyed by '<kind>:<name>' (e.g. 'binary:linux-headers'). Supported fields: skip (bool), pin_prefix (str), allow_prerelease (bool), provider (str), repo (str), url (str).",
-  "packages": {}
+  "packages": {
+    "binary:lame": {
+      "pin_prefix": "4."
+    }
+  }
 }
