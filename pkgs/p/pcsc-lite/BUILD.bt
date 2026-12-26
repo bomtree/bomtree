@@ -1,0 +1,73 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _pcsc_lite_build_cmd(ctx):
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--sbindir=bin",
+            "--sysconfdir=/usr/share/factory/etc",
+            "--buildtype=release",
+            "-Dlibsystemd=false",
+            "-Dlibudev=false",
+            "-Dlibusb=true",
+            "-Dpolkit=false",
+            "-Dembedded=false",
+            "-Dusb=true",
+            "-Dserial=false",
+        ]),
+        'ninja -C build -j"$JOBS"',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append(
+            """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'"""
+        )
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'if [ -d "$OUT/out/usr/sbin" ]; then mkdir -p "$OUT/out/usr/bin" && mv "$OUT/out/usr/sbin/"* "$OUT/out/usr/bin/" && rmdir "$OUT/out/usr/sbin"; fi',
+        'find "$OUT/out" -name "*.la" -o -name "*.a" | xargs -r rm -f',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "pcsc-lite",
+    version = "2.5.5",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://pcsclite.apdu.fr/",
+    src = https_tarball(
+        url = "https://pcsclite.apdu.fr/files/pcsc-lite-2.5.5.tar.xz",
+        hash = "sha256:388142b5908763afacbe8fff25f50f025c30a45697e1314e0a113f2e7e6eee4d",
+        strip_prefix = "pcsc-lite-2.5.5",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/python",
+        "//pkgs/p/pkg-config",
+        "//pkgs/f/flex",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/python",
+        "//pkgs/p/pkg-config",
+        "//pkgs/f/flex",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libusb",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libusb",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _pcsc_lite_build_cmd,
+    test_cmd = lambda ctx: (
+        "pcscd --version"
+        if ctx.target.os == "darwin"
+        else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/pcsc-lite-* | tr " " ":")" pcscd --version'
+    ),
+)
