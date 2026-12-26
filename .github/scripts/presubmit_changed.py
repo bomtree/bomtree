@@ -13,8 +13,13 @@ import tempfile
 from pathlib import Path
 
 
-def run(cmd: list[str], cwd: str | None = None, check: bool = True) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, check=check)
+def run(
+    cmd: list[str],
+    cwd: str | None = None,
+    check: bool = True,
+    env: dict[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(cmd, cwd=cwd, text=True, capture_output=True, check=check, env=env)
 
 
 def resolve_commit(repo: str, rev: str) -> str:
