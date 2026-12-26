@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "attr",
+    version = "2.6.0",
+    default = True,
+    license = "LGPL-2.1-or-later AND GPL-2.0-or-later",
+    homepage = "https://savannah.nongnu.org/projects/attr",
+    src = https_tarball(
+        url = "https://download.savannah.nongnu.org/releases/attr/attr-2.6.0.tar.xz",
+        hash = "sha256:6c8a2148a7b85043b68492bce43316b0e2e214fc4e628c7ede078e76e216330b",
+        strip_prefix = "attr-2.6.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-nls",
+    ],
+)
