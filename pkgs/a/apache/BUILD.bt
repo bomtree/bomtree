@@ -1,0 +1,88 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _apache_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        " ".join([
+            "./configure",
+            "--enable-layout=GNU",
+            "--prefix=/usr",
+            "--bindir=/usr/bin",
+            "--sbindir=/usr/bin",
+            "--libdir=/usr/lib",
+            "--libexecdir=/usr/lib/httpd/modules",
+            "--sysconfdir=/usr/share/factory/etc/httpd",
+            "--datadir=/usr/share/httpd",
+            "--includedir=/usr/include/httpd",
+            "--mandir=/usr/share/man",
+            "--localstatedir=/var",
+            "--with-apr=/usr",
+            "--with-apr-util=/usr",
+            "--with-pcre=/usr/bin/pcre2-config",
+            "--with-ssl=/usr",
+            "--with-z=/usr",
+            "--with-nghttp2=/usr",
+            "--with-libxml2=/usr/include/libxml2",
+            "--enable-so",
+            "--enable-ssl",
+            "--enable-http2",
+            "--enable-mods-shared=most",
+            "--disable-lua",
+            "--disable-luajit",
+            "--disable-brotli",
+            "--disable-md",
+        ] + ([] if ctx.target.os == "darwin" else ["LIBS=-lcrypt"])),
+    ] + ([] if ctx.target.os == "darwin" else [
+        "sed -i 's|^AP_LIBS =.*|& -lcrypt|' build/config_vars.mk",
+    ]) + [
+        "touch server/util_expr_parse.c server/util_expr_parse.h server/util_expr_scan.c",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" -name "*.la" -delete',
+        'rm -rf "$OUT/out/var" "$OUT/out/run" "$OUT/out/etc" "$OUT/out/usr/var"',
+    ])
+
+autotools_package(
+    name = "apache",
+    version = "2.4.72",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://httpd.apache.org/",
+    src = https_tarball(
+        url = "https://archive.apache.org/dist/httpd/httpd-2.4.72.tar.bz2",
+        hash = "sha256:da1f6afbe82a8f4425a0b1990c7faf1f8dc0432e12ed540680c6d9054ec37051",
+        strip_prefix = "httpd-2.4.72",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/a/apr",
+        "//pkgs/a/apr-util",
+        "//pkgs/e/expat",
+        "//pkgs/p/pcre2",
+        "//pkgs/o/openssl",
+        "//pkgs/z/zlib",
+        "//pkgs/n/nghttp2",
+        "//pkgs/l/libxml2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/a/apr",
+        "//pkgs/a/apr-util",
+        "//pkgs/e/expat",
+        "//pkgs/p/pcre2",
+        "//pkgs/o/openssl",
+        "//pkgs/z/zlib",
+        "//pkgs/n/nghttp2",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxcrypt",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _apache_build_cmd,
+    test_cmd = "httpd -v",
+)
