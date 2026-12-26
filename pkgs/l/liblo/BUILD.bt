@@ -1,0 +1,34 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "liblo",
+    version = "0.36",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://liblo.sourceforge.net/",
+    src = https_tarball(
+        url = "https://github.com/radarsat1/liblo/releases/download/0.36/liblo-0.36.tar.gz",
+        hash = "sha256:c08d14832e8dcf8f06840405824a4f9611a0cb3daed0198946326c740941c8b6",
+        strip_prefix = "liblo-0.36",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-tests",
+        "--disable-network-tests",
+        "--disable-examples",
+        "--disable-doc",
+    ],
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/liblo-* | tr \' \' \':\')" sh -c \'oscsend 2>&1 | grep -qi usage\'',
+)
