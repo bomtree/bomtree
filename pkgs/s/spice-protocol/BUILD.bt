@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _spice_protocol_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+        ]),
+        'meson compile -C build -j"$JOBS"',
+        """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "spice-protocol",
+    version = "0.14.5",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://www.spice-space.org/",
+    src = https_tarball(
+        url = "https://www.spice-space.org/download/releases/spice-protocol-0.14.5.tar.xz",
+        hash = "sha256:baf58449f6e89d19f475899ad5fb9196fdc46c03cc53233f4e39cf2978f9cff7",
+        strip_prefix = "spice-protocol-0.14.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = [],
+    outputs = ["out", "dev"],
+    build_cmd = _spice_protocol_build_cmd,
+)
