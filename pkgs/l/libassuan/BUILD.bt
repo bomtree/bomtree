@@ -1,0 +1,34 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libassuan",
+    version = "3.0.2",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://gnupg.org/software/libassuan/",
+    src = https_tarball(
+        url = "https://gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2",
+        hash = "sha256:d2931cdad266e633510f9970e1a2f346055e351bb19f9b78912475b8074c36f6",
+        strip_prefix = "libassuan-3.0.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libgpg-error",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libgpg-error",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-doc",
+    ],
+)
