@@ -1,0 +1,86 @@
+name: Daily Unused Source Cleanup
+
+on:
+  schedule:
+    # Run daily at 02:30 UTC (after the 00:05 UTC daily tag).
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Report unused source package versions without creating PRs
+        type: boolean
+        default: false
+      max_prs:
+        description: Maximum number of PRs to create in a single run (0 = unlimited)
+        type: string
+        default: "10"
+      bomtree_system_rev:
+        description: bomtree/bomtree-system Git revision to build bomtree from
+        type: string
+        default: main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: daily-unused-sources
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout bomtree
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          token: ${{ secrets.PR_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Checkout bomtree-system
+        uses: actions/checkout@v4
+        with:
+          repository: bomtree/bomtree-system
+          ref: ${{ inputs.bomtree_system_rev || 'main' }}
+          path: .bomtree-system
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .bomtree-system/go.mod
+
+      - name: Build bomtree
+        run: (cd .bomtree-system && CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bomtree" ./cmd/bomtree)
+
+      - name: Check unused source package versions and open PRs
+        env:
+          GH_TOKEN: ${{ secrets.PR_TOKEN || secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+          MAX_PRS: ${{ inputs.max_prs || '10' }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          EXTRA_ARGS=()
+          if [ "$DRY_RUN" = "true" ]; then
+            EXTRA_ARGS+=(--dry-run)
+          fi
+
+          python3 .github/scripts/cleanup_unused_sources.py \
+            --repo "$GITHUB_WORKSPACE" \
+            --bomtree "$RUNNER_TEMP/bomtree" \
+            --base-branch main \
+            --max-prs "$MAX_PRS" \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            --out-json "$RUNNER_TEMP/unused-sources.json" \
+            "${EXTRA_ARGS[@]}"
+
+      - name: Upload unused sources report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unused-sources-report
+          path: ${{ runner.temp }}/unused-sources.json
+          if-no-files-found: ignore
+          retention-days: 30
