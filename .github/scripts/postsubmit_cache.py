@@ -1,0 +1,1272 @@
+#!/usr/bin/env python3
+"""Plan and publish license-allowlisted Bomtree binaries to the remote cache on postsubmit."""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timedelta, timezone
+import hashlib
+import heapq
+import hmac
+import io
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from presubmit_changed import (  # noqa: E402
+    discover_refs,
+    format_ref,
+    node_enabled_features,
+    node_ident,
+    resolve_commit,
+    run,
+    short_hash,
+)
+
+EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+_DURATION_TOKEN_RE = re.compile(r"(\d+)([smhd])")
+_DURATION_UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
+
+
+def parse_duration(spec: str) -> timedelta | None:
+    raw = (spec or "").strip().lower()
+    if not raw or raw == "0":
+        return None
+    pos = 0
+    total_seconds = 0
+    for match in _DURATION_TOKEN_RE.finditer(raw):
+        if match.start() != pos:
+            sys.stderr.write(f"error: invalid duration {spec!r} (expected e.g. '8h', '2d', '1d12h', or '0')\n")
+            sys.exit(1)
+        total_seconds += int(match.group(1)) * _DURATION_UNITS[match.group(2)]
+        pos = match.end()
+    if pos != len(raw):
+        sys.stderr.write(f"error: invalid duration {spec!r} (expected e.g. '8h', '2d', '1d12h', or '0')\n")
+        sys.exit(1)
+    if total_seconds <= 0:
+        return None
+    return timedelta(seconds=total_seconds)
+
+
+def parse_now_utc(raw: str) -> datetime:
+    s = (raw or "").strip()
+    if not s:
+        return datetime.now(timezone.utc)
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(s)
+    except ValueError as exc:
+        sys.stderr.write(f"error: invalid --now timestamp {raw!r}: {exc}\n")
+        sys.exit(1)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def find_commit_before(repo: str, head_sha: str, cutoff_utc: datetime) -> str:
+    cutoff_str = cutoff_utc.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    res = run(["git", "-C", repo, "rev-list", "-n", "1", f"--before={cutoff_str}", head_sha], check=False)
+    if res.returncode != 0:
+        sys.stderr.write(f"error: git rev-list --before={cutoff_str} failed: {res.stderr.strip()}\n")
+        sys.exit(res.returncode or 1)
+    return res.stdout.strip()
+
+
+def _hmac_sha256(key: bytes, data: str) -> bytes:
+    return hmac.new(key, data.encode("utf-8"), hashlib.sha256).digest()
+
+
+def _aws_encode_path(p: str) -> str:
+    out: list[str] = []
+    for seg in p.split("/"):
+        seg_out: list[str] = []
+        for b in seg.encode("utf-8"):
+            c = chr(b)
+            if (
+                ("A" <= c <= "Z")
+                or ("a" <= c <= "z")
+                or ("0" <= c <= "9")
+                or c in "-_.~%"
+            ):
+                seg_out.append(c)
+            else:
+                seg_out.append(f"%{b:02X}")
+        out.append("".join(seg_out))
+    return "/".join(out)
+
+
+def _http_head(url: str, headers: dict[str, str], timeout: int = 15) -> tuple[bool, str | None]:
+    req = urllib.request.Request(url, method="HEAD", headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if 200 <= resp.status < 300:
+                return True, None
+            if resp.status == 404:
+                return False, None
+            return False, f"HEAD {url}: HTTP {resp.status}"
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return False, None
+        return False, f"HEAD {url}: HTTP {exc.code}"
+    except Exception as exc:  # noqa: BLE001
+        return False, f"HEAD {url}: {exc}"
+
+
+def cache_has_realisation(cache_url: str, input_hash: str) -> tuple[bool, str | None]:
+    """Check whether realisations/<hex>.json exists in a file://, http(s)://, or s3:// cache."""
+    raw = (cache_url or "").strip()
+    if not raw:
+        return False, "empty cache URL"
+    in_hex = trim_hash_prefix(input_hash)
+    rel_path = f"realisations/{in_hex}.json"
+
+    if os.path.isabs(raw):
+        return (Path(raw) / rel_path).is_file(), None
+
+    parsed = urllib.parse.urlparse(raw)
+    if parsed.scheme == "file":
+        if not parsed.path:
+            return False, f"file:// cache URL missing path: {raw}"
+        return (Path(parsed.path) / rel_path).is_file(), None
+
+    if parsed.scheme in ("http", "https"):
+        if not parsed.netloc:
+            return False, f"HTTP cache URL missing host: {raw}"
+        full_url = f"{raw.rstrip('/')}/{rel_path}"
+        headers: dict[str, str] = {}
+        token = os.environ.get("BOMTREE_CACHE_TOKEN", "")
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        return _http_head(full_url, headers)
+
+    if parsed.scheme == "s3":
+        bucket = parsed.netloc
+        if not bucket:
+            return False, f"s3:// cache URL missing bucket: {raw}"
+        access_key = os.environ.get("AWS_ACCESS_KEY_ID", "")
+        secret_key = os.environ.get("AWS_SECRET_ACCESS_KEY", "")
+        if not access_key or not secret_key:
+            return False, "s3 cache probe requires AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY"
+        session_token = os.environ.get("AWS_SESSION_TOKEN", "")
+        region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION") or "us-east-1"
+        endpoint = os.environ.get("BOMTREE_S3_ENDPOINT", "").rstrip("/")
+        prefix = parsed.path.strip("/")
+        key = f"{prefix}/{rel_path}" if prefix else rel_path
+
+        if endpoint:
+            full_url = f"{endpoint}/{bucket}/{key}"
+        else:
+            full_url = f"https://{bucket}.s3.{region}.amazonaws.com/{key}"
+
+        u = urllib.parse.urlparse(full_url)
+        now = datetime.now(timezone.utc)
+        amz_date = now.strftime("%Y%m%dT%H%M%SZ")
+        date_stamp = now.strftime("%Y%m%d")
+
+        headers = {
+            "Host": u.netloc,
+            "X-Amz-Date": amz_date,
+            "X-Amz-Content-Sha256": EMPTY_SHA256,
+        }
+        sign_header_map = {
+            "host": u.netloc.lower(),
+            "x-amz-content-sha256": EMPTY_SHA256,
+            "x-amz-date": amz_date,
+        }
+        if session_token:
+            headers["X-Amz-Security-Token"] = session_token
+            sign_header_map["x-amz-security-token"] = session_token.strip()
+
+        header_keys = sorted(sign_header_map.keys())
+        canon_headers = "".join(f"{k}:{sign_header_map[k]}\n" for k in header_keys)
+        signed_headers = ";".join(header_keys)
+        escaped_path = urllib.parse.quote(u.path or "/", safe="/-_.~%")
+        canon_uri = _aws_encode_path(escaped_path) or "/"
+        canon_query = urllib.parse.urlencode(
+            sorted(urllib.parse.parse_qsl(u.query, keep_blank_values=True))
+        )
+        canon_req = "\n".join(
+            ["HEAD", canon_uri, canon_query, canon_headers, signed_headers, EMPTY_SHA256]
+        )
+        scope = f"{date_stamp}/{region}/s3/aws4_request"
+        string_to_sign = "\n".join(
+            [
+                "AWS4-HMAC-SHA256",
+                amz_date,
+                scope,
+                hashlib.sha256(canon_req.encode("utf-8")).hexdigest(),
+            ]
+        )
+        k_date = _hmac_sha256(("AWS4" + secret_key).encode("utf-8"), date_stamp)
+        k_region = _hmac_sha256(k_date, region)
+        k_service = _hmac_sha256(k_region, "s3")
+        k_signing = _hmac_sha256(k_service, "aws4_request")
+        sig = hmac.new(k_signing, string_to_sign.encode("utf-8"), hashlib.sha256).hexdigest()
+        headers["Authorization"] = (
+            f"AWS4-HMAC-SHA256 Credential={access_key}/{scope}, "
+            f"SignedHeaders={signed_headers}, Signature={sig}"
+        )
+        return _http_head(full_url, headers)
+
+    return False, f"unsupported cache URL scheme {parsed.scheme!r} in {raw!r}"
+
+
+def load_allowlist(path: Path) -> list[str]:
+    if not path.is_file():
+        sys.stderr.write(f"error: license allowlist file not found: {path}\n")
+        sys.exit(1)
+    entries: list[str] = []
+    seen: set[str] = set()
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line not in seen:
+            seen.add(line)
+            entries.append(line)
+    if not entries:
+        sys.stderr.write(f"error: license allowlist is empty: {path}\n")
+        sys.exit(1)
+    return sorted(entries)
+
+
+def parse_package_list(raw: str) -> list[str]:
+    return [tok.strip() for tok in re.split(r"[\s,]+", raw.strip()) if tok.strip()]
+
+
+def trim_hash_prefix(h: str) -> str:
+    return h.split(":", 1)[1] if ":" in h else h
+
+
+def safe_name(s: str) -> str:
+    out = re.sub(r"[^a-zA-Z0-9._-]", "_", s)
+    return out if out else "unknown"
+
+
+def all_split_manifests_present(store_dir: Path, outputs: dict[str, str]) -> bool:
+    if not outputs:
+        return False
+    pkg_dir = store_dir / "pkg"
+    if not pkg_dir.is_dir():
+        return False
+    try:
+        entries = [de.name for de in os.scandir(pkg_dir)]
+    except OSError:
+        return False
+    for split, out_hash in outputs.items():
+        if not out_hash:
+            return False
+        prefix = trim_hash_prefix(out_hash) + "-"
+        suffix = "-" + safe_name(split) + ".manifest"
+        if not any(name.startswith(prefix) and name.endswith(suffix) for name in entries):
+            return False
+    return True
+
+
+def populate_mirror(repo: str, mirror_dir: Path, commits: list[tuple[str, str]]) -> dict[str, str]:
+    """Push commits to a bare mirror repo, handling shallow clones via git archive snapshots.
+
+    Returns a mapping from original commit SHA to the commit SHA usable inside mirror_dir.
+    """
+    run(["git", "init", "--bare", "--quiet", str(mirror_dir)])
+    is_shallow = (
+        run(["git", "-C", repo, "rev-parse", "--is-shallow-repository"]).stdout.strip() == "true"
+    )
+    resolved_map: dict[str, str] = {}
+    if not is_shallow:
+        refspecs = [f"{sha}:refs/heads/{branch}" for sha, branch in commits]
+        run(["git", "-C", repo, "push", "--quiet", str(mirror_dir), *refspecs])
+        for sha, _ in commits:
+            resolved_map[sha] = sha
+        return resolved_map
+
+    snap_env = dict(
+        os.environ,
+        GIT_AUTHOR_NAME="bomtree-postsubmit",
+        GIT_AUTHOR_EMAIL="postsubmit@bomtree.local",
+        GIT_AUTHOR_DATE="1970-01-01T00:00:00Z",
+        GIT_COMMITTER_NAME="bomtree-postsubmit",
+        GIT_COMMITTER_EMAIL="postsubmit@bomtree.local",
+        GIT_COMMITTER_DATE="1970-01-01T00:00:00Z",
+    )
+    with tempfile.TemporaryDirectory(prefix="bomtree-postsubmit-snap-") as snap_root:
+        snap_root_path = Path(snap_root)
+        for sha, branch in commits:
+            if sha in resolved_map:
+                run(
+                    [
+                        "git",
+                        "-C",
+                        str(mirror_dir),
+                        "branch",
+                        "-f",
+                        branch,
+                        resolved_map[sha],
+                    ]
+                )
+                continue
+            snap_dir = snap_root_path / branch
+            snap_dir.mkdir(parents=True, exist_ok=True)
+            arch = subprocess.run(
+                ["git", "-C", repo, "archive", "--format=tar", sha],
+                capture_output=True,
+            )
+            if arch.returncode != 0:
+                sys.stderr.write(
+                    f"error: git archive {sha} failed:\n{arch.stderr.decode('utf-8', 'replace')}\n"
+                )
+                sys.exit(arch.returncode or 1)
+            with tarfile.open(fileobj=io.BytesIO(arch.stdout), mode="r:") as tf:
+                tf.extractall(snap_dir)
+            run(["git", "-C", str(snap_dir), "init", "-b", branch, "--quiet"], env=snap_env)
+            run(["git", "-C", str(snap_dir), "add", "-A"], env=snap_env)
+            run(["git", "-C", str(snap_dir), "commit", "--quiet", "-m", f"snapshot {sha}"], env=snap_env)
+            snap_sha = run(["git", "-C", str(snap_dir), "rev-parse", "HEAD"]).stdout.strip()
+            run(["git", "-C", str(snap_dir), "push", "--quiet", str(mirror_dir), f"{snap_sha}:refs/heads/{branch}"])
+            resolved_map[sha] = snap_sha
+    return resolved_map
+
+
+def eval_graph(
+    bomtree_bin: str,
+    store_dir: str,
+    arch: str,
+    mirror_url: str,
+    sha: str,
+    ws_path: Path,
+    refs: list[str],
+    label: str,
+) -> tuple[list[str], dict[str, dict]]:
+    if not refs:
+        return [], {}
+    ws_content = (
+        f"repos = {{\n"
+        f'    "bomtree": repo(\n'
+        f"        url = {json.dumps(mirror_url)},\n"
+        f"        rev = {json.dumps(sha)},\n"
+        f"    ),\n"
+        f"}}\n"
+    )
+    ws_path.write_text(ws_content, encoding="utf-8")
+
+    cmd = [bomtree_bin, "eval", "--store", store_dir, "--target", arch, "-f", str(ws_path), *refs]
+    res = run(cmd, check=False)
+    if res.returncode != 0:
+        sys.stderr.write(f"error: bomtree eval failed for {label} ({sha[:12]}, arch={arch}):\n")
+        if res.stderr:
+            sys.stderr.write(res.stderr)
+            if not res.stderr.endswith("\n"):
+                sys.stderr.write("\n")
+        if res.stdout:
+            sys.stderr.write(res.stdout)
+            if not res.stdout.endswith("\n"):
+                sys.stderr.write("\n")
+        sys.exit(res.returncode or 1)
+
+    graph = json.loads(res.stdout)
+    return graph.get("roots") or [], graph.get("nodes") or {}
+
+
+def topo_sort_allowed(head_nodes: dict[str, dict], allowed_items: list[dict]) -> list[dict]:
+    """Order allowed candidate items so dependencies appear before dependents."""
+    by_node_id: dict[str, list[dict]] = {}
+    for item in allowed_items:
+        by_node_id.setdefault(item["node_id"], []).append(item)
+
+    if not head_nodes or not allowed_items:
+        return sorted(allowed_items, key=lambda x: (x["package"], x["version"], x["ref"]))
+
+    def sort_key(nid: str) -> tuple[str, str, str]:
+        n = head_nodes[nid]
+        return (n.get("package", ""), n.get("version", ""), format_ref(n))
+
+    indegree: dict[str, int] = {nid: 0 for nid in head_nodes}
+    dependents: dict[str, list[str]] = {nid: [] for nid in head_nodes}
+
+    for nid, n in head_nodes.items():
+        deps = set(n.get("build_deps") or []) | set(n.get("runtime_deps") or [])
+        for dep in deps:
+            if dep in head_nodes and dep != nid:
+                dependents[dep].append(nid)
+                indegree[nid] += 1
+
+    heap: list[tuple[tuple[str, str, str], str]] = []
+    for nid, deg in indegree.items():
+        if deg == 0:
+            heapq.heappush(heap, (sort_key(nid), nid))
+
+    ordered_items: list[dict] = []
+    emitted_ids: set[str] = set()
+    while heap:
+        _, nid = heapq.heappop(heap)
+        emitted_ids.add(nid)
+        if nid in by_node_id:
+            for item in sorted(by_node_id[nid], key=lambda x: (x["package"], x["version"], x["ref"])):
+                ordered_items.append(item)
+        for dep_of in dependents[nid]:
+            indegree[dep_of] -= 1
+            if indegree[dep_of] == 0:
+                heapq.heappush(heap, (sort_key(dep_of), dep_of))
+
+    # Fallback if any cycle exists in head_nodes.
+    remaining: list[dict] = []
+    for nid, items in by_node_id.items():
+        if nid not in emitted_ids:
+            remaining.extend(items)
+    remaining.sort(key=lambda x: (x["package"], x["version"], x["ref"]))
+    ordered_items.extend(remaining)
+    return ordered_items
+
+
+def append_summary(path: str | None, lines: list[str]) -> None:
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as fh:
+        fh.write("\n".join(lines) + "\n")
+
+
+def write_plan_noop_summary(path: str | None, report: dict) -> None:
+    lines = [
+        f"### Postsubmit Binary Cache (`{report['arch']}`)",
+        "",
+        f"- **Mode:** `{report['mode']}`",
+        f"- **Head:** `{report['head_sha'][:12]}`",
+    ]
+    if report.get("base_sha"):
+        lines.append(f"- **Base:** `{report['base_sha'][:12]}`")
+    if report["mode"] == "backfill":
+        lines.append(
+            f"- **Age window:** min_age=`{report.get('min_age') or 'none'}` "
+            f"(commit `{report['min_sha'][:12] if report.get('min_sha') else 'none'}`), "
+            f"max_age=`{report.get('max_age') or 'none'}` "
+            f"(commit `{report['max_sha'][:12] if report.get('max_sha') else 'none'}`)"
+        )
+    lines.extend(
+        [
+            f"- **Allowlist:** {len(report['allowlist'])} licenses",
+            f"- **Max packages:** {report.get('max_packages') or 'unlimited'}",
+            f"- **Cache HEAD requests:** {report.get('head_requests', 0)}",
+            f"- **Already cached:** {report.get('already_cached_count', 0)}",
+            f"- **Selected to build:** {report['allowed_count']}",
+            f"- **Deferred (cap):** {report.get('deferred_count', 0)}",
+            f"- **Skipped (license not allowlisted):** {report['skipped_count']}",
+            "",
+            "No uncached allowlisted packages to build and publish — cache push skipped.",
+            "",
+        ]
+    )
+    if report.get("already_cached"):
+        lines.append("#### Already Cached (via HEAD probe)")
+        lines.append("")
+        lines.append("| Package | Ref | License | Input Hash |")
+        lines.append("| --- | --- | --- | --- |")
+        for item in report["already_cached"]:
+            lines.append(
+                f"| `{item['package']}:{item['version']}` | `{item['ref']}` | "
+                f"`{item['license']}` | `{short_hash(item['new_input_hash'])}` |"
+            )
+        lines.append("")
+    if report["skipped"]:
+        lines.append("#### Skipped (license not in allowlist)")
+        lines.append("")
+        lines.append("| Package | Ref | License | New Input Hash |")
+        lines.append("| --- | --- | --- | --- |")
+        for item in report["skipped"]:
+            lines.append(
+                f"| `{item['package']}:{item['version']}` | `{item['ref']}` | "
+                f"`{item['license'] or '<empty>'}` | `{short_hash(item['new_input_hash'])}` |"
+            )
+        lines.append("")
+    append_summary(path, lines)
+
+
+def cmd_plan(args: argparse.Namespace) -> int:
+    repo = os.path.abspath(args.repo)
+    bomtree_bin = os.path.abspath(args.bomtree)
+    store_dir = os.path.abspath(args.store)
+    allowlist = load_allowlist(Path(args.allowlist))
+    allowset = set(allowlist)
+
+    if args.max_packages < 0:
+        sys.stderr.write("error: --max-packages must be >= 0\n")
+        return 1
+
+    head_sha = resolve_commit(repo, args.head)
+    packages_raw = (args.packages or "").strip()
+    min_age_raw = (args.min_age or "").strip()
+    max_age_raw = (args.max_age or "").strip()
+    min_age_td = parse_duration(min_age_raw)
+    max_age_td = parse_duration(max_age_raw)
+
+    mode = args.mode
+    if mode == "auto":
+        if packages_raw:
+            mode = "all" if packages_raw.lower() == "all" else "explicit"
+        elif min_age_td is not None or max_age_td is not None:
+            mode = "backfill"
+        else:
+            mode = "diff"
+
+    base_sha = ""
+    min_sha = ""
+    max_sha = ""
+    head_nodes: dict[str, dict] = {}
+    candidate_entries: list[tuple[str, dict, str]] = []
+    early_exit_noop = False
+
+    if mode == "diff":
+        if not args.base:
+            sys.stderr.write("error: --base is required in diff mode\n")
+            return 1
+        base_sha = resolve_commit(repo, args.base)
+    elif mode == "backfill":
+        now_utc = parse_now_utc(args.now)
+        if min_age_td is not None:
+            min_sha = find_commit_before(repo, head_sha, now_utc - min_age_td)
+            if not min_sha:
+                print(
+                    f"[{args.arch}] mode=backfill head={head_sha[:12]} min_age={min_age_raw} "
+                    f"no commit older than cutoff; skipping eval and HEAD probes"
+                )
+                early_exit_noop = True
+        else:
+            min_sha = head_sha
+        if not early_exit_noop and max_age_td is not None:
+            max_sha = find_commit_before(repo, head_sha, now_utc - max_age_td)
+            if max_sha and max_sha == min_sha:
+                print(
+                    f"[{args.arch}] mode=backfill head={head_sha[:12]} min_sha={min_sha[:12]} "
+                    f"max_sha={max_sha[:12]} empty age window; skipping eval and HEAD probes"
+                )
+                early_exit_noop = True
+    elif mode == "explicit":
+        explicit_refs = parse_package_list(packages_raw)
+        if not explicit_refs:
+            sys.stderr.write("error: --packages must be non-empty in explicit mode\n")
+            return 1
+
+    if not early_exit_noop:
+        with tempfile.TemporaryDirectory(prefix="bomtree-postsubmit-eval-") as tmp:
+            tmp_path = Path(tmp)
+            mirror_dir = tmp_path / "mirror.git"
+            commits: list[tuple[str, str]] = [(head_sha, "postsubmit-head")]
+            seen_shas = {head_sha}
+            if mode == "diff" and base_sha not in seen_shas:
+                commits.append((base_sha, "postsubmit-base"))
+                seen_shas.add(base_sha)
+            if mode == "backfill":
+                if min_sha and min_sha not in seen_shas:
+                    commits.append((min_sha, "postsubmit-min"))
+                    seen_shas.add(min_sha)
+                if max_sha and max_sha not in seen_shas:
+                    commits.append((max_sha, "postsubmit-max"))
+                    seen_shas.add(max_sha)
+
+            resolved = populate_mirror(repo, mirror_dir, commits)
+            mirror_url = "file://" + mirror_dir.as_posix()
+
+            if mode == "diff":
+                base_refs = discover_refs(repo, base_sha)
+                head_refs = discover_refs(repo, head_sha)
+                _, base_nodes = eval_graph(
+                    bomtree_bin,
+                    store_dir,
+                    args.arch,
+                    mirror_url,
+                    resolved[base_sha],
+                    tmp_path / "base.bt",
+                    base_refs,
+                    "base",
+                )
+                _, head_nodes = eval_graph(
+                    bomtree_bin,
+                    store_dir,
+                    args.arch,
+                    mirror_url,
+                    resolved[head_sha],
+                    tmp_path / "head.bt",
+                    head_refs,
+                    "head",
+                )
+                base_bins = [n for n in base_nodes.values() if n.get("kind") == "binary"]
+                base_hashes = {n["input_hash"] for n in base_bins}
+                base_by_ident = {node_ident(n): n["input_hash"] for n in base_bins}
+                for nid, n in head_nodes.items():
+                    if n.get("kind") != "binary":
+                        continue
+                    if n["input_hash"] in base_hashes:
+                        continue
+                    candidate_entries.append((nid, n, base_by_ident.get(node_ident(n), "")))
+            elif mode == "backfill":
+                head_refs = discover_refs(repo, head_sha)
+                _, head_nodes = eval_graph(
+                    bomtree_bin,
+                    store_dir,
+                    args.arch,
+                    mirror_url,
+                    resolved[head_sha],
+                    tmp_path / "head.bt",
+                    head_refs,
+                    "head",
+                )
+                if min_sha == head_sha:
+                    min_nodes = head_nodes
+                else:
+                    min_refs = discover_refs(repo, min_sha)
+                    _, min_nodes = eval_graph(
+                        bomtree_bin,
+                        store_dir,
+                        args.arch,
+                        mirror_url,
+                        resolved[min_sha],
+                        tmp_path / "min.bt",
+                        min_refs,
+                        "min",
+                    )
+                min_hashes = {
+                    n["input_hash"] for n in min_nodes.values() if n.get("kind") == "binary"
+                }
+                max_hashes: set[str] = set()
+                if max_sha:
+                    max_refs = discover_refs(repo, max_sha)
+                    _, max_nodes = eval_graph(
+                        bomtree_bin,
+                        store_dir,
+                        args.arch,
+                        mirror_url,
+                        resolved[max_sha],
+                        tmp_path / "max.bt",
+                        max_refs,
+                        "max",
+                    )
+                    max_hashes = {
+                        n["input_hash"] for n in max_nodes.values() if n.get("kind") == "binary"
+                    }
+                for nid, n in head_nodes.items():
+                    if n.get("kind") != "binary":
+                        continue
+                    in_hash = n["input_hash"]
+                    if in_hash in min_hashes and in_hash not in max_hashes:
+                        candidate_entries.append((nid, n, ""))
+            elif mode == "all":
+                head_refs = discover_refs(repo, head_sha)
+                _, head_nodes = eval_graph(
+                    bomtree_bin,
+                    store_dir,
+                    args.arch,
+                    mirror_url,
+                    resolved[head_sha],
+                    tmp_path / "head.bt",
+                    head_refs,
+                    "head",
+                )
+                candidate_entries = [
+                    (nid, n, "") for nid, n in head_nodes.items() if n.get("kind") == "binary"
+                ]
+            else:
+                roots, head_nodes = eval_graph(
+                    bomtree_bin,
+                    store_dir,
+                    args.arch,
+                    mirror_url,
+                    resolved[head_sha],
+                    tmp_path / "head.bt",
+                    explicit_refs,
+                    "head",
+                )
+                for nid in roots:
+                    n = head_nodes.get(nid)
+                    if n and n.get("kind") == "binary":
+                        candidate_entries.append((nid, n, ""))
+
+    license_by_input_hash: dict[str, dict] = {}
+    for n in head_nodes.values():
+        if n.get("kind") != "binary":
+            continue
+        in_hash = n.get("input_hash", "")
+        if not in_hash:
+            continue
+        lic = (n.get("license") or "").strip()
+        if in_hash not in license_by_input_hash:
+            license_by_input_hash[in_hash] = {
+                "license": lic,
+                "package": n.get("package", ""),
+                "version": n.get("version", ""),
+                "ref": format_ref(n),
+            }
+
+    seen_candidates: set[tuple[str, str]] = set()
+    allowed_candidates: list[dict] = []
+    skipped: list[dict] = []
+    for nid, n, old_hash in candidate_entries:
+        pkg_ref = format_ref(n)
+        new_hash = n["input_hash"]
+        dedup_key = (pkg_ref, new_hash)
+        if dedup_key in seen_candidates:
+            continue
+        seen_candidates.add(dedup_key)
+        lic = (n.get("license") or "").strip()
+        item = {
+            "node_id": nid,
+            "ref": pkg_ref,
+            "package": n["package"],
+            "version": n["version"],
+            "license": lic,
+            "features": node_enabled_features(n),
+            "old_input_hash": old_hash,
+            "new_input_hash": new_hash,
+        }
+        if lic in allowset:
+            allowed_candidates.append(item)
+        else:
+            skipped.append(item)
+
+    allowed_candidates = topo_sort_allowed(head_nodes, allowed_candidates)
+    skipped.sort(key=lambda item: (item["package"], item["version"], item["ref"]))
+
+    check_cache_url = (args.check_cache or "").strip()
+    max_packages = int(args.max_packages or 0)
+    selected: list[dict] = []
+    already_cached: list[dict] = []
+    head_requests = 0
+    deferred_count = 0
+
+    for idx, item in enumerate(allowed_candidates):
+        if max_packages > 0 and len(selected) >= max_packages:
+            deferred_count = len(allowed_candidates) - idx
+            break
+        if check_cache_url:
+            head_requests += 1
+            exists, probe_err = cache_has_realisation(check_cache_url, item["new_input_hash"])
+            if probe_err:
+                sys.stderr.write(
+                    f"warning: cache HEAD probe failed for {item['ref']} ({short_hash(item['new_input_hash'])}): "
+                    f"{probe_err}; treating as uncached\n"
+                )
+            if exists:
+                already_cached.append(item)
+                continue
+        selected.append(item)
+
+    report = {
+        "mode": mode,
+        "arch": args.arch,
+        "base_sha": base_sha,
+        "head_sha": head_sha,
+        "min_sha": min_sha,
+        "max_sha": max_sha,
+        "min_age": min_age_raw if min_age_td is not None else "",
+        "max_age": max_age_raw if max_age_td is not None else "",
+        "max_packages": max_packages,
+        "head_requests": head_requests,
+        "already_cached_count": len(already_cached),
+        "already_cached": already_cached,
+        "deferred_count": deferred_count,
+        "allowlist": allowlist,
+        "allowed_count": len(selected),
+        "skipped_count": len(skipped),
+        "allowed": selected,
+        "skipped": skipped,
+        "license_by_input_hash": license_by_input_hash,
+    }
+
+    if args.out_json:
+        Path(args.out_json).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    if len(selected) == 0:
+        write_plan_noop_summary(args.summary, report)
+
+    extra_info = ""
+    if base_sha:
+        extra_info += f" base={base_sha[:12]}"
+    if mode == "backfill":
+        extra_info += f" min={min_sha[:12] if min_sha else 'none'} max={max_sha[:12] if max_sha else 'none'}"
+    print(
+        f"[{args.arch}] mode={mode}{extra_info} head={head_sha[:12]} "
+        f"allowed={len(selected)} cached={len(already_cached)} deferred={deferred_count} "
+        f"skipped={len(skipped)} head_requests={head_requests}"
+    )
+    for item in selected:
+        print(f"  ALLOW {item['ref']} ({item['license']}) {short_hash(item['new_input_hash'])}")
+    for item in already_cached:
+        print(f"  CACHE {item['ref']} ({item['license']}) {short_hash(item['new_input_hash'])}")
+    for item in skipped:
+        print(
+            f"  SKIP  {item['ref']} ({item['license'] or '<empty>'}) {short_hash(item['new_input_hash'])}"
+        )
+    return 0
+
+
+def push_realisation(
+    bomtree_bin: str,
+    cache_url: str,
+    store_dir: str,
+    sign_key: str,
+    builder_id: str,
+    key_id: str,
+    in_hash: str,
+) -> tuple[bool, str]:
+    cmd = [
+        bomtree_bin,
+        "cache",
+        "push",
+        "--cache",
+        cache_url,
+        "--store",
+        store_dir,
+        "--sign-key",
+        sign_key,
+        "--builder-id",
+        builder_id,
+        "--key-id",
+        key_id,
+        in_hash,
+    ]
+    res = subprocess.run(cmd, text=True, capture_output=True)
+    if res.stdout:
+        sys.stdout.write(res.stdout)
+        sys.stdout.flush()
+    if res.stderr:
+        sys.stderr.write(res.stderr)
+        sys.stderr.flush()
+    if res.returncode != 0:
+        detail = (res.stderr or res.stdout or f"exit {res.returncode}").strip().splitlines()
+        return False, detail[-1] if detail else f"exit {res.returncode}"
+    return True, (res.stdout or "").strip()
+
+
+def cmd_build_and_push(args: argparse.Namespace) -> int:
+    plan = json.loads(Path(args.plan_json).read_text(encoding="utf-8"))
+    allowlist = set(plan.get("allowlist") or [])
+    lic_map: dict[str, dict] = plan.get("license_by_input_hash") or {}
+    allowed_targets: list[dict] = plan.get("allowed") or []
+    skipped_targets: list[dict] = plan.get("skipped") or []
+
+    repo = os.path.abspath(args.repo)
+    bomtree_bin = os.path.abspath(args.bomtree)
+    store_dir = os.path.abspath(args.store)
+    store_path = Path(store_dir)
+    sign_key = os.path.abspath(args.sign_key)
+    keys_file = os.path.abspath(args.keys)
+    head_sha = plan["head_sha"]
+
+    pushed_hashes: set[str] = set()
+    pushed_items: list[dict] = []
+    already_cached_items: list[dict] = [
+        {
+            "package": item["package"],
+            "version": item["version"],
+            "ref": item["ref"],
+            "license": item["license"],
+            "status": "cached_head",
+            "input_hash": item["new_input_hash"],
+        }
+        for item in (plan.get("already_cached") or [])
+    ]
+    skipped_dep_items: list[dict] = []
+    seen_skipped_deps: set[str] = set()
+    failed_items: list[dict] = []
+    deferred_time_items: list[dict] = []
+    max_minutes = int(getattr(args, "max_minutes", 0) or 0)
+    start_monotonic = time.monotonic()
+
+    with tempfile.TemporaryDirectory(prefix="bomtree-postsubmit-build-") as tmp:
+        ws_path = Path(tmp) / "postsubmit.bt"
+        ws_path.write_text(
+            f"repos = {{\n"
+            f'    "bomtree": repo(\n'
+            f"        url = {json.dumps('file://' + repo)},\n"
+            f"        rev = {json.dumps(head_sha)},\n"
+            f"    ),\n"
+            f"}}\n",
+            encoding="utf-8",
+        )
+
+        for idx, target in enumerate(allowed_targets):
+            if max_minutes > 0 and (time.monotonic() - start_monotonic) >= max_minutes * 60:
+                deferred_time_items = allowed_targets[idx:]
+                print(
+                    f"Reached soft time limit ({max_minutes}m); deferring "
+                    f"{len(deferred_time_items)} remaining target(s).",
+                    flush=True,
+                )
+                break
+            target_ref = target["ref"]
+            target_hash = target["new_input_hash"]
+            target_lic = (target.get("license") or "").strip()
+            if target_lic not in allowlist:
+                sys.stderr.write(
+                    f"refusing to build/push {target_ref}: license {target_lic!r} is not in allowlist\n"
+                )
+                failed_items.append(
+                    {
+                        "package": target["package"],
+                        "version": target["version"],
+                        "ref": target_ref,
+                        "stage": "allowlist",
+                        "error": f"license {target_lic!r} not in allowlist",
+                    }
+                )
+                continue
+
+            print(f"=== Building {target_ref} ({target_lic}) ===", flush=True)
+            build_cmd = [
+                bomtree_bin,
+                "build",
+                "--store",
+                store_dir,
+                "--target",
+                args.arch,
+                "-f",
+                str(ws_path),
+                "--cache",
+                args.cache,
+                "--keys",
+                keys_file,
+                "--json",
+                target_ref,
+            ]
+            # Stream stderr live to the GitHub Actions log while capturing BuildResult JSON on stdout.
+            proc = subprocess.run(build_cmd, stdout=subprocess.PIPE, stderr=None, text=True)
+            if proc.returncode != 0:
+                failed_items.append(
+                    {
+                        "package": target["package"],
+                        "version": target["version"],
+                        "ref": target_ref,
+                        "stage": "build",
+                        "error": f"bomtree build exited with status {proc.returncode}",
+                    }
+                )
+                continue
+
+            try:
+                build_res = json.loads(proc.stdout)
+            except json.JSONDecodeError as exc:
+                failed_items.append(
+                    {
+                        "package": target["package"],
+                        "version": target["version"],
+                        "ref": target_ref,
+                        "stage": "build",
+                        "error": f"invalid JSON from bomtree build: {exc}",
+                    }
+                )
+                continue
+
+            nodes = build_res.get("nodes") or {}
+            order = build_res.get("order") or list(nodes.keys())
+            for node_id in order:
+                nr = nodes.get(node_id)
+                if not nr or nr.get("kind") != "binary":
+                    continue
+                in_hash = nr.get("input_hash", "")
+                status = nr.get("status", "")
+                pkg = nr.get("package", "")
+                ver = nr.get("version", "")
+
+                if not in_hash or in_hash in pushed_hashes:
+                    continue
+
+                if status in ("substituted", "cache_hit"):
+                    if in_hash == target_hash:
+                        already_cached_items.append(
+                            {
+                                "package": pkg,
+                                "version": ver,
+                                "ref": target_ref,
+                                "license": target_lic,
+                                "status": status,
+                                "input_hash": in_hash,
+                            }
+                        )
+                    continue
+
+                should_consider = status == "built" or (
+                    status == "early_cutoff"
+                    and all_split_manifests_present(store_path, nr.get("outputs") or {})
+                )
+                if not should_consider:
+                    continue
+
+                meta = lic_map.get(in_hash)
+                if not meta:
+                    if in_hash not in seen_skipped_deps:
+                        seen_skipped_deps.add(in_hash)
+                        print(
+                            f"SKIP PUSH {pkg}:{ver} ({short_hash(in_hash)}): missing from license map (fail-closed)",
+                            flush=True,
+                        )
+                        skipped_dep_items.append(
+                            {
+                                "package": pkg,
+                                "version": ver,
+                                "ref": f"bomtree#{pkg}:{ver}",
+                                "license": "<unknown>",
+                                "role": "dependency",
+                                "input_hash": in_hash,
+                            }
+                        )
+                    continue
+
+                dep_lic = (meta.get("license") or "").strip()
+                if dep_lic not in allowlist:
+                    if in_hash not in seen_skipped_deps:
+                        seen_skipped_deps.add(in_hash)
+                        print(
+                            f"SKIP PUSH {meta.get('ref', f'bomtree#{pkg}:{ver}')} "
+                            f"({dep_lic or '<empty>'}): license not in allowlist",
+                            flush=True,
+                        )
+                        skipped_dep_items.append(
+                            {
+                                "package": meta.get("package", pkg),
+                                "version": meta.get("version", ver),
+                                "ref": meta.get("ref", f"bomtree#{pkg}:{ver}"),
+                                "license": dep_lic,
+                                "role": "dependency",
+                                "input_hash": in_hash,
+                            }
+                        )
+                    continue
+
+                ok, msg = push_realisation(
+                    bomtree_bin=bomtree_bin,
+                    cache_url=args.cache,
+                    store_dir=store_dir,
+                    sign_key=sign_key,
+                    builder_id=args.builder_id,
+                    key_id=args.key_id,
+                    in_hash=in_hash,
+                )
+                item_ref = meta.get("ref", f"bomtree#{pkg}:{ver}")
+                if ok:
+                    pushed_hashes.add(in_hash)
+                    pushed_items.append(
+                        {
+                            "package": pkg,
+                            "version": ver,
+                            "ref": item_ref,
+                            "license": dep_lic,
+                            "role": "target" if in_hash == target_hash else "dependency",
+                            "status": status,
+                            "input_hash": in_hash,
+                        }
+                    )
+                else:
+                    failed_items.append(
+                        {
+                            "package": pkg,
+                            "version": ver,
+                            "ref": item_ref,
+                            "stage": "push",
+                            "error": msg,
+                        }
+                    )
+
+    all_skipped = [
+        {
+            "package": item["package"],
+            "version": item["version"],
+            "ref": item["ref"],
+            "license": item["license"],
+            "role": "target",
+            "input_hash": item["new_input_hash"],
+        }
+        for item in skipped_targets
+    ] + skipped_dep_items
+
+    deferred_cap = int(plan.get("deferred_count", 0) or 0)
+    lines = [
+        f"### Postsubmit Binary Cache (`{args.arch}`)",
+        "",
+        f"- **Mode:** `{plan.get('mode', '')}`",
+        f"- **Head:** `{head_sha[:12]}`",
+    ]
+    if plan.get("base_sha"):
+        lines.append(f"- **Base:** `{plan['base_sha'][:12]}`")
+    if plan.get("mode") == "backfill":
+        lines.append(
+            f"- **Age window:** min_age=`{plan.get('min_age') or 'none'}` "
+            f"(commit `{plan['min_sha'][:12] if plan.get('min_sha') else 'none'}`), "
+            f"max_age=`{plan.get('max_age') or 'none'}` "
+            f"(commit `{plan['max_sha'][:12] if plan.get('max_sha') else 'none'}`)"
+        )
+    lines.extend(
+        [
+            f"- **Allowlist:** {len(allowlist)} licenses",
+            f"- **Cache HEAD requests:** {plan.get('head_requests', 0)}",
+            f"- **Pushed:** {len(pushed_items)}",
+            f"- **Already cached:** {len(already_cached_items)}",
+            f"- **Deferred (cap):** {deferred_cap}",
+            f"- **Deferred (time limit):** {len(deferred_time_items)}",
+            f"- **Skipped (license not allowlisted):** {len(all_skipped)}",
+            f"- **Failed:** {len(failed_items)}",
+            "",
+        ]
+    )
+
+    if pushed_items:
+        lines.append("#### Pushed")
+        lines.append("")
+        lines.append("| Package | Ref | Role | Status | License | Input Hash |")
+        lines.append("| --- | --- | --- | --- | --- | --- |")
+        for item in pushed_items:
+            lines.append(
+                f"| `{item['package']}:{item['version']}` | `{item['ref']}` | "
+                f"{item['role']} | `{item['status']}` | `{item['license']}` | `{short_hash(item['input_hash'])}` |"
+            )
+        lines.append("")
+
+    if already_cached_items:
+        lines.append("#### Already Cached")
+        lines.append("")
+        lines.append("| Package | Ref | Status | License | Input Hash |")
+        lines.append("| --- | --- | --- | --- | --- |")
+        for item in already_cached_items:
+            lines.append(
+                f"| `{item['package']}:{item['version']}` | `{item['ref']}` | "
+                f"`{item['status']}` | `{item['license']}` | `{short_hash(item['input_hash'])}` |"
+            )
+        lines.append("")
+
+    if deferred_time_items:
+        lines.append("#### Deferred (time limit)")
+        lines.append("")
+        lines.append("| Package | Ref | License | Input Hash |")
+        lines.append("| --- | --- | --- | --- |")
+        for item in deferred_time_items:
+            lines.append(
+                f"| `{item['package']}:{item['version']}` | `{item['ref']}` | "
+                f"`{item['license']}` | `{short_hash(item['new_input_hash'])}` |"
+            )
+        lines.append("")
+
+    if all_skipped:
+        lines.append("#### Skipped (license not in allowlist)")
+        lines.append("")
+        lines.append("| Package | Ref | Role | License | Input Hash |")
+        lines.append("| --- | --- | --- | --- | --- |")
+        for item in all_skipped:
+            lines.append(
+                f"| `{item['package']}:{item['version']}` | `{item['ref']}` | "
+                f"{item['role']} | `{item['license'] or '<empty>'}` | `{short_hash(item['input_hash'])}` |"
+            )
+        lines.append("")
+
+    if failed_items:
+        lines.append("#### Failed")
+        lines.append("")
+        lines.append("| Package | Ref | Stage | Error |")
+        lines.append("| --- | --- | --- | --- |")
+        for item in failed_items:
+            err_msg = item["error"].replace("|", "\\|")
+            lines.append(
+                f"| `{item['package']}:{item['version']}` | `{item['ref']}` | "
+                f"`{item['stage']}` | {err_msg} |"
+            )
+        lines.append("")
+
+    append_summary(args.summary, lines)
+
+    print(
+        f"[{args.arch}] done: pushed={len(pushed_items)} already_cached={len(already_cached_items)} "
+        f"deferred_cap={deferred_cap} deferred_time={len(deferred_time_items)} "
+        f"skipped={len(all_skipped)} failed={len(failed_items)}"
+    )
+    return 1 if failed_items else 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_plan = sub.add_parser("plan", help="Compute allowlisted and skipped packages for a commit range or selection")
+    p_plan.add_argument("--repo", default=".", help="path to bomtree git repository")
+    p_plan.add_argument(
+        "--allowlist",
+        default=".github/cache-license-allowlist.txt",
+        help="path to SPDX license allowlist file",
+    )
+    p_plan.add_argument(
+        "--mode",
+        choices=["auto", "diff", "backfill", "all", "explicit"],
+        default="auto",
+        help="planning mode (default: auto)",
+    )
+    p_plan.add_argument("--base", default="", help="base git revision (required in diff mode)")
+    p_plan.add_argument("--head", required=True, help="head git revision")
+    p_plan.add_argument(
+        "--packages",
+        default="",
+        help="optional 'all' or space/comma-separated refs instead of diffing --base..--head",
+    )
+    p_plan.add_argument("--min-age", default="", help="minimum commit age for backfill mode (e.g. '8h')")
+    p_plan.add_argument("--max-age", default="", help="maximum commit age for backfill mode (e.g. '2d', or '0' for unlimited)")
+    p_plan.add_argument("--now", default="", help="optional ISO-8601 UTC timestamp override for backfill age window")
+    p_plan.add_argument(
+        "--check-cache",
+        default="",
+        help="optional cache URL (file://, http(s)://, s3://) to probe via HEAD before selecting targets",
+    )
+    p_plan.add_argument(
+        "--max-packages",
+        type=int,
+        default=0,
+        help="maximum number of uncached allowlisted packages to select (0 = unlimited)",
+    )
+    p_plan.add_argument("--bomtree", required=True, help="path to bomtree binary")
+    p_plan.add_argument("--store", required=True, help="path to bomtree store directory for eval")
+    p_plan.add_argument("--arch", required=True, help="target architecture (x86_64 or aarch64)")
+    p_plan.add_argument("--out-json", required=True, help="path to write plan JSON")
+    p_plan.add_argument("--summary", help="optional path to append Markdown summary")
+
+    p_push = sub.add_parser("build-and-push", help="Build planned packages and push allowlisted realisations")
+    p_push.add_argument("--plan-json", required=True, help="path to plan JSON emitted by 'plan'")
+    p_push.add_argument("--repo", default=".", help="path to bomtree git repository")
+    p_push.add_argument("--bomtree", required=True, help="path to bomtree binary")
+    p_push.add_argument("--store", required=True, help="path to bomtree store directory")
+    p_push.add_argument("--arch", required=True, help="target architecture (x86_64 or aarch64)")
+    p_push.add_argument("--cache", required=True, help="remote cache URL (e.g. s3://bucket)")
+    p_push.add_argument("--keys", required=True, help="path to keys.bt trust policy")
+    p_push.add_argument("--sign-key", required=True, help="path to private signing key file")
+    p_push.add_argument("--builder-id", required=True, help="builder ID recorded in signatures")
+    p_push.add_argument("--key-id", required=True, help="key ID matching keys.bt")
+    p_push.add_argument(
+        "--max-minutes",
+        type=int,
+        default=0,
+        help="optional soft wall-clock limit in minutes before deferring remaining targets (0 = unlimited)",
+    )
+    p_push.add_argument("--summary", help="optional path to append Markdown summary")
+
+    return parser
+
+
+def main() -> int:
+    parser = build_parser()
+    args = parser.parse_args()
+    if args.command == "plan":
+        return cmd_plan(args)
+    if args.command == "build-and-push":
+        return cmd_build_and_push(args)
+    parser.error(f"unknown command: {args.command}")
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

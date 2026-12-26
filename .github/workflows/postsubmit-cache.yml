@@ -1,0 +1,284 @@
+name: Postsubmit Binary Cache
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Daily backfill at 02:30 UTC for packages committed >8h and <2d ago.
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Mode to run (backfill = age window, diff = base..head, packages = explicit refs or 'all')
+        type: choice
+        default: backfill
+        options: ["backfill", "diff", "packages"]
+      base_rev:
+        description: Base Git revision to diff against (diff mode; defaults to HEAD~1)
+        type: string
+        default: ""
+      head_rev:
+        description: Head Git revision to evaluate and build (defaults to HEAD)
+        type: string
+        default: ""
+      packages:
+        description: Space/comma-separated refs (e.g. bomtree#jq), or 'all' for all allowlisted packages (packages mode)
+        type: string
+        default: ""
+      min_age:
+        description: Minimum commit age for backfill mode (e.g. 8h, or 0 for none)
+        type: string
+        default: "8h"
+      max_age:
+        description: Maximum commit age for backfill mode (e.g. 2d, or 0 for unlimited)
+        type: string
+        default: "2d"
+      max_packages:
+        description: Maximum number of uncached allowlisted packages to build/push (0 = unlimited)
+        type: string
+        default: "15"
+      bomtree_system_rev:
+        description: bomtree/bomtree-system Git revision to build bomtree from
+        type: string
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  cache-packages:
+    timeout-minutes: 350
+    environment: bootstrap-cache
+    concurrency:
+      group: postsubmit-cache-${{ matrix.arch }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bomtree/bomtree-system
+          ref: ${{ inputs.bomtree_system_rev || 'main' }}
+          path: .bomtree-system
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .bomtree-system/go.mod
+
+      - name: Build bomtree
+        run: (cd .bomtree-system && CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bomtree" ./cmd/bomtree)
+
+      - name: Plan allowlisted packages
+        id: plan
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_BEFORE: ${{ github.event.before || '' }}
+          INPUT_MODE: ${{ inputs.mode || '' }}
+          INPUT_BASE_REV: ${{ inputs.base_rev || '' }}
+          INPUT_HEAD_REV: ${{ inputs.head_rev || '' }}
+          INPUT_PACKAGES: ${{ inputs.packages || '' }}
+          INPUT_MIN_AGE: ${{ inputs.min_age || '' }}
+          INPUT_MAX_AGE: ${{ inputs.max_age || '' }}
+          INPUT_MAX_PACKAGES: ${{ inputs.max_packages || '' }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_REGION: auto
+          BOMTREE_S3_ENDPOINT: ${{ vars.BOMTREE_S3_ENDPOINT || secrets.BOMTREE_S3_ENDPOINT }}
+          BOMTREE_R2_BUCKET: ${{ vars.BOMTREE_R2_BUCKET || secrets.BOMTREE_R2_BUCKET }}
+          BOMTREE_R2_PREFIX: ${{ vars.BOMTREE_R2_PREFIX || '' }}
+          CACHE_URL: ${{ vars.BOMTREE_CACHE_URL || 'https://cache.bomtree.org' }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+
+          if [ -n "$INPUT_HEAD_REV" ]; then
+            if ! git rev-parse --verify "${INPUT_HEAD_REV}^{commit}" >/dev/null 2>&1; then
+              git fetch --no-tags origin "$INPUT_HEAD_REV"
+            fi
+            HEAD_SHA="$(git rev-parse --verify "${INPUT_HEAD_REV}^{commit}")"
+          else
+            HEAD_SHA="$(git rev-parse --verify "HEAD^{commit}")"
+          fi
+          git branch -f postsubmit-head "$HEAD_SHA"
+
+          if [ "$EVENT_NAME" = "push" ]; then
+            MODE="diff"
+            MIN_AGE=""
+            MAX_AGE=""
+            MAX_PACKAGES="0"
+          elif [ "$EVENT_NAME" = "schedule" ]; then
+            MODE="backfill"
+            MIN_AGE="8h"
+            MAX_AGE="2d"
+            MAX_PACKAGES="15"
+          else
+            MODE="${INPUT_MODE:-backfill}"
+            MIN_AGE="${INPUT_MIN_AGE:-8h}"
+            MAX_AGE="${INPUT_MAX_AGE:-2d}"
+            MAX_PACKAGES="${INPUT_MAX_PACKAGES:-15}"
+          fi
+
+          PLAN_ARGS=(
+            --repo "$GITHUB_WORKSPACE"
+            --allowlist .github/cache-license-allowlist.txt
+            --head "$HEAD_SHA"
+            --bomtree "$RUNNER_TEMP/bomtree"
+            --store "$RUNNER_TEMP/eval-store"
+            --arch "$ARCH"
+            --max-packages "$MAX_PACKAGES"
+            --out-json "$RUNNER_TEMP/plan.json"
+            --summary "$GITHUB_STEP_SUMMARY"
+          )
+
+          CHECK_CACHE_URL=""
+          if [ -n "$BOMTREE_R2_BUCKET" ] && [ -n "$BOMTREE_S3_ENDPOINT" ] && [ -n "$AWS_ACCESS_KEY_ID" ] && [ -n "$AWS_SECRET_ACCESS_KEY" ]; then
+            CHECK_CACHE_URL="s3://${BOMTREE_R2_BUCKET}"
+            if [ -n "$BOMTREE_R2_PREFIX" ]; then
+              CHECK_CACHE_URL="${CHECK_CACHE_URL}/${BOMTREE_R2_PREFIX}"
+            fi
+          elif [ -n "$CACHE_URL" ]; then
+            HTTP_CODE="$(curl -sS -o /dev/null --connect-timeout 5 --max-time 10 -w '%{http_code}' "${CACHE_URL%/}/realisations/__probe__.json" || true)"
+            if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "404" ]; then
+              CHECK_CACHE_URL="$CACHE_URL"
+            else
+              echo "::warning::Remote binary cache ${CACHE_URL} returned HTTP ${HTTP_CODE:-error}; skipping pre-build HEAD check"
+            fi
+          fi
+          if [ -n "$CHECK_CACHE_URL" ]; then
+            PLAN_ARGS+=(--check-cache "$CHECK_CACHE_URL")
+          fi
+
+          BASE_SHA=""
+          if [ "$MODE" = "diff" ]; then
+            PLAN_ARGS+=(--mode diff)
+            if [ -n "$INPUT_BASE_REV" ]; then
+              if ! git rev-parse --verify "${INPUT_BASE_REV}^{commit}" >/dev/null 2>&1; then
+                git fetch --no-tags origin "$INPUT_BASE_REV" || true
+              fi
+              BASE_SHA="$(git rev-parse --verify "${INPUT_BASE_REV}^{commit}" 2>/dev/null || true)"
+            elif [ -n "$EVENT_BEFORE" ] && [ "$EVENT_BEFORE" != "0000000000000000000000000000000000000000" ]; then
+              if ! git rev-parse --verify "${EVENT_BEFORE}^{commit}" >/dev/null 2>&1; then
+                git fetch --no-tags origin "$EVENT_BEFORE" || true
+              fi
+              BASE_SHA="$(git rev-parse --verify "${EVENT_BEFORE}^{commit}" 2>/dev/null || true)"
+            fi
+            if [ -z "$BASE_SHA" ]; then
+              BASE_SHA="$(git rev-parse --verify "${HEAD_SHA}~1^{commit}")"
+            fi
+            git branch -f postsubmit-base "$BASE_SHA"
+            PLAN_ARGS+=(--base "$BASE_SHA")
+          elif [ "$MODE" = "backfill" ]; then
+            PLAN_ARGS+=(--mode backfill --min-age "${MIN_AGE:-0}" --max-age "${MAX_AGE:-0}")
+          elif [ "$MODE" = "packages" ]; then
+            if [ -z "${INPUT_PACKAGES// /}" ]; then
+              echo "error: 'packages' input must be non-empty when mode=packages (pass refs or 'all')" >&2
+              exit 1
+            fi
+            PLAN_ARGS+=(--packages "$INPUT_PACKAGES")
+          else
+            echo "error: unknown mode '${MODE}'" >&2
+            exit 1
+          fi
+
+          python3 .github/scripts/postsubmit_cache.py plan "${PLAN_ARGS[@]}"
+
+          ALLOWED_COUNT="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["allowed_count"])' "$RUNNER_TEMP/plan.json")"
+          SKIPPED_COUNT="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["skipped_count"])' "$RUNNER_TEMP/plan.json")"
+          {
+            echo "base_sha=${BASE_SHA}"
+            echo "head_sha=${HEAD_SHA}"
+            echo "allowed_count=${ALLOWED_COUNT}"
+            echo "skipped_count=${SKIPPED_COUNT}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Validate required Environment secrets and variables
+        if: steps.plan.outputs.allowed_count != '0'
+        env:
+          BOMTREE_SIGNING_KEY: ${{ secrets.BOMTREE_SIGNING_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          BOMTREE_S3_ENDPOINT: ${{ vars.BOMTREE_S3_ENDPOINT || secrets.BOMTREE_S3_ENDPOINT }}
+          BOMTREE_R2_BUCKET: ${{ vars.BOMTREE_R2_BUCKET || secrets.BOMTREE_R2_BUCKET }}
+        run: |
+          missing=""
+          for name in BOMTREE_SIGNING_KEY R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY BOMTREE_S3_ENDPOINT BOMTREE_R2_BUCKET; do
+            val="$(eval "printf '%s' \"\${${name}:-}\"")"
+            if [ -z "$val" ]; then
+              missing="${missing} ${name}"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "Missing required bootstrap-cache Environment secrets/variables:${missing}" >&2
+            exit 1
+          fi
+
+      - name: Install Stage 0 host build tools and enable unprivileged userns
+        if: steps.plan.outputs.allowed_count != '0'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bison gawk m4 perl texinfo flex python3 patch rsync ca-certificates
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Bootstrap base store and build/push allowlisted packages
+        if: steps.plan.outputs.allowed_count != '0'
+        env:
+          BOMTREE_SIGNING_KEY: ${{ secrets.BOMTREE_SIGNING_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_REGION: auto
+          BOMTREE_S3_ENDPOINT: ${{ vars.BOMTREE_S3_ENDPOINT || secrets.BOMTREE_S3_ENDPOINT }}
+          BOMTREE_R2_BUCKET: ${{ vars.BOMTREE_R2_BUCKET || secrets.BOMTREE_R2_BUCKET }}
+          BOMTREE_R2_PREFIX: ${{ vars.BOMTREE_R2_PREFIX || '' }}
+          BOMTREE_KEY_ID: ${{ vars.BOMTREE_KEY_ID || '' }}
+          HEAD_SHA: ${{ steps.plan.outputs.head_sha }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          (umask 077 && printf '%s\n' "$BOMTREE_SIGNING_KEY" > "$RUNNER_TEMP/builder.key")
+          chmod 0600 "$RUNNER_TEMP/builder.key"
+
+          PUSH_URL="s3://${BOMTREE_R2_BUCKET}"
+          if [ -n "$BOMTREE_R2_PREFIX" ]; then
+            PUSH_URL="${PUSH_URL}/${BOMTREE_R2_PREFIX}"
+          fi
+
+          "$RUNNER_TEMP/bomtree" bootstrap --run \
+            --store "$RUNNER_TEMP/store" \
+            --work-dir "$RUNNER_TEMP/work" \
+            --stages-file .bomtree-system/bootstrap/stages.bt \
+            --arch "$ARCH" \
+            --stage 1 \
+            --repo "file://${GITHUB_WORKSPACE}" \
+            --rev "$HEAD_SHA" \
+            --cache "$PUSH_URL" \
+            --keys .bomtree-system/install/keys.bt
+
+          python3 .github/scripts/postsubmit_cache.py build-and-push \
+            --plan-json "$RUNNER_TEMP/plan.json" \
+            --repo "$GITHUB_WORKSPACE" \
+            --bomtree "$RUNNER_TEMP/bomtree" \
+            --store "$RUNNER_TEMP/store" \
+            --arch "$ARCH" \
+            --cache "$PUSH_URL" \
+            --keys .bomtree-system/install/keys.bt \
+            --sign-key "$RUNNER_TEMP/builder.key" \
+            --builder-id "github-actions-${ARCH}" \
+            --key-id "${BOMTREE_KEY_ID:-bootstrap-ci}" \
+            --max-minutes 270 \
+            --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/builder.key"
