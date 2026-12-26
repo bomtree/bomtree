@@ -16,6 +16,7 @@ c_package(
     runtime_deps = ["//pkgs/g/glibc"],
     outputs = ["out", "dev", "doc", "debug"],
     build_cmd = "\n".join([
+        'sed -i "s/|| time()/\\/\\/ time()/" util/mkbuildinf.pl',
         "./Configure linux-x86_64 --prefix=/usr --libdir=lib --openssldir=/etc/ssl shared no-tests",
         'make -j"$(nproc)"',
         'make install_sw DESTDIR="$OUT/out"',
