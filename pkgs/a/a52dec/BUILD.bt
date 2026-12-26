@@ -1,0 +1,29 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "a52dec",
+    version = "0.8.0",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://git.adelielinux.org/community/a52dec",
+    src = https_tarball(
+        url = "https://distfiles.adelielinux.org/source/a52dec/a52dec-0.8.0.tar.gz",
+        hash = "sha256:03c181ce9c3fe0d2f5130de18dab9bd8bc63c354071515aa56983c74a9cffcc9",
+        strip_prefix = "a52dec-0.8.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+)
