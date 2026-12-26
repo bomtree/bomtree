@@ -1,0 +1,58 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _aalib_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--mandir=/usr/share/man",
+        "--infodir=/usr/share/info",
+        "--without-x",
+        "--with-x11-driver=no",
+        "--with-slang-driver=no",
+        "--with-curses-driver=yes",
+        "--disable-static",
+    ]
+    cmds = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        'if [ -f /usr/share/libtool/build-aux/config.guess ]; then cp -f /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub .; fi',
+        "sed -i 's/stdscr->_maxx + 1/getmaxx(stdscr)/g; s/stdscr->_maxy + 1/getmaxy(stdscr)/g' src/aacurses.c",
+    ]
+    if ctx.target.os != "darwin":
+        cmds.append("sed -i 's/-lncurses/-lncursesw/g' configure")
+    cmds += [
+        'export CFLAGS="${CFLAGS:-} -O2 -Wno-implicit-function-declaration -Wno-implicit-int -Wno-incompatible-pointer-types -Wno-int-conversion -Wno-return-mismatch"',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" \\( -name "*.la" -o -name "*.a" \\) -delete 2>/dev/null || true',
+    ]
+    return "\n".join(cmds)
+
+c_package(
+    name = "aalib",
+    version = "1.4rc5",
+    default = True,
+    license = "LGPL-2.0-or-later",
+    homepage = "https://aa-project.sourceforge.net/aalib/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/aa-project/aa-lib/1.4rc5/aalib-1.4rc5.tar.gz",
+        hash = "sha256:fbddda9230cf6ee2a4f5706b4b11e2190ae45f5eda1f0409dc4f99b35e0a70ee",
+        strip_prefix = "aalib-1.4.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _aalib_build_cmd,
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/aalib-* | tr \' \' \':\')" sh -c \'aainfo -help 2>&1 | grep -qi driver\'',
+)
