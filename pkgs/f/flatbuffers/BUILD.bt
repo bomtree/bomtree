@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _flatbuffers_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DFLATBUFFERS_BUILD_TESTS=OFF",
+            "-DFLATBUFFERS_BUILD_SHAREDLIB=ON",
+            "-DFLATBUFFERS_BUILD_FLATLIB=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "flatbuffers",
+    version = "26.12.11",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://flatbuffers.dev/",
+    src = https_tarball(
+        url = "https://github.com/google/flatbuffers/archive/refs/tags/v26.12.11.tar.gz",
+        hash = "sha256:e08a67d118193cde575ad720f8c153984cfa2309971343cf7196612e689cb301",
+        strip_prefix = "flatbuffers-26.12.11",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _flatbuffers_build_cmd,
+)
