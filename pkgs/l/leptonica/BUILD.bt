@@ -4,8 +4,20 @@ load("//lib/c.bt", "c_package")
 def _leptonica_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'OPJ_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/openjpeg-*; OPJ_LIBDIR="$1"',
+        'set -- /usr/lib/cmake/openjpeg-*; OPJ_CMAKE="$1"',
+        r"""if [ -d "$OPJ_CMAKE" ] && [ -d "$OPJ_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a "$OPJ_CMAKE" ../bomtree-cmake/libopenjp2 && python3 -c 'import glob,re,sys
+d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' ../bomtree-cmake/libopenjp2 "$OPJ_LIBDIR" libopenjp2 && OPJ_DIR_FLAG="-DOpenJPEG_DIR=$PWD/../bomtree-cmake/libopenjp2"; fi""",
         " ".join([
             "cmake -S . -B build",
+            "$OPJ_DIR_FLAG",
             "-DCMAKE_BUILD_TYPE=Release",
             "-DCMAKE_INSTALL_PREFIX=/usr",
             "-DCMAKE_INSTALL_LIBDIR=lib",
@@ -42,6 +54,7 @@ c_package(
         "//pkgs/m/make",
         "//pkgs/c/cmake",
         "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
     ],
     runtime_deps = lambda ctx: [
         "//pkgs/z/zlib",
