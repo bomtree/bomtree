@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libidn2",
+    version = "2.3.8",
+    default = True,
+    license = "GPL-2.0-or-later AND LGPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/libidn/#libidn2",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz",
+        hash = "sha256:f557911bf6171621e1f72ff35f5b1825bb35b52ed45325dcdee931e5d3c0787a",
+        strip_prefix = "libidn2-2.3.8",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-doc",
+        "--with-included-libunistring",
+    ],
+)
