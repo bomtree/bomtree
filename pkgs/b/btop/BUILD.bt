@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _btop_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" ADDFLAGS="-O2" PREFIX=/usr',
+        'make ADDFLAGS="-O2" PREFIX=/usr DESTDIR="$OUT/out" install',
+    ])
+
+c_package(
+    name = "btop",
+    version = "1.4.8",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://github.com/aristocratos/btop",
+    src = https_tarball(
+        url = "https://github.com/aristocratos/btop/archive/refs/tags/v1.4.8.tar.gz",
+        hash = "sha256:67e07c21b770a6d884c5e50ba1d2cfc90732ea57459367d8732ec7ecbeb3be5f",
+        strip_prefix = "btop-1.4.8",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _btop_build_cmd,
+    test_cmd = "btop --version | grep -q 1.4.8",
+)
