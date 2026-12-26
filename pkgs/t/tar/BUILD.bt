@@ -1,0 +1,34 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "tar",
+    version = "1.35",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/tar/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/tar/tar-1.35.tar.xz",
+        hash = "sha256:4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16",
+        strip_prefix = "tar-1.35",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "doc"],
+    env = {"FORCE_UNSAFE_CONFIGURE": "1"},
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" -o -name "*.1" -o -name "*.8" \\) -exec touch {} +',
+        "FORCE_UNSAFE_CONFIGURE=1 ./configure --prefix=/usr --disable-nls --without-selinux --without-posix-acls --without-xattrs",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true HELP2MAN=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true HELP2MAN=true',
+        'for d in "$OUT/out/sbin" "$OUT/out/usr/sbin"; do if [ -d "$d" ]; then mkdir -p "$OUT/out/usr/bin" && cp -a "$d/." "$OUT/out/usr/bin/" && rm -rf "$d"; fi; done',
+        'rm -rf "$OUT/out/var" "$OUT/out/etc" "$OUT/out/run"',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete 2>/dev/null || true',
+    ]),
+)
