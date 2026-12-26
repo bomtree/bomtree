@@ -1,0 +1,34 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxslt",
+    version = "1.1.45",
+    default = True,
+    license = "MIT",
+    homepage = "https://gitlab.gnome.org/GNOME/libxslt/-/wikis/home",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/libxslt/1.1/libxslt-1.1.45.tar.xz",
+        hash = "sha256:9acfe68419c4d06a45c550321b3212762d92f41465062ca4ea19e632ee5d216e",
+        strip_prefix = "libxslt-1.1.45",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libxml2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libxml2",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--without-python",
+        "--without-crypto",
+    ],
+)
