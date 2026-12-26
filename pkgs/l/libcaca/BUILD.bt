@@ -1,0 +1,59 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libcaca_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--disable-doc",
+        "--disable-x11",
+        "--disable-gl",
+        "--disable-slang",
+        "--disable-imlib2",
+        "--disable-csharp",
+        "--disable-java",
+        "--disable-python",
+        "--disable-ruby",
+        "--disable-cppunit",
+        "--disable-cxx",
+        "--enable-ncurses",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        'sed -i \'s/_caca_alloc2d(im->w, im->h, depth)/(im->w \\&\\& im->h \\&\\& depth \\&\\& (size_t)im->w <= (size_t)-1 \\/ im->h \\/ depth ? calloc((size_t)im->w * im->h, depth) : NULL)/\' src/common-image.c',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" \\( -name "*.la" -o -name "*.a" \\) -delete 2>/dev/null || true',
+    ])
+
+c_package(
+    name = "libcaca",
+    version = "0.99.beta20",
+    default = True,
+    license = "WTFPL",
+    homepage = "https://github.com/cacalabs/libcaca",
+    src = https_tarball(
+        url = "https://github.com/cacalabs/libcaca/releases/download/v0.99.beta20/libcaca-0.99.beta20.tar.bz2",
+        hash = "sha256:ff9aa641af180a59acedc7fc9e663543fb397ff758b5122093158fd628125ac1",
+        strip_prefix = "libcaca-0.99.beta20",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _libcaca_build_cmd,
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libcaca-* | tr \' \' \':\')" img2txt --version',
+)
