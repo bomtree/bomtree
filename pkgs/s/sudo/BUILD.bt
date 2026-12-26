@@ -1,0 +1,67 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "sudo",
+    version = "1.9.17p2",
+    default = True,
+    license = "ISC",
+    homepage = "https://www.sudo.ws/",
+    description = "Execute a command as another user",
+    src = https_tarball(
+        url = "https://www.sudo.ws/dist/sudo-1.9.17p2.tar.gz",
+        hash = "sha256:4a38a1ab3adb1199257edc2a7c4a2bd714665eb605b04368843b06dada2cfcfb",
+        strip_prefix = "sudo-1.9.17p2",
+    ),
+    patches = [
+        patch("cve-2026-82474.patch", fixes = ["CVE-2026-82474"]),
+        patch("cve-2026-149763.patch", fixes = ["CVE-2026-149763"]),
+        patch("cve-2026-150135.patch", fixes = ["CVE-2026-150135"]),
+        patch("cve-2026-155025.patch", fixes = ["CVE-2026-155025"]),
+        patch("cve-2026-155918.patch", fixes = ["CVE-2026-155918"]),
+    ],
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+        "//pkgs/o/openssl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+        "//pkgs/o/openssl",
+        "//pkgs/l/libxcrypt",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "./configure",
+            "--prefix=/usr",
+            "--sbindir=/usr/bin",
+            "--sysconfdir=/usr/share/factory/etc",
+            "--libexecdir=/usr/lib",
+            "--with-rundir=/run/sudo",
+            "--with-vardir=/var/db/sudo",
+            "--disable-nls",
+            "--without-pam",
+            "--without-sendmail",
+            "--enable-openssl",
+            "--without-selinux",
+            "--without-ldap",
+            "--without-sssd",
+            "--disable-python",
+            "--disable-static",
+        ]),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out" INSTALL_OWNER=""',
+        'rm -rf "$OUT/out/var" "$OUT/out/run" "$OUT/out/etc"',
+        'find "$OUT/out" -name "*.la" -delete',
+        'find "$OUT/out" -type f -perm /6000 -exec chmod a-s {} + 2>/dev/null || chmod 0755 "$OUT/out/usr/bin/sudo"',
+    ]),
+    test_cmd = "sudo --help && visudo -V",
+)
