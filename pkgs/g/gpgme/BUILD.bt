@@ -1,0 +1,42 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "gpgme",
+    version = "2.3.1",
+    default = True,
+    license = "LGPL-2.1-or-later AND GPL-2.0-or-later",
+    homepage = "https://gnupg.org/software/gpgme/",
+    src = https_tarball(
+        url = "https://gnupg.org/ftp/gcrypt/gpgme/gpgme-2.3.1.tar.bz2",
+        hash = "sha256:2bf94e0e677e5a8fc31f79dd323f91c5416b36fb851058bc1e8bce39f2642434",
+        strip_prefix = "gpgme-2.3.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libgpg-error",
+        "//pkgs/l/libassuan",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libgpg-error",
+        "//pkgs/l/libassuan",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--enable-languages=no",
+        "--disable-gpg-test",
+        "--disable-gpgsm-test",
+        "--disable-gpgconf-test",
+        "--disable-g13-test",
+        "--disable-glibtest",
+    ],
+    test_cmd = lambda ctx: "gpgme-json --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/gpgme-* | tr " " ":")" gpgme-json --version',
+)
