@@ -1,0 +1,36 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "qrencode",
+    version = "4.1.1",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://fukuchi.org/works/qrencode/",
+    src = https_tarball(
+        url = "https://deb.debian.org/debian/pool/main/q/qrencode/qrencode_4.1.1.orig.tar.bz2",
+        hash = "sha256:e455d9732f8041cf5b9c388e345a641fd15707860f928e94507b1961256a6923",
+        strip_prefix = "qrencode-4.1.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libpng",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libpng",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--with-tools=yes",
+    ],
+)
