@@ -57,10 +57,12 @@ c_package(
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make", "//pkgs/p/pkg-config"],
     runtime_deps = lambda ctx: [
         "//pkgs/g/glibc",
+        "//pkgs/l/libxcrypt",
         "//pkgs/p/pcre2",
         "//pkgs/o/openssl:3",
         "//pkgs/z/zlib",
     ] + (["//pkgs/l/libmaxminddb"] if ctx.features.geoip else []),
     outputs = ["out", "doc", "debug"],
     build_cmd = _nginx_build_cmd,
+    test_cmd = "/usr/sbin/nginx -v",
 )
