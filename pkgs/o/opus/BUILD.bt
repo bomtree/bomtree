@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "opus",
+    version = "1.6.1",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://opus-codec.org/",
+    src = https_tarball(
+        url = "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz",
+        hash = "sha256:6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+        strip_prefix = "opus-1.6.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-doc",
+        "--disable-extra-programs",
+    ],
+)
