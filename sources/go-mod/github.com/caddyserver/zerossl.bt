@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/caddyserver/zerossl",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.3": https(
+            url = "https://proxy.golang.org/github.com/caddyserver/zerossl/@v/v0.1.3.zip",
+            hash = "sha256:773d36c57cc620e91d439b1c73abf1e4e83fdc99da877f8dc1e834d5663ae9be",
+        ),
+    },
+)

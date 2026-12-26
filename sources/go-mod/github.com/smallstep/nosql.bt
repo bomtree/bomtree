@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/smallstep/nosql",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.1": https(
+            url = "https://proxy.golang.org/github.com/smallstep/nosql/@v/v0.6.1.zip",
+            hash = "sha256:85547a1573576d930017465df32f2fe0f4a621f8c0c072f441d7ed95653628fa",
+        ),
+    },
+)

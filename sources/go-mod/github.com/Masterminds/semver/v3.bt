@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/Masterminds/semver/v3",
+    license = "NOASSERTION",
+    versions = {
+        "3.2.0": https(
+            url = "https://proxy.golang.org/github.com/!masterminds/semver/v3/@v/v3.2.0.zip",
+            hash = "sha256:16ad8046aaa2954d71d0ac7440fd27d20d07dc994cc9e2d90499f10e69f2b926",
+        ),
+    },
+)

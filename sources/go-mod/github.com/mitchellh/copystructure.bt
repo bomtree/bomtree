@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/mitchellh/copystructure",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.0": https(
+            url = "https://proxy.golang.org/github.com/mitchellh/copystructure/@v/v1.2.0.zip",
+            hash = "sha256:4a1ce1f3c66bf99883e55da50fe1b3122299b79ad1d11c5407abbd74ace12550",
+        ),
+    },
+)

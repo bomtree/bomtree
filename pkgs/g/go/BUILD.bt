@@ -1,5 +1,47 @@
 load("//lib/fetch.bt", "https_tarball")
 
+def _go_arch(arch):
+    return "amd64" if arch == "x86_64" else ("arm64" if arch == "aarch64" else arch)
+
+def _go_build_cmd(ctx):
+    target_os = ctx.target.os
+    target_arch = _go_arch(ctx.target.arch)
+    host_os = ctx.host.os
+    host_arch = _go_arch(ctx.host.arch)
+    bootstrap_dir = "/src/deps/go-bootstrap/go@1.22.6-{os}-{arch}".format(
+        os = ctx.host.os,
+        arch = ctx.host.arch,
+    )
+    lines = [
+        'set -eu',
+        'export GOROOT_BOOTSTRAP="{d}"'.format(d = bootstrap_dir),
+        'export GOROOT_FINAL="/usr/lib/go"',
+        'export GOCACHE="/tmp/gocache"',
+        'export HOME="/tmp"',
+        'export CGO_ENABLED=0',
+        'export GOOS="{os}"'.format(os = target_os),
+        'export GOARCH="{arch}"'.format(arch = target_arch),
+        'cd src && bash ./make.bash',
+        'cd ..',
+        'install -d "$OUT/out/usr/lib/go" "$OUT/out/usr/bin"',
+        'cp -a bin pkg src lib misc VERSION go.env "$OUT/out/usr/lib/go/" 2>/dev/null || cp -a bin pkg src lib misc VERSION "$OUT/out/usr/lib/go/"',
+        'rm -rf "$OUT/out/usr/lib/go/pkg/obj" "$OUT/out/usr/lib/go/pkg/bootstrap"',
+    ]
+    if target_os != host_os or target_arch != host_arch:
+        sub = "{os}_{arch}".format(os = target_os, arch = target_arch)
+        lines.extend([
+            'if [ -d "$OUT/out/usr/lib/go/bin/' + sub + '" ]; then',
+            '  mv "$OUT/out/usr/lib/go/bin/' + sub + '/"* "$OUT/out/usr/lib/go/bin/"',
+            '  rmdir "$OUT/out/usr/lib/go/bin/' + sub + '"',
+            'fi',
+        ])
+    lines.extend([
+        'ln -sf ../lib/go/bin/go "$OUT/out/usr/bin/go"',
+        'ln -sf ../lib/go/bin/gofmt "$OUT/out/usr/bin/gofmt"',
+        'if [ -d doc ]; then install -d "$OUT/doc/usr/share/doc/go" && cp -a doc/* "$OUT/doc/usr/share/doc/go/"; fi',
+    ])
+    return "\n".join(lines)
+
 def _go(version, alias, hash, default = False):
     package(
         name = "go",
@@ -9,14 +51,17 @@ def _go(version, alias, hash, default = False):
         kind = "binary",
         license = "BSD-3-Clause",
         purl = "pkg:bomtree/go@{v}".format(v = version),
+        homepage = "https://go.dev/",
         src = https_tarball(
             url = "https://go.dev/dl/go{v}.src.tar.gz".format(v = version),
             hash = hash,
+            strip_prefix = "go",
         ),
-        runtime_deps = ["//pkgs/g/glibc"],
+        runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/g/glibc"],
+        source_deps = lambda ctx: ["//sources/go-bootstrap/go:1.22.6-" + ctx.host.os + "-" + ctx.host.arch],
         outputs = ["out", "doc"],
-        build_cmd = 'cd src && ./make.bash && install -d "$OUT/out/usr/lib/go" && cp -a ../* "$OUT/out/usr/lib/go/"',
+        build_cmd = _go_build_cmd,
     )
 
-_go("1.23.2", "1.23", "sha256:0000000000000000000000000000000000000000000000000000000000000010", default = False)
-_go("1.24.3", "1.24", "sha256:0000000000000000000000000000000000000000000000000000000000000011", default = True)
+_go("1.23.2", "1.23", "sha256:36930162a93df417d90bd22c6e14daff4705baac2b02418edda671cdfa9cd07f", default = False)
+_go("1.24.3", "1.24", "sha256:229c08b600b1446798109fae1f569228102c8473caba8104b6418cb5bc032878", default = True)

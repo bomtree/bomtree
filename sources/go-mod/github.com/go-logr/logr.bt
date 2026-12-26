@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/go-logr/logr",
+    license = "NOASSERTION",
+    versions = {
+        "1.4.1": https(
+            url = "https://proxy.golang.org/github.com/go-logr/logr/@v/v1.4.1.zip",
+            hash = "sha256:27d1c8d411fd8e42dc6202991d70afa630089700f1d002de5454d6c26f93674c",
+        ),
+    },
+)

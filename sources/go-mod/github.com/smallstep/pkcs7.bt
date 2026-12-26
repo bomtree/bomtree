@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/smallstep/pkcs7",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.0-20231024181729-3b98ecc1ca81": https(
+            url = "https://proxy.golang.org/github.com/smallstep/pkcs7/@v/v0.0.0-20231024181729-3b98ecc1ca81.zip",
+            hash = "sha256:ce7910d739cb2547d263053a37b8f955e6cc78d24ffefe0d3900c637f262c7f6",
+        ),
+    },
+)

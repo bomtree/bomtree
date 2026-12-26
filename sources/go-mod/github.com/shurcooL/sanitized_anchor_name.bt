@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/shurcooL/sanitized_anchor_name",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.0": https(
+            url = "https://proxy.golang.org/github.com/shurcoo!l/sanitized_anchor_name/@v/v1.0.0.zip",
+            hash = "sha256:0af034323e0627a9e94367f87aa50ce29e5b165d54c8da2926cbaffd5834f757",
+        ),
+    },
+)

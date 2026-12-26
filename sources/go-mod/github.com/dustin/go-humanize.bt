@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/dustin/go-humanize",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.1": https(
+            url = "https://proxy.golang.org/github.com/dustin/go-humanize/@v/v1.0.1.zip",
+            hash = "sha256:319404ea84c8a4e2d3d83f30988b006e7dd04976de3e1a1a90484ad94679fa46",
+        ),
+    },
+)

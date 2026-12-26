@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/manifoldco/promptui",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.0": https(
+            url = "https://proxy.golang.org/github.com/manifoldco/promptui/@v/v0.9.0.zip",
+            hash = "sha256:f8cb9d2dee31b12b2e25aad0b427aae602f608f840856667756f9531faa373b8",
+        ),
+    },
+)

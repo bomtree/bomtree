@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/shopspring/decimal",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.0": https(
+            url = "https://proxy.golang.org/github.com/shopspring/decimal/@v/v1.2.0.zip",
+            hash = "sha256:65c34c248e7f736cadf03a7caa0c0870d15499eb593f933fe106c96c2b7699a7",
+        ),
+    },
+)

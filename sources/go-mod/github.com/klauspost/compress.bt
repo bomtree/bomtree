@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/klauspost/compress",
+    license = "NOASSERTION",
+    versions = {
+        "1.17.8": https(
+            url = "https://proxy.golang.org/github.com/klauspost/compress/@v/v1.17.8.zip",
+            hash = "sha256:648bbc7813dec448eec1a5a467750696bc7e41e1ac0a00b76a967c589826afb6",
+        ),
+    },
+)

@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/libdns/libdns",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.2": https(
+            url = "https://proxy.golang.org/github.com/libdns/libdns/@v/v0.2.2.zip",
+            hash = "sha256:0e35f1ef14cbc9ef286472644dd6dde6713d5c8a3e6f15ca71f7da85c4d23c5a",
+        ),
+    },
+)

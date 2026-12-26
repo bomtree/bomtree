@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/go.opentelemetry.io/otel",
+    license = "NOASSERTION",
+    versions = {
+        "1.24.0": https(
+            url = "https://proxy.golang.org/go.opentelemetry.io/otel/@v/v1.24.0.zip",
+            hash = "sha256:4aebfe22b33a77bfab346224c3cd0d2da6cb8992318b104f33e9bf5e533effa5",
+        ),
+    },
+)

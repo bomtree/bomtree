@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/felixge/httpsnoop",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.4": https(
+            url = "https://proxy.golang.org/github.com/felixge/httpsnoop/@v/v1.0.4.zip",
+            hash = "sha256:75aa471311265e9860df0e523400b4650ed0c1a33262786a421f07226792e494",
+        ),
+    },
+)

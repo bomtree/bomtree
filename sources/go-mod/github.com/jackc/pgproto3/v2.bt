@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/jackc/pgproto3/v2",
+    license = "NOASSERTION",
+    versions = {
+        "2.3.3": https(
+            url = "https://proxy.golang.org/github.com/jackc/pgproto3/v2/@v/v2.3.3.zip",
+            hash = "sha256:53ea236cbfe241693b439092e2d51b404c2a635ee3fe64ea7aad1527cb715189",
+        ),
+    },
+)

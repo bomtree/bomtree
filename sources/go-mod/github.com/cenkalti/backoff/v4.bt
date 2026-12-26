@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/cenkalti/backoff/v4",
+    license = "NOASSERTION",
+    versions = {
+        "4.2.1": https(
+            url = "https://proxy.golang.org/github.com/cenkalti/backoff/v4/@v/v4.2.1.zip",
+            hash = "sha256:0b1d9cedebb1b814f4fbc03a47fdd2c2bb91d8cf14dbb1a71d3bc1482600cd2a",
+        ),
+    },
+)

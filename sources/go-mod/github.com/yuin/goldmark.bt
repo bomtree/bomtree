@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/yuin/goldmark",
+    license = "NOASSERTION",
+    versions = {
+        "1.7.1": https(
+            url = "https://proxy.golang.org/github.com/yuin/goldmark/@v/v1.7.1.zip",
+            hash = "sha256:9fc10085ddd27d39ccbd7e69ec3bfe7a456f61b3b11e5e03f96662b715c23952",
+        ),
+    },
+)

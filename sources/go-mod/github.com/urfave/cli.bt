@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/urfave/cli",
+    license = "NOASSERTION",
+    versions = {
+        "1.22.14": https(
+            url = "https://proxy.golang.org/github.com/urfave/cli/@v/v1.22.14.zip",
+            hash = "sha256:2f81167982dc6b78d14299612b158aa4914a3273775b76fa1768d0cdb2d3b3fb",
+        ),
+    },
+)

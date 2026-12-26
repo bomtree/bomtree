@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/quic-go/qpack",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.0": https(
+            url = "https://proxy.golang.org/github.com/quic-go/qpack/@v/v0.4.0.zip",
+            hash = "sha256:20f324b84159bc1209b747274941892d987a46a6846bd05f6e2712af5471fa2a",
+        ),
+    },
+)
