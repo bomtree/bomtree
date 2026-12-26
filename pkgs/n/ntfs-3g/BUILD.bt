@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "ntfs-3g",
+    version = "2026.12.17",
+    default = True,
+    license = "GPL-2.0-or-later AND LGPL-2.0-or-later",
+    homepage = "https://github.com/tuxera/ntfs-3g",
+    src = https_tarball(
+        url = "https://deb.debian.org/debian/pool/main/n/ntfs-3g/ntfs-3g_2026.12.17.orig.tar.gz",
+        hash = "sha256:dc40c20fbfc559629155980c58e71e3565a127775129715e765e6ec940f5b774",
+        strip_prefix = "ntfs-3g-2026.12.17",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure --prefix=/usr --exec-prefix=/usr --sbindir=/usr/bin --libdir=/usr/lib --enable-shared --disable-static --disable-ldconfig --with-fuse=internal",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        # Merge mount.ntfs-3g / mount.lowntfs-3g symlinks into /usr/bin for merged-/usr.
+        'if [ -d "$OUT/out/sbin" ]; then mkdir -p "$OUT/out/usr/bin" && mv "$OUT/out/sbin/"* "$OUT/out/usr/bin/" && rmdir "$OUT/out/sbin"; fi',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
+)
