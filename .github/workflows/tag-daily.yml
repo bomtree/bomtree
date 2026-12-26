@@ -10,6 +10,10 @@ on:
         description: Git ref to point the floating 'daily' tag at
         type: string
         default: main
+      bomtree_system_rev:
+        description: bomtree/bomtree-system Git revision to build bomtree from
+        type: string
+        default: main
 
 permissions:
   contents: write
@@ -29,14 +33,80 @@ jobs:
           fetch-depth: 1
 
       - name: Update daily tag
+        id: tag
         run: |
           set -euo pipefail
           TARGET_SHA="$(git rev-parse HEAD)"
           CURRENT_DAILY="$(git ls-remote --tags origin refs/tags/daily | awk '{print $1}')"
           if [ "$CURRENT_DAILY" = "$TARGET_SHA" ]; then
-            echo "Tag 'daily' already points to ${TARGET_SHA}; nothing to update."
-            exit 0
+            echo "Tag 'daily' already points to ${TARGET_SHA}; skipping tag push."
+          else
+            git tag -f daily "$TARGET_SHA"
+            git push --force origin refs/tags/daily
+            echo "Updated tag 'daily': ${CURRENT_DAILY:-<none>} -> ${TARGET_SHA}"
           fi
-          git tag -f daily "$TARGET_SHA"
-          git push --force origin refs/tags/daily
-          echo "Updated tag 'daily': ${CURRENT_DAILY:-<none>} -> ${TARGET_SHA}"
+          echo "sha=${TARGET_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout bomtree-system
+        uses: actions/checkout@v4
+        with:
+          repository: bomtree/bomtree-system
+          ref: ${{ inputs.bomtree_system_rev || 'main' }}
+          path: .bomtree-system
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .bomtree-system/go.mod
+
+      - name: Build bomtree
+        run: (cd .bomtree-system && CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bomtree" ./cmd/bomtree)
+
+      - name: Generate Repology packages.json
+        env:
+          TARGET_SHA: ${{ steps.tag.outputs.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/dist"
+          python3 .github/scripts/export_repology.py \
+            --repo "$GITHUB_WORKSPACE" \
+            --bomtree "$RUNNER_TEMP/bomtree" \
+            --ref daily \
+            --commit "$TARGET_SHA" \
+            --out "$RUNNER_TEMP/dist/packages.json" \
+            --sha256-out "$RUNNER_TEMP/dist/packages.json.sha256" \
+            --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload daily packages JSON artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-packages-json
+          path: |
+            ${{ runner.temp }}/dist/packages.json
+            ${{ runner.temp }}/dist/packages.json.sha256
+          retention-days: 30
+
+      - name: Publish packages.json to daily GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_SHA: ${{ steps.tag.outputs.sha }}
+        run: |
+          set -euo pipefail
+          NOTES="Daily snapshot at commit ${TARGET_SHA}. Includes Repology-compatible packages.json and SHA-256 checksum."
+          if gh release view daily >/dev/null 2>&1; then
+            gh release edit daily \
+              --target "$TARGET_SHA" \
+              --title "daily" \
+              --notes "$NOTES"
+            gh release upload daily \
+              "$RUNNER_TEMP/dist/packages.json" \
+              "$RUNNER_TEMP/dist/packages.json.sha256" \
+              --clobber
+          else
+            gh release create daily \
+              "$RUNNER_TEMP/dist/packages.json" \
+              "$RUNNER_TEMP/dist/packages.json.sha256" \
+              --target "$TARGET_SHA" \
+              --title "daily" \
+              --notes "$NOTES" \
+              --latest=false
+          fi
