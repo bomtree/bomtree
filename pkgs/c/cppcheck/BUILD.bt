@@ -1,0 +1,50 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _cppcheck_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DHAVE_RULES=ON",
+            "-DBUILD_GUI=OFF",
+            "-DBUILD_TESTING=OFF",
+            "-DUSE_BUNDLED_TINYXML2=ON",
+            "-DFILESDIR=/usr/share/cppcheck",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "cppcheck",
+    version = "2.23.0",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://cppcheck.sourceforge.io/",
+    src = https_tarball(
+        url = "https://github.com/danmar/cppcheck/archive/refs/tags/2.23.0.tar.gz",
+        hash = "sha256:ea25fe22db2b8570f8a08b38ffd1d669ef08428a84e64a22089e5a9c5a1d17b6",
+        strip_prefix = "cppcheck-2.23.0",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/pcre2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/p/pcre2",
+    ],
+    outputs = ["out"],
+    build_cmd = _cppcheck_build_cmd,
+    test_cmd = "cppcheck --version",
+)
