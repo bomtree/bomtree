@@ -22,6 +22,7 @@ package(
     kind = "binary",
     license = "GPL-2.0-only",
     purl = "pkg:bomtree/busybox@1.36.1",
+    homepage = "https://busybox.net/",
     src = https_tarball(
         url = "https://busybox.net/downloads/busybox-1.36.1.tar.bz2",
         hash = "sha256:b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314",

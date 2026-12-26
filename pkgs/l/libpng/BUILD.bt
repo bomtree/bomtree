@@ -6,6 +6,7 @@ autotools_package(
     version = "1.6.59",
     default = True,
     license = "libpng-2.0",
+    homepage = "https://www.libpng.org/pub/png/libpng.html",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/libpng/libpng16/1.6.59/libpng-1.6.59.tar.gz",
         hash = "sha256:86a3e4b501f7f50e392c4e456ea158893e9a595b1c63eb88c7bb9f6cf8772dad",

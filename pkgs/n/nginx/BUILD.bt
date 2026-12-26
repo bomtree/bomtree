@@ -44,6 +44,7 @@ c_package(
     aliases = {"1.27": "1.27.3"},
     default = True,
     license = "BSD-2-Clause",
+    homepage = "https://nginx.org/",
     src = https_tarball(
         url = "https://nginx.org/download/nginx-1.27.3.tar.gz",
         hash = "sha256:ba23a9568f442036b61cd0e29bd66a47b90634efa91e0b2cf2d719057a9b7903",

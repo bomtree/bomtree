@@ -34,6 +34,7 @@ autotools_package(
     version = "8.24.0",
     default = True,
     license = "curl",
+    homepage = "https://curl.se/",
     src = https_tarball(
         url = "https://github.com/curl/curl/releases/download/curl-8_24_0/curl-8.24.0.tar.gz",
         hash = "sha256:879678355aba249bff88332d297dae28c606dbd435720faa52d166c2abf15ef4",

@@ -8,6 +8,7 @@ def _python(version, alias, hash, default = False):
         aliases = {alias: version},
         default = default,
         license = "PSF-2.0",
+        homepage = "https://www.python.org/",
         src = https_tarball(
             url = "https://www.python.org/ftp/python/{v}/Python-{v}.tar.xz".format(v = version),
             hash = hash,
