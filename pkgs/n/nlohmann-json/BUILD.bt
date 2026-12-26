@@ -1,0 +1,36 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "nlohmann-json",
+    version = "3.12.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://json.nlohmann.me/",
+    src = https_tarball(
+        url = "https://github.com/nlohmann/json/archive/refs/tags/v3.12.0.tar.gz",
+        hash = "sha256:4b92eb0c06d10683f7447ce9406cb97cd4b453be18d7279320f7b2f025c10187",
+        strip_prefix = "json-3.12.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DJSON_BuildTests=OFF",
+            "-DJSON_Install=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ]),
+)
