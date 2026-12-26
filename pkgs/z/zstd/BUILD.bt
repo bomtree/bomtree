@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _zstd_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" PREFIX=/usr LIBDIR=/usr/lib HAVE_ZLIB=0 HAVE_LZMA=0 HAVE_LZ4=0 lib-release zstd-release',
+        'make install PREFIX=/usr LIBDIR=/usr/lib DESTDIR="$OUT/out" HAVE_ZLIB=0 HAVE_LZMA=0 HAVE_LZ4=0',
+        'rm -f "$OUT/out/usr/lib/libzstd.a"',
+    ])
+
+c_package(
+    name = "zstd",
+    version = "1.6.0",
+    default = True,
+    license = "BSD-3-Clause OR GPL-2.0-only",
+    homepage = "https://facebook.github.io/zstd/",
+    src = https_tarball(
+        url = "https://github.com/meta/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz",
+        hash = "sha256:2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8",
+        strip_prefix = "zstd-1.6.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _zstd_build_cmd,
+)
