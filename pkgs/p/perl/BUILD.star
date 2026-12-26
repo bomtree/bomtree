@@ -13,7 +13,9 @@ c_package(
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     runtime_deps = ["//pkgs/g/glibc"],
     outputs = ["out", "doc"],
+    env = {"LC_ALL": "C"},
     build_cmd = "\n".join([
+        'sed -i \'s/"") d_perl_lc_all_uses_name_value_pairs="\\$undef"/"") d_perl_lc_all_uses_name_value_pairs="\\$define"/\' Configure',
         './Configure -des -Dprefix=/usr -Dvendorprefix=/usr -Duseshrplib=false -Dman1dir=none -Dman3dir=none -Ui_crypt -Ud_crypt -Dlibs="-lm -ldl -lpthread -lc" -Dcf_time="Thu Jan  1 00:00:00 UTC 1970" -Dmyhostname=bomtree-build -Dmydomain=.local -Dcf_by=bomtree -Dcf_email=bomtree@localhost',
         'make -j"$(nproc)"',
         'make install DESTDIR="$OUT/out"',
