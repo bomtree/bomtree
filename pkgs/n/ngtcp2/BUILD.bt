@@ -1,0 +1,42 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "ngtcp2",
+    version = "1.27.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://nghttp2.org/ngtcp2/",
+    src = https_tarball(
+        url = "https://github.com/ngtcp2/ngtcp2/releases/download/v1.27.0/ngtcp2-1.27.0.tar.xz",
+        hash = "sha256:47a45831928b84f6829834326820b25ecc5728a4971dd1b0cbd7dd4aed99c4d7",
+        strip_prefix = "ngtcp2-1.27.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--enable-lib-only",
+        "--without-openssl",
+        "--without-gnutls",
+        "--without-boringssl",
+        "--without-picotls",
+        "--without-wolfssl",
+        "--without-libnghttp3",
+        "--without-libev",
+        "--without-jemalloc",
+    ],
+    test_cmd = lambda ctx: "test -f /usr/lib/libngtcp2.dylib" if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/ngtcp2-*/libngtcp2.so* 2>/dev/null)"',
+)
