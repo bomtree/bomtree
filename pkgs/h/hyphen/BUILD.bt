@@ -1,0 +1,30 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "hyphen",
+    version = "2.8.10",
+    default = True,
+    license = "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1",
+    homepage = "https://github.com/hunspell/hyphen",
+    src = https_tarball(
+        url = "https://github.com/hunspell/hyphen/releases/download/v2.8.10/hyphen-2.8.10.tar.gz",
+        hash = "sha256:a51c876e588108695e88450310d9b3ea9d94d30bcd455c9a2bad2ffed09c1160",
+        strip_prefix = "hyphen-2.8.10",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+)
