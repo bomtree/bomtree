@@ -1,14 +1,17 @@
-load("//lib/fetch.bt", "git")
+load("//lib/fetch.bt", "https")
 load("//lib/go.bt", "go_module_versions")
 
 go_module_versions(
     name = "go-mod/github.com/quic-go/quic-go",
     license = "MIT",
     versions = {
-        "0.47.0": git(
-            url = "https://github.com/quic-go/quic-go",
-            rev = "v0.47.0",
-            hash = "sha256:0000000000000000000000000000000000000000000000000000000000000015",
+        "0.44.0": https(
+            url = "https://proxy.golang.org/github.com/quic-go/quic-go/@v/v0.44.0.zip",
+            hash = "sha256:81839885f1b8e0dd6bb9d41feb83f009b0b1154c62a0132755445c523648d9b5",
+        ),
+        "0.47.0": https(
+            url = "https://proxy.golang.org/github.com/quic-go/quic-go/@v/v0.47.0.zip",
+            hash = "sha256:ae855d2dc8acd38037e87a353b7ddff723aa790840be194f600aa81f1a25cdb3",
         ),
     },
 )

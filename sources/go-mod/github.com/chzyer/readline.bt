@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/chzyer/readline",
+    license = "NOASSERTION",
+    versions = {
+        "1.5.1": https(
+            url = "https://proxy.golang.org/github.com/chzyer/readline/@v/v1.5.1.zip",
+            hash = "sha256:ce25854a8beae5c20bdde840d5142e6fbd1f86f0e58442705b8fb21dfce48501",
+        ),
+    },
+)

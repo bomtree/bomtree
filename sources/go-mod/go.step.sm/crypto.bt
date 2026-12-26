@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/go.step.sm/crypto",
+    license = "NOASSERTION",
+    versions = {
+        "0.45.0": https(
+            url = "https://proxy.golang.org/go.step.sm/crypto/@v/v0.45.0.zip",
+            hash = "sha256:dfdd7c1a95edffa29f37c0be72b8f06e6f53487a14107022d2f782ffb5d9e2d8",
+        ),
+    },
+)

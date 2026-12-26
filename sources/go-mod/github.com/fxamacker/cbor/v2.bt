@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/fxamacker/cbor/v2",
+    license = "NOASSERTION",
+    versions = {
+        "2.6.0": https(
+            url = "https://proxy.golang.org/github.com/fxamacker/cbor/v2/@v/v2.6.0.zip",
+            hash = "sha256:bf807cfeffcebc47dc2fbeca4353e2a8abd67ee4f6eadb647de5d0ba4d765ea6",
+        ),
+    },
+)

@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/dgraph-io/badger/v2",
+    license = "NOASSERTION",
+    versions = {
+        "2.2007.4": https(
+            url = "https://proxy.golang.org/github.com/dgraph-io/badger/v2/@v/v2.2007.4.zip",
+            hash = "sha256:5a7379d586736d5573d720952cbff87399b9fde53c8c35f33fae90db5df72797",
+        ),
+    },
+)

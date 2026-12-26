@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/jackc/chunkreader/v2",
+    license = "NOASSERTION",
+    versions = {
+        "2.0.1": https(
+            url = "https://proxy.golang.org/github.com/jackc/chunkreader/v2/@v/v2.0.1.zip",
+            hash = "sha256:6e3f4b7d9647f31061f6446ae10de71fc1407e64f84cd0949afac0cd231e8dd2",
+        ),
+    },
+)

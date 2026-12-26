@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/dgryski/go-farm",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.0-20200201041132-a6ae2369ad13": https(
+            url = "https://proxy.golang.org/github.com/dgryski/go-farm/@v/v0.0.0-20200201041132-a6ae2369ad13.zip",
+            hash = "sha256:bdf602cab00a24c2898aabad0b40c7b1d76a29cf8dd3319ef87046a5f4b1726f",
+        ),
+    },
+)

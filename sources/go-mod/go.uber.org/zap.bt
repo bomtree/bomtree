@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/go.uber.org/zap",
+    license = "NOASSERTION",
+    versions = {
+        "1.27.0": https(
+            url = "https://proxy.golang.org/go.uber.org/zap/@v/v1.27.0.zip",
+            hash = "sha256:b994b96ff0bb504a3d58288ab88b9f3c6604689ea1afb69d25b509769705a6c2",
+        ),
+    },
+)

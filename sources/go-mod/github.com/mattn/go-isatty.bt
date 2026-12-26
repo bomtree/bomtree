@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/mattn/go-isatty",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.20": https(
+            url = "https://proxy.golang.org/github.com/mattn/go-isatty/@v/v0.0.20.zip",
+            hash = "sha256:f2d5f89ca451577e17464b9bb596dc0d0ecececb5eaa63622c41b57cd0b7b8cc",
+        ),
+    },
+)

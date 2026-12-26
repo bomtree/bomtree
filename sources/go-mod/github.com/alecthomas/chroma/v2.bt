@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/alecthomas/chroma/v2",
+    license = "NOASSERTION",
+    versions = {
+        "2.13.0": https(
+            url = "https://proxy.golang.org/github.com/alecthomas/chroma/v2/@v/v2.13.0.zip",
+            hash = "sha256:dfaff629c9ae015e78ba8a81d124c59130f2027c1d70677772dbb88f29eebc3b",
+        ),
+    },
+)

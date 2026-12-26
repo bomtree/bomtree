@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/howett.net/plist",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.0": https(
+            url = "https://proxy.golang.org/howett.net/plist/@v/v1.0.0.zip",
+            hash = "sha256:95f205af947f5a511c2f69046baff56fd83572bf6fd051ba4c430ceb9cc5d214",
+        ),
+    },
+)

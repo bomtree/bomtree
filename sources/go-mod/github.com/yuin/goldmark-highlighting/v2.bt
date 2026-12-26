@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/yuin/goldmark-highlighting/v2",
+    license = "NOASSERTION",
+    versions = {
+        "2.0.0-20230729083705-37449abec8cc": https(
+            url = "https://proxy.golang.org/github.com/yuin/goldmark-highlighting/v2/@v/v2.0.0-20230729083705-37449abec8cc.zip",
+            hash = "sha256:2e5d685d24d3d3c156bb5d0be095c93ca202a928d7b52aa016788b1b15e2bcf3",
+        ),
+    },
+)

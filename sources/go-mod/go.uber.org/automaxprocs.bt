@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/go.uber.org/automaxprocs",
+    license = "NOASSERTION",
+    versions = {
+        "1.5.3": https(
+            url = "https://proxy.golang.org/go.uber.org/automaxprocs/@v/v1.5.3.zip",
+            hash = "sha256:5d7328fb862935d8c2f3fb8c9987798a1b70efd824521c1d5ebd819416ab207d",
+        ),
+    },
+)

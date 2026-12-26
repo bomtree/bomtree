@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/huandu/xstrings",
+    license = "NOASSERTION",
+    versions = {
+        "1.3.3": https(
+            url = "https://proxy.golang.org/github.com/huandu/xstrings/@v/v1.3.3.zip",
+            hash = "sha256:7d6a369dc14946ae93ad4a694a111965261d6550fc3965be62b887605ea141f5",
+        ),
+    },
+)

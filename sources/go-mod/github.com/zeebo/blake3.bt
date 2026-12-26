@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/zeebo/blake3",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.3": https(
+            url = "https://proxy.golang.org/github.com/zeebo/blake3/@v/v0.2.3.zip",
+            hash = "sha256:150c3435afaf326186d6cfdd9a11d76f4b902c588752f1f7393b4367339b8d7c",
+        ),
+    },
+)

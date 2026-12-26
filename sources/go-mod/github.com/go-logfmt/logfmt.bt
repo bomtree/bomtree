@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/go-logfmt/logfmt",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.0": https(
+            url = "https://proxy.golang.org/github.com/go-logfmt/logfmt/@v/v0.6.0.zip",
+            hash = "sha256:a49c00cff30c02d9c09a4974ce91215bfe37f528a74f129576697869a1b8c630",
+        ),
+    },
+)

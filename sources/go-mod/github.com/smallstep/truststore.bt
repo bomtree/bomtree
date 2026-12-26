@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/smallstep/truststore",
+    license = "NOASSERTION",
+    versions = {
+        "0.13.0": https(
+            url = "https://proxy.golang.org/github.com/smallstep/truststore/@v/v0.13.0.zip",
+            hash = "sha256:4429c54c1687d5def87727602b24b5c44e1e58a166fbe72c7f87ca3f5a709d66",
+        ),
+    },
+)

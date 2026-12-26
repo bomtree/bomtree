@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/google/go-tspi",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.0": https(
+            url = "https://proxy.golang.org/github.com/google/go-tspi/@v/v0.3.0.zip",
+            hash = "sha256:d89ccbad339394b0b45edc2273549ee5eec69657903fd2006f560f027b9e464a",
+        ),
+    },
+)

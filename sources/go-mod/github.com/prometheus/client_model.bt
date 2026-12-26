@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/prometheus/client_model",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.0": https(
+            url = "https://proxy.golang.org/github.com/prometheus/client_model/@v/v0.5.0.zip",
+            hash = "sha256:26ebacaae0529ef456e57d0a470e262bc1d49ef0583355062b518dd063d6a2bb",
+        ),
+    },
+)

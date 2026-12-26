@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/cpuguy83/go-md2man/v2",
+    license = "NOASSERTION",
+    versions = {
+        "2.0.3": https(
+            url = "https://proxy.golang.org/github.com/cpuguy83/go-md2man/v2/@v/v2.0.3.zip",
+            hash = "sha256:aa86a286ada95599a9c8e297623d12c4d4eb6ec6334c79d6dc8b3353a748f10d",
+        ),
+    },
+)

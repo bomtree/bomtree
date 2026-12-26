@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/golang/snappy",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.4": https(
+            url = "https://proxy.golang.org/github.com/golang/snappy/@v/v0.0.4.zip",
+            hash = "sha256:ea4545ca44ee990554094df6de440386a440a5bd99106e048939409d63beb423",
+        ),
+    },
+)

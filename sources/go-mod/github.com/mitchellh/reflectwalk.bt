@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/mitchellh/reflectwalk",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.2": https(
+            url = "https://proxy.golang.org/github.com/mitchellh/reflectwalk/@v/v1.0.2.zip",
+            hash = "sha256:c96eed6b50f00b1acdc79224e8e55f66ef3e98e3f7c6373afa3e3b8c6ef440d1",
+        ),
+    },
+)

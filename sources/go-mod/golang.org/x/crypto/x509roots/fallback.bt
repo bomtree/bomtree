@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/golang.org/x/crypto/x509roots/fallback",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.0-20240507223354-67b13616a595": https(
+            url = "https://proxy.golang.org/golang.org/x/crypto/x509roots/fallback/@v/v0.0.0-20240507223354-67b13616a595.zip",
+            hash = "sha256:b3d1379614996e65d36398f20e554cfc4a4cc47d7db38bf6ed61ab65da44f50a",
+        ),
+    },
+)

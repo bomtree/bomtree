@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/go.opentelemetry.io/contrib/propagators/jaeger",
+    license = "NOASSERTION",
+    versions = {
+        "1.17.0": https(
+            url = "https://proxy.golang.org/go.opentelemetry.io/contrib/propagators/jaeger/@v/v1.17.0.zip",
+            hash = "sha256:69a5b6411e2d18225366c5abb5d8603c4224111cc97072a3221ebd564eb4d7aa",
+        ),
+    },
+)

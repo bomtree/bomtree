@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/slackhq/nebula",
+    license = "NOASSERTION",
+    versions = {
+        "1.6.1": https(
+            url = "https://proxy.golang.org/github.com/slackhq/nebula/@v/v1.6.1.zip",
+            hash = "sha256:d0e28bf9e41484276be9da78530b1ba97b87fdd6b624fe4fd31505c4c12d0afe",
+        ),
+    },
+)

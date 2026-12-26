@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/Masterminds/goutils",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.1": https(
+            url = "https://proxy.golang.org/github.com/!masterminds/goutils/@v/v1.1.1.zip",
+            hash = "sha256:ef8778a20c37e98a92e3b1db5ab027cc201743a2f5bfb26ba228bf0515e20b48",
+        ),
+    },
+)
