@@ -1,0 +1,24 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "parallel",
+    version = "20261122",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/parallel/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/parallel/parallel-20261122.tar.bz2",
+        hash = "sha256:95d3f68a482561c68fbc1a136b7e10098b7068493451b53380b322388403aa6f",
+        strip_prefix = "parallel-20261122",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/perl",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = ["--prefix=/usr"],
+)
