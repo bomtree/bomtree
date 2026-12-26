@@ -124,6 +124,7 @@ def main() -> int:
             "license": lic,
             "licenses": licenses,
             "homepage": homepage,
+            "maintainer": p.get("maintainer") or "",
             "downloads": downloads,
             "outputs": list(p.get("outputs") or []),
             "features": sorted(p.get("features") or []),
