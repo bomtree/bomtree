@@ -1,0 +1,27 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "cpio",
+    version = "2.15",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/cpio/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/cpio/cpio-2.15.tar.gz",
+        hash = "sha256:efa50ef983137eefc0a02fdb51509d624b5e3295c980aa127ceee4183455499e",
+        strip_prefix = "cpio-2.15",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--disable-nls",
+    ],
+)
