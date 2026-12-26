@@ -1,0 +1,57 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libftdi_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DLIB_SUFFIX=",
+            "-DEXAMPLES=OFF",
+            "-DDOCUMENTATION=OFF",
+            "-DPYTHON_BINDINGS=OFF",
+            "-DFTDIPP=OFF",
+            "-DFTDI_EEPROM=OFF",
+            "-DSTATICLIBS=OFF",
+            "-DBUILD_TESTS=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "libftdi",
+    version = "1.5",
+    default = True,
+    license = "LGPL-2.0-only",
+    homepage = "https://www.intra2net.com/en/developer/libftdi/",
+    src = https_tarball(
+        url = "https://www.intra2net.com/en/developer/libftdi/download/libftdi1-1.5.tar.bz2",
+        hash = "sha256:7c7091e9c86196148bd41177b4590dccb1510bfe6cea5bf7407ff194482eb049",
+        strip_prefix = "libftdi1-1.5",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libusb",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libusb",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libftdi_build_cmd,
+    test_cmd = "libftdi1-config --version",
+)
