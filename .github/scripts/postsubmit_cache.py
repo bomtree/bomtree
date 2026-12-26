@@ -828,14 +828,17 @@ def push_realisation(
         cache_url,
         "--store",
         store_dir,
-        "--sign-key",
-        sign_key,
-        "--builder-id",
-        builder_id,
-        "--key-id",
-        key_id,
-        in_hash,
     ]
+    if sign_key:
+        cmd.extend([
+            "--sign-key",
+            sign_key,
+            "--builder-id",
+            builder_id,
+            "--key-id",
+            key_id,
+        ])
+    cmd.append(in_hash)
     res = subprocess.run(cmd, text=True, capture_output=True)
     if res.stdout:
         sys.stdout.write(res.stdout)
@@ -860,7 +863,12 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
     bomtree_bin = os.path.abspath(args.bomtree)
     store_dir = os.path.abspath(args.store)
     store_path = Path(store_dir)
-    sign_key = os.path.abspath(args.sign_key)
+    unsigned = bool(getattr(args, "unsigned", False))
+    if not unsigned and not args.sign_key:
+        sys.stderr.write("error: --sign-key is required unless --unsigned is set\n")
+        return 1
+    sign_key = "" if unsigned else os.path.abspath(args.sign_key)
+    push_cache_url = (getattr(args, "push_cache", "") or "").strip() or args.cache
     keys_file = os.path.abspath(args.keys)
     head_sha = plan["head_sha"]
 
@@ -1046,7 +1054,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
 
                 ok, msg = push_realisation(
                     bomtree_bin=bomtree_bin,
-                    cache_url=args.cache,
+                    cache_url=push_cache_url,
                     store_dir=store_dir,
                     sign_key=sign_key,
                     builder_id=args.builder_id,
@@ -1241,11 +1249,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_push.add_argument("--bomtree", required=True, help="path to bomtree binary")
     p_push.add_argument("--store", required=True, help="path to bomtree store directory")
     p_push.add_argument("--arch", required=True, help="target architecture (x86_64 or aarch64)")
-    p_push.add_argument("--cache", required=True, help="remote cache URL (e.g. s3://bucket)")
+    p_push.add_argument("--cache", required=True, help="cache URL to pull from during build (e.g. https://cache.bomtree.org)")
+    p_push.add_argument(
+        "--push-cache",
+        default="",
+        help="cache URL to push built realisations to (defaults to --cache; e.g. file:///path/to/export)",
+    )
+    p_push.add_argument(
+        "--unsigned",
+        action="store_true",
+        help="export unsigned realisations without --sign-key (for separate sign-and-push job)",
+    )
     p_push.add_argument("--keys", required=True, help="path to keys.bt trust policy")
-    p_push.add_argument("--sign-key", required=True, help="path to private signing key file")
-    p_push.add_argument("--builder-id", required=True, help="builder ID recorded in signatures")
-    p_push.add_argument("--key-id", required=True, help="key ID matching keys.bt")
+    p_push.add_argument("--sign-key", default="", help="path to private signing key file (required unless --unsigned)")
+    p_push.add_argument("--builder-id", default="", help="builder ID recorded in signatures")
+    p_push.add_argument("--key-id", default="", help="key ID matching keys.bt")
     p_push.add_argument(
         "--max-minutes",
         type=int,

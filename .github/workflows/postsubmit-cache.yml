@@ -46,9 +46,8 @@ permissions:
   contents: read
 
 jobs:
-  cache-packages:
+  build:
     timeout-minutes: 350
-    environment: bootstrap-cache
     concurrency:
       group: postsubmit-cache-${{ matrix.arch }}
       cancel-in-progress: false
@@ -91,12 +90,6 @@ jobs:
           INPUT_MIN_AGE: ${{ inputs.min_age || '' }}
           INPUT_MAX_AGE: ${{ inputs.max_age || '' }}
           INPUT_MAX_PACKAGES: ${{ inputs.max_packages || '' }}
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          AWS_REGION: auto
-          BOMTREE_S3_ENDPOINT: ${{ vars.BOMTREE_S3_ENDPOINT || secrets.BOMTREE_S3_ENDPOINT }}
-          BOMTREE_R2_BUCKET: ${{ vars.BOMTREE_R2_BUCKET || secrets.BOMTREE_R2_BUCKET }}
-          BOMTREE_R2_PREFIX: ${{ vars.BOMTREE_R2_PREFIX || '' }}
           CACHE_URL: ${{ vars.BOMTREE_CACHE_URL || 'https://cache.bomtree.org' }}
           ARCH: ${{ matrix.arch }}
         run: |
@@ -141,22 +134,13 @@ jobs:
             --summary "$GITHUB_STEP_SUMMARY"
           )
 
-          CHECK_CACHE_URL=""
-          if [ -n "$BOMTREE_R2_BUCKET" ] && [ -n "$BOMTREE_S3_ENDPOINT" ] && [ -n "$AWS_ACCESS_KEY_ID" ] && [ -n "$AWS_SECRET_ACCESS_KEY" ]; then
-            CHECK_CACHE_URL="s3://${BOMTREE_R2_BUCKET}"
-            if [ -n "$BOMTREE_R2_PREFIX" ]; then
-              CHECK_CACHE_URL="${CHECK_CACHE_URL}/${BOMTREE_R2_PREFIX}"
-            fi
-          elif [ -n "$CACHE_URL" ]; then
+          if [ -n "$CACHE_URL" ]; then
             HTTP_CODE="$(curl -sS -o /dev/null --connect-timeout 5 --max-time 10 -w '%{http_code}' "${CACHE_URL%/}/realisations/__probe__.json" || true)"
             if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "404" ]; then
-              CHECK_CACHE_URL="$CACHE_URL"
+              PLAN_ARGS+=(--check-cache "$CACHE_URL")
             else
               echo "::warning::Remote binary cache ${CACHE_URL} returned HTTP ${HTTP_CODE:-error}; skipping pre-build HEAD check"
             fi
-          fi
-          if [ -n "$CHECK_CACHE_URL" ]; then
-            PLAN_ARGS+=(--check-cache "$CHECK_CACHE_URL")
           fi
 
           BASE_SHA=""
@@ -202,8 +186,102 @@ jobs:
             echo "skipped_count=${SKIPPED_COUNT}"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Validate required Environment secrets and variables
+      - name: Install Stage 0 host build tools and enable unprivileged userns
         if: steps.plan.outputs.allowed_count != '0'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bison gawk m4 perl texinfo flex python3 patch rsync ca-certificates
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Bootstrap base store and build allowlisted packages (unsigned)
+        if: steps.plan.outputs.allowed_count != '0'
+        env:
+          CACHE_URL: ${{ vars.BOMTREE_CACHE_URL || 'https://cache.bomtree.org' }}
+          HEAD_SHA: ${{ steps.plan.outputs.head_sha }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          EXPORT_DIR="$RUNNER_TEMP/export-cache"
+          mkdir -p "$EXPORT_DIR"
+
+          "$RUNNER_TEMP/bomtree" bootstrap --run \
+            --store "$RUNNER_TEMP/store" \
+            --work-dir "$RUNNER_TEMP/work" \
+            --stages-file .bomtree-system/bootstrap/stages.bt \
+            --arch "$ARCH" \
+            --stage 1 \
+            --repo "file://${GITHUB_WORKSPACE}" \
+            --rev "$HEAD_SHA" \
+            --cache "$CACHE_URL" \
+            --keys .bomtree-system/install/keys.bt
+
+          python3 .github/scripts/postsubmit_cache.py build-and-push \
+            --plan-json "$RUNNER_TEMP/plan.json" \
+            --repo "$GITHUB_WORKSPACE" \
+            --bomtree "$RUNNER_TEMP/bomtree" \
+            --store "$RUNNER_TEMP/store" \
+            --arch "$ARCH" \
+            --cache "$CACHE_URL" \
+            --push-cache "file://${EXPORT_DIR}" \
+            --unsigned \
+            --keys .bomtree-system/install/keys.bt \
+            --max-minutes 270 \
+            --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Check for staged unsigned realisations
+        id: staged
+        if: always() && steps.plan.outputs.allowed_count != '0'
+        run: |
+          if [ -d "$RUNNER_TEMP/export-cache/realisations" ] && ls "$RUNNER_TEMP/export-cache/realisations/"*.json >/dev/null 2>&1; then
+            echo "has_artifacts=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_artifacts=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload unsigned package cache artifact
+        if: always() && steps.staged.outputs.has_artifacts == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: postsubmit-unsigned-cache-${{ matrix.arch }}
+          path: ${{ runner.temp }}/export-cache
+          retention-days: 1
+          if-no-files-found: error
+
+  sign-and-push:
+    needs: build
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    timeout-minutes: 30
+    environment: bootstrap-cache
+    concurrency:
+      group: postsubmit-cache-sign-${{ matrix.arch }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download unsigned package cache artifact
+        id: download
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: postsubmit-unsigned-cache-${{ matrix.arch }}
+          path: ${{ runner.temp }}/export-cache
+
+      - name: Check for staged realisations
+        id: check
+        run: |
+          if [ "${{ steps.download.outcome }}" = "success" ] && [ -d "$RUNNER_TEMP/export-cache/realisations" ] && ls "$RUNNER_TEMP/export-cache/realisations/"*.json >/dev/null 2>&1; then
+            echo "has_artifacts=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No unsigned package artifacts for ${{ matrix.arch }}; skipping sign and push."
+            echo "has_artifacts=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validate required Environment secrets and variables
+        if: steps.check.outputs.has_artifacts == 'true'
         env:
           BOMTREE_SIGNING_KEY: ${{ secrets.BOMTREE_SIGNING_KEY }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -223,16 +301,60 @@ jobs:
             exit 1
           fi
 
-      - name: Install Stage 0 host build tools and enable unprivileged userns
-        if: steps.plan.outputs.allowed_count != '0'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            build-essential bison gawk m4 perl texinfo flex python3 patch rsync ca-certificates
-          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.has_artifacts == 'true'
+        with:
+          ref: ${{ inputs.head_rev || github.sha }}
+          fetch-depth: 1
 
-      - name: Bootstrap base store and build/push allowlisted packages
-        if: steps.plan.outputs.allowed_count != '0'
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.has_artifacts == 'true'
+        with:
+          repository: bomtree/bomtree-system
+          ref: ${{ inputs.bomtree_system_rev || 'main' }}
+          path: .bomtree-system
+
+      - uses: actions/setup-go@v5
+        if: steps.check.outputs.has_artifacts == 'true'
+        with:
+          go-version-file: .bomtree-system/go.mod
+
+      - name: Build bomtree
+        if: steps.check.outputs.has_artifacts == 'true'
+        run: (cd .bomtree-system && CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bomtree" ./cmd/bomtree)
+
+      - name: Compute authoritative allowlisted input hashes
+        if: steps.check.outputs.has_artifacts == 'true'
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          # Pure Starlark evaluation (zero package code execution) against trusted repo commit.
+          python3 .github/scripts/postsubmit_cache.py plan \
+            --repo "$GITHUB_WORKSPACE" \
+            --allowlist .github/cache-license-allowlist.txt \
+            --mode all \
+            --head HEAD \
+            --bomtree "$RUNNER_TEMP/bomtree" \
+            --store "$RUNNER_TEMP/eval-store" \
+            --arch "$ARCH" \
+            --out-json "$RUNNER_TEMP/trusted-plan.json" > /dev/null
+
+          python3 - "$RUNNER_TEMP/trusted-plan.json" "$RUNNER_TEMP/allow-hashes.txt" << 'PY'
+          import json, sys
+          plan = json.load(open(sys.argv[1]))
+          allowset = set(plan["allowlist"])
+          hashes = sorted(
+              h for h, meta in plan["license_by_input_hash"].items()
+              if meta.get("license") in allowset
+          )
+          with open(sys.argv[2], "w", encoding="utf-8") as fh:
+              fh.write("\n".join(hashes) + ("\n" if hashes else ""))
+          print(f"Authoritative allowlisted hashes: {len(hashes)}")
+          PY
+
+      - name: Verify, sign, and push allowlisted binaries to R2
+        if: steps.check.outputs.has_artifacts == 'true'
         env:
           BOMTREE_SIGNING_KEY: ${{ secrets.BOMTREE_SIGNING_KEY }}
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -242,7 +364,6 @@ jobs:
           BOMTREE_R2_BUCKET: ${{ vars.BOMTREE_R2_BUCKET || secrets.BOMTREE_R2_BUCKET }}
           BOMTREE_R2_PREFIX: ${{ vars.BOMTREE_R2_PREFIX || '' }}
           BOMTREE_KEY_ID: ${{ vars.BOMTREE_KEY_ID || '' }}
-          HEAD_SHA: ${{ steps.plan.outputs.head_sha }}
           ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
@@ -254,30 +375,39 @@ jobs:
             PUSH_URL="${PUSH_URL}/${BOMTREE_R2_PREFIX}"
           fi
 
-          "$RUNNER_TEMP/bomtree" bootstrap --run \
-            --store "$RUNNER_TEMP/store" \
-            --work-dir "$RUNNER_TEMP/work" \
-            --stages-file .bomtree-system/bootstrap/stages.bt \
-            --arch "$ARCH" \
-            --stage 1 \
-            --repo "file://${GITHUB_WORKSPACE}" \
-            --rev "$HEAD_SHA" \
+          "$RUNNER_TEMP/bomtree" cache sign-and-push \
+            --from "$RUNNER_TEMP/export-cache" \
             --cache "$PUSH_URL" \
-            --keys .bomtree-system/install/keys.bt
-
-          python3 .github/scripts/postsubmit_cache.py build-and-push \
-            --plan-json "$RUNNER_TEMP/plan.json" \
-            --repo "$GITHUB_WORKSPACE" \
-            --bomtree "$RUNNER_TEMP/bomtree" \
-            --store "$RUNNER_TEMP/store" \
-            --arch "$ARCH" \
-            --cache "$PUSH_URL" \
-            --keys .bomtree-system/install/keys.bt \
             --sign-key "$RUNNER_TEMP/builder.key" \
             --builder-id "github-actions-${ARCH}" \
             --key-id "${BOMTREE_KEY_ID:-bootstrap-ci}" \
-            --max-minutes 270 \
-            --summary "$GITHUB_STEP_SUMMARY"
+            --allow-hashes "$RUNNER_TEMP/allow-hashes.txt" \
+            --json > "$RUNNER_TEMP/sign-push.json"
+
+          python3 - "$RUNNER_TEMP/sign-push.json" "$GITHUB_STEP_SUMMARY" "$ARCH" << 'PY'
+          import json, sys
+          items = json.load(open(sys.argv[1])) or []
+          arch = sys.argv[3]
+          lines = [
+              f"### Signed & Pushed (`{arch}`)",
+              "",
+              f"- **Verified, signed, and pushed:** {len(items)}",
+              "",
+          ]
+          if items:
+              lines.append("| Package | Input Hash | Outputs | Uploaded Manifests | Uploaded Blobs |")
+              lines.append("| --- | --- | ---: | ---: | ---: |")
+              for it in items:
+                  st = it.get("stats") or {}
+                  lines.append(
+                      f"| `{it['package']}:{it['version']}` | `{it['input_hash'][:19]}` | "
+                      f"{it.get('outputs', 0)} | {st.get('UploadedManifests', 0)} | {st.get('UploadedBlobs', 0)} |"
+                  )
+              lines.append("")
+          with open(sys.argv[2], "a", encoding="utf-8") as fh:
+              fh.write("\n".join(lines))
+          print(f"[{arch}] signed & pushed {len(items)} realisation(s)")
+          PY
 
       - name: Clean up signing key
         if: always()
