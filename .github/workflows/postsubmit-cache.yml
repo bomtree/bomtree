@@ -227,6 +227,7 @@ jobs:
             --unsigned \
             --keys .bomtree-system/install/keys.bt \
             --max-minutes 270 \
+            --continue-on-error \
             --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Check for staged unsigned realisations
