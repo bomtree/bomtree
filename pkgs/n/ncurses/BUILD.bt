@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "ncurses",
+    version = "6.6",
+    default = True,
+    license = "MIT",
+    homepage = "https://invisible-island.net/ncurses/",
+    src = https_tarball(
+        url = "https://ftpmirror.gnu.org/gnu/ncurses/ncurses-6.6.tar.gz",
+        hash = "sha256:355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11",
+        strip_prefix = "ncurses-6.6",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--mandir=/usr/share/man",
+        "--enable-widec",
+        "--with-shared",
+        "--without-debug",
+        "--without-normal",
+        "--without-ada",
+        "--without-cxx-binding",
+        "--without-tests",
+        "--enable-pc-files",
+        "--with-pkg-config-libdir=/usr/lib/pkgconfig",
+        "--enable-symlinks",
+        "--disable-rpath-hack",
+    ],
+)
