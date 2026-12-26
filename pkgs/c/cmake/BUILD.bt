@@ -1,0 +1,53 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _cmake_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "./bootstrap",
+            "--prefix=/usr",
+            '--parallel="$JOBS"',
+            "--no-system-libs",
+            "--system-zlib",
+            "--system-curl",
+            "--",
+            "-DCMAKE_USE_OPENSSL=ON",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_CursesDialog=OFF",
+            "-DBUILD_QtDialog=OFF",
+            "-DBUILD_TESTING=OFF",
+        ]),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+    ])
+
+c_package(
+    name = "cmake",
+    version = "4.5.2",
+    default = True,
+    license = "BSD-3-Clause",
+    src = https_tarball(
+        url = "https://github.com/Kitware/CMake/releases/download/v4.5.2/cmake-4.5.2.tar.gz",
+        hash = "sha256:643d30d1e939eaf827a9a8c4f1ec3ff67c2f6df9f8b90dc523f2c37eb545a2a7",
+        strip_prefix = "cmake-4.5.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+        "//pkgs/c/curl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+        "//pkgs/c/curl",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _cmake_build_cmd,
+)
