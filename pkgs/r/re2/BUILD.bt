@@ -4,8 +4,20 @@ load("//lib/c.bt", "c_package")
 def _re2_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'ABSL_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/abseil-cpp-*; ABSL_LIBDIR="$1"',
+        'set -- /usr/lib/cmake/absl; ABSL_CMAKE="$1"',
+        r"""if [ -d "$ABSL_CMAKE" ] && [ -d "$ABSL_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a "$ABSL_CMAKE" ../bomtree-cmake/libabsl_ && python3 -c 'import glob,re,sys
+d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' ../bomtree-cmake/libabsl_ "$ABSL_LIBDIR" libabsl_ && ABSL_DIR_FLAG="-Dabsl_DIR=$PWD/../bomtree-cmake/libabsl_"; fi""",
         " ".join([
             "cmake -S . -B build",
+            "$ABSL_DIR_FLAG",
             "-DCMAKE_BUILD_TYPE=Release",
             "-DCMAKE_INSTALL_PREFIX=/usr",
             "-DCMAKE_INSTALL_LIBDIR=lib",
@@ -34,6 +46,7 @@ c_package(
         "//pkgs/g/gcc",
         "//pkgs/m/make",
         "//pkgs/c/cmake",
+        "//pkgs/p/python",
     ],
     runtime_deps = lambda ctx: [
         "//pkgs/a/abseil-cpp",
