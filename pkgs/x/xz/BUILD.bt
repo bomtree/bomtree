@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xz",
+    version = "5.8.5",
+    default = True,
+    license = "0BSD AND GPL-2.0-or-later",
+    homepage = "https://tukaani.org/xz/",
+    src = https_tarball(
+        url = "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.xz",
+        hash = "sha256:753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2",
+        strip_prefix = "xz-5.8.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--disable-rpath",
+        "--disable-nls",
+        "--enable-threads=posix",
+    ],
+)
