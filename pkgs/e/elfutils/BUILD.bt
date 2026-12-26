@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "elfutils",
+    version = "0.197",
+    default = True,
+    license = "GPL-2.0-or-later OR LGPL-3.0-or-later",
+    homepage = "https://sourceware.org/elfutils/",
+    src = https_tarball(
+        url = "https://sourceware.org/elfutils/ftp/0.197/elfutils-0.197.tar.bz2",
+        hash = "sha256:1fdf525f22dcf796d99a99ba3ea00a1f7b1ae5421bc62e8443a708920b99b904",
+        strip_prefix = "elfutils-0.197",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+        "//pkgs/b/bzip2",
+        "//pkgs/x/xz",
+        "//pkgs/z/zstd",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/z/zlib",
+        "//pkgs/b/bzip2",
+        "//pkgs/x/xz",
+        "//pkgs/z/zstd",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure --prefix=/usr --libdir=/usr/lib --disable-debuginfod --disable-libdebuginfod --disable-nls",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.a "$OUT/out/usr/lib/"*.la',
+    ]),
+)
