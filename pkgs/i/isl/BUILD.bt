@@ -1,0 +1,34 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "isl",
+    version = "0.28",
+    default = True,
+    license = "MIT",
+    homepage = "https://libisl.sourceforge.io/",
+    src = https_tarball(
+        url = "https://deb.debian.org/debian/pool/main/i/isl/isl_0.28.orig.tar.gz",
+        hash = "sha256:318549dd36989046da2b0feaea7fe5575c4448c28c0b97d3117403a88988e756",
+        strip_prefix = "isl-0.28",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/gmp",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gmp",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--with-gmp=system",
+        "--with-gmp-prefix=/usr",
+    ],
+)
