@@ -125,6 +125,7 @@ def main() -> int:
             "licenses": licenses,
             "homepage": homepage,
             "maintainer": p.get("maintainer") or "",
+            "description": p.get("description") or "",
             "downloads": downloads,
             "outputs": list(p.get("outputs") or []),
             "features": sorted(p.get("features") or []),
@@ -166,12 +167,13 @@ def main() -> int:
         with_downloads = sum(1 for item in packages if item["downloads"])
         with_homepage = sum(1 for item in packages if item["homepage"])
         with_license = sum(1 for item in packages if item["license"])
+        with_description = sum(1 for item in packages if item["description"])
         lines = [
             f"### Daily Package List (`{args.ref}`)",
             "",
             f"- **Commit:** `{commit_sha[:12]}`",
             f"- **Packages:** {len(packages)} ({len(version_counts)} unique names)",
-            f"- **Metadata coverage:** downloads={with_downloads}/{len(packages)}, homepage={with_homepage}/{len(packages)}, license={with_license}/{len(packages)}",
+            f"- **Metadata coverage:** downloads={with_downloads}/{len(packages)}, homepage={with_homepage}/{len(packages)}, license={with_license}/{len(packages)}, description={with_description}/{len(packages)}",
             f"- **SHA-256:** `{digest}`",
             "",
         ]

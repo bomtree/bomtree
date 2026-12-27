@@ -7,6 +7,7 @@ def c_package(
     license,
     homepage = "",
     maintainer = "",
+    description = "",
     aliases = None,
     default = False,
     features = None,
@@ -39,6 +40,8 @@ def c_package(
         extra["homepage"] = homepage
     if maintainer:
         extra["maintainer"] = maintainer
+    if description:
+        extra["description"] = description
     if test_cmd:
         extra["test_cmd"] = test_cmd
     if extra_srcs != None:
