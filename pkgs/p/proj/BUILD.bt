@@ -2,8 +2,12 @@ load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _proj_build_cmd(ctx):
-    return "\n".join([
+    cmds = [
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if ctx.target.os != "darwin":
+        cmds.append('export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/sqlite-* | tr \' \' \':\'):${LD_LIBRARY_PATH:-}"')
+    cmds.extend([
         " ".join([
             "cmake -S . -B build",
             "-DCMAKE_BUILD_TYPE=Release",
@@ -21,6 +25,7 @@ def _proj_build_cmd(ctx):
         'DESTDIR="$OUT/out" cmake --install build',
         'rm -f "$OUT/out/usr/lib/"*.la',
     ])
+    return "\n".join(cmds)
 
 c_package(
     name = "proj",
