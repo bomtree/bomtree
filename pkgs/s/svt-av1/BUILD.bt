@@ -31,7 +31,7 @@ def _svt_av1_build_cmd(ctx):
             "-DBUILD_SHARED_LIBS=ON",
             "-DBUILD_TESTING=OFF",
             "-DBUILD_APPS=ON",
-        ]),
+        ] + (["-DENABLE_SVE=OFF", "-DENABLE_SVE2=OFF"] if ctx.target.arch == "aarch64" else [])),
         'cmake --build build -j"$JOBS"',
         'DESTDIR="$OUT/out" cmake --install build',
         'rm -f "$OUT/out/usr/lib/"*.la',
