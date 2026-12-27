@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _espeak_build_cmd(ctx):
+    soname_opt = "-Wl,-install_name,@rpath/" if ctx.target.os == "darwin" else "-Wl,-soname,"
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "cp src/portaudio19.h src/portaudio.h",
+        'make -C src -j"$JOBS" AUDIO=portaudio PREFIX=/usr LIBDIR=/usr/lib DATADIR=/usr/share/espeak-data LN_SF="ln -sf" SONAME_OPT="' + soname_opt + '" CXXFLAGS="-O2 -Wno-narrowing -std=gnu++11" all',
+        'make -C src AUDIO=portaudio PREFIX=/usr LIBDIR=/usr/lib DATADIR=/usr/share/espeak-data LN_SF="ln -sf" DESTDIR="$OUT/out" install',
+        'rm -f "$OUT/out/usr/lib/"*.a',
+    ])
+
+c_package(
+    name = "espeak",
+    version = "1.48.15",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://espeak.sourceforge.net/",
+    src = https_tarball(
+        url = "https://deb.debian.org/debian/pool/main/e/espeak/espeak_1.48.15+dfsg.orig.tar.gz",
+        hash = "sha256:27b2b012b955e9fcb3edd3b3127ec0f0564a0a62cff64446a52d2c572c59be67",
+        strip_prefix = "espeak-1.48.15+dfsg",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/portaudio",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/p/portaudio",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _espeak_build_cmd,
+    test_cmd = lambda ctx: "espeak --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/espeak-* | tr " " ":")" espeak --version',
+)
