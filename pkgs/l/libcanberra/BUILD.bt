@@ -1,0 +1,62 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "mkdir -p \"$OUT/out/usr\""
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        " ".join([
+            "./configure",
+            "--prefix=/usr",
+            "--libdir=/usr/lib",
+            "--enable-shared",
+            "--disable-static",
+            "--enable-alsa",
+            "--disable-oss",
+            "--disable-pulse",
+            "--disable-udev",
+            "--disable-gstreamer",
+            "--disable-gtk",
+            "--disable-gtk3",
+            "--disable-tdb",
+            "--disable-lynx",
+            "--disable-gtk-doc",
+            "--disable-dependency-tracking",
+            "--with-builtin=alsa",
+        ]),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete',
+        'rm -rf "$OUT/out/usr/share/gtk-doc"',
+    ])
+
+c_package(
+    name = "libcanberra",
+    version = "0.30",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://0pointer.de/lennart/projects/libcanberra/",
+    description = "Implementation of the XDG Sound Theme and Name Specifications",
+    src = https_tarball(
+        url = "https://0pointer.de/lennart/projects/libcanberra/libcanberra-0.30.tar.xz",
+        hash = "sha256:c2b671e67e0c288a69fc33dc1b6f1b534d07882c2aceed37004bf48c601afa72",
+        strip_prefix = "libcanberra-0.30",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/a/alsa-lib",
+        "//pkgs/l/libogg",
+        "//pkgs/l/libvorbis",
+        "//pkgs/l/libtool",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'test -e /usr/lib/bomtree/libcanberra-*/libcanberra.so.0 || test -e "$OUT/out/usr/lib/libcanberra.so.0"',
+)
