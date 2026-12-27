@@ -1,0 +1,65 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _graphene_build_cmd(ctx):
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        "meson setup build \\",
+        "  --prefix=/usr \\",
+        "  --libdir=lib \\",
+        "  -Dgobject_types=true \\",
+        "  -Dintrospection=disabled \\",
+        "  -Dgtk_doc=false \\",
+        "  -Dtests=false \\",
+        "  -Dinstalled_tests=false \\",
+        "  -Dwrap_mode=nodownload",
+        "meson compile -C build",
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+    ])
+
+def _graphene_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "test -f /usr/lib/libgraphene-1.0.dylib || ls /usr/lib/bomtree/graphene-*/libgraphene-1.0*.dylib >/dev/null"
+    return 'test -n "$(ls /usr/lib/bomtree/graphene-*/libgraphene-1.0.so* 2>/dev/null)"'
+
+c_package(
+    name = "graphene",
+    version = "1.10.8",
+    default = True,
+    description = "Thin layer of graphic data types for C and GObject",
+    license = "MIT",
+    homepage = "https://ebassi.github.io/graphene/",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/graphene/1.10/graphene-1.10.8.tar.xz",
+        hash = "sha256:a37bb0e78a419dcbeaa9c7027bcff52f5ec2367c25ec859da31dfde2928f279a",
+        strip_prefix = "graphene-1.10.8",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _graphene_build_cmd,
+    test_cmd = _graphene_test_cmd,
+)
