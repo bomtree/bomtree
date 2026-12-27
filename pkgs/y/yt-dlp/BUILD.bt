@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _yt_dlp_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$OUT/out/usr/bin"',
+        'cp -r yt_dlp "$SITE/yt_dlp"',
+        "if [ -f yt-dlp.1 ]; then mkdir -p \"$OUT/out/usr/share/man/man1\" && cp yt-dlp.1 \"$OUT/out/usr/share/man/man1/\"; fi",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/yt-dlp\"",
+        shebang,
+        "import sys",
+        "from yt_dlp import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/yt-dlp"',
+    ])
+
+c_package(
+    name = "yt-dlp",
+    version = "2026.12.12",
+    default = True,
+    license = "Unlicense",
+    homepage = "https://github.com/yt-dlp/yt-dlp",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/70/4b/123639aafe53ea7809ab37f48ffbaaa455335aa519f48d1bc255119a684b/yt_dlp-2026.12.12.tar.gz",
+        hash = "sha256:972667be758bdcecc53a45bd8cadd16b90f36acc8d8e3678bda3edbb7fe44b0a",
+        strip_prefix = "yt_dlp-2026.12.12",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _yt_dlp_build_cmd,
+    test_cmd = "yt-dlp --version | grep -q '2026.12.12'",
+)
