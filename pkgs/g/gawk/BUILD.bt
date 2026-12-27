@@ -3,17 +3,18 @@ load("//lib/c.bt", "autotools_package")
 
 autotools_package(
     name = "gawk",
-    version = "5.3.1",
+    version = "5.4.2",
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/gawk/",
     description = "GNU implementation of the AWK programming language",
     src = https_tarball(
-        url = "https://ftp.gnu.org/gnu/gawk/gawk-5.3.1.tar.xz",
-        hash = "sha256:694db764812a6236423d4ff40ceb7b6c4c441301b72ad502bb5c27e00cd56f78",
-        strip_prefix = "gawk-5.3.1",
+        url = "https://ftp.gnu.org/gnu/gawk/gawk-5.4.2.tar.xz",
+        hash = "sha256:b95e4909533b5f988c6b5e5539b3b3ddf76e7d7df02ca2e5b5b7d6f62db78e6a",
+        strip_prefix = "gawk-5.4.2",
     ),
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     runtime_deps = ["//pkgs/g/glibc"],
     outputs = ["out", "doc"],
     configure_flags = ["--prefix=/usr", "--disable-nls", "--without-mpfr", "--without-readline"],
+    test_cmd = "gawk --version",
 )
