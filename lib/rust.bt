@@ -34,6 +34,7 @@ def cargo_binary(
     runtime_deps = None,
     crate_deps = None,
     extra_srcs = None,
+    patches = None,
     outputs = None,
     build_cmd = "",
     test_cmd = None,
@@ -50,6 +51,8 @@ def cargo_binary(
         extra["test_cmd"] = test_cmd
     if extra_srcs != None:
         extra["extra_srcs"] = extra_srcs
+    if patches != None:
+        extra["patches"] = patches
 
     package(
         name = name,

@@ -106,6 +106,35 @@ def make_scan_dir(pkgs: list[dict], fetch_bt_src: Path, dest_dir: Path) -> None:
             lines.append(f"    purl = {starlark_str(p['purl'])},")
         if p.get("homepage"):
             lines.append(f"    homepage = {starlark_str(p['homepage'])},")
+        patches = list(p.get("patches") or [])
+        patched_cves = list(p.get("patched_cves") or [])
+        if patched_cves:
+            fixes_list = ", ".join(starlark_str(cid) for cid in patched_cves)
+            if patches:
+                first_patch = patches[0]
+                rest_patches = patches[1:]
+                entries_expr = [f"patch({starlark_str(first_patch)}, fixes = [{fixes_list}])"]
+                entries_expr.extend(starlark_str(name) for name in rest_patches)
+                touch_names = patches
+            else:
+                entries_expr = [f'patch("cve-fixes.patch", fixes = [{fixes_list}])']
+                touch_names = ["cve-fixes.patch"]
+            lines.append(f"    patches = [{', '.join(entries_expr)}],")
+        elif patches:
+            patch_list = ", ".join(starlark_str(name) for name in patches)
+            lines.append(f"    patches = [{patch_list}],")
+            touch_names = patches
+        else:
+            touch_names = []
+        if touch_names:
+            build_dir_resolved = build_dir.resolve()
+            for name in touch_names:
+                if not isinstance(name, str) or not name or name.startswith("/") or "\\" in name:
+                    continue
+                target = (build_dir / name).resolve()
+                if build_dir_resolved in target.parents:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.touch()
         lines.append(
             f'    src = https(url = "https://example.invalid/scan-{idx}", hash = "sha256:{"0" * 64}"),'
         )
@@ -182,15 +211,29 @@ def detect_changes(
             changed_pkg_names.add(name)
             changed_head_pkgs.add((name, ver))
             added_or_meta_by_name.setdefault(name, []).append(p)
-        elif (prev.get("purl", ""), prev.get("homepage", "")) != (p.get("purl", ""), p.get("homepage", "")):
+        elif (
+            prev.get("purl", ""),
+            prev.get("homepage", ""),
+            tuple(prev.get("patches") or ()),
+            tuple(prev.get("patched_cves") or ()),
+        ) != (
+            p.get("purl", ""),
+            p.get("homepage", ""),
+            tuple(p.get("patches") or ()),
+            tuple(p.get("patched_cves") or ()),
+        ):
             changed_pkg_names.add(name)
             changed_head_pkgs.add((name, ver))
             added_or_meta_by_name.setdefault(name, []).append(p)
 
-    # Also catch in-place recipe edits where version/metadata didn't change.
+    # Also catch in-place recipe or patch edits where version/metadata didn't change.
     for p in head_pkgs:
         fp = (p.get("file_path") or "").replace("\\", "/")
-        if fp and fp in changed_files:
+        pkg_dir_prefix = Path(fp).parent.as_posix() + "/" if fp else ""
+        patch_changed = bool(pkg_dir_prefix) and any(
+            cf.startswith(pkg_dir_prefix) and cf.endswith(".patch") for cf in changed_files
+        )
+        if fp and (fp in changed_files or patch_changed):
             name = p["name"]
             changed_pkg_names.add(name)
             if name not in added_or_meta_by_name:
@@ -241,6 +284,7 @@ def format_markdown(
     feed_sources: list[str],
     failed: bool,
     include_marker: bool,
+    patched_cves_declared: list[tuple[str, str, list[str]]] | None = None,
 ) -> str:
     status = "FAIL" if failed else "PASS"
     lines: list[str] = []
@@ -251,6 +295,12 @@ def format_markdown(
     lines.append(f"- **Range:** `{base_sha[:12]}` → `{head_sha[:12]}` ({cves_scanned} CVEs scanned)")
     if pkg_summaries:
         lines.append(f"- **Changed packages ({len(pkg_summaries)}):** " + "; ".join(pkg_summaries))
+    if patched_cves_declared:
+        parts = [
+            f"`{pkg}:{ver}`: " + ", ".join(f"`{cid}`" for cid in cves)
+            for pkg, ver, cves in patched_cves_declared
+        ]
+        lines.append("- **Patched CVEs declared:** " + "; ".join(parts))
     lines.append(f"- **Blocking (new HIGH/CRITICAL):** {blocking_count}")
     lines.append(f"- **CVEs in changed packages:** {len(entries)} total ({new_count} new, {preexisting_count} pre-existing)")
     if resolved:
@@ -381,8 +431,24 @@ def main() -> int:
         base_subset = [p for p in base_pkgs if p["name"] in changed_pkg_names]
         head_subset = [p for p in head_pkgs if p["name"] in changed_pkg_names]
 
-        base_meta = {(p["name"], p["version"]): (p.get("purl", ""), p.get("homepage", "")) for p in base_subset}
-        head_meta = {(p["name"], p["version"]): (p.get("purl", ""), p.get("homepage", "")) for p in head_subset}
+        base_meta = {
+            (p["name"], p["version"]): (
+                p.get("purl", ""),
+                p.get("homepage", ""),
+                tuple(p.get("patches") or ()),
+                tuple(p.get("patched_cves") or ()),
+            )
+            for p in base_subset
+        }
+        head_meta = {
+            (p["name"], p["version"]): (
+                p.get("purl", ""),
+                p.get("homepage", ""),
+                tuple(p.get("patches") or ()),
+                tuple(p.get("patched_cves") or ()),
+            )
+            for p in head_subset
+        }
         has_metadata_collision = any(
             key in base_meta and base_meta[key] != val for key, val in head_meta.items()
         )
@@ -478,6 +544,18 @@ def main() -> int:
         for cid in sorted(base_ids - head_ids):
             resolved.append((pkg, cid))
 
+    patched_by_nv: dict[tuple[str, str], set[str]] = {}
+    for p in head_pkgs:
+        nv = (p["name"], p["version"])
+        if nv in changed_head_pkgs:
+            cves = p.get("patched_cves") or []
+            if cves:
+                patched_by_nv.setdefault(nv, set()).update(cves)
+    patched_cves_declared: list[tuple[str, str, list[str]]] = [
+        (pkg, ver, sorted(cves))
+        for (pkg, ver), cves in sorted(patched_by_nv.items())
+    ]
+
     blocking_count = sum(1 for e in entries if e["blocking"])
     new_count = sum(1 for e in entries if e["new"])
     preexisting_count = len(entries) - new_count
@@ -487,6 +565,10 @@ def main() -> int:
         "base_sha": base_sha,
         "head_sha": head_sha,
         "changed_packages": pkg_summaries,
+        "patched_cves": [
+            {"package": pkg, "version": ver, "cve_ids": cves}
+            for pkg, ver, cves in patched_cves_declared
+        ],
         "cves_scanned": cves_scanned,
         "feed_sources": feed_sources,
         "blocking_count": blocking_count,
@@ -514,6 +596,7 @@ def main() -> int:
         feed_sources=feed_sources,
         failed=failed,
         include_marker=True,
+        patched_cves_declared=patched_cves_declared,
     )
     if args.out_comment:
         Path(args.out_comment).parent.mkdir(parents=True, exist_ok=True)
@@ -533,6 +616,7 @@ def main() -> int:
             feed_sources=feed_sources,
             failed=failed,
             include_marker=False,
+            patched_cves_declared=patched_cves_declared,
         )
         with open(args.summary, "a", encoding="utf-8") as fh:
             fh.write(summary_md)
