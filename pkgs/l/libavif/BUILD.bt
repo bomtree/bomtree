@@ -2,8 +2,15 @@ load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _libavif_build_cmd(ctx):
+    libargparse_dir = (
+        ".src_deps/c/libargparse@0.0.0-20211125-ee74d1b"
+        if ctx.target.os == "darwin"
+        else "/src/deps/c/libargparse@0.0.0-20211125-ee74d1b"
+    )
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "rm -rf ext/libargparse",
+        'cp -RL "{}" ext/libargparse'.format(libargparse_dir),
         " ".join([
             "cmake -S . -B build",
             "-DCMAKE_BUILD_TYPE=Release",
@@ -12,7 +19,7 @@ def _libavif_build_cmd(ctx):
             "-DCMAKE_SKIP_RPATH=ON",
             "-DBUILD_SHARED_LIBS=ON",
             "-DAVIF_CODEC_AOM=OFF",
-            "-DAVIF_CODEC_DAV1D=OFF",
+            "-DAVIF_CODEC_DAV1D=SYSTEM",
             "-DAVIF_CODEC_LIBGAV1=OFF",
             "-DAVIF_CODEC_RAV1E=OFF",
             "-DAVIF_CODEC_SVT=OFF",
@@ -33,12 +40,18 @@ def _libavif_build_cmd(ctx):
         'rm -f "$OUT/out/usr/lib/"*.la',
     ])
 
+def _libavif_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "avifenc --version && avifdec --version"
+    return 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libavif-* /usr/lib/bomtree/dav1d-* /usr/lib/bomtree/libjpeg-turbo-* /usr/lib/bomtree/libpng-* /usr/lib/bomtree/zlib-* /usr/lib/bomtree/gcc-* | tr " " ":")" sh -c "avifenc --version && avifdec --version"'
+
 c_package(
     name = "libavif",
     version = "1.4.2",
     default = True,
     license = "BSD-2-Clause",
     homepage = "https://github.com/AOMediaCodec/libavif",
+    description = "Library for encoding and decoding .avif files",
     src = https_tarball(
         url = "https://github.com/AOMediaCodec/libavif/archive/refs/tags/v1.4.2.tar.gz",
         hash = "sha256:2b645287340ba5a631d268b551dc2d72bd73ac33335962dd36dcdb6d8366921d",
@@ -51,19 +64,22 @@ c_package(
         "//pkgs/p/pkg-config",
     ],
     runtime_deps = lambda ctx: [
+        "//pkgs/d/dav1d",
         "//pkgs/l/libjpeg-turbo",
         "//pkgs/l/libpng",
         "//pkgs/z/zlib",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
         "//pkgs/g/gcc",
+        "//pkgs/d/dav1d",
         "//pkgs/l/libjpeg-turbo",
         "//pkgs/l/libpng",
         "//pkgs/z/zlib",
     ],
+    source_deps = [
+        "//sources/c/libargparse:0.0.0-20211125-ee74d1b",
+    ],
     outputs = ["out", "dev"],
     build_cmd = _libavif_build_cmd,
-    test_cmd = lambda ctx: "avifenc --version" if ctx.target.os == "darwin" else (
-        'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libavif-* /usr/lib/bomtree/libjpeg-turbo-* /usr/lib/bomtree/libpng-* /usr/lib/bomtree/zlib-* /usr/lib/bomtree/gcc-* | tr " " ":")" avifenc --version'
-    ),
+    test_cmd = _libavif_test_cmd,
 )
