@@ -1,0 +1,66 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libxkbcommon_build_cmd(ctx):
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "--default-library=shared",
+            "-Denable-x11=false",
+            "-Denable-wayland=false",
+            "-Denable-tools=false",
+            "-Denable-docs=false",
+            "-Denable-bash-completion=false",
+            "-Denable-xkbregistry=true",
+        ]),
+        'ninja -C build -j"$JOBS"',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append(
+            """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'"""
+        )
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "libxkbcommon",
+    version = "1.13.3",
+    default = True,
+    description = "Keymap handling library for toolkits and window systems",
+    license = "MIT",
+    homepage = "https://xkbcommon.org/",
+    src = https_tarball(
+        url = "https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-1.13.3.tar.gz",
+        hash = "sha256:b50339154ec5351fe985cfa874cd3367e1e656b2688a1f23f3ed856fbb94d6f2",
+        strip_prefix = "libxkbcommon-xkbcommon-1.13.3",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/b/bison",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/b/bison",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libxml2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/l/libxml2",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libxkbcommon_build_cmd,
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxkbcommon-*/libxkbcommon*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxkbcommon-*/libxkbcommon.so* 2>/dev/null)"',
+)
