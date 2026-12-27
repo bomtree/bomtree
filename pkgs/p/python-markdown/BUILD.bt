@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$OUT/out/usr/bin" "$SITE/Markdown-3.11.5.dist-info"',
+        'cp -r markdown "$SITE/markdown"',
+        'cat <<\'META\' > "$SITE/Markdown-3.11.5.dist-info/METADATA"',
+        "Metadata-Version: 2.1",
+        "Name: Markdown",
+        "Version: 3.11.5",
+        "Summary: Python implementation of John Gruber's Markdown.",
+        "License: BSD-3-Clause",
+        "META",
+        'cat <<\'EP\' > "$SITE/Markdown-3.11.5.dist-info/entry_points.txt"',
+        "[console_scripts]",
+        "markdown_py = markdown.__main__:run",
+        "EP",
+        'cat <<\'SCRIPT\' > "$OUT/out/usr/bin/markdown_py"',
+        shebang,
+        "import sys",
+        "from markdown.__main__ import run",
+        "if __name__ == '__main__':",
+        "    sys.exit(run())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/markdown_py"',
+    ])
+
+c_package(
+    name = "python-markdown",
+    version = "3.11.5",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://Python-Markdown.github.io/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/source/M/Markdown/markdown-3.11.5.tar.gz",
+        hash = "sha256:83f67474e06186dd2e60ff10c324dcdb90342479a83d9d16413b39ab3e4899d8",
+        strip_prefix = "markdown-3.11.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = 'markdown_py --version && python3 -c "import markdown; assert markdown.markdown(\'**ok**\') == \'<p><strong>ok</strong></p>\'"',
+)
