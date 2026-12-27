@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$SITE/semantic_version-2.10.0.dist-info"',
+        'cp -r semantic_version "$SITE/semantic_version"',
+        'cat <<\'META\' > "$SITE/semantic_version-2.10.0.dist-info/METADATA"',
+        "Metadata-Version: 2.1",
+        "Name: semantic_version",
+        "Version: 2.10.0",
+        "Summary: A library implementing the SemVer scheme.",
+        "License: BSD-2-Clause",
+        "META",
+    ])
+
+c_package(
+    name = "python-semantic-version",
+    version = "2.10.0",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://github.com/rbarrois/python-semanticversion",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/7d/31/f2289ce78b9b473d582568c234e104d2a342fd658cc288a7553d83bb8595/semantic_version-2.10.0.tar.gz",
+        hash = "sha256:bdabb6d336998cbb378d4b9db3a4b56a1e3235701dc05ea2690d9a997ed5041c",
+        strip_prefix = "semantic_version-2.10.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import semantic_version; v = semantic_version.Version('1.2.3'); assert v.major == 1 and semantic_version.__version__ == '2.10.0'\"",
+)
