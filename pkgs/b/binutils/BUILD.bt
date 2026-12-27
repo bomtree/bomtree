@@ -3,14 +3,14 @@ load("//lib/c.bt", "autotools_package")
 
 autotools_package(
     name = "binutils",
-    version = "2.43.1",
+    version = "2.47",
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/binutils/",
     description = "GNU collection of binary tools including linker and assembler",
     src = https_tarball(
-        url = "https://ftp.gnu.org/gnu/binutils/binutils-2.43.1.tar.xz",
-        hash = "sha256:13f74202a3c4c51118b797a39ea4200d3f6cfbe224da6d1d95bb938480132dfd",
-        strip_prefix = "binutils-2.43.1",
+        url = "https://ftp.gnu.org/gnu/binutils/binutils-2.47.tar.xz",
+        hash = "sha256:154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff",
+        strip_prefix = "binutils-2.47",
     ),
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     runtime_deps = ["//pkgs/g/glibc", "//pkgs/z/zlib"],
@@ -25,4 +25,5 @@ autotools_package(
         'make install DESTDIR="$OUT/out" MAKEINFO=true',
         'rm -f "$OUT/out/usr/lib/"*.la',
     ]),
+    test_cmd = "ld --version",
 )
