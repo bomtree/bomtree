@@ -1,0 +1,57 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    return "\n".join([
+        "SITE=\"$OUT/out/usr/lib/python3.13/site-packages\"",
+        "DISTINFO=\"$SITE/setuptools_scm-9.2.2.dist-info\"",
+        "mkdir -p \"$DISTINFO\" \"$OUT/out/usr/bin\"",
+        "cp -r src/setuptools_scm \"$SITE/setuptools_scm\"",
+        "cp src/setuptools_scm.egg-info/entry_points.txt \"$DISTINFO/entry_points.txt\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: setuptools-scm",
+        "Version: 9.2.2",
+        "Summary: Manage Python package versions from SCM metadata",
+        "License: MIT",
+        "EOF",
+        "cat <<'EOF' > \"$OUT/out/usr/bin/setuptools-scm\"",
+        shebang,
+        "import sys",
+        "from setuptools_scm._cli import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "EOF",
+        "chmod 0755 \"$OUT/out/usr/bin/setuptools-scm\"",
+        "find \"$SITE\" -type d -name __pycache__ -exec rm -rf {} +",
+    ])
+
+c_package(
+    name = "python-setuptools-scm",
+    version = "9.2.2",
+    default = True,
+    description = "Manage Python package versions from SCM metadata",
+    license = "MIT",
+    homepage = "https://github.com/pypa/setuptools-scm",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/7b/b1/19587742aad604f1988a8a362e660e8c3ac03adccdb71c96d86526e5eb62/setuptools_scm-9.2.2.tar.gz",
+        hash = "sha256:1c674ab4665686a0887d7e24c03ab25f24201c213e82ea689d2f3e169ef7ef57",
+        strip_prefix = "setuptools_scm-9.2.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-packaging",
+        "//pkgs/p/python-setuptools",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "setuptools-scm --help >/dev/null && python3 -c \"import setuptools_scm, importlib.metadata; assert importlib.metadata.version('setuptools-scm') == '9.2.2'\"",
+)
