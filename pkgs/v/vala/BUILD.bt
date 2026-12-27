@@ -1,0 +1,53 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _vala_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-valadoc",
+        "--disable-static",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+    ])
+
+autotools_package(
+    name = "vala",
+    version = "0.56.19",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://vala.dev/",
+    description = "Programming language and compiler that brings modern features to GObject",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/vala/0.56/vala-0.56.19.tar.xz",
+        hash = "sha256:5ad7cbbfcc0de61b403d6797c9ef60455bfbebd8e162aec33b5b0b097adfb9d5",
+        strip_prefix = "vala-0.56.19",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/b/bison",
+        "//pkgs/f/flex",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/b/bison",
+        "//pkgs/f/flex",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _vala_build_cmd,
+    test_cmd = "valac --version",
+)
