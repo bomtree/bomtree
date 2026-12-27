@@ -1,0 +1,87 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _netpbm_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        lib_lines = [
+            "NETPBMLIBTYPE = dylib",
+            "NETPBMLIBSUFFIX = dylib",
+            "LDSHLIB = -dynamiclib -install_name @rpath/$(SONAME)",
+            "SHLIB_CLIB =",
+        ]
+    else:
+        lib_lines = [
+            "NETPBMLIBTYPE = unixshared",
+            "NETPBMLIBSUFFIX = so",
+            "LDSHLIB = -shared -Wl,-soname,$(SONAME)",
+            "SHLIB_CLIB = -lc",
+        ]
+    cfg = [
+        "DEFAULT_TARGET = nonmerge",
+        "CC = gcc",
+        "CFLAGS_SHLIB = -fPIC",
+        "CFLAGS_CONFIG = -O2 -fPIC",
+        "STATICLIB_TOO = N",
+        "BUILD_FIASCO = N",
+        "TIFFLIB = -ltiff",
+        "JPEGLIB = -ljpeg",
+        "PNGLIB = -lpng",
+        "ZLIB = -lz",
+        "JBIGLIB = NONE",
+        "JASPERLIB = NONE",
+        "X11LIB = NONE",
+        "LINUXSVGALIB = NONE",
+        "WANT_SSE = N",
+    ] + lib_lines
+    return "\n".join([
+        "cp config.mk.in config.mk",
+        "cat >> config.mk <<'CFGEOF'",
+    ] + cfg + [
+        "CFGEOF",
+        "make",
+        'rm -rf _pkg && make package pkgdir="$(pwd)/_pkg"',
+        'mkdir -p "$OUT/out/usr/bin" "$OUT/out/usr/lib" "$OUT/out/usr/include" "$OUT/out/usr/share/netpbm"',
+        'cp -a _pkg/bin/* "$OUT/out/usr/bin/"',
+        'cp -a _pkg/lib/* "$OUT/out/usr/lib/"',
+        'cp -a _pkg/link/* "$OUT/out/usr/lib/" 2>/dev/null || true',
+        'cp -a _pkg/include/netpbm "$OUT/out/usr/include/"',
+        'cp -a _pkg/misc/* "$OUT/out/usr/share/netpbm/" 2>/dev/null || true',
+        'rm -f "$OUT/out/usr/lib/"*.a',
+    ])
+
+c_package(
+    name = "netpbm",
+    version = "10.86.51",
+    default = True,
+    license = "BSD-3-Clause AND GPL-2.0-or-later AND IJG AND MIT AND Public-Domain",
+    homepage = "https://netpbm.sourceforge.net/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/netpbm/super_stable/10.86.51/netpbm-10.86.51.tgz",
+        hash = "sha256:17d41387e7343da10925690b813ba91c6bd901b417e51500ba4272556a4e5302",
+        strip_prefix = "netpbm-10.86.51",
+    ),
+    build_deps = lambda ctx: ["//pkgs/p/pkg-config", "//pkgs/f/flex", "//pkgs/p/perl"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/f/flex",
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libxml2",
+        "//pkgs/t/tiff",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libxml2",
+        "//pkgs/t/tiff",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _netpbm_build_cmd,
+    test_cmd = lambda ctx: "pnmtopng --version 2>&1 | grep -qi netpbm" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/netpbm-* | tr " " ":")" sh -c "pnmtopng --version 2>&1 | grep -qi netpbm"',
+)
