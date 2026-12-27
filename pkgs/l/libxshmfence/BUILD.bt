@@ -1,0 +1,34 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxshmfence",
+    version = "1.3.3",
+    default = True,
+    license = "MIT",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxshmfence",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libxshmfence-1.3.3.tar.xz",
+        hash = "sha256:d4a4df096aba96fea02c029ee3a44e11a47eb7f7213c1a729be83e85ec3fde10",
+        strip_prefix = "libxshmfence-1.3.3",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+    test_cmd = "test -n \"$(ls /usr/lib/bomtree/libxshmfence-*/libxshmfence.so* 2>/dev/null)\"",
+)
