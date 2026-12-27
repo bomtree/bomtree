@@ -9,6 +9,8 @@ def _nodejs_build_cmd(ctx):
     ]
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'if [ -f deps/icu-small/source/data/in/icudt78l.dat.bz2 ] && [ ! -f deps/icu-small/source/data/in/icudt78l.dat ]; then LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/bzip2-* | tr " " ":")" bunzip2 -k deps/icu-small/source/data/in/icudt78l.dat.bz2; fi',
+        "sed -i 's/^import bz2$/try:\\n  import bz2\\nexcept ImportError:\\n  bz2 = None/' configure.py",
         "python3 ./configure " + " ".join(flags),
         'make -j"$JOBS"',
         'make install DESTDIR="$OUT/out"',
@@ -31,6 +33,7 @@ c_package(
         "//pkgs/g/gcc",
         "//pkgs/m/make",
         "//pkgs/p/python:3.13",
+        "//pkgs/b/bzip2",
         "//pkgs/p/pkg-config",
     ],
     runtime_deps = lambda ctx: [
