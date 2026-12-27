@@ -214,6 +214,21 @@ Phase 2 builds run inside isolated Linux namespaces (`user`, `mount`, `net`, `pi
   - **Implicit host-library detection**: explicitly disable optional host libraries (e.g., `--without-libgmp`, `--without-zstd`, `--without-debuginfod`, `--without-curses`, `--without-guile`, `--disable-nls`) so Stage 0 builds do not leak host distro libraries.
   - **Perl truthiness with `SOURCE_DATE_EPOCH=0`**: scripts using `$ENV{'SOURCE_DATE_EPOCH'} || time()` treat `"0"` as falsy (see `pkgs/o/openssl/BUILD.bt` for patching `||` to `//`).
 
+### Output Splits & Remote Cache Pulling
+
+Packages can produce multiple output splits (`out`, `dev`, `doc`, `debug`). When pulling prebuilt artifacts from the remote binary cache, Bomtree downloads only the splits needed for the requested operation:
+
+| Scenario | Splits pulled |
+| :--- | :--- |
+| Root targets and their transitive `runtime_deps` (default `bomtree build`, `run`, `shell`, `apply`) | `out` only |
+| `build_deps` and their transitive `runtime_deps` | `out`, `dev` |
+| Explicitly requested splits (e.g., `bomtree oci --outputs out,doc`) | Requested splits for roots and their transitive `runtime_deps` (plus `out` and `dev` for `build_deps`) |
+| `bomtree bootstrap` | `out`, `dev` for bootstrap graph packages |
+| Phase 2 cache miss (lazy on-demand pull) | Missing `dev` splits for staged `build_deps` and `runtime_deps` (and their transitive `runtime_deps`) when the dependency defines a `dev` split |
+
+- **On-demand (lazy) pull during Phase 2 builds**: When a package misses the cache and builds from source, staging its `build_deps` and `runtime_deps` (recursively across transitive `runtime_deps`) needs both `out` and `dev` (if present). If a dependency was previously substituted or cached locally with only `out` (for example, a library referenced solely via `runtime_deps`), Bomtree lazily pulls its missing `dev` split from the remote cache on demand.
+- **Unrequested splits**: `doc`, `debug`, and `dev` on cache-hit roots or runtime-only closures are skipped and not downloaded unless explicitly requested or required by a downstream Phase 2 build.
+
 ## Testing & Verifying a Package
 
 Commit your changes locally (Bomtree evaluates Git commits, not uncommitted working trees), create a temporary `bomtree.bt` pointing to your local checkout:
