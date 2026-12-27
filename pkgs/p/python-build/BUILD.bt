@@ -1,0 +1,56 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    return "\n".join([
+        "SITE=\"$OUT/out/usr/lib/python3.13/site-packages\"",
+        "DISTINFO=\"$SITE/build-1.6.1.dist-info\"",
+        "mkdir -p \"$DISTINFO\" \"$OUT/out/usr/bin\"",
+        "cp -r src/build \"$SITE/build\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: build",
+        "Version: 1.6.1",
+        "Summary: Simple, correct Python build frontend",
+        "License: MIT",
+        "EOF",
+        "cat <<'EOF' > \"$OUT/out/usr/bin/pyproject-build\"",
+        shebang,
+        "import sys",
+        "from build.__main__ import entrypoint",
+        "if __name__ == '__main__':",
+        "    sys.exit(entrypoint())",
+        "EOF",
+        "chmod 0755 \"$OUT/out/usr/bin/pyproject-build\"",
+        "find \"$SITE\" -type d -name __pycache__ -exec rm -rf {} +",
+    ])
+
+c_package(
+    name = "python-build",
+    version = "1.6.1",
+    default = True,
+    description = "Simple, correct Python build frontend",
+    license = "MIT",
+    homepage = "https://github.com/pypa/build",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/bd/67/4898a44ea4f3f8e213b0954ec0aa0a16971d62a6212d6ea3931e97115b99/build-1.6.1.tar.gz",
+        hash = "sha256:51cc11666391ab6f092070437ac747002ff46f3e4113a3622177ee6b488bfc53",
+        strip_prefix = "build-1.6.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-packaging",
+        "//pkgs/p/python-pyproject-hooks",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "pyproject-build --version && python3 -c \"import build, importlib.metadata; assert build.__version__ == '1.6.1'; assert importlib.metadata.version('build') == '1.6.1'\"",
+)
