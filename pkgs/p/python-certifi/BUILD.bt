@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/certifi-2026.11.20.dist-info"',
+        'mkdir -p "$DISTINFO"',
+        "cp -r certifi \"$SITE/certifi\"",
+        "rm -rf \"$SITE/certifi/tests\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: certifi",
+        "Version: 2026.11.20",
+        "Summary: Python package for providing Mozilla's CA Bundle.",
+        "License: MPL-2.0",
+        "EOF",
+    ])
+
+def _test_cmd(ctx):
+    return "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import os, certifi, importlib.metadata; assert certifi.__version__ == '2026.11.20'; assert importlib.metadata.version('certifi') == '2026.11.20'; assert os.path.isfile(certifi.where())\""
+
+c_package(
+    name = "python-certifi",
+    version = "2026.11.20",
+    default = True,
+    license = "MPL-2.0",
+    homepage = "https://github.com/certifi/python-certifi",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/51/33/4cd27639502f010084bcef7a2036391dd637439901341ce1a530f36f6e51/certifi-2026.11.20.tar.gz",
+        hash = "sha256:af1cb240a8133f105aa52684a3a3258339d7f2fd0bd4e2812698ff5cf5588c4e",
+        strip_prefix = "certifi-2026.11.20",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = _test_cmd,
+)
