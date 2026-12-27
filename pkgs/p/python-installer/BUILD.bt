@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _python_installer_build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE"',
+        'cp -r src/installer "$SITE/installer"',
+    ])
+
+c_package(
+    name = "python-installer",
+    version = "1.1.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/pypa/installer",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/56/d3/2fab33d15004d41ae8e7b5d3e310510f7f34a7e1dd032a3e60d8b38d8fba/installer-1.1.0.tar.gz",
+        hash = "sha256:5adc0c01ce62d809989e246987cd68944fe5df8af562d0358f65b2ab15cb5de7",
+        strip_prefix = "installer-1.1.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _python_installer_build_cmd,
+    test_cmd = "PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import installer; assert installer.__version__ == '1.1.0'\"",
+)
