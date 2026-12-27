@@ -3,14 +3,14 @@ load("//lib/c.bt", "c_package")
 
 c_package(
     name = "tcl-lang",
-    version = "9.0.5",
+    version = "9.1.0",
     default = True,
     license = "TCL",
     homepage = "https://www.tcl-lang.org/",
     src = https_tarball(
-        url = "https://downloads.sourceforge.net/project/tcl/Tcl/9.0.5/tcl9.0.5-src.tar.gz",
-        hash = "sha256:30976086a2aa577dca715736085d089ba32b4171f4fdac1798e115cf1b4e678d",
-        strip_prefix = "tcl9.0.5",
+        url = "https://downloads.sourceforge.net/project/tcl/Tcl/9.1.0/tcl9.1.0-src.tar.gz",
+        hash = "sha256:536c45543f64d6eb11832d97ba3494aacff046fbc5040273bd55258d0e448ff1",
+        strip_prefix = "tcl9.1.0",
     ),
     build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
@@ -29,7 +29,12 @@ c_package(
         "./configure --prefix=/usr --libdir=/usr/lib --enable-64bit --enable-shared",
         'make -j"$JOBS"',
         'make install DESTDIR="$OUT/out"',
-        'ln -sf tclsh9.0 "$OUT/out/usr/bin/tclsh"',
+        'ln -sf tclsh9.1 "$OUT/out/usr/bin/tclsh"',
         'find "$OUT/out" -name "*.la" -delete',
     ]),
+    test_cmd = lambda ctx: (
+        "echo 'puts [info patchlevel]' | tclsh | grep -q '^9\\.1\\.0$'"
+        if ctx.target.os == "darwin"
+        else "echo 'puts [info patchlevel]' | LD_LIBRARY_PATH=\"$(echo /usr/lib/bomtree/tcl-lang-* | tr ' ' ':')\" tclsh | grep -q '^9\\.1\\.0$'"
+    ),
 )
