@@ -3,6 +3,18 @@
   "packages": {
     "binary:lame": {
       "pin_prefix": "4."
+    },
+    "binary:portaudio": {
+      "pin_prefix": "19."
+    },
+    "binary:qhull": {
+      "pin_prefix": "8."
+    },
+    "binary:speex": {
+      "pin_prefix": "1.2."
+    },
+    "binary:tinyxml": {
+      "pin_prefix": "2."
     }
   }
 }
