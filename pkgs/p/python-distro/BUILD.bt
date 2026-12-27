@@ -1,0 +1,47 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$SITE/distro-1.9.0.dist-info" "$OUT/out/usr/bin"',
+        'cp -r src/distro "$SITE/distro"',
+        'cat <<\'META\' > "$SITE/distro-1.9.0.dist-info/METADATA"',
+        "Metadata-Version: 2.1",
+        "Name: distro",
+        "Version: 1.9.0",
+        "Summary: Distro - an OS platform information API",
+        "License: Apache-2.0",
+        "META",
+        'cat <<\'EP\' > "$SITE/distro-1.9.0.dist-info/entry_points.txt"',
+        "[console_scripts]",
+        "distro = distro.distro:main",
+        "EP",
+        'cat <<\'SCRIPT\' > "$OUT/out/usr/bin/distro"',
+        shebang,
+        "import sys",
+        "from distro.distro import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/distro"',
+    ])
+
+c_package(
+    name = "python-distro",
+    version = "1.9.0",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://github.com/python-distro/distro",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/fc/f8/98eea607f65de6527f8a2e8885fc8015d3e6f5775df186e443e0964a11c3/distro-1.9.0.tar.gz",
+        hash = "sha256:2fa77c6fd8940f116ee1d6b94a2f90b13b5ea8d019b98bc8bafdcabcdd9bdbed",
+        strip_prefix = "distro-1.9.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "distro --help >/dev/null && python3 -c \"import distro; assert distro.__version__ == '1.9.0'\"",
+)
