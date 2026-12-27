@@ -1,0 +1,65 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _hatchling_build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/hatchling-1.33.0.dist-info"',
+        'mkdir -p "$DISTINFO" "$OUT/out/usr/bin"',
+        'cp -r src/hatchling "$SITE/hatchling"',
+        "cat <<'METAEOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: hatchling",
+        "Version: 1.33.0",
+        "Summary: Modern, extensible Python build backend",
+        "License: MIT",
+        "METAEOF",
+        "cat <<'BINEOF' > \"$OUT/out/usr/bin/hatchling\"",
+        "#!/usr/bin/env python3",
+        "import sys",
+        "from hatchling.cli import hatchling",
+        "sys.exit(hatchling())",
+        "BINEOF",
+        'chmod 755 "$OUT/out/usr/bin/hatchling"',
+    ])
+
+def _hatchling_test_cmd(ctx):
+    return (
+        'PYTHONDONTWRITEBYTECODE=1 ' +
+        'PYTHONPATH="$OUT/out/usr/lib/python3.13/site-packages${PYTHONPATH:+:$PYTHONPATH}" ' +
+        'python3 -c "import hatchling, hatchling.build, importlib.metadata; ' +
+        'assert importlib.metadata.version(\'hatchling\') == \'1.33.0\'"'
+    )
+
+c_package(
+    name = "hatchling",
+    version = "1.33.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://hatch.pypa.io/latest/",
+    description = "Modern, extensible Python build backend",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/source/h/hatchling/hatchling-1.33.0.tar.gz",
+        hash = "sha256:4c422bd4d554fcff5de5b73e9596f85e41e9f97f7e553d8f7595ecb31a627bef",
+        strip_prefix = "hatchling-1.33.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/python-packaging",
+        "//pkgs/p/python-pathspec",
+        "//pkgs/p/python-pluggy",
+        "//pkgs/p/python-trove-classifiers",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-packaging",
+        "//pkgs/p/python-pathspec",
+        "//pkgs/p/python-pluggy",
+        "//pkgs/p/python-trove-classifiers",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _hatchling_build_cmd,
+    test_cmd = _hatchling_test_cmd,
+)
