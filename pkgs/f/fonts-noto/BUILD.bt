@@ -1,0 +1,70 @@
+load("//lib/fetch.bt", "https")
+load("//lib/c.bt", "c_package")
+
+def _fonts_noto_build_cmd(ctx):
+    return "\n".join([
+        'install -d "$OUT/out/usr/share/fonts/noto" "$OUT/out/usr/share/licenses/fonts-noto"',
+        """python3 -c '
+import glob, os, zipfile
+
+out_fonts = os.path.join(os.environ["OUT"], "out/usr/share/fonts/noto")
+out_lic = os.path.join(os.environ["OUT"], "out/usr/share/licenses/fonts-noto")
+src_extra = os.environ["SRC_EXTRA"]
+
+specs = [
+    ("NotoSans-v2.015.zip", "NotoSans/hinted/ttf/"),
+    (os.path.join(src_extra, "noto_serif"), "NotoSerif/hinted/ttf/"),
+    (os.path.join(src_extra, "noto_sans_mono"), "NotoSansMono/hinted/ttf/"),
+]
+
+wrote_lic = False
+for path, prefix in specs:
+    if os.path.isdir(path):
+        zips = glob.glob(os.path.join(path, "*.zip"))
+        if not zips:
+            raise SystemExit("No zip found in " + path)
+        path = zips[0]
+    with zipfile.ZipFile(path) as zf:
+        for name in zf.namelist():
+            if name.startswith(prefix) and name.endswith(".ttf"):
+                dst = os.path.join(out_fonts, os.path.basename(name))
+                with zf.open(name) as src, open(dst, "wb") as out:
+                    out.write(src.read())
+                os.chmod(dst, 0o644)
+            elif not wrote_lic and name == "OFL.txt":
+                dst = os.path.join(out_lic, "OFL.txt")
+                with zf.open(name) as src, open(dst, "wb") as out:
+                    out.write(src.read())
+                os.chmod(dst, 0o644)
+                wrote_lic = True
+'""",
+    ])
+
+c_package(
+    name = "fonts-noto",
+    version = "2.015",
+    default = True,
+    license = "OFL-1.1",
+    homepage = "https://github.com/notofonts/latin-greek-cyrillic",
+    src = https(
+        url = "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSans-v2.015/NotoSans-v2.015.zip",
+        hash = "sha256:0c34df072a3fa7efbb7cbf34950e1f971a4447cffe365d3a359e2d4089b958f5",
+    ),
+    extra_srcs = {
+        "noto_serif": https(
+            url = "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSerif-v2.015/NotoSerif-v2.015.zip",
+            hash = "sha256:0e9a43c8a4b94ac76f55069ed1d7385bbcaf6b99527a94deb5619e032b7e76c1",
+        ),
+        "noto_sans_mono": https(
+            url = "https://github.com/notofonts/latin-greek-cyrillic/releases/download/NotoSansMono-v2.015/NotoSansMono-v2.015.zip",
+            hash = "sha256:0ae8a469e7a4bcd2be9c340c3327c8caeb8455bc28d708a70ec3a7a824b8d455",
+        ),
+    },
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _fonts_noto_build_cmd,
+    test_cmd = 'test -f /usr/share/fonts/noto/NotoSans-Regular.ttf && test -f /usr/share/fonts/noto/NotoSerif-Regular.ttf && test -f /usr/share/fonts/noto/NotoSansMono-Regular.ttf',
+)
