@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-clone",
+    version = "0.53",
+    description = "Recursively copy Perl datatypes",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/Clone",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/A/AT/ATOOMIC/Clone-0.53.tar.gz",
+        hash = "sha256:2ca900d6806fa5df15d3a90cfe4c3551378cc6789fb272d51a8e5d527c89ea26",
+        strip_prefix = "Clone-0.53",
+    ),
+    build_deps = ["//pkgs/g/gcc", "//pkgs/m/make", "//pkgs/p/perl"],
+    runtime_deps = ["//pkgs/p/perl", "//pkgs/g/glibc"],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MClone=clone -e \'my $a = { x => [1, 2] }; my $b = clone($a); die unless $b->{x}[1] == 2 && $a->{x} != $b->{x}\'',
+)
