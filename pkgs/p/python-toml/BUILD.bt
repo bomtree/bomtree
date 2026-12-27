@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$SITE/toml-0.10.2.dist-info"',
+        'cp -r toml "$SITE/toml"',
+        'cat <<\'META\' > "$SITE/toml-0.10.2.dist-info/METADATA"',
+        "Metadata-Version: 2.1",
+        "Name: toml",
+        "Version: 0.10.2",
+        "Summary: Python Library for Tom's Obvious, Minimal Language",
+        "License: MIT",
+        "META",
+    ])
+
+c_package(
+    name = "python-toml",
+    version = "0.10.2",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/uiri/toml",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/be/ba/1f744cdc819428fc6b5084ec34d9b30660f6f9daaf70eead706e3203ec3c/toml-0.10.2.tar.gz",
+        hash = "sha256:b3bda1d108d5dd99f4a20d24d9c348e91c4db7ab1b749200bded2f839ccbe68f",
+        strip_prefix = "toml-0.10.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import toml; assert toml.loads('a = 1')['a'] == 1; assert toml.__version__ == '0.10.2'\"",
+)
