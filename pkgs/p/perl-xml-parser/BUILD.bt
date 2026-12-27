@@ -1,0 +1,25 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "perl-xml-parser",
+    version = "2.47",
+    kind = "binary",
+    default = True,
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    purl = "pkg:bomtree/perl-xml-parser@2.47",
+    homepage = "https://github.com/cpan-authors/XML-Parser",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/T/TO/TODDR/XML-Parser-2.47.tar.gz",
+        hash = "sha256:ad4aae643ec784f489b956abe952432871a622d4e2b5c619e8855accbfc4d1d8",
+        strip_prefix = "XML-Parser-2.47",
+    ),
+    build_deps = ["//pkgs/p/perl", "//pkgs/m/make", "//pkgs/g/gcc", "//pkgs/e/expat"],
+    runtime_deps = ["//pkgs/p/perl", "//pkgs/g/glibc", "//pkgs/e/expat"],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1 EXPATINCPATH=/usr/include EXPATLIBPATH=/usr/lib',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
+    test_cmd = 'perl -MXML::Parser -e \'my $p = XML::Parser->new(); $p->parse("<a/>"); print "$XML::Parser::VERSION\\n"\'',
+)
