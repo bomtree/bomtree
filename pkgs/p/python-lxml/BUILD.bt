@@ -1,0 +1,54 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/lxml-6.2.1.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r src/lxml "$SITE/lxml"',
+        'EXT_SUFFIX="$(python3 -c "import sysconfig; print(sysconfig.get_config_var(\'EXT_SUFFIX\'))")"',
+        'PY_CFLAGS="$(python3 -c "import sysconfig; print(\'-I\' + sysconfig.get_path(\'include\'))")"',
+        'XML_CFLAGS="$(pkg-config --cflags libxml-2.0 libxslt libexslt zlib)"',
+        'XML_LIBS="$(pkg-config --libs libxml-2.0 libxslt libexslt zlib)"',
+        'CC="${CC:-gcc}"',
+        'JOBS="$(nproc 2>/dev/null || echo 1)"',
+        'for mod in etree objectify builder _elementpath sax html/diff html/_difflib; do',
+        '    $CC -O2 -fPIC -shared $PY_CFLAGS $XML_CFLAGS -Isrc -Isrc/lxml -Isrc/lxml/includes -DCYTHON_CLINE_IN_TRACEBACK=0 "src/lxml/${mod}.c" -o "$SITE/lxml/${mod}${EXT_SUFFIX}" $XML_LIBS -lm',
+        'done',
+        'find "$SITE/lxml" -name "*.c" -delete',
+        "cat <<'META' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: lxml",
+        "Version: 6.2.1",
+        "META",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-lxml",
+    version = "6.2.1",
+    default = True,
+    description = "Powerful and Pythonic XML processing library combining libxml2/libxslt with the ElementTree API",
+    license = "BSD-3-Clause",
+    homepage = "https://lxml.de/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/7c/b6/bf9f4746ced527642368ca56a9afe7f8c640fbf672c0f3d64d90f3d4a11f/lxml-6.2.1.tar.gz",
+        hash = "sha256:6cb01e7459e7a99d0e446ef323ec4e2c50549407d606756d1ed5f3e0dc82b8c6",
+        strip_prefix = "lxml-6.2.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/g/gcc",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/python:3.13",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxslt",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"from lxml import etree, objectify; root = etree.fromstring('<a><c>hi</c></a>'); assert root.findtext('c') == 'hi'; print(etree.__version__)\"",
+)
