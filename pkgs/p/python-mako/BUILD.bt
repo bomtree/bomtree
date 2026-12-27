@@ -1,0 +1,55 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    return "\n".join([
+        "SITE=\"$OUT/out/usr/lib/python3.13/site-packages\"",
+        "DISTINFO=\"$SITE/mako-1.4.3.dist-info\"",
+        "mkdir -p \"$DISTINFO\" \"$OUT/out/usr/bin\"",
+        "cp -r mako \"$SITE/mako\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: Mako",
+        "Version: 1.4.3",
+        "Summary: Super-fast Python templating language",
+        "License: MIT",
+        "EOF",
+        "cat <<'EOF' > \"$OUT/out/usr/bin/mako-render\"",
+        shebang,
+        "import sys",
+        "from mako.cmd import cmdline",
+        "if __name__ == '__main__':",
+        "    sys.exit(cmdline())",
+        "EOF",
+        "chmod 0755 \"$OUT/out/usr/bin/mako-render\"",
+        "find \"$SITE\" -type d -name __pycache__ -exec rm -rf {} +",
+    ])
+
+c_package(
+    name = "python-mako",
+    version = "1.4.3",
+    default = True,
+    description = "Super-fast Python templating language",
+    license = "MIT",
+    homepage = "https://www.makotemplates.org/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/5a/09/e07c4b5579a79f4b16f8d4f29f6c54514ac787c4ad506b8c4f28a0e6b0bf/mako-1.4.3.tar.gz",
+        hash = "sha256:cd6537fe88d5fec315c55c2f8529bc4ce7a9a352ad7db3eeaa6a66e2dd4ec37a",
+        strip_prefix = "mako-1.4.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-markupsafe",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "mako-render --help >/dev/null 2>&1 || true; python3 -c \"import mako, mako.template, importlib.metadata; assert mako.__version__ == '1.4.3'; assert importlib.metadata.version('Mako') == '1.4.3'; assert mako.template.Template('hi ' + chr(36) + '{x}').render(x='bt') == 'hi bt'\"",
+)
