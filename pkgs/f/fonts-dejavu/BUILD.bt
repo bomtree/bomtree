@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _fonts_dejavu_build_cmd(ctx):
+    return "\n".join([
+        'install -d "$OUT/out/usr/share/fonts/dejavu"',
+        'install -m 0644 ttf/*.ttf "$OUT/out/usr/share/fonts/dejavu/"',
+        'if [ -d fontconfig ]; then install -d "$OUT/out/usr/share/fontconfig/conf.avail" && install -m 0644 fontconfig/*.conf "$OUT/out/usr/share/fontconfig/conf.avail/"; fi',
+        'if [ -f LICENSE ]; then install -d "$OUT/out/usr/share/licenses/fonts-dejavu" && install -m 0644 LICENSE "$OUT/out/usr/share/licenses/fonts-dejavu/"; fi',
+    ])
+
+c_package(
+    name = "fonts-dejavu",
+    version = "2.37",
+    default = True,
+    license = "Bitstream-Vera",
+    homepage = "https://dejavu-fonts.github.io/",
+    src = https_tarball(
+        url = "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2",
+        hash = "sha256:fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7",
+        strip_prefix = "dejavu-fonts-ttf-2.37",
+    ),
+    build_deps = [],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _fonts_dejavu_build_cmd,
+    test_cmd = 'test -f /usr/share/fonts/dejavu/DejaVuSans.ttf && test -f /usr/share/fontconfig/conf.avail/57-dejavu-sans.conf',
+)
