@@ -15,6 +15,9 @@ package(
     ),
     build_deps = ["//pkgs/p/perl", "//pkgs/m/make", "//pkgs/g/gcc", "//pkgs/e/expat"],
     runtime_deps = ["//pkgs/p/perl", "//pkgs/g/glibc", "//pkgs/e/expat"],
+    patches = [
+        patch("cve-2026-149992.patch", fixes = ["CVE-2026-149992"]),
+    ],
     outputs = ["out"],
     build_cmd = "\n".join([
         'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1 EXPATINCPATH=/usr/include EXPATLIBPATH=/usr/lib',
