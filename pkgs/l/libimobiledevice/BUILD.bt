@@ -30,6 +30,9 @@ autotools_package(
         "//pkgs/l/libusbmuxd",
         "//pkgs/o/openssl:3",
     ],
+    patches = [
+        patch("cve-2026-116260.patch", fixes = ["CVE-2026-116260"]),
+    ],
     outputs = ["out", "dev", "doc"],
     env = {
         "CFLAGS": "-O2 -Wno-deprecated-declarations -Wno-error",
