@@ -1,6 +1,38 @@
 load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "autotools_package")
 
+def _gnuplot_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--libexecdir=/usr/libexec",
+        "--mandir=/usr/share/man",
+        "--without-x",
+        "--with-qt=no",
+        "--without-cairo",
+        "--disable-wxwidgets",
+        "--without-libcerf",
+        "--without-latex",
+        "--without-readline",
+        "--without-caca",
+        "--without-aquaterm",
+        "--with-gd=/usr",
+        "--with-lua=yes",
+    ]
+    cmds = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if ctx.target.os != "darwin":
+        cmds.append('export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/lua-* | tr \' \' \':\'):${LD_LIBRARY_PATH:-}"')
+    cmds.extend([
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+    return "\n".join(cmds)
+
 autotools_package(
     name = "gnuplot",
     version = "6.0.6",
@@ -37,22 +69,6 @@ autotools_package(
         "//pkgs/n/ncurses",
     ],
     outputs = ["out", "doc"],
-    configure_flags = [
-        "--prefix=/usr",
-        "--libdir=/usr/lib",
-        "--libexecdir=/usr/libexec",
-        "--mandir=/usr/share/man",
-        "--without-x",
-        "--with-qt=no",
-        "--without-cairo",
-        "--disable-wxwidgets",
-        "--without-libcerf",
-        "--without-latex",
-        "--without-readline",
-        "--without-caca",
-        "--without-aquaterm",
-        "--with-gd=/usr",
-        "--with-lua=yes",
-    ],
+    build_cmd = _gnuplot_build_cmd,
     test_cmd = "gnuplot --version",
 )
