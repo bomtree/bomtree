@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/coreos/go-oidc/v3",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/coreos/go-oidc/v3",
     versions = {
         "3.21.0": https(
             url = "https://proxy.golang.org/github.com/coreos/go-oidc/v3/@v/v3.21.0.zip",

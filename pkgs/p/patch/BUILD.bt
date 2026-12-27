@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://savannah.gnu.org/projects/patch/",
+    description = "GNU utility for applying diff files to original files",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/patch/patch-2.8.1.tar.xz",
         hash = "sha256:3240c7959c5347c8ed347e3c4201c0337bf4240d5cf09d68889e58eeaba30e17",

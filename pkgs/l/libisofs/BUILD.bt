@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://dev.lovelyhq.com/libburnia/libisofs",
+    description = "Library to create ISO 9660 filesystem images",
     src = https_tarball(
         url = "https://files.libburnia-project.org/releases/libisofs-1.5.8.pl02.tar.gz",
         hash = "sha256:10bd584d8f00d8091e814902b9f0a3e209f16e938f510fc23ba05f3fa469db5a",

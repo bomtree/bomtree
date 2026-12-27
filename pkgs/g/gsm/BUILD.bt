@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "TU-Berlin-1.0",
     homepage = "https://www.quut.com/gsm/",
+    description = "GSM 06.10 lossy speech compression library and tools",
     src = https_tarball(
         url = "https://www.quut.com/gsm/gsm-1.0.24.tar.gz",
         hash = "sha256:a3c40c6471928383f4abfcb2e8f24012a1f562be2f17b8d672145d5986681a92",

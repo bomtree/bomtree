@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.0-or-later",
     homepage = "https://www.freetds.org/",
+    description = "Libraries to communicate with Microsoft SQL Server and Sybase databases",
     src = https_tarball(
         url = "https://www.freetds.org/files/stable/freetds-1.6.7.tar.gz",
         hash = "sha256:bff196766bcc5943722df7b0df0b1652b79285b5bdf586548f3999578dc2afd2",

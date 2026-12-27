@@ -24,6 +24,7 @@ c_package(
     default = True,
     license = "BSD-2-Clause AND BSD-3-Clause",
     homepage = "https://www.musicpd.org/libs/libmpdclient/",
+    description = "C library implementing the Music Player Daemon protocol",
     src = https_tarball(
         url = "https://www.musicpd.org/download/libmpdclient/2/libmpdclient-2.28.tar.xz",
         hash = "sha256:3b744c991c2ae9ba80e09a8b73cdbbfe50ef01fa396303757aefe07ccf600d9a",

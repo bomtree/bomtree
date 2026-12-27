@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.swig.org/",
+    description = "Tool that connects C/C++ programs with high-level scripting languages",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/swig/swig/swig-4.5.1/swig-4.5.1.tar.gz",
         hash = "sha256:7fec50b27deddab5455a9633780b6341eddfb96215a7619e93a76eb27178f653",

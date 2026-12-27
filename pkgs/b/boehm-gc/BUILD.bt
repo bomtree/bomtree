@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT",
     homepage = "https://www.hboehm.info/gc/",
+    description = "Conservative garbage collector for C and C++",
     src = https_tarball(
         url = "https://github.com/bdwgc/bdwgc/releases/download/v8.2.12/gc-8.2.12.tar.gz",
         hash = "sha256:42e5194ad06ab6ffb806c83eb99c03462b495d979cda782f3c72c08af833cd4e",

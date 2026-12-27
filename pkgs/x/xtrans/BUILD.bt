@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT-open-group",
     homepage = "https://gitlab.freedesktop.org/xorg/lib/libxtrans",
+    description = "X Network Transport layer header library",
     src = https_tarball(
         url = "https://xorg.freedesktop.org/archive/individual/lib/xtrans-1.6.0.tar.xz",
         hash = "sha256:faafea166bf2451a173d9d593352940ec6404145c5d1da5c213423ce4d359e92",

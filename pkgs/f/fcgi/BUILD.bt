@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "OML",
     homepage = "https://github.com/FastCGI-Archives/fcgi2",
+    description = "FastCGI protocol development kit",
     src = https_tarball(
         url = "https://github.com/FastCGI-Archives/fcgi2/releases/download/2.4.11/fcgi-2.4.11.tar.gz",
         hash = "sha256:645352e1831d59e89fae3a7b08122e3c99c2caa49a81732f12bfa600b52ff154",

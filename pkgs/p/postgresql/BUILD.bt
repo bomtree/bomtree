@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "PostgreSQL",
     homepage = "https://www.postgresql.org/",
+    description = "Powerful, open-source object-relational database system",
     src = https_tarball(
         url = "https://ftp.postgresql.org/pub/source/v16.16/postgresql-16.16.tar.bz2",
         hash = "sha256:9d5cd8633043b75740d5d59749c6b7365e6aeb53c47098b1a5e80bb18f87881a",

@@ -31,6 +31,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause OR GPL-3.0-only",
     homepage = "https://github.com/libusb/hidapi",
+    description = "Simple cross-platform library for communicating with HID devices",
     src = https_tarball(
         url = "https://github.com/libusb/hidapi/archive/refs/tags/hidapi-0.16.0.tar.gz",
         hash = "sha256:bc599d295792fe515778f19ce86a49760b0ea5fc114e5258245d470609632bbf",

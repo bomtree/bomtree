@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://libuv.org/",
+    description = "Multi-platform support library focused on asynchronous I/O",
     src = https_tarball(
         url = "https://github.com/libuv/libuv/archive/refs/tags/v1.53.0.tar.gz",
         hash = "sha256:279f3f67a24bb9921fe999ca6cd5e332fade8d515873ef9ba054b70e70a31d9e",

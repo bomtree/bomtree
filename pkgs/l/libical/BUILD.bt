@@ -32,6 +32,7 @@ c_package(
     default = True,
     license = "LGPL-2.1-only OR MPL-2.0",
     homepage = "https://github.com/libical/libical",
+    description = "Open-source implementation of the iCalendar protocols and data formats",
     src = https_tarball(
         url = "https://github.com/libical/libical/releases/download/v4.0.9/libical-4.0.9.tar.gz",
         hash = "sha256:7f3769bc420694630b81bd0a49a7031efabaca78d6b797afd276ab8f045b1e58",

@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/go.opentelemetry.io/contrib/propagators/aws",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/go.opentelemetry.io/contrib/propagators/aws",
     versions = {
         "1.46.0": https(
             url = "https://proxy.golang.org/go.opentelemetry.io/contrib/propagators/aws/@v/v1.46.0.zip",

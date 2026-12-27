@@ -25,6 +25,7 @@ c_package(
     default = True,
     license = "BSD-2-Clause",
     homepage = "https://beltoforion.de/article.php?a=muparser",
+    description = "Fast math expression parser library in C++",
     src = https_tarball(
         url = "https://github.com/beltoforion/muparser/archive/refs/tags/v2.3.5.tar.gz",
         hash = "sha256:20b43cc68c655665db83711906f01b20c51909368973116dfc8d7b3c4ddb5dd4",

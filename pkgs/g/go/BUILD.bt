@@ -74,6 +74,7 @@ def _go(version, alias, hash, default = False, bootstrap_version = "1.24.6"):
         license = "BSD-3-Clause",
         purl = "pkg:bomtree/go@{v}".format(v = version),
         homepage = "https://go.dev/",
+        description = "Go programming language compiler and toolchain",
         src = https_tarball(
             url = "https://go.dev/dl/go{v}.src.tar.gz".format(v = version),
             hash = hash,

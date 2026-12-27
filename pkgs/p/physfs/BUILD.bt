@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "Zlib",
     homepage = "https://icculus.org/physfs/",
+    description = "Library providing abstract access to various archive formats",
     src = https_tarball(
         url = "https://github.com/icculus/physfs/archive/refs/tags/release-3.2.0.tar.gz",
         hash = "sha256:1991500eaeb8d5325e3a8361847ff3bf8e03ec89252b7915e1f25b3f8ab5d560",

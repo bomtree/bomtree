@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://potrace.sourceforge.net/",
+    description = "Utility for transforming bitmaps into smooth scalable vector graphics",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/potrace/1.16/potrace-1.16.tar.gz",
         hash = "sha256:be8248a17dedd6ccbaab2fcc45835bb0502d062e40fbded3bc56028ce5eb7acc",

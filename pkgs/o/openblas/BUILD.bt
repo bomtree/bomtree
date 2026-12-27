@@ -25,6 +25,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://www.openblas.net/",
+    description = "Optimized BLAS library based on GotoBLAS2",
     src = https_tarball(
         url = "https://github.com/OpenMathLib/OpenBLAS/releases/download/v0.3.34/OpenBLAS-0.3.34.tar.gz",
         hash = "sha256:cd7e129868320cc2d033afa920e31202dfe0b8066a5b66661900ccc0f197dfed",

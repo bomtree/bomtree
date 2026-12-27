@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/tar/",
+    description = "GNU tape archiver utility",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/tar/tar-1.35.tar.xz",
         hash = "sha256:4d62ff37342ec7aed748535323930c7cf94acf71c3591882b26a7ea50f3edc16",

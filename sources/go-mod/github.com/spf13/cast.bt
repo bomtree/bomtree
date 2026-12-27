@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/spf13/cast",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/spf13/cast",
     versions = {
         "1.10.0": https(
             url = "https://proxy.golang.org/github.com/spf13/cast/@v/v1.10.0.zip",

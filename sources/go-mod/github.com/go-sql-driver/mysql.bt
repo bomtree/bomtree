@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/go-sql-driver/mysql",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/go-sql-driver/mysql",
     versions = {
         "1.10.1": https(
             url = "https://proxy.golang.org/github.com/go-sql-driver/mysql/@v/v1.10.1.zip",

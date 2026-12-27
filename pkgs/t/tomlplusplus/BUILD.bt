@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://marzer.github.io/tomlplusplus/",
+    description = "Header-only TOML config file parser and serializer for C++",
     src = https_tarball(
         url = "https://github.com/marzer/tomlplusplus/archive/refs/tags/v3.5.2.tar.gz",
         hash = "sha256:d1fda591467cdf06f61ccf977cafca726c23a383445cbf3c41c1ba2457d6af17",

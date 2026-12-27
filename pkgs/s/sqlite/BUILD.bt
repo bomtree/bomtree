@@ -25,6 +25,7 @@ c_package(
     default = True,
     license = "blessing",
     homepage = "https://www.sqlite.org/",
+    description = "Self-contained, serverless, zero-configuration SQL database engine",
     src = https_tarball(
         url = "https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz",
         hash = "sha256:1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8",

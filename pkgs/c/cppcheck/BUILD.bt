@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://cppcheck.sourceforge.io/",
+    description = "Static analysis tool for C and C++ code",
     src = https_tarball(
         url = "https://github.com/danmar/cppcheck/archive/refs/tags/2.23.1.tar.gz",
         hash = "sha256:1d28cafa6605cb3cab438ba5f0437148ffc08686aa171fb662b7e1875f682618",

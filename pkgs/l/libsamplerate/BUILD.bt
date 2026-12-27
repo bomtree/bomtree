@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "BSD-2-Clause",
     homepage = "https://libsndfile.github.io/libsamplerate/",
+    description = "Audio sample rate conversion library",
     src = https_tarball(
         url = "https://github.com/libsndfile/libsamplerate/releases/download/0.2.2/libsamplerate-0.2.2.tar.xz",
         hash = "sha256:3258da280511d24b49d6b08615bbe824d0cacc9842b0e4caf11c52cf2b043893",

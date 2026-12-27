@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.0-or-later",
     homepage = "https://icecast.org/",
+    description = "Library for communicating with and sending data to an Icecast server",
     src = https_tarball(
         url = "https://downloads.xiph.org/releases/libshout/libshout-2.4.6.tar.gz",
         hash = "sha256:39cbd4f0efdfddc9755d88217e47f8f2d7108fa767f9d58a2ba26a16d8f7c910",

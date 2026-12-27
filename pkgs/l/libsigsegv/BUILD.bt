@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://www.gnu.org/software/libsigsegv/",
+    description = "Library for handling page faults in user mode",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/libsigsegv/libsigsegv-2.16.tar.gz",
         hash = "sha256:f8b2fac06c091fc29d6474733d118dc163ed7cd6be4783240d31ad7af11efa30",

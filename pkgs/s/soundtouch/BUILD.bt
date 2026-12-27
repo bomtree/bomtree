@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://www.surina.net/soundtouch/",
+    description = "Open-source audio processing library for tempo, pitch, and playback rate",
     src = https_tarball(
         url = "https://codeberg.org/soundtouch/soundtouch/archive/2.4.1.tar.gz",
         hash = "sha256:35d404e6e8c2ebd12fb4000da6fadd75c99e37eed2126a04721828c11c0377ec",

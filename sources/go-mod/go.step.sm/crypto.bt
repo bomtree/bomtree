@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/go.step.sm/crypto",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/go.step.sm/crypto",
     versions = {
         "0.91.0": https(
             url = "https://proxy.golang.org/go.step.sm/crypto/@v/v0.91.0.zip",

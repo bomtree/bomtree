@@ -26,6 +26,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://miniupnp.tuxfamily.org/",
+    description = "UPnP Internet Gateway Device (IGD) client library and tool",
     src = https_tarball(
         url = "https://github.com/miniupnp/miniupnp/releases/download/miniupnpc_2_3_5/miniupnpc-2.3.5.tar.gz",
         hash = "sha256:b9a1e57233216c5f62572de6d628e73e910f50cdb71e9c0eb89b169ce154d256",

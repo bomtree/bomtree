@@ -31,6 +31,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://www.freedesktop.org/wiki/Software/xdg-user-dirs/",
+    description = "Tool to help manage well-known user directories",
     src = https_tarball(
         url = "https://user-dirs.freedesktop.org/releases/xdg-user-dirs-0.20.tar.xz",
         hash = "sha256:b8e34286278f4fef3e1bfe9685c395ccc0eb50c14d3a2fb4953dd00fbfd3af39",

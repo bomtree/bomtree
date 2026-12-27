@@ -38,6 +38,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://pcsclite.apdu.fr/",
+    description = "Middleware to access smart cards using the SCard API (PC/SC)",
     src = https_tarball(
         url = "https://pcsclite.apdu.fr/files/pcsc-lite-2.5.5.tar.xz",
         hash = "sha256:388142b5908763afacbe8fff25f50f025c30a45697e1314e0a113f2e7e6eee4d",

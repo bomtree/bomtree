@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "libtiff",
     homepage = "https://libtiff.gitlab.io/libtiff/",
+    description = "Library and utilities for processing Tag Image File Format (TIFF) files",
     src = https_tarball(
         url = "https://download.osgeo.org/libtiff/tiff-4.7.2.tar.xz",
         hash = "sha256:4996f0c4f93094719b1ca5c6279b20e588773ba8a247533e486416fb662ddb88",

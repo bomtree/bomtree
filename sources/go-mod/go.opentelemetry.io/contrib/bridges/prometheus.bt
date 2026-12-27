@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/go.opentelemetry.io/contrib/bridges/prometheus",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/go.opentelemetry.io/contrib/bridges/prometheus",
     versions = {
         "0.71.0": https(
             url = "https://proxy.golang.org/go.opentelemetry.io/contrib/bridges/prometheus/@v/v0.71.0.zip",

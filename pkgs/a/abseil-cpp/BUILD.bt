@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "Apache-2.0",
     homepage = "https://abseil.io/",
+    description = "Google's C++ common library collection",
     src = https_tarball(
         url = "https://github.com/abseil/abseil-cpp/releases/download/20260817.0/abseil-cpp-20260817.0.tar.gz",
         hash = "sha256:f7e05179df39c45434cad433f5783840bb3788ef322976f9138bc6b72b3a107d",

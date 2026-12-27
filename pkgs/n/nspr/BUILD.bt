@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "MPL-2.0",
     homepage = "https://firefox-source-docs.mozilla.org/nspr/",
+    description = "Netscape Portable Runtime library",
     src = https_tarball(
         url = "https://archive.mozilla.org/pub/nspr/releases/v4.41/src/nspr-4.41.tar.gz",
         hash = "sha256:c562b8ddfe93704b7dc077be013f01448fdc6c124b1821c0f10471a71cb2e9e6",

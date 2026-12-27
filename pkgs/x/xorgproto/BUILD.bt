@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT",
     homepage = "https://www.x.org/",
+    description = "X Window System unified protocol definitions",
     src = https_tarball(
         url = "https://xorg.freedesktop.org/archive/individual/proto/xorgproto-2026.1.tar.xz",
         hash = "sha256:f9bfe4a9ed8c8ab9d2a3b0d49797f046052dadd06b7a8b45dbffaffb137e8290",

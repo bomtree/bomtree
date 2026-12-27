@@ -30,6 +30,7 @@ c_package(
     default = True,
     license = "BSL-1.0",
     homepage = "https://www.boost.org/",
+    description = "Free peer-reviewed portable C++ source libraries",
     src = https_tarball(
         url = "https://github.com/boostorg/boost/releases/download/boost-1.93.0/boost-1.93.0-b2-nodocs.tar.xz",
         hash = "sha256:1baff5ff15cf3a36b09711761b2487bab4ad8a32b752419e60ea0c99ee04320f",

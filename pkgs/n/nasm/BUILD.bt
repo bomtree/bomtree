@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "BSD-2-Clause",
     homepage = "https://www.nasm.us/",
+    description = "Netwide Assembler for x86 and x86-64 architectures",
     src = https_tarball(
         url = "https://www.nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.xz",
         hash = "sha256:87336eba53b4acfe917424ab5d500d2b0054d9f5148d35c2273ccf2cfb712f0d",

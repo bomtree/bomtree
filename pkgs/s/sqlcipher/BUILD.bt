@@ -28,6 +28,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://www.zetetic.net/sqlcipher/",
+    description = "SQLite extension providing transparent 256-bit AES encryption",
     src = https_tarball(
         url = "https://github.com/sqlcipher/sqlcipher/archive/refs/tags/v4.22.0.tar.gz",
         hash = "sha256:da37fa00352b7f95fbea49edbe564bceb6279ba780fe011caf6c3bf4d9807089",

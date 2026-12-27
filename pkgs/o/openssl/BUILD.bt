@@ -26,6 +26,7 @@ c_package(
     default = True,
     license = "Apache-2.0",
     homepage = "https://www.openssl.org/",
+    description = "Robust, commercial-grade toolkit for TLS and general cryptography",
     src = https_tarball(
         url = "https://github.com/openssl/openssl/releases/download/openssl-3.3.2/openssl-3.3.2.tar.gz",
         hash = "sha256:2e8a40b01979afe8be0bbfb3de5dc1c6709fedb46d6c89c10da114ab5fc3d281",

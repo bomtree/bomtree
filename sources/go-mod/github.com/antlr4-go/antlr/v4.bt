@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/antlr4-go/antlr/v4",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/antlr4-go/antlr/v4",
     versions = {
         "4.13.1": https(
             url = "https://proxy.golang.org/github.com/antlr4-go/antlr/v4/@v/v4.13.1.zip",

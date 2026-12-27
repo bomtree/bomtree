@@ -26,6 +26,7 @@ c_package(
     default = True,
     license = "Apache-2.0",
     homepage = "https://gitlab.matrix.org/matrix-org/olm",
+    description = "Implementation of the Double Ratchet cryptographic ratchet in C++",
     src = https_tarball(
         url = "https://gitlab.matrix.org/matrix-org/olm/-/archive/3.2.16/olm-3.2.16.tar.gz",
         hash = "sha256:1e90f9891009965fd064be747616da46b232086fe270b77605ec9bda34272a68",

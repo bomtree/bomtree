@@ -26,6 +26,7 @@ c_package(
     default = True,
     license = "Qhull",
     homepage = "http://www.qhull.org/",
+    description = "Compute convex hulls, Delaunay triangulations, and Voronoi diagrams",
     src = https_tarball(
         url = "https://github.com/qhull/qhull/archive/refs/tags/v8.0.2.tar.gz",
         hash = "sha256:8774e9a12c70b0180b95d6b0b563c5aa4bea8d5960c15e18ae3b6d2521d64f8b",

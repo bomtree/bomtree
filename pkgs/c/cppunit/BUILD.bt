@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://www.freedesktop.org/wiki/Software/cppunit/",
+    description = "C++ port of the JUnit unit testing framework",
     src = https_tarball(
         url = "https://dev-www.libreoffice.org/src/cppunit-1.15.1.tar.gz",
         hash = "sha256:89c5c6665337f56fd2db36bc3805a5619709d51fb136e51937072f63fcc717a7",

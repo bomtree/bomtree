@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/inconshreveable/mousetrap",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/inconshreveable/mousetrap",
     versions = {
         "1.1.0": https(
             url = "https://proxy.golang.org/github.com/inconshreveable/mousetrap/@v/v1.1.0.zip",

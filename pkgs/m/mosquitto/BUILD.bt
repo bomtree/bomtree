@@ -31,6 +31,7 @@ c_package(
     default = True,
     license = "EPL-2.0 OR BSD-3-Clause",
     homepage = "https://mosquitto.org/",
+    description = "Open-source MQTT message broker and client libraries",
     src = https_tarball(
         url = "https://mosquitto.org/files/source/mosquitto-2.0.23.tar.gz",
         hash = "sha256:dc815cbd9f27db2fa7fcb06390f7ec1d65b5300827f4c1c7402e62ce9cfd5660",

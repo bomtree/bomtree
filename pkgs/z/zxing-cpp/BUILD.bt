@@ -38,6 +38,7 @@ c_package(
     default = True,
     license = "Apache-2.0",
     homepage = "https://github.com/zxing-cpp/zxing-cpp",
+    description = "C++ port of the ZXing multi-format barcode image processing library",
     src = https_tarball(
         url = "https://github.com/zxing-cpp/zxing-cpp/releases/download/v3.2.2/zxing-cpp-3.2.2.tar.gz",
         hash = "sha256:b862b3207e482f9259be0f9bde70c009e632969d0caf35807143c80153182dfb",

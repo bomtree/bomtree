@@ -24,6 +24,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/simd-everywhere/simde",
+    description = "Header-only portable implementations of SIMD instruction sets",
     src = https_tarball(
         url = "https://github.com/simd-everywhere/simde/archive/refs/tags/v0.8.4.tar.gz",
         hash = "sha256:922bd25ef695f5e518418170c9b91f14255eee9216447d63bc2bb61d92d39cd0",

@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://mikmod.sourceforge.net/",
+    description = "Sound library supporting tracker music formats",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/mikmod/libmikmod/3.3.18/libmikmod-3.3.18.tar.gz",
         hash = "sha256:5d875a9e15a5579bf35fbbda163f7dc5ac445d50afd67e6bb726e2c72d15439a",

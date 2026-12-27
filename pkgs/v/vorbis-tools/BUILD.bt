@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-only",
     homepage = "https://xiph.org/vorbis/",
+    description = "Command-line tools for Ogg Vorbis audio files",
     src = https_tarball(
         url = "https://downloads.xiph.org/releases/vorbis/vorbis-tools-1.4.3.tar.gz",
         hash = "sha256:a1fe3ddc6777bdcebf6b797e7edfe0437954b24756ffcc8c6b816b63e0460dde",

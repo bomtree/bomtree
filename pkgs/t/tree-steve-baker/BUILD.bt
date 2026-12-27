@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://oldmanprogrammer.net/source.php?dir=projects/tree",
+    description = "Recursive directory listing command producing a depth-indented file tree",
     src = https_tarball(
         url = "https://oldmanprogrammer.net/tar/tree/tree-2.3.2.tgz",
         hash = "sha256:6b941dd6cbecfb4d3250700e4d08d8e0c251488981dd4868b90d744234300e21",

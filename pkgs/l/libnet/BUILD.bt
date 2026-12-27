@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "BSD-2-Clause",
     homepage = "https://github.com/libnet/libnet",
+    description = "Library for portable low-level network packet construction and injection",
     src = https_tarball(
         url = "https://github.com/libnet/libnet/releases/download/v1.3/libnet-1.3.tar.gz",
         hash = "sha256:ad1e2dd9b500c58ee462acd839d0a0ea9a2b9248a1287840bc601e774fb6b28f",

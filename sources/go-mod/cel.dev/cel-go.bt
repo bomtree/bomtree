@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/cel.dev/cel-go",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/cel.dev/cel-go",
     versions = {
         "0.32.0": https(
             url = "https://proxy.golang.org/cel.dev/cel-go/@v/v0.32.0.zip",

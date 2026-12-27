@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/urfave/cli",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/urfave/cli",
     versions = {
         "1.22.17": https(
             url = "https://proxy.golang.org/github.com/urfave/cli/@v/v1.22.17.zip",

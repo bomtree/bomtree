@@ -49,6 +49,7 @@ c_package(
     default = True,
     license = "LGPL-2.0-or-later",
     homepage = "https://openal-soft.org/",
+    description = "Software implementation of the OpenAL 3D audio API",
     src = https_tarball(
         url = "https://github.com/kcat/openal-soft/archive/refs/tags/1.25.2.tar.gz",
         hash = "sha256:fb27e5839aa11f0e5b9d33756965291fad5d6909ab928ea1f796f4a1a6877894",

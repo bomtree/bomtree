@@ -9,6 +9,7 @@ def _python(version, alias, hash, default = False):
         default = default,
         license = "PSF-2.0",
         homepage = "https://www.python.org/",
+        description = "High-level general-purpose programming language",
         src = https_tarball(
             url = "https://www.python.org/ftp/python/{v}/Python-{v}.tar.xz".format(v = version),
             hash = hash,

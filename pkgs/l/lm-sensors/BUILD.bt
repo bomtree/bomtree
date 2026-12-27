@@ -16,6 +16,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
     homepage = "https://github.com/lm-sensors/lm-sensors",
+    description = "Linux hardware monitoring user-space tools and library",
     src = https_tarball(
         url = "https://github.com/lm-sensors/lm-sensors/archive/refs/tags/V3-6-2.tar.gz",
         hash = "sha256:c6a0587e565778a40d88891928bf8943f27d353f382d5b745a997d635978a8f0",

@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://www.videolan.org/developers/libdvdnav.html",
+    description = "Simple foundation for reading DVD video disks",
     src = https_tarball(
         url = "https://download.videolan.org/pub/videolan/libdvdread/6.1.3/libdvdread-6.1.3.tar.bz2",
         hash = "sha256:ce35454997a208cbe50e91232f0e73fb1ac3471965813a13b8730a8f18a15369",

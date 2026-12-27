@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/go-jose/go-jose/v4",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/go-jose/go-jose/v4",
     versions = {
         "4.1.6": https(
             url = "https://proxy.golang.org/github.com/go-jose/go-jose/v4/@v/v4.1.6.zip",

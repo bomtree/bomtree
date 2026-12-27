@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/smallstep/go-attestation",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/smallstep/go-attestation",
     versions = {
         "0.4.4-0.20260814222900-a849f4e2cd68": https(
             url = "https://proxy.golang.org/github.com/smallstep/go-attestation/@v/v0.4.4-0.20260814222900-a849f4e2cd68.zip",

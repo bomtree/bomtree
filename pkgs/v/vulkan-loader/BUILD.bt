@@ -33,6 +33,7 @@ c_package(
     default = True,
     license = "Apache-2.0",
     homepage = "https://github.com/KhronosGroup/Vulkan-Loader",
+    description = "Vulkan Installable Client Driver (ICD) loader",
     src = https_tarball(
         url = "https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz",
         hash = "sha256:9cee8f35624609197e5d9893867bd49b6be2c527099925bf782c916883abaff3",

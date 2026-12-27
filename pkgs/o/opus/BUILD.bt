@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://opus-codec.org/",
+    description = "Totally open, royalty-free, highly versatile audio codec",
     src = https_tarball(
         url = "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz",
         hash = "sha256:6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",

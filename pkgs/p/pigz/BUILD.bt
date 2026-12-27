@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "Zlib",
     homepage = "https://zlib.net/pigz/",
+    description = "Parallel implementation of gzip exploiting multiple processors",
     src = https_tarball(
         url = "https://github.com/madler/pigz/archive/refs/tags/v2.8.tar.gz",
         hash = "sha256:2f7f6a6986996d21cb8658535fff95f1c7107ddce22b5324f4b41890e2904706",

@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "LGPL-2.1-only OR MIT",
     homepage = "https://github.com/axboe/liburing",
+    description = "Library providing helpers for Linux io_uring",
     src = https_tarball(
         url = "https://github.com/axboe/liburing/archive/refs/tags/liburing-2.15.tar.gz",
         hash = "sha256:8d052f2622dcb3678cbaee5ff582a87572672a6c0a56533cdda5b65cb636120a",

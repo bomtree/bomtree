@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://fukuchi.org/works/qrencode/",
+    description = "Fast and compact library for encoding data into QR Codes",
     src = https_tarball(
         url = "https://deb.debian.org/debian/pool/main/q/qrencode/qrencode_4.1.1.orig.tar.bz2",
         hash = "sha256:e455d9732f8041cf5b9c388e345a641fd15707860f928e94507b1961256a6923",

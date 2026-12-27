@@ -18,6 +18,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://libmtp.sourceforge.net/",
+    description = "Library implementation of the Media Transfer Protocol (MTP)",
     src = https_tarball(
         url = "https://github.com/libmtp/libmtp/releases/download/v1.1.23/libmtp-1.1.23.tar.gz",
         hash = "sha256:74a2b6e8cb4a0304e95b995496ea3ac644c29371649b892b856e22f12a0bdeed",

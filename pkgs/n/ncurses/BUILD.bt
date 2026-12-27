@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT",
     homepage = "https://invisible-island.net/ncurses/",
+    description = "Terminal-independent screen-painting and input-handling library",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/ncurses/ncurses-6.6.tar.gz",
         hash = "sha256:355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11",

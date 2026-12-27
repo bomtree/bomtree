@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/gopkg.in/yaml.v3",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/gopkg.in/yaml.v3",
     versions = {
         "3.0.1": https(
             url = "https://proxy.golang.org/gopkg.in/yaml.v3/@v/v3.0.1.zip",

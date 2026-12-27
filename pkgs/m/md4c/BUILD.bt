@@ -23,6 +23,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/mity/md4c",
+    description = "Fast, SAX-like Markdown parser library in C",
     src = https_tarball(
         url = "https://github.com/mity/md4c/archive/refs/tags/v0.6.0.tar.gz",
         hash = "sha256:4d151298125a81da3b2efa2e0eed8bdb7a9318569804e4fa4d7a2375ab83ef70",

@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/golang/protobuf",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/golang/protobuf",
     versions = {
         "1.5.4": https(
             url = "https://proxy.golang.org/github.com/golang/protobuf/@v/v1.5.4.zip",

@@ -29,6 +29,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://uriparser.github.io/",
+    description = "Strictly RFC 3986 compliant URI parsing and handling library",
     src = https_tarball(
         url = "https://github.com/uriparser/uriparser/releases/download/uriparser-1.0.3/uriparser-1.0.3.tar.xz",
         hash = "sha256:a327e438e238d6c9093f1845acc44dec20d4264639a3de1f3caf0927bd852e3b",

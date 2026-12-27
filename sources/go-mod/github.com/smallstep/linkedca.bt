@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/smallstep/linkedca",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/smallstep/linkedca",
     versions = {
         "0.26.0": https(
             url = "https://proxy.golang.org/github.com/smallstep/linkedca/@v/v0.26.0.zip",

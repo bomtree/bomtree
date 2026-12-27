@@ -21,6 +21,7 @@ c_package(
     default = True,
     license = "OLDAP-2.8",
     homepage = "https://www.symas.com/lmdb",
+    description = "Symas Lightning Memory-Mapped Database library",
     src = https_tarball(
         url = "https://github.com/LMDB/lmdb/archive/refs/tags/LMDB_1.0.2.tar.gz",
         hash = "sha256:17e4cb8e80874fccc1ff6f7d5fdb62f029624967d001ff40c47c0fb7a5b42d7d",

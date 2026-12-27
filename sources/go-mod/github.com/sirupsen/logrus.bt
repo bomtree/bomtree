@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/sirupsen/logrus",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/sirupsen/logrus",
     versions = {
         "1.10.2": https(
             url = "https://proxy.golang.org/github.com/sirupsen/logrus/@v/v1.10.2.zip",

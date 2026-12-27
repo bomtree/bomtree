@@ -29,6 +29,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://asciidoctor.org/",
+    description = "Fast text processor and publishing toolchain for AsciiDoc",
     src = https_tarball(
         url = "https://github.com/asciidoctor/asciidoctor/archive/refs/tags/v2.0.26.tar.gz",
         hash = "sha256:25c22b934bc0ae2448f2d73d4b2eba0c59e0521cf5e893fb0b0ad54a461bf066",

@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/pires/go-proxyproto",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/pires/go-proxyproto",
     versions = {
         "0.15.0": https(
             url = "https://proxy.golang.org/github.com/pires/go-proxyproto/@v/v0.15.0.zip",

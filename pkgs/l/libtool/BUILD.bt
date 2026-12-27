@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
     homepage = "https://www.gnu.org/software/libtool/",
+    description = "GNU generic library support script",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/libtool/libtool-2.6.2.tar.xz",
         hash = "sha256:2ef1067c16c97db930fd740cc9bc3d3ba9a583804ae5ac42cc3e8719e49e191e",

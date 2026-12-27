@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/nlnwa/whatwg-url",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/nlnwa/whatwg-url",
     versions = {
         "0.6.2": https(
             url = "https://proxy.golang.org/github.com/nlnwa/whatwg-url/@v/v0.6.2.zip",

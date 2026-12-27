@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "LGPL-2.1-only AND GPL-2.0-only",
     homepage = "https://otr.cypherpunks.ca/",
+    description = "Off-the-Record Messaging library and toolkit",
     src = https_tarball(
         url = "https://otr.cypherpunks.ca/libotr-4.1.1.tar.gz",
         hash = "sha256:8b3b182424251067a952fb4e6c7b95a21e644fbb27fbd5f8af2b2ed87ca419f5",

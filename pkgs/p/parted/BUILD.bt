@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/parted/",
+    description = "GNU disk partition manipulation program and library",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/parted/parted-3.8.tar.xz",
         hash = "sha256:a2b7811f47b0ddb1f7b1d0aa456f7c1270da70708ce231c2fe054c7199eafa63",

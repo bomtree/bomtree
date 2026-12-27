@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://tree-sitter.github.io/tree-sitter/",
+    description = "Incremental parsing system for programming tools",
     src = https_tarball(
         url = "https://github.com/tree-sitter/tree-sitter/archive/refs/tags/v0.27.3.tar.gz",
         hash = "sha256:4aa0c32f52ea3088a26e96caded6c663ff8f10069a0e11011f15f320c0e0e0d7",

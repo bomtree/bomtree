@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "Apache-2.0",
     homepage = "https://xerces.apache.org/xerces-c/",
+    description = "Validating XML parser written in a portable subset of C++",
     src = https_tarball(
         url = "https://downloads.apache.org/xerces/c/3/sources/xerces-c-3.3.0.tar.xz",
         hash = "sha256:a83e12af82dc4fea09c592979fdbb6f206eeaa968562d7d18a0a4dd032c51267",

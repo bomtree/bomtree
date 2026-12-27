@@ -41,6 +41,7 @@ autotools_package(
     default = True,
     license = "Imlib2",
     homepage = "https://docs.enlightenment.org/api/imlib2/html/",
+    description = "General image loading and rendering library",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/enlightenment/imlib2-src/1.13.0/imlib2-1.13.0.tar.xz",
         hash = "sha256:97d06c64f576de8a28b7e1ed78de0f7d11ec24db1823f1a0398b349515ff7216",

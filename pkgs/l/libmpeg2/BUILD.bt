@@ -25,6 +25,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://libmpeg2.sourceforge.io/",
+    description = "Free library for decoding MPEG-2 and MPEG-1 video streams",
     src = https_tarball(
         url = "https://download.videolan.org/contrib/libmpeg2/libmpeg2-0.5.1.tar.gz",
         hash = "sha256:dee22e893cb5fc2b2b6ebd60b88478ab8556cb3b93f9a0d7ce8f3b61851871d4",

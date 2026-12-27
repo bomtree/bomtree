@@ -15,6 +15,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://gitlab.freedesktop.org/emersion/libdisplay-info",
+    description = "EDID and DisplayID parsing library",
     src = https_tarball(
         url = "https://gitlab.freedesktop.org/emersion/libdisplay-info/-/releases/0.4.0/downloads/libdisplay-info-0.4.0.tar.xz",
         hash = "sha256:43b180baa143e2035654759d84e2b2f5ee77d5fe817c423838c7fe59c0d68459",

@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "Apache-2.0",
     homepage = "https://github.com/uxlfoundation/oneTBB",
+    description = "oneAPI Threading Building Blocks C++ template library for parallelism",
     src = https_tarball(
         url = "https://github.com/uxlfoundation/oneTBB/archive/refs/tags/v2023.3.0.tar.gz",
         hash = "sha256:f2d7d19d8ae965723bf28d39325c29b1eee4c2f7529adbd8a5853017014e0c20",

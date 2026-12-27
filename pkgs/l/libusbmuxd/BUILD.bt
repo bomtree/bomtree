@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://libimobiledevice.org/",
+    description = "Client library for multiplexing connections to iOS devices",
     src = https_tarball(
         url = "https://github.com/libimobiledevice/libusbmuxd/releases/download/2.0.2/libusbmuxd-2.0.2.tar.bz2",
         hash = "sha256:cc6a808553da4efa9fa5638be256d5ae020498795d9d260d280b87074e799b20",

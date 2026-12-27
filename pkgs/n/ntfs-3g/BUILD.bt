@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later AND LGPL-2.0-or-later",
     homepage = "https://github.com/tuxera/ntfs-3g",
+    description = "Open-source read/write NTFS driver for FUSE",
     src = https_tarball(
         url = "https://deb.debian.org/debian/pool/main/n/ntfs-3g/ntfs-3g_2026.12.17.orig.tar.gz",
         hash = "sha256:dc40c20fbfc559629155980c58e71e3565a127775129715e765e6ec940f5b774",

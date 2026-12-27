@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "TCL",
     homepage = "https://www.tcl-lang.org/",
+    description = "Tool Command Language scripting engine",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/tcl/Tcl/9.1.0/tcl9.1.0-src.tar.gz",
         hash = "sha256:536c45543f64d6eb11832d97ba3494aacff046fbc5040273bd55258d0e448ff1",

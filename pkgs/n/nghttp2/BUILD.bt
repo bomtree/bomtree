@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT",
     homepage = "https://nghttp2.org/",
+    description = "HTTP/2 C library and tools",
     src = https_tarball(
         url = "https://github.com/nghttp2/nghttp2/releases/download/v1.72.0/nghttp2-1.72.0.tar.xz",
         hash = "sha256:19c0d906518f5bdd83d15a682380c5feada51af719ba80060d0d8b770ee7ef6e",

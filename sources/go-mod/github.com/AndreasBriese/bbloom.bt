@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/AndreasBriese/bbloom",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/AndreasBriese/bbloom",
     versions = {
         "0.0.0-20190825152654-46b345b51c96": https(
             url = "https://proxy.golang.org/github.com/!andreas!briese/bbloom/@v/v0.0.0-20190825152654-46b345b51c96.zip",

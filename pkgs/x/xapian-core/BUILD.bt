@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://xapian.org/",
+    description = "Open-source search engine library",
     src = https_tarball(
         url = "https://oligarchy.co.uk/xapian/2.2.1/xapian-core-2.2.1.tar.xz",
         hash = "sha256:3e8bc925832ebb89e06dfb7f90af2be9ae08fe7c9e3f82601ddb9170557687f6",

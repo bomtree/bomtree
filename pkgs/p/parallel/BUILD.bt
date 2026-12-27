@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/parallel/",
+    description = "Shell tool for executing jobs in parallel",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/parallel/parallel-20261122.tar.bz2",
         hash = "sha256:95d3f68a482561c68fbc1a136b7e10098b7068493451b53380b322388403aa6f",

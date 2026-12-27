@@ -25,6 +25,7 @@ c_package(
     default = True,
     license = "Apache-2.0",
     homepage = "https://cmocka.org/",
+    description = "Unit testing framework for C with support for mock objects",
     src = https_tarball(
         url = "https://cmocka.org/files/2.0/cmocka-2.0.5.tar.xz",
         hash = "sha256:84303d93cff31654a52deb500b2593dac188abd4420bafa9cf7ed346670368c1",

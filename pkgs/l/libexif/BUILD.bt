@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://libexif.github.io/",
+    description = "Library for parsing, editing, and saving EXIF metadata",
     src = https_tarball(
         url = "https://github.com/libexif/libexif/releases/download/v0.6.26/libexif-0.6.26.tar.xz",
         hash = "sha256:4a055ed6575e61ca46c3172be3c753cc16c9becd0f99ec71d58dd0e471476c0c",

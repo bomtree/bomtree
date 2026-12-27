@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://libssh2.org/",
+    description = "Client-side C library implementing the SSH2 protocol",
     src = https_tarball(
         url = "https://github.com/libssh2/libssh2/releases/download/libssh2-1.11.1/libssh2-1.11.1.tar.xz",
         hash = "sha256:9954cb54c4f548198a7cbebad248bdc87dd64bd26185708a294b2b50771e3769",

@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/BurntSushi/toml",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/BurntSushi/toml",
     versions = {
         "1.6.0": https(
             url = "https://proxy.golang.org/github.com/!burnt!sushi/toml/@v/v1.6.0.zip",

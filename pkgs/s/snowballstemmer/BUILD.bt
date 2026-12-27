@@ -34,6 +34,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://snowballstem.org/",
+    description = "Small string processing language for creating stemming algorithms",
     src = https_tarball(
         url = "https://github.com/snowballstem/snowball/archive/refs/tags/v3.2.1.tar.gz",
         hash = "sha256:78f19c30ce2a3c571db1a475dadfb341ac4fd9addafc411da88db94463b665c4",

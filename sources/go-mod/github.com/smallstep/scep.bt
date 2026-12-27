@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/smallstep/scep",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/smallstep/scep",
     versions = {
         "0.0.0-20260331191114-261f960a40d1": https(
             url = "https://proxy.golang.org/github.com/smallstep/scep/@v/v0.0.0-20260331191114-261f960a40d1.zip",

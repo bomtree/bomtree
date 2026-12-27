@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/sed/",
+    description = "GNU stream editor for filtering and transforming text",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/sed/sed-4.10.tar.xz",
         hash = "sha256:b8e72182b2ec96a3574e2998c47b7aaa64cc20ce000d8e9ac313cc07cecf28c7",

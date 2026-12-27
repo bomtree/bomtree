@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware",
     homepage = "https://libbsd.freedesktop.org/",
+    description = "Utility functions commonly found on BSD systems",
     src = https_tarball(
         url = "https://libbsd.freedesktop.org/releases/libbsd-0.12.2.tar.xz",
         hash = "sha256:b88cc9163d0c652aaf39a99991d974ddba1c3a9711db8f1b5838af2a14731014",

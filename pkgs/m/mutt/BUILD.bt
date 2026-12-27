@@ -41,6 +41,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "http://www.mutt.org/",
+    description = "Small but very powerful text-based mail client",
     src = https_tarball(
         url = "https://ftp.osuosl.org/pub/mutt/mutt-2.5.0.tar.gz",
         hash = "sha256:79f6570357a8b9c85360e60c7729e7df271916781a4f3eb53b01b644dc4faa09",

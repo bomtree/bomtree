@@ -23,6 +23,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://pugixml.org/",
+    description = "Light-weight, simple, and fast XML parser for C++ with XPath support",
     src = https_tarball(
         url = "https://github.com/zeux/pugixml/releases/download/v1.16/pugixml-1.16.tar.gz",
         hash = "sha256:4cee1ca4aad395170f4c7a07824f3bdd41f28316c6e1e1090a1425b278ec0b4b",

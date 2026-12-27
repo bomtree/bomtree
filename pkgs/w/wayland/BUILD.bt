@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://wayland.freedesktop.org/",
+    description = "Core Wayland display server protocol libraries",
     src = https_tarball(
         url = "https://gitlab.freedesktop.org/-/project/121/uploads/5f5d2e19a230e8b8250d9a7c2f280846/wayland-1.26.0.tar.xz",
         hash = "sha256:64176eaa46e4969903e286f8e5ef8331affc17fdf03ac9b58381d2b23162b7a3",

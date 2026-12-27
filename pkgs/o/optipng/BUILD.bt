@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "Zlib",
     homepage = "https://optipng.sourceforge.net/",
+    description = "PNG optimizer that recompresses image files to a smaller size",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/optipng/OptiPNG/optipng-7.9.1/optipng-7.9.1.tar.gz",
         hash = "sha256:c2579be58c2c66dae9d63154edcb3d427fef64cb00ec0aff079c9d156ec46f29",

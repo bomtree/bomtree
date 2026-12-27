@@ -24,6 +24,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/g-truc/glm",
+    description = "Header-only C++ mathematics library for graphics software",
     src = https_tarball(
         url = "https://github.com/g-truc/glm/archive/refs/tags/1.0.3.tar.gz",
         hash = "sha256:6775e47231a446fd086d660ecc18bcd076531cfedd912fbd66e576b118607001",

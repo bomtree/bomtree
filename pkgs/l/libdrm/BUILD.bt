@@ -34,6 +34,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://dri.freedesktop.org/",
+    description = "Userspace interface to kernel Direct Rendering Manager services",
     src = https_tarball(
         url = "https://dri.freedesktop.org/libdrm/libdrm-2.4.134.tar.xz",
         hash = "sha256:ac5e74d157830eb8bee44c6a6bf3ad49774ef0dd2a72bdad74a8f20308b52a95",

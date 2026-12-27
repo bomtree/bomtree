@@ -26,6 +26,7 @@ c_package(
     default = True,
     license = "GPL-2.0-only",
     homepage = "https://www.bitwizard.nl/mtr/",
+    description = "Network diagnostic tool combining ping and traceroute",
     src = https_tarball(
         url = "https://github.com/traviscross/mtr/archive/refs/tags/v0.97.tar.gz",
         hash = "sha256:ac613e53c982300f3c6c1111be0e07e27271a7fec8a15d37f1c32a7a8c365d75",

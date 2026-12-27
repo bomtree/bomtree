@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/findutils/",
+    description = "GNU basic directory searching utilities (find, xargs, locate)",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/findutils/findutils-4.11.0.tar.xz",
         hash = "sha256:bfd19cb06cc71f3352d567e90284d8cdac02ac89774bbeadf0b533b0c11432fd",

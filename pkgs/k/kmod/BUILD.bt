@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later AND GPL-2.0-or-later",
     homepage = "https://git.kernel.org/pub/scm/utils/kernel/kmod/kmod.git",
+    description = "Linux kernel module management tools and library",
     src = https_tarball(
         url = "https://mirrors.edge.kernel.org/pub/linux/utils/kernel/kmod/kmod-34.4.tar.xz",
         hash = "sha256:4c7942dda4793d08f975270322db582c9701438afd4d76ed9e6e7cf4094cb967",

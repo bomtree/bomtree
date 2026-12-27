@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://github.com/redis/hiredis",
+    description = "Minimalistic C client library for the Redis database",
     src = https_tarball(
         url = "https://github.com/redis/hiredis/archive/refs/tags/v1.5.1.tar.gz",
         hash = "sha256:f5ec19151c0f4f15ca018c22b17b6f6739a672a4fc0c085b692aef69a154ebef",

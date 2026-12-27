@@ -41,6 +41,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
     homepage = "https://linuxtv.org/wiki/index.php/V4l-utils",
+    description = "Video4Linux utilities and libraries",
     src = https_tarball(
         url = "https://linuxtv.org/downloads/v4l-utils/v4l-utils-1.32.0.tar.xz",
         hash = "sha256:6828828a17775526eb93fb258a9294d1d1073d633c344dd71ecd4e7a1ffb7dfc",

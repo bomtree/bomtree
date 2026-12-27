@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/golang.org/x/sync",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/golang.org/x/sync",
     versions = {
         "0.23.0": https(
             url = "https://proxy.golang.org/golang.org/x/sync/@v/v0.23.0.zip",

@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT",
     homepage = "https://dev.yorhel.nl/ncdu",
+    description = "NCurses-based disk usage analyzer",
     src = https_tarball(
         url = "https://dev.yorhel.nl/download/ncdu-1.22.tar.gz",
         hash = "sha256:0ad6c096dc04d5120581104760c01b8f4e97d4191d6c9ef79654fa3c691a176b",
