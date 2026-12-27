@@ -1,0 +1,57 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libgphoto2_build_cmd(ctx):
+    flags = [
+        "./configure",
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--disable-nls",
+        "--disable-rpath",
+        "--disable-static",
+        "--enable-shared",
+        "--disable-docs",
+        "--without-jpeg",
+        "--without-libcurl",
+        "--without-gdlib",
+        "--without-libtiff-4",
+        "--without-libxml-2.0",
+        "--with-camlibs=ptp2",
+    ]
+    return "\n".join([
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'chmod -R u+w "$OUT/out"',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete -o -name "*.a" -delete',
+        'rm -rf "$OUT/out/usr/lib/udev" "$OUT/out/etc" "$OUT/out/var"',
+    ])
+
+c_package(
+    name = "libgphoto2",
+    version = "2.5.34",
+    license = "LGPL-2.1-or-later",
+    homepage = "http://www.gphoto.org/",
+    description = "Digital camera access library",
+    src = https_tarball(
+        url = "https://github.com/gphoto/libgphoto2/releases/download/v2.5.34/libgphoto2-2.5.34.tar.gz",
+        hash = "sha256:37b476bf1af073219394210d34904d987b6cb8bfb64d5cc5b6e87c7d453d421a",
+        strip_prefix = "libgphoto2-2.5.34",
+    ),
+    build_deps = [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = [
+        "//pkgs/l/libusb",
+        "//pkgs/l/libexif",
+        "//pkgs/l/libtool",
+    ],
+    build_cmd = _libgphoto2_build_cmd,
+    test_cmd = "gphoto2-config --version",
+)
