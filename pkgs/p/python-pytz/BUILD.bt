@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _pytz_build_cmd(ctx):
+    _ = ctx
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/pytz-2026.6.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r pytz "$SITE/pytz"',
+        'rm -rf "$SITE/pytz/tests"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: pytz",
+        "Version: 2026.6",
+        "Summary: World timezone definitions, modern and historical",
+        "EOF",
+        'if [ -f LICENSE.txt ]; then mkdir -p "$OUT/out/usr/share/licenses/python-pytz" && cp LICENSE.txt "$OUT/out/usr/share/licenses/python-pytz/"; fi',
+    ])
+
+c_package(
+    name = "python-pytz",
+    version = "2026.6",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/stub42/pytz",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/f5/b0/168030b0bfcc334cf09fa3313afdb888d892c8a0027324683d1de0ec277e/pytz-2026.6.tar.gz",
+        hash = "sha256:3b0fc2727707663d6e517936f444fd8a8b240f1fc32f4bf7ee03274245945284",
+        strip_prefix = "pytz-2026.6",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _pytz_build_cmd,
+    test_cmd = "python3 -c \"import pytz; assert pytz.__version__ == '2026.6'; assert pytz.timezone('UTC').zone == 'UTC'; assert pytz.timezone('Europe/Berlin').zone == 'Europe/Berlin'\"",
+)
