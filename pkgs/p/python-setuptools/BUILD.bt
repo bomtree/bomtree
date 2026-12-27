@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/setuptools-84.2.1.dist-info"',
+        'mkdir -p "$DISTINFO"',
+        "cp -r setuptools \"$SITE/setuptools\"",
+        "cp -r _distutils_hack \"$SITE/_distutils_hack\"",
+        "rm -rf \"$SITE/setuptools/tests\"",
+        "cat <<'EOF' > \"$SITE/distutils-precedence.pth\"",
+        "import os; var = 'SETUPTOOLS_USE_DISTUTILS'; enabled = os.environ.get(var, 'local') == 'local'; enabled and __import__('_distutils_hack').add_shim()",
+        "EOF",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: setuptools",
+        "Version: 84.2.1",
+        "Summary: Easily download, build, install, upgrade, and uninstall Python packages",
+        "License: MIT",
+        "EOF",
+    ])
+
+def _test_cmd(ctx):
+    return "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import setuptools, distutils, importlib.metadata; assert setuptools.__version__ == '84.2.1'; assert importlib.metadata.version('setuptools') == '84.2.1'; assert hasattr(setuptools, 'setup')\""
+
+c_package(
+    name = "python-setuptools",
+    version = "84.2.1",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/pypa/setuptools",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/70/b3/c19426f783614d625699a4b247faf628ea9ab1db228674491767b417f9e1/setuptools-84.2.1.tar.gz",
+        hash = "sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc",
+        strip_prefix = "setuptools-84.2.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = _test_cmd,
+)
