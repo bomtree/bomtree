@@ -35,6 +35,9 @@ autotools_package(
     default = True,
     license = "AGPL-3.0-or-later",
     homepage = "https://www.ghostscript.com/",
+    ignored_cves = {
+        "CVE-2026-39919": "Not affected: fixed upstream in 10.08.0 (commit 0a8bf88e39, bug 709666); the 10.08.1 tarball already contains the bpp guard in decode_image() and the per-sample loop in process_one_trunk() of base/sjpx_openjpeg.c. The CVE record lists only lessThan 10.08.0 with defaultStatus=affected, so later versions are misflagged.",
+    },
     src = https_tarball(
         url = "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/ghostscript-10.08.1.tar.xz",
         hash = "sha256:d0fd005b1c4bdefdc7f4810c944854475579cd0d64dfdb4aca45203d8744eca8",
