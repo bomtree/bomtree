@@ -1,0 +1,83 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gi_build_cmd(ctx):
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        "meson setup build \\",
+        "  --prefix=/usr \\",
+        "  --libdir=lib \\",
+        "  -Dcairo=disabled \\",
+        "  -Ddoctool=disabled \\",
+        "  -Dgtk_doc=false \\",
+        "  -Dtests=false \\",
+        "  -Dbuild_introspection_data=false \\",
+        "  -Dwrap_mode=nodownload || { cat build/meson-logs/meson-log.txt >&2; exit 1; }",
+        "meson compile -C build || exit 1",
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'rm -f "$OUT/out/usr/lib/"*.a "$OUT/out/usr/lib/"*.la',
+    ])
+
+def _gi_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "g-ir-compiler --version"
+    return (
+        'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/gobject-introspection-* /usr/lib/bomtree/glib-* /usr/lib/bomtree/libffi-* /usr/lib/bomtree/pcre2-* /usr/lib/bomtree/zlib-* | tr \' \' \':\')" ' +
+        'g-ir-compiler --version && ' +
+        'test -n "$(ls /usr/lib/bomtree/gobject-introspection-*/libgirepository-1.0.so* 2>/dev/null)"'
+    )
+
+c_package(
+    name = "gobject-introspection",
+    version = "1.86.0",
+    default = True,
+    description = "Middleware layer between C libraries using GObject and language bindings",
+    license = "LGPL-2.0-or-later AND GPL-2.0-or-later",
+    homepage = "https://gi.readthedocs.io/",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/gobject-introspection/1.86/gobject-introspection-1.86.0.tar.xz",
+        hash = "sha256:920d1a3fcedeadc32acff95c2e203b319039dd4b4a08dd1a2dfd283d19c0b9ae",
+        strip_prefix = "gobject-introspection-1.86.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/b/bison",
+        "//pkgs/f/flex",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-setuptools",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/b/bison",
+        "//pkgs/f/flex",
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-setuptools",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/l/libffi",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-setuptools",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+        "//pkgs/l/libffi",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-setuptools",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _gi_build_cmd,
+    test_cmd = _gi_test_cmd,
+)
