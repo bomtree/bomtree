@@ -2,7 +2,7 @@ name: Presubmit Build Changed
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, prepare]
   workflow_dispatch:
     inputs:
       base_rev:

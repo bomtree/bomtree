@@ -1,0 +1,184 @@
+name: Presubmit Input Hash Limit
+
+# Blocks pull requests into `main` that change the input hashes of more than
+# BOMTREE_MAX_CHANGED_HASHES (default 100) binary packages on any architecture.
+#
+# Large rebuilds (toolchain bumps, glibc updates, ...) must land on the
+# `prepare` branch first, where the postsubmit binary cache and bootstrap cache
+# workflows populate the cache. Merging `prepare` into `main` is exempt from the
+# limit, as are pull requests targeting `prepare` itself.
+#
+# Make the `Input hash limit` job a required status check for `main` in the
+# branch protection rules for this check to block merging.
+
+on:
+  pull_request:
+    branches: [main, prepare]
+    # `edited` re-runs the check when a PR is retargeted (e.g. prepare -> main).
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: presubmit-hash-limit-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  DEFAULT_MAX_CHANGED_HASHES: "100"
+  PREPARE_BRANCH: prepare
+
+jobs:
+  policy:
+    name: Determine hash limit policy
+    runs-on: ubuntu-24.04
+    outputs:
+      enforce: ${{ steps.policy.outputs.enforce }}
+      max_changed: ${{ steps.policy.outputs.max_changed }}
+    steps:
+      - name: Evaluate branch policy
+        id: policy
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          THIS_REPO: ${{ github.repository }}
+          MAX_CHANGED_VAR: ${{ vars.BOMTREE_MAX_CHANGED_HASHES || '' }}
+        run: |
+          set -euo pipefail
+          MAX_CHANGED="${MAX_CHANGED_VAR:-$DEFAULT_MAX_CHANGED_HASHES}"
+          if ! [[ "$MAX_CHANGED" =~ ^[0-9]+$ ]]; then
+            echo "::error::BOMTREE_MAX_CHANGED_HASHES must be a non-negative integer, got '${MAX_CHANGED}'"
+            exit 1
+          fi
+
+          ENFORCE=true
+          REASON="PR into \`${BASE_REF}\` is limited to ${MAX_CHANGED} changed input hashes per architecture."
+          if [ "$BASE_REF" != "main" ]; then
+            ENFORCE=false
+            REASON="PR targets \`${BASE_REF}\`; the input hash limit only applies to \`main\`."
+          elif [ "$HEAD_REF" = "$PREPARE_BRANCH" ] && [ "$HEAD_REPO" = "$THIS_REPO" ]; then
+            # Only the repository's own prepare branch is exempt, not a fork branch named "prepare".
+            ENFORCE=false
+            REASON="PR merges \`${THIS_REPO}:${PREPARE_BRANCH}\` into \`main\`; exempt from the input hash limit."
+          fi
+
+          echo "$REASON"
+          {
+            echo "### Input Hash Limit Policy"
+            echo ""
+            echo "- ${REASON}"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "enforce=${ENFORCE}"
+            echo "max_changed=${MAX_CHANGED}"
+          } >> "$GITHUB_OUTPUT"
+
+  count:
+    name: Count changed input hashes (${{ matrix.arch }})
+    needs: policy
+    if: needs.policy.outputs.enforce == 'true'
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    # Native runners per arch because bomtree input_hash includes host_arch.
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: bomtree/bomtree-system
+          ref: main
+          path: .bomtree-system
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: .bomtree-system/go.mod
+
+      - name: Build bomtree
+        run: (cd .bomtree-system && CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bomtree" ./cmd/bomtree)
+
+      - name: Check changed input hash count
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          ARCH: ${{ matrix.arch }}
+          MAX_CHANGED: ${{ needs.policy.outputs.max_changed }}
+        run: |
+          set -euo pipefail
+
+          # actions/checkout checks out the PR merge commit; its first parent is the base branch tip.
+          if git rev-parse --verify "HEAD^2" >/dev/null 2>&1; then
+            BASE_SHA="$(git rev-parse --verify "HEAD^1^{commit}")"
+          else
+            if ! git rev-parse --verify "${PR_BASE_SHA}^{commit}" >/dev/null 2>&1; then
+              git fetch --no-tags origin "$PR_BASE_SHA"
+            fi
+            BASE_SHA="$(git rev-parse --verify "${PR_BASE_SHA}^{commit}")"
+          fi
+          HEAD_SHA="$(git rev-parse --verify "HEAD^{commit}")"
+
+          python3 .github/scripts/presubmit_changed.py \
+            --repo "$GITHUB_WORKSPACE" \
+            --base "$BASE_SHA" \
+            --head "$HEAD_SHA" \
+            --bomtree "$RUNNER_TEMP/bomtree" \
+            --store "$RUNNER_TEMP/eval-store" \
+            --arch "$ARCH" \
+            --out-json "$RUNNER_TEMP/changed.json" \
+            --summary "$GITHUB_STEP_SUMMARY"
+
+          CHANGED_COUNT="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["changed_count"])' "$RUNNER_TEMP/changed.json")"
+
+          {
+            echo "#### Input Hash Limit (\`${ARCH}\`)"
+            echo ""
+            echo "- **Changed input hashes:** ${CHANGED_COUNT}"
+            echo "- **Limit for \`main\`:** ${MAX_CHANGED}"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$CHANGED_COUNT" -gt "$MAX_CHANGED" ]; then
+            MSG="This PR changes ${CHANGED_COUNT} input hashes on ${ARCH} (limit ${MAX_CHANGED}). Retarget it to the '${PREPARE_BRANCH}' branch so the binary cache is populated there, then merge '${PREPARE_BRANCH}' into main."
+            echo "::error::${MSG}"
+            echo "- **Status:** blocked. ${MSG}" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "[${ARCH}] ${CHANGED_COUNT} changed input hashes (limit ${MAX_CHANGED}): OK"
+
+  gate:
+    # Single stable check name to mark as required in branch protection.
+    name: Input hash limit
+    needs: [policy, count]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Report result
+        env:
+          POLICY_RESULT: ${{ needs.policy.result }}
+          COUNT_RESULT: ${{ needs.count.result }}
+          ENFORCE: ${{ needs.policy.outputs.enforce }}
+        run: |
+          set -euo pipefail
+          if [ "$POLICY_RESULT" != "success" ]; then
+            echo "::error::Policy evaluation ${POLICY_RESULT}"
+            exit 1
+          fi
+          if [ "$ENFORCE" != "true" ]; then
+            echo "Input hash limit not enforced for this PR."
+            exit 0
+          fi
+          if [ "$COUNT_RESULT" != "success" ]; then
+            echo "::error::Input hash limit check ${COUNT_RESULT}; see the per-arch jobs for details."
+            exit 1
+          fi
+          echo "Input hash limit satisfied."
