@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-extutils-pkgconfig",
+    version = "1.16",
+    description = "Simplistic Perl interface to pkg-config",
+    license = "LGPL-2.0-or-later",
+    homepage = "https://metacpan.org/dist/ExtUtils-PkgConfig",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/X/XA/XAOC/ExtUtils-PkgConfig-1.16.tar.gz",
+        hash = "sha256:bbeaced995d7d8d10cfc51a3a5a66da41ceb2bc04fedcab50e10e6300e801c6e",
+        strip_prefix = "ExtUtils-PkgConfig-1.16",
+    ),
+    build_deps = ["//pkgs/m/make", "//pkgs/p/perl", "//pkgs/p/pkg-config"],
+    runtime_deps = ["//pkgs/p/perl", "//pkgs/p/pkg-config"],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MExtUtils::PkgConfig -e \'die unless defined &ExtUtils::PkgConfig::find\'',
+)
