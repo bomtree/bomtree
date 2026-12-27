@@ -1,0 +1,70 @@
+load("//lib/fetch.bt", "https", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _protobuf_c_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'PATCH_FILE="$SRC_EXTRA/protobuf34_fix/protobuf-c-1.5.2-protobuf34_fix-1.patch"',
+        'if [ ! -f "$PATCH_FILE" ]; then PATCH_FILE="$(echo "$SRC_EXTRA"/protobuf34_fix/*.patch)"; fi',
+        'patch -Np1 -i "$PATCH_FILE"',
+        'EXTRA_LD=""',
+        'EXTRA_RP=""',
+        'for d in /usr/lib/bomtree/protobuf-* /usr/lib/bomtree/abseil-cpp-*; do',
+        '    if [ -d "$d" ]; then',
+        '        EXTRA_LD="$EXTRA_LD -L$d"',
+        '        EXTRA_RP="${EXTRA_RP:+$EXTRA_RP:}$d"',
+        '    fi',
+        'done',
+        'if [ -n "$EXTRA_RP" ]; then export LD_LIBRARY_PATH="$EXTRA_RP${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; fi',
+        'export CXXFLAGS="${CXXFLAGS:--O2} -std=c++20"',
+        'export LDFLAGS="${LDFLAGS:-}$EXTRA_LD${EXTRA_RP:+ -Wl,-rpath,$EXTRA_RP}"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        "./configure --prefix=/usr --libdir=/usr/lib --disable-static",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "protobuf-c",
+    version = "1.5.2",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://github.com/protobuf-c/protobuf-c",
+    src = https_tarball(
+        url = "https://github.com/protobuf-c/protobuf-c/releases/download/v1.5.2/protobuf-c-1.5.2.tar.gz",
+        hash = "sha256:e2c86271873a79c92b58fef7ebf8de1aa0df4738347a8bd5d4e65a80a16d0d24",
+        strip_prefix = "protobuf-c-1.5.2",
+    ),
+    extra_srcs = {
+        "protobuf34_fix": https(
+            url = "https://www.linuxfromscratch.org/patches/blfs/svn/protobuf-c-1.5.2-protobuf34_fix-1.patch",
+            hash = "sha256:8fcd046e15f217f7d5af61fb2772a621788387dda3d6792c5e2136435c904f7e",
+        ),
+    },
+    build_deps = lambda ctx: [
+        "//pkgs/p/protobuf",
+        "//pkgs/a/abseil-cpp",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/patch",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/patch",
+        "//pkgs/p/protobuf",
+        "//pkgs/a/abseil-cpp",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/protobuf",
+        "//pkgs/a/abseil-cpp",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/p/protobuf",
+        "//pkgs/a/abseil-cpp",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _protobuf_c_build_cmd,
+    test_cmd = lambda ctx: "protoc-gen-c --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/protobuf-c-* /usr/lib/bomtree/protobuf-* /usr/lib/bomtree/abseil-cpp-* | tr \' \' \':\')" protoc-gen-c --version',
+)
