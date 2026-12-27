@@ -1,0 +1,66 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/cython-3.3.2.dist-info"',
+        'mkdir -p "$SITE" "$DIST" "$OUT/out/usr/bin"',
+        'cp -r Cython pyximport "$SITE/"',
+        'cp cython.py "$SITE/cython.py"',
+        "cat <<'META' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: Cython",
+        "Version: 3.3.2",
+        "META",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/cython\"",
+        shebang,
+        "import sys",
+        "from Cython.Compiler.Main import setuptools_main",
+        "if __name__ == '__main__':",
+        "    sys.exit(setuptools_main())",
+        "SCRIPT",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/cythonize\"",
+        shebang,
+        "import sys",
+        "from Cython.Build.Cythonize import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/cygdb\"",
+        shebang,
+        "import sys",
+        "from Cython.Debugger.Cygdb import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/cython" "$OUT/out/usr/bin/cythonize" "$OUT/out/usr/bin/cygdb"',
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-cython",
+    version = "3.3.2",
+    default = True,
+    description = "The Cython compiler for writing C extensions for the Python language",
+    license = "Apache-2.0",
+    homepage = "https://cython.org/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/98/de/dff7f5fcfd06a947b16bbd66568e3e8f291cd9a17c35fd04b43b5a7ad3bf/cython-3.3.2.tar.gz",
+        hash = "sha256:e789d9fd939b74fb8c572fc2b689e3b14bd141ba95243693a546064c8179a1d3",
+        strip_prefix = "cython-3.3.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "cython --version && python3 -c \"import Cython; print(Cython.__version__)\"",
+)
