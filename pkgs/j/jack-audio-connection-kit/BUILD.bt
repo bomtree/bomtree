@@ -1,0 +1,65 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _jack_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "python3 waf configure",
+            "--prefix=/usr",
+            "--libdir=/usr/lib",
+            "--classic",
+            "--dbus",
+            "--alsa=yes",
+            "--samplerate=yes",
+            "--opus=no",
+            "--celt=no",
+            "--firewire=no",
+            "--iio=no",
+            "--portaudio=no",
+            "--winmme=no",
+            "--doxygen=no",
+            "--tests=no",
+        ]),
+        'python3 waf build -j"$JOBS"',
+        'python3 waf install --destdir="$OUT/out"',
+    ])
+
+c_package(
+    name = "jack-audio-connection-kit",
+    version = "1.9.22",
+    default = True,
+    description = "JACK Audio Connection Kit (jack2) low-latency audio server",
+    license = "GPL-2.0-or-later",
+    homepage = "https://jackaudio.org/",
+    src = https_tarball(
+        url = "https://github.com/jackaudio/jack2/archive/refs/tags/v1.9.22.tar.gz",
+        hash = "sha256:1e42b9fc4ad7db7befd414d45ab2f8a159c0b30fcd6eee452be662298766a849",
+        strip_prefix = "jack2-1.9.22",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/a/alsa-lib",
+        "//pkgs/d/dbus",
+        "//pkgs/e/expat",
+        "//pkgs/l/libsamplerate",
+        "//pkgs/l/libsndfile",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/a/alsa-lib",
+        "//pkgs/d/dbus",
+        "//pkgs/e/expat",
+        "//pkgs/l/libsamplerate",
+        "//pkgs/l/libsndfile",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _jack_build_cmd,
+    test_cmd = "jackd --version",
+)
