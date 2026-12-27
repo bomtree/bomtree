@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _glfw_build_cmd(ctx):
+    flags = [
+        "cmake -S . -B build -G Ninja",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DBUILD_SHARED_LIBS=ON",
+        "-DGLFW_BUILD_EXAMPLES=OFF",
+        "-DGLFW_BUILD_TESTS=OFF",
+        "-DGLFW_BUILD_DOCS=OFF",
+    ]
+    if ctx.target.os != "darwin":
+        flags.extend([
+            "-DGLFW_BUILD_X11=OFF",
+            "-DGLFW_BUILD_WAYLAND=OFF",
+        ])
+    return "\n".join([
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join(flags),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+    ])
+
+c_package(
+    name = "glfw",
+    version = "3.5.1",
+    license = "Zlib",
+    homepage = "https://www.glfw.org/",
+    description = "Multi-platform library for OpenGL, OpenGL ES, Vulkan, window and input",
+    src = https_tarball(
+        url = "https://github.com/glfw/glfw/archive/refs/tags/3.5.1.tar.gz",
+        hash = "sha256:5234f4f29473e9a06bc7847d8371858dd135d38466eeeaa652fdc9f8f9ff0c20",
+        strip_prefix = "glfw-3.5.1",
+    ),
+    build_deps = [
+        "//pkgs/c/cmake",
+        "//pkgs/n/ninja",
+    ],
+    build_cmd = _glfw_build_cmd,
+    test_cmd = "ls /usr/lib/bomtree/glfw-*/libglfw.so.3 >/dev/null 2>&1 || test -f /usr/lib/libglfw.3.dylib",
+)
