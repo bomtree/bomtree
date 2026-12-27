@@ -1,0 +1,69 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _shared_mime_info_build_cmd(ctx):
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        # When building without gettext/msgfmt, install freedesktop.org.xml.in directly as freedesktop.org.xml.
+        "cp data/freedesktop.org.xml.in data/freedesktop.org.xml",
+        """python3 -c 'import pathlib; p=pathlib.Path("data/meson.build"); s=p.read_text(); a=s.index("freedesktop_org_xml = i18n.merge_file("); b=s.index("\\n)", a)+2; s=s[:a]+"install_data(\\x27freedesktop.org.xml\\x27, install_dir: get_option(\\x27datadir\\x27) / \\x27mime\\x27 / \\x27packages\\x27)"+s[b:]; p.write_text(s)'""",
+        "meson setup build \\",
+        "  --prefix=/usr \\",
+        "  --libdir=lib \\",
+        "  -Dupdate-mimedb=false \\",
+        "  -Dbuild-tools=true \\",
+        "  -Dbuild-translations=false \\",
+        "  -Dbuild-tests=false \\",
+        "  -Dbuild-spec=false \\",
+        "  -Dwrap_mode=nodownload",
+        "meson compile -C build",
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+    ])
+
+def _shared_mime_info_test_cmd(ctx):
+    return 'update-mime-database -v 2>&1 | grep -q "update-mime-database" || test -x /usr/bin/update-mime-database'
+
+c_package(
+    name = "shared-mime-info",
+    version = "2.5.1",
+    default = True,
+    description = "Freedesktop.org shared MIME-info database and update-mime-database tool",
+    license = "GPL-2.0-or-later",
+    homepage = "https://gitlab.freedesktop.org/xdg/shared-mime-info",
+    src = https_tarball(
+        url = "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.bz2",
+        hash = "sha256:b75b420da9b0be9a3d99b1bee6ed87957b56ab54583ac1a97fbd0dc98ddddb25",
+        strip_prefix = "shared-mime-info-2.5.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/l/libxml2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glib",
+        "//pkgs/l/libxml2",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _shared_mime_info_build_cmd,
+    test_cmd = _shared_mime_info_test_cmd,
+)
