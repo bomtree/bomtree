@@ -36,3 +36,21 @@ c_package(
     outputs = ["out", "dev", "doc", "debug"],
     build_cmd = _openssl_build_cmd,
 )
+
+c_package(
+    name = "openssl",
+    version = "4.1.1",
+    aliases = {"4": "4.1.1"},
+    license = "Apache-2.0",
+    homepage = "https://www.openssl.org/",
+    src = https_tarball(
+        url = "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz",
+        hash = "sha256:cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62",
+        strip_prefix = "openssl-4.1.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/g/gcc", "//pkgs/m/make", "//pkgs/p/perl"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/g/glibc"],
+    outputs = ["out", "dev", "doc", "debug"],
+    build_cmd = _openssl_build_cmd,
+    test_cmd = lambda ctx: "openssl version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/openssl-* | tr \' \' \':\')" openssl version',
+)
