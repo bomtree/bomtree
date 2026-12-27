@@ -1,0 +1,101 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _freerdp_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "\n".join([
+            'echo "freerdp is Linux-only in this recipe" >&2',
+            "exit 1",
+        ])
+    flags = [
+        "-G Ninja",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DCMAKE_INSTALL_BINDIR=bin",
+        "-DCMAKE_SKIP_RPATH=OFF",
+        "-DWITH_CLIENT=ON",
+        "-DWITH_CLIENT_SDL=OFF",
+        "-DWITH_X11=OFF",
+        "-DWITH_WAYLAND=ON",
+        "-DWITH_SERVER=OFF",
+        "-DWITH_SAMPLE=OFF",
+        "-DWITH_MANPAGES=OFF",
+        "-DWITH_PULSE=OFF",
+        "-DWITH_OSS=OFF",
+        "-DWITH_SNDIO=OFF",
+        "-DWITH_ALSA=ON",
+        "-DWITH_FFMPEG=ON",
+        "-DWITH_SWSCALE=ON",
+        "-DWITH_DSP_FFMPEG=OFF",
+        "-DWITH_OPENH264=OFF",
+        "-DWITH_CAIRO=OFF",
+        "-DWITH_JPEG=OFF",
+        "-DWITH_SMARTCARD_PCSC=OFF",
+        "-DWITH_PCSC_WINPR=OFF",
+        "-DWITH_KRB5=OFF",
+        "-DWITH_PKCS11=OFF",
+        "-DWITH_FUSE=OFF",
+        "-DWITH_VAAPI=OFF",
+        "-DWITH_TIMEZONE_ICU=OFF",
+        "-DWITH_UNICODE_BUILTIN=ON",
+        "-DWITH_URIPARSER=OFF",
+        "-DWITH_WINPR_JSON=OFF",
+        "-DWITH_AAD=OFF",
+        "-DWITH_SYSTEMD=OFF",
+        "-DWITH_CCACHE=OFF",
+        "-DWITH_CLANG_FORMAT=OFF",
+        "-DWITH_DEBUG_ALL=OFF",
+        "-DBUILD_TESTING=OFF",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "cmake -S . -B build " + " ".join(flags),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+    ])
+
+c_package(
+    name = "freerdp",
+    version = "3.35.0",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://www.freerdp.com/",
+    description = "Free implementation of the Remote Desktop Protocol (Wayland client)",
+    src = https_tarball(
+        url = "https://pub.freerdp.com/releases/freerdp-3.35.0.tar.gz",
+        hash = "sha256:573106e98d0a5cc74d7321ac0966bc0a73a5e02f2c0acca72a2de30fbe39acb8",
+        strip_prefix = "freerdp-3.35.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/c/cmake",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/w/wayland-protocols",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/f/ffmpeg",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/w/wayland",
+        "//pkgs/l/libxkbcommon",
+        "//pkgs/p/pixman",
+        "//pkgs/a/alsa-lib",
+        "//pkgs/f/ffmpeg",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _freerdp_build_cmd,
+    test_cmd = "wlfreerdp3 --version",
+)
