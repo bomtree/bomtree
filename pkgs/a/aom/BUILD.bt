@@ -31,6 +31,8 @@ def _aom_build_cmd(ctx):
         "-DENABLE_EXAMPLES=ON",
         "-DENABLE_TOOLS=ON",
     ]
+    if ctx.target.arch == "aarch64":
+        cmake_args.extend(["-DENABLE_SVE=OFF", "-DENABLE_SVE2=OFF"])
     if ctx.target.arch == "x86_64" and ctx.target.os != "darwin":
         cmake_args.append("-DCMAKE_ASM_NASM_COMPILER=/usr/bin/yasm")
         cmake_args.append("-DAS_EXECUTABLE=/usr/bin/yasm")
