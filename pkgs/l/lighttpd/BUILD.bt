@@ -61,6 +61,9 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://www.lighttpd.net/",
+    ignored_cves = {
+        "CVE-2026-152877": "Not affected: mod_webdav_lock() is guarded by #ifdef USE_LOCKS (requires HAVE_LIBXML_H and HAVE_SQLITE3_H), which is compiled out by -Dwith_webdav_props=disabled and -Dwith_webdav_locks=disabled.",
+    },
     src = https_tarball(
         url = "https://download.lighttpd.net/lighttpd/releases-1.4.x/lighttpd-1.4.85.tar.xz",
         hash = "sha256:18de51b393bac4a6827879e1a7ff377c169e414bae92cd245091d80fc2601d13",
