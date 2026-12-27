@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/go.bt", "go_binary")
+
+go_binary(
+    name = "rclone",
+    version = "1.76.1",
+    license = "MIT",
+    homepage = "https://rclone.org/",
+    description = "Sync files and directories to and from cloud storage providers",
+    src = https_tarball(
+        url = "https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1.tar.gz",
+        hash = "sha256:94a46df7e1d2ba67c0d7f55e00906f70da14010a449507df8c6b85d59a6fb6f2",
+        strip_prefix = "rclone-v1.76.1",
+    ),
+    extra_srcs = {
+        "vendor": https_tarball(
+            url = "https://github.com/rclone/rclone/releases/download/v1.76.1/rclone-v1.76.1-vendor.tar.gz",
+            hash = "sha256:ced1d4ebbdd66e402fb1fa14c1b7f27f04b0c24d0dcdc494fb64812c8274fe9e",
+            strip_prefix = "vendor",
+        ),
+    },
+    go = "//pkgs/g/go",
+    build_cmd = "\n".join([
+        'set -eu',
+        'export HOME="/tmp"',
+        'export CGO_ENABLED=0',
+        'export GOTOOLCHAIN=local',
+        'cp -r "$SRC_EXTRA/vendor" ./vendor',
+        'mkdir -p "$OUT/out/usr/bin"',
+        'go build -mod=vendor -trimpath -ldflags="-s -w" -o "$OUT/out/usr/bin/rclone" .',
+    ]),
+    test_cmd = "rclone version",
+)
