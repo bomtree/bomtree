@@ -1,0 +1,59 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _yelp_xsl_build_cmd(ctx):
+    return "\n".join([
+        # Bypass itstool/msgfmt translation merging (not available on origin/main);
+        # emit English/C yelp-xsl.xml by stripping ITS annotations as itstool's dropRule does.
+        "cat <<'PY' > _patch_yelp.py",
+        "import pathlib, re",
+        "p = pathlib.Path('meson.build')",
+        "s = p.read_text()",
+        "s = re.sub(r'itstool_prg = .*', '', s)",
+        "s = re.sub(r'itstool = .*', '', s)",
+        "s = s.replace(\"subdir('po')\", '')",
+        "p.write_text(s)",
+        "d = pathlib.Path('xslt/common/domains/meson.build')",
+        "d.write_text(\"custom_target('yelp-xsl-xml-domain', input: 'yelp-xsl.xml.in', output: 'yelp-xsl.xml', command: ['python3', '@SOURCE_ROOT@/_strip_its.py', '@INPUT@', '@OUTPUT@'], install: true, install_dir: datadir / 'yelp-xsl/xslt/common/domains')\\n\")",
+        "PY",
+        "cat <<'PY' > _strip_its.py",
+        "import sys, xml.etree.ElementTree as ET",
+        "ITS = '{http://www.w3.org/2005/11/its}'",
+        "ITST = '{http://itstool.org/extensions/}'",
+        "ET.register_namespace('', 'http://projects.gnome.org/yelp/gettext/')",
+        "root = ET.parse(sys.argv[1]).getroot()",
+        "for parent in root.iter():",
+        "    for child in list(parent):",
+        "        if child.tag.startswith(ITS) or child.tag.startswith(ITST):",
+        "            parent.remove(child)",
+        "ET.ElementTree(root).write(sys.argv[2], encoding='utf-8', xml_declaration=True)",
+        "PY",
+        "python3 _patch_yelp.py",
+        "meson setup build --prefix=/usr --datadir=/usr/share --buildtype=release -Dyelp_manual=false",
+        "meson compile -C build",
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+    ])
+
+c_package(
+    name = "yelp-xsl",
+    version = "49.0",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/yelp-xsl",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/yelp-xsl/49/yelp-xsl-49.0.tar.xz",
+        hash = "sha256:59d43a8f8fe67b784f14f9a04dd4a7a092a7f4a64a65e71b90fe02a47a50fbec",
+        strip_prefix = "yelp-xsl-49.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/python:3.13",
+        "//pkgs/l/libxslt",
+        "//pkgs/l/libxml2",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _yelp_xsl_build_cmd,
+    test_cmd = 'test -f /usr/share/pkgconfig/yelp-xsl.pc && test -f /usr/share/yelp-xsl/xslt/docbook/html/db2html.xsl && test -f /usr/share/yelp-xsl/xslt/common/domains/yelp-xsl.xml',
+)
