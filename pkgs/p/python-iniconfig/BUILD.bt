@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$SITE/iniconfig-2.3.1.dist-info"',
+        'cp -r src/iniconfig "$SITE/iniconfig"',
+        'cat <<\'META\' > "$SITE/iniconfig-2.3.1.dist-info/METADATA"',
+        "Metadata-Version: 2.1",
+        "Name: iniconfig",
+        "Version: 2.3.1",
+        "Summary: brain-dead simple config-ini parsing",
+        "License: MIT",
+        "META",
+    ])
+
+c_package(
+    name = "python-iniconfig",
+    version = "2.3.1",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/pytest-dev/iniconfig",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2ff1cd706c7f3eeb9b62144bf60f77c9fb9ff2fb26bd3/iniconfig-2.3.1.tar.gz",
+        hash = "sha256:67f4b9c50da0dedf52af349e7749a80a9057a5031199791b906c3bb3ae878960",
+        strip_prefix = "iniconfig-2.3.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import iniconfig, tempfile, os; fd, p = tempfile.mkstemp(); os.write(fd, b'[a]\\nb = 1\\n'); os.close(fd); c = iniconfig.IniConfig(p); os.unlink(p); assert c['a']['b'] == '1'\"",
+)
