@@ -1,0 +1,25 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "perl-xml-namespacesupport",
+    version = "1.12",
+    kind = "binary",
+    default = True,
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    purl = "pkg:bomtree/perl-xml-namespacesupport@1.12",
+    homepage = "https://github.com/perigrin/xml-namespacesupport",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/P/PE/PERIGRIN/XML-NamespaceSupport-1.12.tar.gz",
+        hash = "sha256:47e995859f8dd0413aa3f22d350c4a62da652e854267aa0586ae544ae2bae5ef",
+        strip_prefix = "XML-NamespaceSupport-1.12",
+    ),
+    build_deps = ["//pkgs/p/perl", "//pkgs/m/make"],
+    runtime_deps = ["//pkgs/p/perl"],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
+    test_cmd = 'perl -MXML::NamespaceSupport -e \'my $ns = XML::NamespaceSupport->new(); die unless ref $ns; print "$XML::NamespaceSupport::VERSION\\n"\'',
+)
