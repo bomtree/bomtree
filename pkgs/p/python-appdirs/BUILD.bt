@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _appdirs_build_cmd(ctx):
+    _ = ctx
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/appdirs-1.4.4.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp appdirs.py "$SITE/appdirs.py"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: appdirs",
+        "Version: 1.4.4",
+        "Summary: A small Python module for determining appropriate platform-specific dirs.",
+        "EOF",
+        'if [ -f LICENSE.txt ]; then mkdir -p "$OUT/out/usr/share/licenses/python-appdirs" && cp LICENSE.txt "$OUT/out/usr/share/licenses/python-appdirs/"; fi',
+    ])
+
+c_package(
+    name = "python-appdirs",
+    version = "1.4.4",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/ActiveState/appdirs",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/d7/d8/05696357e0311f5b5c316d7b95f46c669dd9c15aaeecbb48c7d0aeb88c40/appdirs-1.4.4.tar.gz",
+        hash = "sha256:7d5d0167b2b1ba821647616af46a749d1c653740dd0d2415100fe26e27afdf41",
+        strip_prefix = "appdirs-1.4.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _appdirs_build_cmd,
+    test_cmd = "python3 -c \"import appdirs; assert appdirs.__version__ == '1.4.4'; assert appdirs.user_config_dir('test')\"",
+)
