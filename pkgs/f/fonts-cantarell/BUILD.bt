@@ -1,0 +1,27 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _fonts_cantarell_build_cmd(ctx):
+    return "\n".join([
+        'install -d "$OUT/out/usr/share/fonts/cantarell"',
+        'install -m 0644 prebuilt/*.otf "$OUT/out/usr/share/fonts/cantarell/"',
+        'if [ -f COPYING ]; then install -d "$OUT/out/usr/share/licenses/fonts-cantarell" && install -m 0644 COPYING "$OUT/out/usr/share/licenses/fonts-cantarell/"; fi',
+    ])
+
+c_package(
+    name = "fonts-cantarell",
+    version = "0.311",
+    default = True,
+    license = "OFL-1.1",
+    homepage = "https://gitlab.gnome.org/GNOME/cantarell-fonts",
+    src = https_tarball(
+        url = "https://gitlab.gnome.org/GNOME/cantarell-fonts/-/package_files/1276/download",
+        hash = "sha256:706778e6f9468d534d7afe05e4f6e1586110395ef37d24df259746736fd6b702",
+        strip_prefix = "cantarell-fonts-0.311",
+    ),
+    build_deps = [],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _fonts_cantarell_build_cmd,
+    test_cmd = 'test -f /usr/share/fonts/cantarell/Cantarell-Regular.otf && test -f /usr/share/fonts/cantarell/Cantarell-VF.otf',
+)
