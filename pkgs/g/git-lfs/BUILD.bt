@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/go.bt", "go_binary")
+
+go_binary(
+    name = "git-lfs",
+    version = "3.8.1",
+    license = "MIT",
+    homepage = "https://git-lfs.com/",
+    description = "Git extension for versioning large files",
+    src = https_tarball(
+        url = "https://github.com/git-lfs/git-lfs/releases/download/v3.8.1/git-lfs-vendor-v3.8.1.tar.gz",
+        hash = "sha256:8c25df445c8cb818846d851cceef653333c90eb638f7f2ac4d5ba2db70cd1830",
+        strip_prefix = "git-lfs-3.8.1",
+    ),
+    go = "//pkgs/g/go",
+    runtime_deps = ["//pkgs/g/git"],
+    build_cmd = "\n".join([
+        'set -eu',
+        'export HOME="/tmp"',
+        'export CGO_ENABLED=0',
+        'export GOTOOLCHAIN=local',
+        'mkdir -p "$OUT/out/usr/bin"',
+        'go build -mod=vendor -trimpath -ldflags="-s -w" -o "$OUT/out/usr/bin/git-lfs" .',
+    ]),
+    test_cmd = "git-lfs version",
+)
