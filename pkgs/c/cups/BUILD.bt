@@ -1,0 +1,62 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _cups_build_cmd(ctx):
+    flags = [
+        "./configure",
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--sysconfdir=/usr/share/cups",
+        "--localstatedir=/tmp/cups",
+        "--with-logdir=/tmp/cups/log",
+        "--with-rundir=/tmp/cups/run",
+        "--with-cachedir=/tmp/cups/cache",
+        "--with-domainsocket=/tmp/cups/cups.sock",
+        "--with-pkgconfpath=/usr/lib/pkgconfig",
+        "--with-docdir=/usr/share/doc/cups",
+        "--disable-dbus",
+        "--disable-pam",
+        "--disable-gssapi",
+        "--disable-acl",
+        "--disable-static",
+        "--enable-shared",
+        "--with-tls=openssl",
+        "--without-dnssd",
+        "--with-systemd=no",
+        "--with-components=core",
+    ]
+    return "\n".join([
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join(flags),
+        'make -j"$JOBS"',
+        'make install BUILDROOT="$OUT/out" DESTDIR="$OUT/out"',
+        'chmod -R u+w "$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+        'rm -rf "$OUT/out/tmp" "$OUT/out/var" "$OUT/out/etc" "$OUT/out/usr/sbin" "$OUT/out/usr/share/cups/cupsd.conf"*',
+    ])
+
+c_package(
+    name = "cups",
+    version = "2.4.21",
+    license = "Apache-2.0",
+    homepage = "https://openprinting.github.io/cups/",
+    description = "Standards-based open-source printing system",
+    src = https_tarball(
+        url = "https://github.com/OpenPrinting/cups/releases/download/v2.4.21/cups-2.4.21-source.tar.gz",
+        hash = "sha256:7ec48cf2a818266a31f8c38cb4c986c689f7776605de83b352a55e7281bea70f",
+        strip_prefix = "cups-2.4.21",
+    ),
+    build_deps = [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = [
+        "//pkgs/o/openssl:3.3.2",
+        "//pkgs/z/zlib",
+    ],
+    build_cmd = _cups_build_cmd,
+    test_cmd = lambda ctx: "cups-config --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/cups-* | tr \' \' \':\')" cups-config --version',
+)
