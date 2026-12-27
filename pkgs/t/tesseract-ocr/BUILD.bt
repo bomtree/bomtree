@@ -1,0 +1,81 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _tesseract_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'LEPT_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/leptonica-*; LEPT_LIBDIR="$1"',
+        'if [ -d /usr/lib/cmake/leptonica ] && [ -d "$LEPT_LIBDIR" ]; then ' +
+        'mkdir -p ../bomtree-cmake && cp -a /usr/lib/cmake/leptonica ../bomtree-cmake/leptonica && ' +
+        """python3 -c 'import glob,re,sys
+d,l=sys.argv[1],sys.argv[2]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\\(_IMPORT_PREFIX \\"[^\\"]+\\" PATH\\)","set(_IMPORT_PREFIX \\"/usr\\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/libleptonica",l+"/libleptonica").replace("/usr/lib/libleptonica",l+"/libleptonica")
+    s=s.replace("${_IMPORT_PREFIX}/lib/liblept",l+"/liblept").replace("/usr/lib/liblept",l+"/liblept")
+    open(f,"w").write(s)
+' ../bomtree-cmake/leptonica "$LEPT_LIBDIR" && LEPT_DIR_FLAG="-DLeptonica_DIR=$PWD/../bomtree-cmake/leptonica"; fi""",
+        " ".join([
+            "cmake -S . -B build",
+            "$LEPT_DIR_FLAG",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DOPENMP_BUILD=OFF",
+            "-DENABLE_LTO=OFF",
+            "-DENABLE_NATIVE=OFF",
+            "-DENABLE_CCACHE=OFF",
+            "-DENABLE_PRECOMPILED_HEADERS=OFF",
+            "-DGRAPHICS_DISABLED=ON",
+            "-DBUILD_TRAINING_TOOLS=OFF",
+            "-DBUILD_TESTS=OFF",
+            "-DDISABLE_TIFF=ON",
+            "-DDISABLE_ARCHIVE=ON",
+            "-DDISABLE_CURL=ON",
+            "-DSW_BUILD=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "tesseract-ocr",
+    version = "5.5.6",
+    default = True,
+    description = "Open source optical character recognition (OCR) engine",
+    license = "Apache-2.0",
+    homepage = "https://github.com/tesseract-ocr/tesseract",
+    src = https_tarball(
+        url = "https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.6.tar.gz",
+        hash = "sha256:0344a7f4dee60cb59aa3898537db71e704657e7ed5d1ab3d4abf21f15c8a6cdd",
+        strip_prefix = "tesseract-5.5.6",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/leptonica",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/l/leptonica",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _tesseract_build_cmd,
+    test_cmd = lambda ctx: "tesseract --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" tesseract --version',
+)
