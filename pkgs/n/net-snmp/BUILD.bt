@@ -39,6 +39,10 @@ autotools_package(
         hash = "sha256:16707719f833184a4b72835dac359ae188123b06b5e42817c00790d7dc1384bf",
         strip_prefix = "net-snmp-5.9.5.2",
     ),
+    patches = [
+        patch("cve-2026-89147.patch", fixes = ["CVE-2026-89147"]),
+        patch("cve-2026-138295.patch", fixes = ["CVE-2026-138295"]),
+    ],
     build_deps = lambda ctx: [
         "//pkgs/p/pkg-config",
         "//pkgs/o/openssl",
