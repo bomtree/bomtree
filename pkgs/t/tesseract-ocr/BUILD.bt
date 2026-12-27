@@ -17,9 +17,13 @@ for f in glob.glob(d+"/*.cmake"):
     s=s.replace("${_IMPORT_PREFIX}/lib/liblept",l+"/liblept").replace("/usr/lib/liblept",l+"/liblept")
     open(f,"w").write(s)
 ' ../bomtree-cmake/leptonica "$LEPT_LIBDIR" && LEPT_DIR_FLAG="-DLeptonica_DIR=$PWD/../bomtree-cmake/leptonica"; fi""",
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/libwebp-* /usr/lib/bomtree/leptonica-*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
         " ".join([
             "cmake -S . -B build",
             "$LEPT_DIR_FLAG",
+            '"-DCMAKE_EXE_LINKER_FLAGS=$RPATH_LINK"',
+            '"-DCMAKE_SHARED_LINKER_FLAGS=$RPATH_LINK"',
             "-DCMAKE_BUILD_TYPE=Release",
             "-DCMAKE_INSTALL_PREFIX=/usr",
             "-DCMAKE_INSTALL_LIBDIR=lib",
