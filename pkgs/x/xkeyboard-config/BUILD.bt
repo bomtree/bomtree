@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _xkeyboard_config_build_cmd(ctx):
+    return "\n".join([
+        "meson setup build --prefix=/usr --datadir=share -Dcompat-rules=true -Dnls=false -Dxorg-rules-symlinks=false -Dnon-latin-layouts-list=false",
+        "meson compile -C build",
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+    ])
+
+c_package(
+    name = "xkeyboard-config",
+    version = "2.48",
+    default = True,
+    license = "MIT",
+    homepage = "https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/data/xkeyboard-config/xkeyboard-config-2.48.tar.xz",
+        hash = "sha256:b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5",
+        strip_prefix = "xkeyboard-config-2.48",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/perl",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _xkeyboard_config_build_cmd,
+    test_cmd = "test -f /usr/share/xkeyboard-config-2/rules/evdev && test -f /usr/share/pkgconfig/xkeyboard-config.pc",
+)
