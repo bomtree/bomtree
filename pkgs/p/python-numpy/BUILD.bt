@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'MESON="python3 vendored-meson/meson/meson.py"',
+        "$MESON setup build --prefix=/usr --libdir=lib --buildtype=release -Dallow-noblas=true",
+        '$MESON compile -C build -j"$JOBS"',
+        """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
+        'DESTDIR="$OUT/out" $MESON install -C build --no-rebuild',
+        'find "$OUT/out" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-numpy",
+    version = "2.5.5",
+    default = True,
+    description = "Fundamental package for scientific computing with Python",
+    license = "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+    homepage = "https://numpy.org",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/4e/3a/8770c288c47f0b5c2a786d3c20e79f66fd245f2d42cd232d7cd5e00e83e5/numpy-2.5.5.tar.gz",
+        hash = "sha256:5cddc243c75114ba845f01b1f87aca1572dbf7b6c2d88636ed3e1d2bccd7f1bf",
+        strip_prefix = "numpy-2.5.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-cython",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import numpy as np; assert np.__version__ == '2.5.5'; assert int(np.array([1, 2, 3]).sum()) == 6\"",
+)
