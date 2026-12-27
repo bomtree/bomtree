@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _iso_codes_build_cmd(ctx):
+    return "\n".join([
+        "meson setup build --prefix=/usr --datadir=share",
+        "meson compile -C build",
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+    ])
+
+c_package(
+    name = "iso-codes",
+    version = "4.20.1",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://salsa.debian.org/iso-codes-team/iso-codes",
+    src = https_tarball(
+        url = "https://salsa.debian.org/iso-codes-team/iso-codes/-/archive/v4.20.1/iso-codes-v4.20.1.tar.gz",
+        hash = "sha256:2d7d9f6084ab9ce6c534ce71a3dd5144b6e474f3c97616459a88f73f44a64bff",
+        strip_prefix = "iso-codes-v4.20.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _iso_codes_build_cmd,
+    test_cmd = "test -f /usr/share/iso-codes/json/iso_3166-1.json && test -f /usr/share/pkgconfig/iso-codes.pc",
+)
