@@ -64,7 +64,7 @@ def _mariadb_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         'CURSES_INC_FLAG=""',
-        'if [ -d /usr/include/ncursesw ]; then CURSES_INC_FLAG="-DCURSES_INCLUDE_PATH=/usr/include/ncursesw"; elif [ -f /usr/include/curses.h ]; then CURSES_INC_FLAG="-DCURSES_INCLUDE_PATH=/usr/include"; fi',
+        'if [ -d /usr/include/ncursesw ]; then CURSES_INC_FLAG="-DCURSES_INCLUDE_PATH=/usr/include/ncursesw"; export CFLAGS="${CFLAGS:-} -I/usr/include/ncursesw" CXXFLAGS="${CXXFLAGS:-} -I/usr/include/ncursesw"; elif [ -f /usr/include/curses.h ]; then CURSES_INC_FLAG="-DCURSES_INCLUDE_PATH=/usr/include"; fi',
         " ".join(cmake_flags) + " $CURSES_INC_FLAG",
         'cmake --build build -j"$JOBS"',
         'DESTDIR="$OUT/out" cmake --install build',
