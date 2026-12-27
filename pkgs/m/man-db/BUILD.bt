@@ -1,0 +1,61 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _man_db_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--libexecdir=/usr/lib",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--disable-nls",
+        "--disable-setuid",
+        "--disable-cache-owner",
+        "--disable-static",
+        "--with-db=gdbm",
+        "--with-systemdsystemunitdir=/usr/lib/systemd/system",
+        "--with-systemdtmpfilesdir=/usr/lib/tmpfiles.d",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch -t 202001010000 {} +',
+        'find . \\( -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch -t 202001010001 {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete 2>/dev/null || true',
+        'rm -rf "$OUT/out/var"',
+    ])
+
+c_package(
+    name = "man-db",
+    version = "2.13.3",
+    default = True,
+    license = "GPL-2.0-or-later AND GPL-3.0-or-later",
+    homepage = "https://man-db.gitlab.io/man-db/",
+    src = https_tarball(
+        url = "https://deb.debian.org/debian/pool/main/m/man-db/man-db_2.13.3.orig.tar.xz",
+        hash = "sha256:7c10ac705433c740af91264fc29eee471090ead63a408541ab9736284a8c9deb",
+        strip_prefix = "man-db-2.13.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/groff",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/gdbm",
+        "//pkgs/l/libpipeline",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gdbm",
+        "//pkgs/g/glibc",
+        "//pkgs/g/groff",
+        "//pkgs/l/libpipeline",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out"],
+    build_cmd = _man_db_build_cmd,
+    test_cmd = "man --version",
+)
