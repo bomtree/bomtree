@@ -66,5 +66,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _protobuf_c_build_cmd,
-    test_cmd = lambda ctx: "protoc-gen-c --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/protobuf-c-* /usr/lib/bomtree/protobuf-* /usr/lib/bomtree/abseil-cpp-* | tr \' \' \':\')" protoc-gen-c --version',
+    test_cmd = lambda ctx: "protoc-c --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/protobuf-c-* /usr/lib/bomtree/protobuf-* /usr/lib/bomtree/abseil-cpp-* | tr \' \' \':\')" protoc-c --version',
 )
