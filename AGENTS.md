@@ -110,6 +110,7 @@ Bomtree evaluates **Git commits**, not uncommitted working tree files. Commit yo
 Task-specific runbooks live under `.agents/skills/`:
 
 - **Update Outdated** (`.agents/skills/update-outdated/SKILL.md`) — fetch the latest `Update Check` outdated package list, check for existing branches/PRs, and open one tested PR per package.
+- **Fix CVEs** (`.agents/skills/fix-cves/SKILL.md`) — remediate CVEs from the `Daily CVE Check` workflow or failing PR CVE presubmits by upgrading to a fixed upstream version when compatible or backporting upstream patches with `patch(..., fixes = [...])`.
 
 ## CI Presubmit
 
