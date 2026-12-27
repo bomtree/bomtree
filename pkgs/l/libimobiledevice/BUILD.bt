@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libimobiledevice",
+    version = "1.3.0",
+    default = True,
+    description = "Cross-platform protocol library to communicate with iOS devices",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://libimobiledevice.org/",
+    src = https_tarball(
+        url = "https://github.com/libimobiledevice/libimobiledevice/releases/download/1.3.0/libimobiledevice-1.3.0.tar.bz2",
+        hash = "sha256:53f2640c6365cd9f302a6248f531822dc94a6cced3f17128d4479a77bd75b0f6",
+        strip_prefix = "libimobiledevice-1.3.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libplist",
+        "//pkgs/l/libusbmuxd",
+        "//pkgs/o/openssl:3",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libplist",
+        "//pkgs/l/libusbmuxd",
+        "//pkgs/o/openssl:3",
+    ],
+    outputs = ["out", "dev", "doc"],
+    env = {
+        "CFLAGS": "-O2 -Wno-deprecated-declarations -Wno-error",
+    },
+    build_cmd = lambda ctx: "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        'sed -i.bak "/^enum plist_format_t {/,/^};/d; s/enum plist_format_t/plist_format_t/g" common/utils.h',
+        'sed -i.bak "s/enum plist_format_t/plist_format_t/g" common/utils.c',
+        './configure --prefix=/usr --libdir=/usr/lib --enable-shared --disable-static --without-cython',
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ]),
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" idevice_id --help 2>&1 | grep -qi usage',
+)
