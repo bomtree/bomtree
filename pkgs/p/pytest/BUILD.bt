@@ -1,0 +1,66 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    return "\n".join([
+        "SITE=\"$OUT/out/usr/lib/python3.13/site-packages\"",
+        "DISTINFO=\"$SITE/pytest-9.2.0.dist-info\"",
+        "mkdir -p \"$DISTINFO\" \"$OUT/out/usr/bin\"",
+        "cp -r src/_pytest src/pytest src/py.py \"$SITE/\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: pytest",
+        "Version: 9.2.0",
+        "Summary: Simple powerful testing framework with Python",
+        "License: MIT",
+        "EOF",
+        "cat <<'EOF' > \"$OUT/out/usr/bin/pytest\"",
+        shebang,
+        "import sys",
+        "from _pytest.config import _console_main",
+        "if __name__ == '__main__':",
+        "    sys.exit(_console_main())",
+        "EOF",
+        "chmod 0755 \"$OUT/out/usr/bin/pytest\"",
+        "cat <<'EOF' > \"$OUT/out/usr/bin/py.test\"",
+        shebang,
+        "import sys",
+        "from _pytest.config import _console_main",
+        "if __name__ == '__main__':",
+        "    sys.exit(_console_main())",
+        "EOF",
+        "chmod 0755 \"$OUT/out/usr/bin/py.test\"",
+        "find \"$SITE\" -type d -name __pycache__ -exec rm -rf {} +",
+    ])
+
+c_package(
+    name = "pytest",
+    version = "9.2.0",
+    default = True,
+    description = "Simple powerful testing framework with Python",
+    license = "MIT",
+    homepage = "https://docs.pytest.org/en/latest/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/79/42/bb4641652e58dedeac2ec51abc1f8cae4fee4ec63899a0999016229a0f2a/pytest-9.2.0.tar.gz",
+        hash = "sha256:97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b",
+        strip_prefix = "pytest-9.2.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-iniconfig",
+        "//pkgs/p/python-packaging",
+        "//pkgs/p/python-pluggy",
+        "//pkgs/p/python-pygments",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "pytest --version && python3 -c \"import pytest, importlib.metadata; assert pytest.__version__ == '9.2.0'; assert importlib.metadata.version('pytest') == '9.2.0'\"",
+)
