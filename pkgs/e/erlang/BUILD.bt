@@ -53,6 +53,7 @@ autotools_package(
         "//pkgs/z/zlib",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
         "//pkgs/n/ncurses",
         "//pkgs/o/openssl:3",
         "//pkgs/z/zlib",
