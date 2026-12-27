@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-www-robotrules",
+    version = "6.03",
+    description = "Database of robots.txt-derived permissions in Perl",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/WWW-RobotRules",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/WWW-RobotRules-6.03.tar.gz",
+        hash = "sha256:8522b532935a11bfa688c2e113bac66729df4851be50c2c26d4b06f45fade472",
+        strip_prefix = "WWW-RobotRules-6.03",
+    ),
+    build_deps = ["//pkgs/m/make", "//pkgs/p/perl"],
+    runtime_deps = ["//pkgs/p/perl", "//pkgs/p/perl-uri"],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MWWW::RobotRules -e \'my $r = WWW::RobotRules->new("TestAgent/1.0"); $r->parse("http://example.com/robots.txt", "User-agent: *\\nDisallow: /secret\\n"); die if $r->allowed("http://example.com/secret"); die unless $r->allowed("http://example.com/ok"); print "$WWW::RobotRules::VERSION\\n"\'',
+)
