@@ -1,0 +1,59 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _sane_build_cmd(ctx):
+    flags = [
+        "./configure",
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--sysconfdir=/usr/share/sane",
+        "--localstatedir=/tmp/sane",
+        "--with-lockdir=/tmp/sane/lock",
+        "--disable-nls",
+        "--disable-rpath",
+        "--disable-static",
+        "--enable-shared",
+        "--disable-locking",
+        "--disable-preload",
+        "--with-usb=no",
+        "--with-gphoto2=no",
+        "--with-v4l=no",
+        "--with-avahi=no",
+        "--with-snmp=no",
+        "--with-systemd=no",
+        "--without-libcurl",
+        "--without-poppler-glib",
+        "--enable-pnm-backend",
+        'BACKENDS="pnm test"',
+    ]
+    return "\n".join([
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a "$OUT/out/usr/lib/sane/"*.la "$OUT/out/usr/lib/sane/"*.a',
+        'rm -rf "$OUT/out/tmp" "$OUT/out/var" "$OUT/out/etc"',
+    ])
+
+c_package(
+    name = "sane-backends",
+    version = "1.4.0",
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.sane-project.org/",
+    description = "Scanner Access Now Easy (SANE) backends and tools",
+    src = https_tarball(
+        url = "https://gitlab.com/-/project/429008/uploads/843c156420e211859e974f78f64c3ea3/sane-backends-1.4.0.tar.gz",
+        hash = "sha256:f99205c903dfe2fb8990f0c531232c9a00ec9c2c66ac7cb0ce50b4af9f407a72",
+        strip_prefix = "sane-backends-1.4.0",
+    ),
+    build_deps = [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    build_cmd = _sane_build_cmd,
+    test_cmd = lambda ctx: "scanimage --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/sane-backends-* | tr \' \' \':\')" scanimage --version',
+)
