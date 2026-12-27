@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-html-parser",
+    version = "3.87",
+    description = "HTML parser class for Perl",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/HTML-Parser",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/HTML-Parser-3.87.tar.gz",
+        hash = "sha256:04342b30b3b1675041b28cfecb693a3d3a0c051587cc40b746a7f9a72a7e3b8a",
+        strip_prefix = "HTML-Parser-3.87",
+    ),
+    build_deps = ["//pkgs/g/gcc", "//pkgs/m/make", "//pkgs/p/perl"],
+    runtime_deps = ["//pkgs/g/glibc", "//pkgs/p/perl", "//pkgs/p/perl-html-tagset", "//pkgs/p/perl-uri"],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MHTML::Parser -e \'my $p = HTML::Parser->new(); die unless $p->isa("HTML::Parser"); print "$HTML::Parser::VERSION\\n"\'',
+)
