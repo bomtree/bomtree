@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _docbook_xsl_build_cmd(ctx):
+    ver = "1.79.2"
+    return "\n".join([
+        'DST="$OUT/out/usr/share/xml/docbook/xsl-stylesheets-nons-{v}"'.format(v = ver),
+        'install -d "$DST"',
+        'for item in VERSION VERSION.xsl catalog.xml assembly common eclipse epub epub3 extensions fo highlighting html htmlhelp images javahelp lib manpages params profiling roundtrip slides template tools webhelp website xhtml xhtml-1_1 xhtml5; do',
+        '    if [ -e "$item" ]; then cp -a "$item" "$DST/"; fi',
+        'done',
+        'ln -s "xsl-stylesheets-nons-{v}" "$OUT/out/usr/share/xml/docbook/xsl-stylesheets"'.format(v = ver),
+        'if [ -f COPYING ]; then install -d "$OUT/out/usr/share/licenses/docbook-xsl" && install -m 0644 COPYING "$OUT/out/usr/share/licenses/docbook-xsl/"; fi',
+    ])
+
+c_package(
+    name = "docbook-xsl",
+    version = "1.79.2",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/docbook/xslt10-stylesheets",
+    src = https_tarball(
+        url = "https://github.com/docbook/xslt10-stylesheets/releases/download/release%2F1.79.2/docbook-xsl-nons-1.79.2.tar.bz2",
+        hash = "sha256:ee8b9eca0b7a8f89075832a2da7534bce8c5478fc8fc2676f512d5d87d832102",
+        strip_prefix = "docbook-xsl-nons-1.79.2",
+    ),
+    build_deps = [],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _docbook_xsl_build_cmd,
+    test_cmd = 'test -f /usr/share/xml/docbook/xsl-stylesheets-nons-1.79.2/html/docbook.xsl && test -L /usr/share/xml/docbook/xsl-stylesheets',
+)
