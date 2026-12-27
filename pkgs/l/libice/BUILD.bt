@@ -1,0 +1,36 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libice",
+    version = "1.1.2",
+    default = True,
+    license = "MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libice",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libICE-1.1.2.tar.xz",
+        hash = "sha256:974e4ed414225eb3c716985df9709f4da8d22a67a2890066bc6dfc89ad298625",
+        strip_prefix = "libICE-1.1.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/x/xorgproto",
+        "//pkgs/x/xtrans",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+        "//pkgs/x/xtrans",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+    test_cmd = "test -n \"$(ls /usr/lib/bomtree/libice-*/libICE.so* 2>/dev/null)\"",
+)
