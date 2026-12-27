@@ -1,0 +1,80 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _sdl2_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DSDL_SHARED=ON",
+            "-DSDL_STATIC=OFF",
+            "-DSDL_TEST=OFF",
+            "-DSDL_TESTS=OFF",
+            "-DSDL_WAYLAND=ON",
+            "-DSDL_WAYLAND_SHARED=OFF",
+            "-DSDL_KMSDRM=ON",
+            "-DSDL_KMSDRM_SHARED=OFF",
+            "-DSDL_ALSA=ON",
+            "-DSDL_ALSA_SHARED=OFF",
+            "-DSDL_OFFSCREEN=ON",
+            "-DSDL_DUMMYVIDEO=ON",
+            "-DSDL_DUMMYAUDIO=ON",
+            "-DSDL_X11=OFF",
+            "-DSDL_OPENGL=OFF",
+            "-DSDL_OPENGLES=OFF",
+            "-DSDL_VULKAN=OFF",
+            "-DSDL_PULSEAUDIO=OFF",
+            "-DSDL_JACK=OFF",
+            "-DSDL_PIPEWIRE=OFF",
+            "-DSDL_DBUS=OFF",
+            "-DSDL_LIBUDEV=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+    ])
+
+c_package(
+    name = "sdl2",
+    version = "2.32.10",
+    default = True,
+    license = "Zlib",
+    homepage = "https://www.libsdl.org/",
+    description = "Simple DirectMedia Layer 2 cross-platform multimedia library",
+    src = https_tarball(
+        url = "https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz",
+        hash = "sha256:5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165",
+        strip_prefix = "SDL2-2.32.10",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/w/wayland-protocols",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/w/wayland-protocols",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/w/wayland",
+        "//pkgs/l/libxkbcommon",
+        "//pkgs/l/libdrm",
+        "//pkgs/a/alsa-lib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/w/wayland",
+        "//pkgs/l/libxkbcommon",
+        "//pkgs/l/libdrm",
+        "//pkgs/a/alsa-lib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _sdl2_build_cmd,
+    test_cmd = "sdl2-config --version",
+)
