@@ -9,8 +9,6 @@ def _gdb_build_cmd(ctx):
         "--with-system-zlib",
         "--with-expat",
         "--with-lzma",
-        "--with-mpfr",
-        "--with-gmp",
         "--with-zstd",
         "--with-curses",
         "--enable-tui",
@@ -51,6 +49,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.sourceware.org/gdb/",
+    description = "GNU Project debugger",
     src = https_tarball(
         url = "https://ftp.gnu.org/gnu/gdb/gdb-18.1.tar.xz",
         hash = "sha256:cd9fc3fe2b47743840e42c1592d3d87f8302eb18639c0b8b4ba0898002e2348f",
