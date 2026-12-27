@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-archive-zip",
+    version = "1.70",
+    description = "Perl interface to ZIP archive files",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/Archive-Zip",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/P/PH/PHRED/Archive-Zip-1.70.tar.gz",
+        hash = "sha256:8ac866983d05205f83ff44900d6aac9ca627b23d02a3caed519f7911e4f9c858",
+        strip_prefix = "Archive-Zip-1.70",
+    ),
+    build_deps = ["//pkgs/m/make", "//pkgs/p/perl"],
+    runtime_deps = ["//pkgs/p/perl"],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MArchive::Zip -e \'my $z = Archive::Zip->new(); $z->addString("hi", "a.txt"); die unless $z->contents("a.txt") eq "hi"\'',
+)
