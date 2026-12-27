@@ -1,0 +1,62 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _apache_serf_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "scons -j\"$JOBS\" \\",
+        "  PREFIX=/usr \\",
+        "  LIBDIR=/usr/lib \\",
+        "  APR=/usr/bin/apr-1-config \\",
+        "  APU=/usr/bin/apu-1-config \\",
+        "  OPENSSL=/usr \\",
+        "  ZLIB=/usr \\",
+        "  APR_STATIC=0 \\",
+        "  DEBUG=0",
+        'scons install --install-sandbox="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.a',
+    ])
+
+def _apache_serf_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/apache-serf-*/libserf-1*.dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/apache-serf-*/libserf-1.so* 2>/dev/null)"'
+
+c_package(
+    name = "apache-serf",
+    version = "1.3.10",
+    default = True,
+    description = "High-performance asynchronous HTTP client library built on APR",
+    license = "Apache-2.0",
+    homepage = "https://serf.apache.org/",
+    src = https_tarball(
+        url = "https://dlcdn.apache.org/serf/serf-1.3.10.tar.bz2",
+        hash = "sha256:be81ef08baa2516ecda76a77adf7def7bc3227eeb578b9a33b45f7b41dc064e6",
+        strip_prefix = "serf-1.3.10",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/s/scons",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/s/scons",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/a/apr",
+        "//pkgs/a/apr-util",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/a/apr",
+        "//pkgs/a/apr-util",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _apache_serf_build_cmd,
+    test_cmd = _apache_serf_test_cmd,
+)
