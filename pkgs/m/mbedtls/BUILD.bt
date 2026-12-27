@@ -4,23 +4,36 @@ load("//lib/c.bt", "c_package")
 def _mbedtls_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
-        'make -j"$JOBS" SHARED=1 no_test',
-        'make install SHARED=1 DESTDIR="$OUT/out/usr"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DUSE_SHARED_MBEDTLS_LIBRARY=ON",
+            "-DUSE_STATIC_MBEDTLS_LIBRARY=OFF",
+            "-DENABLE_TESTING=OFF",
+            "-DENABLE_PROGRAMS=OFF",
+            "-DMBEDTLS_FATAL_WARNINGS=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
         'rm -f "$OUT/out/usr/lib/"*.a "$OUT/out/usr/lib/"*.la',
     ])
 
 c_package(
     name = "mbedtls",
-    version = "3.6.8",
+    version = "4.3.0",
     default = True,
     license = "Apache-2.0 OR GPL-2.0-or-later",
     homepage = "https://www.trustedfirmware.org/projects/mbed-tls/",
     src = https_tarball(
-        url = "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2",
-        hash = "sha256:bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b",
-        strip_prefix = "mbedtls-3.6.8",
+        url = "https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-4.3.0/mbedtls-4.3.0.tar.bz2",
+        hash = "sha256:1c87cba094cb40f097ebe0eba440a74939b71dab4e1d0d566bc90749ff381d18",
+        strip_prefix = "mbedtls-4.3.0",
     ),
-    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
         "//pkgs/g/gcc",
         "//pkgs/m/make",
         "//pkgs/p/python",
@@ -30,4 +43,9 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _mbedtls_build_cmd,
+    test_cmd = lambda ctx: (
+        'test -n "$(ls /usr/lib/bomtree/mbedtls-*/libmbedtls*.dylib 2>/dev/null)"'
+        if ctx.target.os == "darwin"
+        else 'test -n "$(ls /usr/lib/bomtree/mbedtls-*/libmbedtls.so* 2>/dev/null)"'
+    ),
 )
