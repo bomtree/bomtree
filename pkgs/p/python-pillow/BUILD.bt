@@ -19,7 +19,7 @@ def _pillow_build_cmd(ctx):
         'JPEG_LIBS="$(pkg-config --libs libjpeg)"',
         'Z_CFLAGS="$(pkg-config --cflags zlib)"',
         'Z_LIBS="$(pkg-config --libs zlib)"',
-        'COMMON_CFLAGS="-O2 -fPIC -Isrc -Isrc/libImaging -I${PY_INC} -DHAVE_LIBJPEG -DHAVE_LIBZ ${JPEG_CFLAGS} ${Z_CFLAGS}"',
+        'COMMON_CFLAGS="-O2 -fPIC -Isrc -Isrc/libImaging -I${PY_INC} -DHAVE_LIBJPEG -DHAVE_LIBZ -DPILLOW_VERSION=\\"13.0.0\\" ${JPEG_CFLAGS} ${Z_CFLAGS}"',
         'OBJS=""',
         'mkdir -p build-obj',
         'for f in src/_imaging.c src/decode.c src/encode.c src/map.c src/display.c src/outline.c src/path.c src/libImaging/*.c; do',
