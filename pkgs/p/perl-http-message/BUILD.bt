@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-http-message",
+    version = "7.04",
+    description = "HTTP style message (base class) for Perl",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/HTTP-Message",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/HTTP-Message-7.04.tar.gz",
+        hash = "sha256:699f3350dbb7bd8fdc9f3b013b0c91b7c059783708443e39bc395fa33352f006",
+        strip_prefix = "HTTP-Message-7.04",
+    ),
+    build_deps = ["//pkgs/m/make", "//pkgs/p/perl"],
+    runtime_deps = [
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-clone",
+        "//pkgs/p/perl-encode-locale",
+        "//pkgs/p/perl-http-date",
+        "//pkgs/p/perl-lwp-mediatypes",
+        "//pkgs/p/perl-uri",
+    ],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MHTTP::Message -MHTTP::Headers -MHTTP::Request -MHTTP::Response -e \'my $r = HTTP::Request->new(GET => "https://example.com"); die unless $r->method eq "GET"; print "$HTTP::Message::VERSION\\n"\'',
+)
