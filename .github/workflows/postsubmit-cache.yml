@@ -2,7 +2,7 @@ name: Postsubmit Binary Cache
 
 on:
   push:
-    branches: [main]
+    branches: [main, prepare]
   schedule:
     # Daily backfill at 02:30 UTC for packages committed >8h and <2d ago.
     - cron: "30 2 * * *"

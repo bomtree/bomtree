@@ -114,4 +114,12 @@ Task-specific runbooks live under `.agents/skills/`:
 
 ## CI Presubmit
 
-Pull requests against `main` run `.github/workflows/presubmit.yml`, which detects all packages with changed input hashes relative to the base commit and builds them (including `test_cmd`) on both Linux `x86_64` and `aarch64`.
+Pull requests against `main` (and `prepare`) run `.github/workflows/presubmit.yml`, which detects all packages with changed input hashes relative to the base commit and builds them (including `test_cmd`) on both Linux `x86_64` and `aarch64`.
+
+### Large Rebuilds and the `prepare` Branch
+
+`.github/workflows/presubmit-hash-limit.yml` blocks PRs into `main` that change more than 100 binary package input hashes on any architecture (override with the `BOMTREE_MAX_CHANGED_HASHES` repository variable).
+
+- Target mass-rebuild changes (toolchain, glibc, widely used libraries, etc.) at the `prepare` branch instead. PRs into `prepare` have no limit.
+- Pushes to `prepare` run the `Postsubmit Binary Cache` and `Bootstrap Binary Cache` workflows, so the binary cache gets populated before the change reaches `main`.
+- Once the cache is warm, open a PR from `prepare` into `main`. This PR is exempt from the limit. Use a merge commit (not squash) so `prepare` and `main` histories stay in sync.
