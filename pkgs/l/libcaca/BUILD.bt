@@ -40,6 +40,11 @@ c_package(
         hash = "sha256:ff9aa641af180a59acedc7fc9e663543fb397ff758b5122093158fd628125ac1",
         strip_prefix = "libcaca-0.99.beta20",
     ),
+    patches = [
+        patch("cve-2026-42046.patch", fixes = ["CVE-2026-42046"]),
+        patch("cve-2026-150132.patch", fixes = ["CVE-2026-150132", "CVE-2026-150133"]),
+        patch("cve-2026-150134.patch", fixes = ["CVE-2026-150134"]),
+    ],
     build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
         "//pkgs/m/make",
