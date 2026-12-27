@@ -11,6 +11,8 @@ def _libwebsockets_build_cmd(ctx):
             "-DCMAKE_INSTALL_LIBDIR=lib",
             "-DCMAKE_SKIP_RPATH=ON",
             "-DLWS_WITH_SSL=ON",
+            "-DLWS_WITH_HTTP3=OFF",
+            "-DLWS_WITH_GNUTLS=OFF",
             "-DLWS_WITH_ZLIB=ON",
             "-DLWS_WITH_BUNDLED_ZLIB=OFF",
             "-DLWS_WITH_LIBUV=ON",
