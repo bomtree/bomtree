@@ -1,0 +1,43 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/packaging-26.4.dist-info"',
+        'mkdir -p "$DISTINFO"',
+        "cp -r src/packaging \"$SITE/packaging\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: packaging",
+        "Version: 26.4",
+        "Summary: Core utilities for Python packages",
+        "License: Apache-2.0 OR BSD-2-Clause",
+        "EOF",
+    ])
+
+def _test_cmd(ctx):
+    return "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import packaging, importlib.metadata; from packaging.version import Version; assert packaging.__version__ == '26.4'; assert importlib.metadata.version('packaging') == '26.4'; assert Version('2.0') > Version('1.9')\""
+
+c_package(
+    name = "python-packaging",
+    version = "26.4",
+    default = True,
+    license = "Apache-2.0 OR BSD-2-Clause",
+    homepage = "https://github.com/pypa/packaging",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/c3/75/ffb1dc0ed12352139fb4ca0e3fde4325a23e3d0f3f40efe89717bc4f557b/packaging-26.4.tar.gz",
+        hash = "sha256:c4b671c41ddb9bf26e543c37723610d28fb6bf7affc4da17cf048d419d2c062a",
+        strip_prefix = "packaging-26.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = _test_cmd,
+)
