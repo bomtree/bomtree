@@ -34,7 +34,7 @@ Guidelines for contributors and AI agents working on package recipes in `bomtree
 ## Recipe Conventions
 
 - Use the appropriate helper from `//lib/c.bt`, `//lib/go.bt`, `//lib/rust.bt`, and `//lib/fetch.bt`.
-- Set accurate `license`, `homepage`, and real verified `sha256:` hashes (never placeholders).
+- Set accurate `description` (short 1-line description), `license`, `homepage`, and real verified `sha256:` hashes (never placeholders).
 - Add a `test_cmd` whenever practical (e.g., verifying `<bin> --version` or a quick smoke check against the installed binary). `bomtree build` runs `test_cmd` automatically after building.
 - Keep Phase 2 builds hermetic:
   - Builds run offline (`CLONE_NEWNET`); never fetch files during `build_cmd`.
