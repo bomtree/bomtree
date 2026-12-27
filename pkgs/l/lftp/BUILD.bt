@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "lftp",
+    version = "4.9.3",
+    default = True,
+    description = "Sophisticated file transfer program supporting FTP, HTTP, SFTP, and BitTorrent",
+    license = "GPL-3.0-or-later",
+    homepage = "https://lftp.yar.ru/",
+    src = https_tarball(
+        url = "https://github.com/lavv17/lftp/releases/download/v4.9.3/lftp-4.9.3.tar.gz",
+        hash = "sha256:68116cc184ab660a78a4cef323491e89909e5643b59c7b5f0a14f7c2b20e0a29",
+        strip_prefix = "lftp-4.9.3",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+        "//pkgs/o/openssl:3",
+        "//pkgs/r/readline",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ncurses",
+        "//pkgs/o/openssl:3",
+        "//pkgs/r/readline",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out"],
+    configure_flags = lambda ctx: [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--disable-nls",
+        "--with-openssl=/usr",
+        "--without-gnutls",
+        "--without-libidn2",
+        "--without-expat",
+    ] + ([] if ctx.target.os == "darwin" else ["LIBS=-lncursesw"]),
+    test_cmd = "lftp --version",
+)
