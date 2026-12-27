@@ -1,0 +1,25 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "perl-json",
+    version = "4.12",
+    kind = "binary",
+    default = True,
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    purl = "pkg:bomtree/perl-json@4.12",
+    homepage = "https://metacpan.org/dist/JSON",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/I/IS/ISHIGAKI/JSON-4.12.tar.gz",
+        hash = "sha256:9a91c1ce0920c141c932bea0ed1dc7e9230e3a443b0da1c315b8086f1b3092cc",
+        strip_prefix = "JSON-4.12",
+    ),
+    build_deps = ["//pkgs/p/perl", "//pkgs/m/make"],
+    runtime_deps = ["//pkgs/p/perl"],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
+    test_cmd = 'perl -MJSON -e \'my $d = decode_json(encode_json({ok => 1})); die unless $d->{ok} == 1; print "$JSON::VERSION\\n"\'',
+)
