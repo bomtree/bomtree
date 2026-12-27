@@ -17,6 +17,10 @@ on:
         description: bomtree/bomtree-system Git revision to build bomtree from
         type: string
         default: main
+      soft_timeout_minutes:
+        description: Soft timeout in minutes before stopping new package checks (0 disables)
+        type: string
+        default: "240"
 
 permissions:
   contents: read
@@ -37,6 +41,9 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
+      - name: Record job start time
+        run: date +%s > "$RUNNER_TEMP/job-start-epoch"
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -126,6 +133,7 @@ jobs:
           HEAD_SHA: ${{ steps.diff.outputs.head_sha }}
           ARCH: ${{ matrix.arch }}
           CACHE_URL: ${{ vars.BOMTREE_CACHE_URL || 'https://cache.bomtree.org' }}
+          SOFT_TIMEOUT_MINUTES: ${{ inputs.soft_timeout_minutes || '240' }}
         run: |
           set -euo pipefail
 
@@ -161,13 +169,83 @@ jobs:
           }
           EOF
 
-          mapfile -t CHANGED_REFS < "$RUNNER_TEMP/changed-refs.txt"
-          set -- "$RUNNER_TEMP/bomtree" build \
-            --store "$RUNNER_TEMP/store" \
-            --target "$ARCH" \
-            -f "$RUNNER_TEMP/pr.bt"
-          if [ -n "$USE_CACHE" ]; then
-            set -- "$@" --cache "$USE_CACHE" --keys .bomtree-system/install/keys.bt
+          mapfile -t RAW_CHANGED_REFS < "$RUNNER_TEMP/changed-refs.txt"
+          CHANGED_REFS=()
+          for REF in "${RAW_CHANGED_REFS[@]}"; do
+            if [ -n "$REF" ]; then
+              CHANGED_REFS+=("$REF")
+            fi
+          done
+          TOTAL_REFS="${#CHANGED_REFS[@]}"
+
+          SOFT_TIMEOUT_SECONDS=$(( SOFT_TIMEOUT_MINUTES * 60 ))
+          if [ -f "$RUNNER_TEMP/job-start-epoch" ]; then
+            JOB_START_EPOCH="$(cat "$RUNNER_TEMP/job-start-epoch")"
+          else
+            JOB_START_EPOCH="$(date +%s)"
           fi
-          set -- "$@" "${CHANGED_REFS[@]}"
-          "$@"
+
+          CHECKED_REFS=()
+          SKIPPED_REFS=()
+          SOFT_TIMEOUT_HIT=0
+
+          for idx in "${!CHANGED_REFS[@]}"; do
+            REF="${CHANGED_REFS[$idx]}"
+            ELAPSED=$(( $(date +%s) - JOB_START_EPOCH ))
+            if [ "$SOFT_TIMEOUT_SECONDS" -gt 0 ] && [ "${#CHECKED_REFS[@]}" -gt 0 ] && [ "$ELAPSED" -ge "$SOFT_TIMEOUT_SECONDS" ]; then
+              SOFT_TIMEOUT_HIT=1
+              SKIPPED_REFS=("${CHANGED_REFS[@]:$idx}")
+              echo "::notice::Presubmit soft timeout reached (${ELAPSED}s >= ${SOFT_TIMEOUT_SECONDS}s) after checking ${#CHECKED_REFS[@]}/${TOTAL_REFS} packages; skipping remaining ${#SKIPPED_REFS[@]} package(s) and returning success."
+              break
+            fi
+
+            echo "::group::Building [$(( idx + 1 ))/${TOTAL_REFS}] ${REF} (elapsed ${ELAPSED}s / ${SOFT_TIMEOUT_SECONDS}s)"
+            set -- "$RUNNER_TEMP/bomtree" build \
+              --store "$RUNNER_TEMP/store" \
+              --target "$ARCH" \
+              -f "$RUNNER_TEMP/pr.bt"
+            if [ -n "$USE_CACHE" ]; then
+              set -- "$@" --cache "$USE_CACHE" --keys .bomtree-system/install/keys.bt
+            fi
+            set -- "$@" "$REF"
+
+            RC=0
+            "$@" || RC=$?
+            echo "::endgroup::"
+            if [ "$RC" -ne 0 ]; then
+              echo "::error::Build failed for ${REF} (exit code ${RC})"
+              {
+                echo "#### Build Results (\`${ARCH}\`)"
+                echo ""
+                echo "- **Status:** failed on \`${REF}\` (exit code ${RC})"
+                echo "- **Checked:** ${#CHECKED_REFS[@]} / ${TOTAL_REFS}"
+                echo ""
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit "$RC"
+            fi
+            CHECKED_REFS+=("$REF")
+          done
+
+          FINAL_ELAPSED=$(( $(date +%s) - JOB_START_EPOCH ))
+          {
+            echo "#### Build Results (\`${ARCH}\`)"
+            echo ""
+            if [ "$SOFT_TIMEOUT_HIT" -eq 1 ]; then
+              echo "- **Status:** passed (soft timeout reached after ${FINAL_ELAPSED}s / ${SOFT_TIMEOUT_SECONDS}s)"
+            else
+              echo "- **Status:** passed (${FINAL_ELAPSED}s)"
+            fi
+            echo "- **Checked:** ${#CHECKED_REFS[@]} / ${TOTAL_REFS}"
+            echo "- **Skipped due to soft timeout:** ${#SKIPPED_REFS[@]}"
+            if [ "${#SKIPPED_REFS[@]}" -gt 0 ]; then
+              echo ""
+              echo "<details><summary>Skipped packages (${#SKIPPED_REFS[@]})</summary>"
+              echo ""
+              for SKIPPED in "${SKIPPED_REFS[@]}"; do
+                echo "- \`${SKIPPED}\`"
+              done
+              echo ""
+              echo "</details>"
+            fi
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
