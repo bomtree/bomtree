@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-algorithm-diff",
+    version = "1.201",
+    description = "Compute intelligent differences between two files or lists",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/Algorithm-Diff",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/R/RJ/RJBS/Algorithm-Diff-1.201.tar.gz",
+        hash = "sha256:0022da5982645d9ef0207f3eb9ef63e70e9713ed2340ed7b3850779b0d842a7d",
+        strip_prefix = "Algorithm-Diff-1.201",
+    ),
+    build_deps = ["//pkgs/m/make", "//pkgs/p/perl"],
+    runtime_deps = ["//pkgs/p/perl"],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MAlgorithm::Diff=diff -e \'my @d = diff([qw(a b)], [qw(a c)]); die unless @d == 1\'',
+)
