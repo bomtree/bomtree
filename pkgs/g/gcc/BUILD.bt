@@ -18,6 +18,9 @@ _GCC_BUILD_CMD = "\n".join([
     'ln -sf g++ "$OUT/out/usr/bin/c++"',
     'if [ -d "$OUT/out/usr/lib64" ] && [ ! -L "$OUT/out/usr/lib64" ]; then mkdir -p "$OUT/out/usr/lib"; cp -a "$OUT/out/usr/lib64/." "$OUT/out/usr/lib/"; rm -rf "$OUT/out/usr/lib64"; fi',
     'rm -f "$OUT/out/usr/lib/"*.la',
+    # Drop stale fixincludes pthread.h (GCC PR118009) so GCC does not shadow
+    # glibc's /usr/include/pthread.h across glibc upgrades (e.g. 2.40 -> 2.41+).
+    'rm -f "$OUT/out/usr/lib/gcc/"*/*/include-fixed/pthread.h',
 ])
 
 c_package(
