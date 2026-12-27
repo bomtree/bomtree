@@ -1,0 +1,47 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$SITE/Pygments-2.21.1.dist-info" "$OUT/out/usr/bin"',
+        'cp -r pygments "$SITE/pygments"',
+        'cat <<\'META\' > "$SITE/Pygments-2.21.1.dist-info/METADATA"',
+        "Metadata-Version: 2.1",
+        "Name: Pygments",
+        "Version: 2.21.1",
+        "Summary: Pygments is a syntax highlighting package written in Python.",
+        "License: BSD-2-Clause",
+        "META",
+        'cat <<\'EP\' > "$SITE/Pygments-2.21.1.dist-info/entry_points.txt"',
+        "[console_scripts]",
+        "pygmentize = pygments.cmdline:main",
+        "EP",
+        'cat <<\'SCRIPT\' > "$OUT/out/usr/bin/pygmentize"',
+        shebang,
+        "import sys",
+        "from pygments.cmdline import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/pygmentize"',
+    ])
+
+c_package(
+    name = "python-pygments",
+    version = "2.21.1",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://pygments.org",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/79/ed/5d12f19e8ad5e6a2ba0e1e10cdb1de6ee77a266065dc893645412aeb82bc/pygments-2.21.1.tar.gz",
+        hash = "sha256:53c6f74de0141a082ac434e208b3f467b4698804b75b40e5e1570f331b04243d",
+        strip_prefix = "pygments-2.21.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "pygmentize -V && python3 -c \"import pygments; from pygments.lexers import PythonLexer; from pygments.formatters import HtmlFormatter; assert pygments.__version__ == '2.21.1'; assert 'span' in pygments.highlight('x=1', PythonLexer(), HtmlFormatter())\"",
+)
