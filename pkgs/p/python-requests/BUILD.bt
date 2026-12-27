@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        "SITE=\"$OUT/out/usr/lib/python3.13/site-packages\"",
+        "DISTINFO=\"$SITE/requests-2.34.2.dist-info\"",
+        "mkdir -p \"$DISTINFO\"",
+        "cp -r src/requests \"$SITE/requests\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: requests",
+        "Version: 2.34.2",
+        "Summary: Python HTTP for Humans",
+        "License: Apache-2.0",
+        "EOF",
+        "find \"$SITE\" -type d -name __pycache__ -exec rm -rf {} +",
+    ])
+
+c_package(
+    name = "python-requests",
+    version = "2.34.2",
+    default = True,
+    description = "Python HTTP for Humans",
+    license = "Apache-2.0",
+    homepage = "https://github.com/psf/requests",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz",
+        hash = "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed",
+        strip_prefix = "requests-2.34.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-charset-normalizer",
+        "//pkgs/p/python-idna",
+        "//pkgs/p/python-urllib3",
+        "//pkgs/p/python-certifi",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import requests, importlib.metadata; assert requests.__version__ == '2.34.2'; assert importlib.metadata.version('requests') == '2.34.2'; p = requests.Request('GET', 'https://example.com').prepare(); assert p.url == 'https://example.com/'\"",
+)
