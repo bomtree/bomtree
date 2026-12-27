@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/sphinxcontrib_qthelp-2.0.0.dist-info"',
+        'mkdir -p "$SITE/sphinxcontrib" "$DIST"',
+        'cp -r sphinxcontrib/qthelp "$SITE/sphinxcontrib/qthelp"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: sphinxcontrib-qthelp",
+        "Version: 2.0.0",
+        "EOF",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-sphinxcontrib-qthelp",
+    version = "2.0.0",
+    default = True,
+    description = "Sphinx extension which outputs QtHelp documents",
+    license = "BSD-2-Clause",
+    homepage = "https://www.sphinx-doc.org/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/68/bc/9104308fc285eb3e0b31b67688235db556cd5b0ef31d96f30e45f2e51cae/sphinxcontrib_qthelp-2.0.0.tar.gz",
+        hash = "sha256:4fe7d0ac8fc171045be623aba3e2a8f613f8682731f9153bb2e40ece16b9bbab",
+        strip_prefix = "sphinxcontrib_qthelp-2.0.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import importlib.metadata, pathlib; assert importlib.metadata.version('sphinxcontrib-qthelp') == '2.0.0'; p = pathlib.Path('/usr/lib/python3.13/site-packages/sphinxcontrib/qthelp'); [compile(f.read_text(), str(f), 'exec') for f in p.glob('*.py')]; print('ok')\"",
+)
