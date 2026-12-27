@@ -1,0 +1,78 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libproxy_build_cmd(ctx):
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    config_osx = "true" if ctx.target.os == "darwin" else "false"
+    return "\n".join([
+        "meson setup build \\",
+        "  --prefix=/usr \\",
+        "  --libdir=lib \\",
+        "  -Drelease=true \\",
+        "  -Ddocs=false \\",
+        "  -Dtests=false \\",
+        "  -Dintrospection=false \\",
+        "  -Dvapi=false \\",
+        "  -Dpacrunner-duktape=false \\",
+        "  -Dcurl=false \\",
+        "  -Dconfig-env=true \\",
+        "  -Dconfig-gnome=false \\",
+        "  -Dconfig-kde=false \\",
+        "  -Dconfig-xdp=false \\",
+        "  -Dconfig-sysconfig=false \\",
+        "  -Dconfig-windows=false \\",
+        "  -Dconfig-osx=" + config_osx + " \\",
+        "  -Dwrap_mode=nodownload",
+        "meson compile -C build",
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+    ])
+
+def _libproxy_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "ls /usr/lib/bomtree/libproxy-*/libproxy*.dylib >/dev/null || test -f /usr/lib/libproxy.dylib"
+    return (
+        'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libproxy-* /usr/lib/bomtree/glib-* /usr/lib/bomtree/libffi-* /usr/lib/bomtree/pcre2-* /usr/lib/bomtree/zlib-* | tr \' \' \':\')" ' +
+        'sh -c \'test -n "$(ls /usr/lib/bomtree/libproxy-*/libproxy.so* 2>/dev/null)" && test -x /usr/bin/proxy\''
+    )
+
+c_package(
+    name = "libproxy",
+    version = "0.5.12",
+    default = True,
+    description = "Library providing automatic proxy configuration management",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://libproxy.github.io/libproxy/",
+    src = https_tarball(
+        url = "https://github.com/libproxy/libproxy/archive/refs/tags/0.5.12.tar.gz",
+        hash = "sha256:a1fa55991998b80a567450a9e84382421a7176a84446c95caaa8b72cf09fa86f",
+        strip_prefix = "libproxy-0.5.12",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libproxy_build_cmd,
+    test_cmd = _libproxy_test_cmd,
+)
