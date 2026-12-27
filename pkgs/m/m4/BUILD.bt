@@ -3,13 +3,13 @@ load("//lib/c.bt", "autotools_package")
 
 autotools_package(
     name = "m4",
-    version = "1.4.19",
+    version = "1.4.21",
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/m4/",
     src = https_tarball(
-        url = "https://ftp.gnu.org/gnu/m4/m4-1.4.19.tar.xz",
-        hash = "sha256:63aede5c6d33b6d9b13511cd0be2cac046f2e70fd0a07aa9573a04a82783af96",
-        strip_prefix = "m4-1.4.19",
+        url = "https://ftp.gnu.org/gnu/m4/m4-1.4.21.tar.xz",
+        hash = "sha256:f25c6ab51548a73a75558742fb031e0625d6485fe5f9155949d6486a2408ab66",
+        strip_prefix = "m4-1.4.21",
     ),
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     runtime_deps = ["//pkgs/g/glibc"],
@@ -21,4 +21,5 @@ autotools_package(
         'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true HELP2MAN=true',
         'rm -f "$OUT/out/usr/lib/"*.la',
     ]),
+    test_cmd = "m4 --version",
 )
