@@ -1,0 +1,111 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _shaderc_build_cmd(ctx):
+    cmds = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'CMAKE_EXTRA_FLAGS=""',
+        'set -- /usr/lib/bomtree/spirv-tools-*; SPVT_LIBDIR="$1"',
+        r"""for pkg in SPIRV-Tools SPIRV-Tools-opt SPIRV-Tools-link SPIRV-Tools-reduce; do
+  if [ -d "/usr/lib/cmake/$pkg" ] && [ -d "$SPVT_LIBDIR" ]; then
+    mkdir -p ../bomtree-cmake && cp -a "/usr/lib/cmake/$pkg" "../bomtree-cmake/$pkg"
+    python3 -c 'import glob,re,sys
+d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' "../bomtree-cmake/$pkg" "$SPVT_LIBDIR" libSPIRV-Tools
+    CMAKE_EXTRA_FLAGS="$CMAKE_EXTRA_FLAGS -D${pkg}_DIR=$PWD/../bomtree-cmake/$pkg"
+  fi
+done""",
+        'set -- /usr/lib/bomtree/glslang-*; GLSL_LIBDIR="$1"',
+        r"""if [ -d "/usr/lib/cmake/glslang" ] && [ -d "$GLSL_LIBDIR" ]; then
+  mkdir -p ../bomtree-cmake && cp -a "/usr/lib/cmake/glslang" "../bomtree-cmake/glslang"
+  python3 -c 'import glob,re,sys
+d,l=sys.argv[1],sys.argv[2]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    for p in ("libglslang","libSPIRV","libMachineIndependent","libGenericCodeGen","libOSDependent","libHLSL","libOGLCompiler","libSPVRemapper"):
+        s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' "../bomtree-cmake/glslang" "$GLSL_LIBDIR"
+  CMAKE_EXTRA_FLAGS="$CMAKE_EXTRA_FLAGS -Dglslang_DIR=$PWD/../bomtree-cmake/glslang"
+fi""",
+        # Patch top-level CMakeLists.txt to use system SPIRV-Tools/glslang instead of vendored third_party/
+        r"""python3 -c '
+import re
+p = "CMakeLists.txt"
+s = open(p).read()
+s = s.replace("add_subdirectory(third_party)", "find_package(SPIRV-Tools REQUIRED)\nfind_package(SPIRV-Tools-opt REQUIRED)\nfind_package(glslang REQUIRED)")
+s = re.sub(r"add_custom_target\(build-version\b.*?\.\"\)\s*\n", "add_custom_target(build-version)\n", s, flags=re.S)
+open(p, "w").write(s)
+'""",
+        'mkdir -p build',
+        'printf \'"shaderc 2026.5\\n"\n"spirv-tools 1.4.370.0\\n"\n"glslang 16.7.0\\n"\n\' > build/build-version.inc',
+        " ".join([
+            "cmake -S . -B build",
+            "$CMAKE_EXTRA_FLAGS",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DCMAKE_INTERPROCEDURAL_OPTIMIZATION=FALSE",
+            "-DSHADERC_SKIP_TESTS=ON",
+            "-DSHADERC_SKIP_EXAMPLES=ON",
+            "-DSHADERC_SKIP_COPYRIGHT_CHECK=ON",
+            "-DSHADERC_ENABLE_WERROR_COMPILE=OFF",
+            "-Dglslang_SOURCE_DIR=/usr/include",
+            "-DSPIRV-Headers_SOURCE_DIR=/usr",
+            "-Dspirv-tools_SOURCE_DIR=/usr",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+    ]
+    return "\n".join(cmds)
+
+def _shaderc_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "glslc --version"
+    return 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/shaderc-* /usr/lib/bomtree/spirv-tools-* /usr/lib/bomtree/glslang-* /usr/lib/bomtree/gcc-* | tr \' \' \':\')" glslc --version'
+
+c_package(
+    name = "shaderc",
+    version = "2026.5",
+    default = True,
+    description = "Collection of tools, libraries, and tests for shader compilation (glslc)",
+    license = "Apache-2.0",
+    homepage = "https://github.com/google/shaderc",
+    src = https_tarball(
+        url = "https://github.com/google/shaderc/archive/refs/tags/v2026.5.tar.gz",
+        hash = "sha256:3fc77a44b18ab866009575675fb0cfd0c2953677d78d78e99b787f898c8b0d4b",
+        strip_prefix = "shaderc-2026.5",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/s/spirv-headers",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/s/spirv-headers",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glslang",
+        "//pkgs/s/spirv-tools",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glslang",
+        "//pkgs/s/spirv-tools",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _shaderc_build_cmd,
+    test_cmd = _shaderc_test_cmd,
+)
