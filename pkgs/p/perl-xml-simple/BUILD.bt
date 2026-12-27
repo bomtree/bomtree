@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-xml-simple",
+    version = "2.25",
+    description = "Easy API to read and write XML (especially config files) in Perl",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/XML-Simple",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/G/GR/GRANTM/XML-Simple-2.25.tar.gz",
+        hash = "sha256:531fddaebea2416743eb5c4fdfab028f502123d9a220405a4100e68fc480dbf8",
+        strip_prefix = "XML-Simple-2.25",
+    ),
+    build_deps = [
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-xml-namespacesupport",
+        "//pkgs/p/perl-xml-parser",
+    ],
+    runtime_deps = [
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-xml-namespacesupport",
+        "//pkgs/p/perl-xml-parser",
+    ],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MXML::Simple -e \'local $XML::Simple::PREFERRED_PARSER = "XML::Parser"; my $d = XMLin(q{<root><a v="1"/></root>}); die unless $d->{a}{v} eq "1"; print "$XML::Simple::VERSION\\n"\'',
+)
