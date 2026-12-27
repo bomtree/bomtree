@@ -15,9 +15,10 @@ def _mosh_build_cmd(ctx):
     if ctx.target.os != "darwin":
         lines.append('export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/protobuf-* /usr/lib/bomtree/abseil-cpp-* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"')
     lines.extend([
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
         'CXXFLAGS="${CXXFLAGS:+$CXXFLAGS }-std=c++17" TINFO_CFLAGS="" TINFO_LIBS="-lncursesw" ./configure ' + " ".join(flags),
-        'make -j"$JOBS"',
-        'make install DESTDIR="$OUT/out"',
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
     ])
     if ctx.target.os != "darwin":
         lines.append('sed -i "1s|^#!/usr/bin/env perl|#!/usr/bin/perl|" "$OUT/out/usr/bin/mosh"')
