@@ -45,6 +45,7 @@ HTML_INDEX_HOSTS = {
     "www.x.org",
     "gnupg.org",
     "cdn.kernel.org",
+    "mirrors.kernel.org",
     "mirrors.edge.kernel.org",
     "www.kernel.org",
     "downloads.apache.org",

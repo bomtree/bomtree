@@ -8,7 +8,7 @@ autotools_package(
     homepage = "https://www.gnu.org/software/coreutils/",
     description = "GNU core file, shell, and text manipulation utilities",
     src = https_tarball(
-        url = "https://ftp.gnu.org/gnu/coreutils/coreutils-9.13.tar.xz",
+        url = "https://mirrors.kernel.org/gnu/coreutils/coreutils-9.13.tar.xz",
         hash = "sha256:10eecd69e248a3c78c8103acbedb28eaa40e8d411f0f2bc779ba1c016daa78f9",
         strip_prefix = "coreutils-9.13",
     ),
