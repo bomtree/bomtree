@@ -5,7 +5,7 @@ def _musepack_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         "sed -i '/add_subdirectory(mpcgain)/d; /add_subdirectory(mpcchap)/d' CMakeLists.txt",
-        'sed -i \'s/set(CMAKE_C_FLAGS "-O3 -Wall -fomit-frame-pointer -pipe")/set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O2 -Wall -fPIC -fcommon -Wno-implicit-function-declaration")/\' CMakeLists.txt',
+        'sed -i \'s/set(CMAKE_C_FLAGS "-O3 -Wall -fomit-frame-pointer -pipe")/set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -O2 -Wall -fPIC -fcommon -Wno-implicit-function-declaration -Wno-incompatible-pointer-types")/\' CMakeLists.txt',
         "sed -i 's/^const /extern const /' libmpcdec/requant.h",
         "printf '\\nif(SHARED)\\n  target_link_libraries(mpcdec m)\\n  set_target_properties(mpcdec PROPERTIES VERSION 6.1.0 SOVERSION 6)\\n  install(TARGETS mpcdec LIBRARY DESTINATION lib)\\nendif()\\n' >> libmpcdec/CMakeLists.txt",
         " ".join([
@@ -30,7 +30,7 @@ c_package(
     license = "BSD-3-Clause AND LGPL-2.1-or-later",
     homepage = "https://www.musepack.net/",
     src = https_tarball(
-        url = "https://files.musepack.net/source/musepack_src_r475.tar.gz",
+        url = "https://cdn.netbsd.org/pub/pkgsrc/distfiles/musepack_src_r475.tar.gz",
         hash = "sha256:a4b1742f997f83e1056142d556a8c20845ba764b70365ff9ccf2e3f81c427b2b",
         strip_prefix = "musepack_src_r475",
     ),
