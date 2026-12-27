@@ -1,0 +1,84 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libheif_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_TESTING=OFF",
+            "-DENABLE_PLUGIN_LOADING=OFF",
+            "-DWITH_LIBDE265=ON",
+            "-DWITH_X265=ON",
+            "-DWITH_JPEG_DECODER=ON",
+            "-DWITH_JPEG_ENCODER=ON",
+            "-DWITH_AOM_DECODER=OFF",
+            "-DWITH_AOM_ENCODER=OFF",
+            "-DWITH_DAV1D=OFF",
+            "-DWITH_RAV1E=OFF",
+            "-DWITH_SvtEnc=OFF",
+            "-DWITH_X264=OFF",
+            "-DWITH_OpenH264_DECODER=OFF",
+            "-DWITH_KVAZAAR=OFF",
+            "-DWITH_UVG266=OFF",
+            "-DWITH_VVDEC=OFF",
+            "-DWITH_VVENC=OFF",
+            "-DWITH_OpenJPEG_ENCODER=OFF",
+            "-DWITH_OpenJPEG_DECODER=OFF",
+            "-DWITH_OPENJPH_ENCODER=OFF",
+            "-DWITH_OPENJPH_DECODER=OFF",
+            "-DWITH_FFMPEG_DECODER=OFF",
+            "-DWITH_UNCOMPRESSED_CODEC=OFF",
+            "-DWITH_WEBCODECS=OFF",
+            "-DWITH_GDK_PIXBUF=OFF",
+            "-DWITH_EXAMPLES=ON",
+            "-DWITH_EXAMPLE_HEIF_VIEW=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "libheif",
+    version = "1.23.7",
+    default = True,
+    license = "LGPL-3.0-or-later AND MIT",
+    homepage = "https://github.com/strukturag/libheif",
+    src = https_tarball(
+        url = "https://github.com/strukturag/libheif/releases/download/v1.23.7/libheif-1.23.7.tar.gz",
+        hash = "sha256:f7483e818503ea6224c8863e4a56ac02c7089021a98472c811c12aa19faf2475",
+        strip_prefix = "libheif-1.23.7",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/x/x265",
+        "//pkgs/l/libde265",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/libpng",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/x/x265",
+        "//pkgs/l/libde265",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/libpng",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libheif_build_cmd,
+    test_cmd = lambda ctx: "heif-info --version" if ctx.target.os == "darwin" else (
+        'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libheif-* /usr/lib/bomtree/x265-* /usr/lib/bomtree/libde265-* /usr/lib/bomtree/libjpeg-turbo-* /usr/lib/bomtree/libpng-* /usr/lib/bomtree/zlib-* /usr/lib/bomtree/gcc-* | tr " " ":")" heif-info --version'
+    ),
+)
