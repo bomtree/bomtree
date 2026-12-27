@@ -1,0 +1,55 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _mc_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "TERM=dumb mc --version"
+    return (
+        'TERM=dumb LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/glib-* /usr/lib/bomtree/libffi-* /usr/lib/bomtree/pcre2-* /usr/lib/bomtree/zlib-* /usr/lib/bomtree/ncurses-* | tr \' \' \':\')" ' +
+        "mc --version"
+    )
+
+autotools_package(
+    name = "mc",
+    version = "4.8.33",
+    default = True,
+    description = "GNU Midnight Commander visual file manager for the terminal",
+    license = "GPL-3.0-or-later",
+    homepage = "https://midnight-commander.org/",
+    src = https_tarball(
+        url = "https://ftp.osuosl.org/pub/midnightcommander/mc-4.8.33.tar.xz",
+        hash = "sha256:cae149d42f844e5185d8c81d7db3913a8fa214c65f852200a9d896b468af164c",
+        strip_prefix = "mc-4.8.33",
+    ),
+    configure_flags = [
+        "--prefix=/usr",
+        "--libexecdir=/usr/lib",
+        "--sysconfdir=/usr/share/mc",
+        "--with-screen=ncurses",
+        "--disable-nls",
+        "--without-x",
+        "--disable-tests",
+        "--without-gpm-mouse",
+        "--disable-vfs-sftp",
+        "--disable-vfs-smb",
+        "--disable-vfs-ftp",
+        "--disable-vfs-fish",
+    ],
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/n/ncurses",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+        "//pkgs/n/ncurses",
+    ],
+    outputs = ["out", "dev"],
+    test_cmd = _mc_test_cmd,
+)
