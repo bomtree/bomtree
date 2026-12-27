@@ -1,0 +1,60 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _grub_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--with-platform=efi",
+        "--disable-werror",
+        "--disable-efiemu",
+        "--disable-nls",
+        "--disable-grub-mkfont",
+        "--disable-grub-themes",
+        "--disable-device-mapper",
+        "--disable-grub-mount",
+        "--disable-libzfs",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        'touch grub-core/extra_deps.lst',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+autotools_package(
+    name = "grub",
+    version = "2.14",
+    default = True,
+    description = "GNU GRand Unified Bootloader (GRUB 2)",
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/grub/",
+    src = https_tarball(
+        url = "https://ftp.gnu.org/gnu/grub/grub-2.14.tar.xz",
+        hash = "sha256:bc8d3c73535b8838d8c8e2654d73edc4e6ae8c8acdb45d5df5dc9a1547446d43",
+        strip_prefix = "grub-2.14",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/b/bison",
+        "//pkgs/f/flex",
+        "//pkgs/p/python:3.13",
+        "//pkgs/m/m4",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/x/xz",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/x/xz",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _grub_build_cmd,
+    test_cmd = 'grub-mkimage --version | grep -q "2.14"',
+)
