@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-xml-sax",
+    version = "1.02",
+    description = "Simple API for XML parser framework in Perl",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/XML-SAX",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/G/GR/GRANTM/XML-SAX-1.02.tar.gz",
+        hash = "sha256:4506c387043aa6a77b455f00f57409f3720aa7e553495ab2535263b4ed1ea12a",
+        strip_prefix = "XML-SAX-1.02",
+    ),
+    build_deps = [
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-xml-namespacesupport",
+        "//pkgs/p/perl-xml-sax-base",
+    ],
+    runtime_deps = [
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-xml-namespacesupport",
+        "//pkgs/p/perl-xml-sax-base",
+    ],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'PERL_MM_USE_DEFAULT=1 perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make pure_install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MXML::SAX -e \'print "$XML::SAX::VERSION\\n"\'',
+)
