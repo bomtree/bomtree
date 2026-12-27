@@ -46,6 +46,7 @@ c_package(
     name = "aom",
     version = "3.15.3",
     default = True,
+    description = "AV1 video codec reference library and tools",
     license = "BSD-2-Clause",
     homepage = "https://aomedia.googlesource.com/aom/",
     src = https_tarball(
