@@ -1,0 +1,27 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _fonts_liberation_build_cmd(ctx):
+    return "\n".join([
+        'install -d "$OUT/out/usr/share/fonts/liberation"',
+        'install -m 0644 *.ttf "$OUT/out/usr/share/fonts/liberation/"',
+        'if [ -f LICENSE ]; then install -d "$OUT/out/usr/share/licenses/fonts-liberation" && install -m 0644 LICENSE "$OUT/out/usr/share/licenses/fonts-liberation/"; fi',
+    ])
+
+c_package(
+    name = "fonts-liberation",
+    version = "2.1.5",
+    default = True,
+    license = "OFL-1.1",
+    homepage = "https://github.com/liberationfonts/liberation-fonts",
+    src = https_tarball(
+        url = "https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz",
+        hash = "sha256:7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0",
+        strip_prefix = "liberation-fonts-ttf-2.1.5",
+    ),
+    build_deps = [],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _fonts_liberation_build_cmd,
+    test_cmd = 'test -f /usr/share/fonts/liberation/LiberationSans-Regular.ttf && test -f /usr/share/fonts/liberation/LiberationMono-Regular.ttf',
+)
