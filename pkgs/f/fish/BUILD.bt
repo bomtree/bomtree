@@ -4,8 +4,15 @@ load("//lib/c.bt", "c_package")
 def _fish_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'sed -i \'s/pkg_search_module(CURSES REQUIRED ncurses curses)/pkg_search_module(CURSES REQUIRED ncursesw ncurses curses)/\' cmake/ConfigureChecks.cmake',
+        'sed -i \'s/install(SCRIPT CODE /install(CODE /\' cmake/Install.cmake',
+        'sed -i \'/if(POLICY CMP0037)/,/endif()/d\' cmake/Tests.cmake',
+        'CURSES_INC_FLAG=""',
+        'if [ -d /usr/include/ncursesw ]; then CURSES_INC_FLAG="-DCURSES_INCLUDE_PATH=/usr/include/ncursesw"; elif [ -f /usr/include/curses.h ]; then CURSES_INC_FLAG="-DCURSES_INCLUDE_PATH=/usr/include"; fi',
         " ".join([
             "cmake -S . -B build",
+            "$CURSES_INC_FLAG",
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
             "-DCMAKE_BUILD_TYPE=Release",
             "-DCMAKE_INSTALL_PREFIX=/usr",
             "-DCMAKE_INSTALL_SYSCONFDIR=/usr/share/factory/etc",
