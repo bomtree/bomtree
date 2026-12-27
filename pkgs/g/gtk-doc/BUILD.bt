@@ -1,0 +1,64 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gtk_doc_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "-Dautotools_support=true",
+            "-Dcmake_support=true",
+            "-Dyelp_manual=false",
+            "-Dtests=false",
+            "-Dcheck_runtime_deps=false",
+        ]),
+        'ninja -C build -j"$JOBS"',
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+c_package(
+    name = "gtk-doc",
+    version = "1.37.1",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/gtk-doc",
+    description = "Documentation generator for C and GObject-based libraries",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/gtk-doc/1.37/gtk-doc-1.37.1.tar.xz",
+        hash = "sha256:2dfab35ba4568b979590af2a7694714ed964bffff0ae0e22a1b64e8d73ddbae0",
+        strip_prefix = "gtk-doc-1.37.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python-pygments",
+        "//pkgs/l/libxslt",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-pygments",
+        "//pkgs/l/libxslt",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/python-pygments",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxslt",
+        "//pkgs/d/docbook-xsl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-pygments",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxslt",
+        "//pkgs/d/docbook-xsl",
+    ],
+    outputs = ["out"],
+    build_cmd = _gtk_doc_build_cmd,
+    test_cmd = '"$OUT/out/usr/bin/gtkdoc-scan" --version',
+)
