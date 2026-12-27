@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _antlr_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S runtime/Cpp -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DANTLR_BUILD_CPP_TESTS=OFF",
+            "-DANTLR_BUILD_SHARED=ON",
+            "-DANTLR_BUILD_STATIC=OFF",
+            "-DANTLR4_INSTALL=ON",
+            "-DWITH_DEMO=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ])
+
+c_package(
+    name = "antlr",
+    version = "4.13.2",
+    default = True,
+    description = "ANTLR4 C++ parser generator runtime library",
+    license = "BSD-3-Clause",
+    homepage = "https://www.antlr.org/",
+    src = https_tarball(
+        url = "https://github.com/antlr/antlr4/archive/refs/tags/4.13.2.tar.gz",
+        hash = "sha256:9f18272a9b32b622835a3365f850dd1063d60f5045fb1e12ce475ae6e18a35bb",
+        strip_prefix = "antlr4-4.13.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _antlr_build_cmd,
+    test_cmd = "ls /usr/lib/bomtree/antlr-*/libantlr4-runtime.so* >/dev/null 2>&1 || test -f /usr/lib/libantlr4-runtime.dylib",
+)
