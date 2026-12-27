@@ -1,0 +1,62 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _mosh_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--with-crypto-library=openssl",
+        "--without-utempter",
+        "--disable-completion",
+        "--disable-compile-warnings",
+    ]
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append('export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/protobuf-* /usr/lib/bomtree/abseil-cpp-* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"')
+    lines.extend([
+        'CXXFLAGS="${CXXFLAGS:+$CXXFLAGS }-std=c++17" TINFO_CFLAGS="" TINFO_LIBS="-lncursesw" ./configure ' + " ".join(flags),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+    ])
+    if ctx.target.os != "darwin":
+        lines.append('sed -i "1s|^#!/usr/bin/env perl|#!/usr/bin/perl|" "$OUT/out/usr/bin/mosh"')
+    return "\n".join(lines)
+
+c_package(
+    name = "mosh",
+    version = "1.4.0",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://mosh.org/",
+    src = https_tarball(
+        url = "https://github.com/mobile-shell/mosh/releases/download/mosh-1.4.0/mosh-1.4.0.tar.gz",
+        hash = "sha256:872e4b134e5df29c8933dff12350785054d2fd2839b5ae6b5587b14db1465ddd",
+        strip_prefix = "mosh-1.4.0",
+    ),
+    build_deps = lambda ctx: ["//pkgs/p/pkg-config"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/a/abseil-cpp",
+        "//pkgs/n/ncurses",
+        "//pkgs/o/openssl:3",
+        "//pkgs/p/perl",
+        "//pkgs/p/protobuf",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/a/abseil-cpp",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+        "//pkgs/o/openssl:3",
+        "//pkgs/p/perl",
+        "//pkgs/p/protobuf",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _mosh_build_cmd,
+    test_cmd = "mosh-client -v 2>&1 | grep -qi mosh",
+)
