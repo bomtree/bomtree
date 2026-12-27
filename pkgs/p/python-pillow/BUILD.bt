@@ -1,0 +1,72 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _pillow_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    cc = "cc" if is_darwin else "gcc"
+    shared = "-bundle -undefined dynamic_lookup" if is_darwin else "-shared"
+    return "\n".join([
+        'set -euo pipefail',
+        'CC="' + cc + '"',
+        'PY_INC="$(python3 -c \'import sysconfig; print(sysconfig.get_path("include"))\')"',
+        'PY_VER="$(python3 -c \'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")\')"',
+        'SITE="$OUT/out/usr/lib/python${PY_VER}/site-packages"',
+        'mkdir -p "$SITE"',
+        'cp -a src/PIL "$SITE/PIL"',
+        'FT_CFLAGS="$(pkg-config --cflags freetype2)"',
+        'FT_LIBS="$(pkg-config --libs freetype2)"',
+        'JPEG_CFLAGS="$(pkg-config --cflags libjpeg)"',
+        'JPEG_LIBS="$(pkg-config --libs libjpeg)"',
+        'Z_CFLAGS="$(pkg-config --cflags zlib)"',
+        'Z_LIBS="$(pkg-config --libs zlib)"',
+        'COMMON_CFLAGS="-O2 -fPIC -Isrc -Isrc/libImaging -I${PY_INC} -DHAVE_LIBJPEG -DHAVE_LIBZ ${JPEG_CFLAGS} ${Z_CFLAGS}"',
+        'OBJS=""',
+        'mkdir -p build-obj',
+        'for f in src/_imaging.c src/decode.c src/encode.c src/map.c src/display.c src/outline.c src/path.c src/libImaging/*.c; do',
+        '  [ -f "$f" ] || continue',
+        '  obj="build-obj/$(echo "$f" | tr "/" "_").o"',
+        '  $CC $COMMON_CFLAGS -c "$f" -o "$obj"',
+        '  OBJS="$OBJS $obj"',
+        'done',
+        '$CC ' + shared + ' -o "$SITE/PIL/_imaging.so" $OBJS $JPEG_LIBS $Z_LIBS -lm',
+        '$CC -O2 -fPIC -Isrc -Isrc/libImaging -I"${PY_INC}" $FT_CFLAGS ' + shared + ' -o "$SITE/PIL/_imagingft.so" src/_imagingft.c build-obj/src_libImaging_Mode.c.o $FT_LIBS -lm',
+        '$CC -O2 -fPIC -Isrc -Isrc/libImaging -I"${PY_INC}" ' + shared + ' -o "$SITE/PIL/_imagingmath.so" src/_imagingmath.c -lm',
+        '$CC -O2 -fPIC -Isrc -Isrc/libImaging -I"${PY_INC}" ' + shared + ' -o "$SITE/PIL/_imagingmorph.so" src/_imagingmorph.c',
+    ])
+
+c_package(
+    name = "python-pillow",
+    version = "13.0.0",
+    default = True,
+    description = "Python Imaging Library (Pillow fork)",
+    license = "MIT-CMU",
+    homepage = "https://python-pillow.org/",
+    src = https_tarball(
+        url = "https://github.com/python-pillow/Pillow/archive/refs/tags/13.0.0.tar.gz",
+        hash = "sha256:edf59ba26a21ea6d7e6a3755fe139a57297704591c4113ad470dac9ac2ccaf5e",
+        strip_prefix = "Pillow-13.0.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/python:3.13",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/z/zlib",
+        "//pkgs/f/freetype",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/p/python:3.13",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/z/zlib",
+        "//pkgs/f/freetype",
+    ],
+    outputs = ["out"],
+    build_cmd = _pillow_build_cmd,
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" python3 -c \'import io; from PIL import Image, ImageDraw, ImageFont; im = Image.new("RGB", (32, 32), (255, 0, 0)); b = io.BytesIO(); im.save(b, "PNG"); b.seek(0); assert Image.open(b).size == (32, 32); bj = io.BytesIO(); im.save(bj, "JPEG"); bj.seek(0); assert Image.open(bj).format == "JPEG"; print("pillow ok", Image.__version__)\'',
+)
