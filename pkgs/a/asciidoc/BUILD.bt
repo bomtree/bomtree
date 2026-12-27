@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _asciidoc_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$OUT/out/usr/bin"',
+        'cp -r asciidoc "$SITE/asciidoc"',
+        'cat <<\'SCRIPT\' > "$OUT/out/usr/bin/asciidoc"',
+        shebang,
+        "import sys",
+        "from asciidoc.asciidoc import cli",
+        "if __name__ == '__main__':",
+        "    sys.exit(cli())",
+        "SCRIPT",
+        'cat <<\'SCRIPT\' > "$OUT/out/usr/bin/a2x"',
+        shebang,
+        "import sys",
+        "from asciidoc.a2x import cli",
+        "if __name__ == '__main__':",
+        "    sys.exit(cli())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/asciidoc" "$OUT/out/usr/bin/a2x"',
+        'if [ -f LICENSE ]; then install -d "$OUT/out/usr/share/licenses/asciidoc" && install -m 0644 LICENSE "$OUT/out/usr/share/licenses/asciidoc/"; fi',
+    ])
+
+c_package(
+    name = "asciidoc",
+    version = "10.2.1",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://asciidoc-py.github.io/",
+    src = https_tarball(
+        url = "https://github.com/asciidoc-py/asciidoc-py/releases/download/10.2.1/asciidoc-10.2.1.tar.gz",
+        hash = "sha256:aa7be8ae894f6cc1e67784d76ffa6c6b9e9f96efdc695db43c6bd63820e5072b",
+        strip_prefix = "asciidoc-10.2.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _asciidoc_build_cmd,
+    test_cmd = "asciidoc --version && a2x --version",
+)
