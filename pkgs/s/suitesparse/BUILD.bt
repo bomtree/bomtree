@@ -1,0 +1,55 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _suitesparse_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            '-DSUITESPARSE_ENABLE_PROJECTS="suitesparse_config;amd;camd;colamd;ccolamd;ldl;btf;klu;cxsparse"',
+            "-DKLU_USE_CHOLMOD=OFF",
+            "-DSUITESPARSE_REQUIRE_BLAS=OFF",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_STATIC_LIBS=OFF",
+            "-DSUITESPARSE_USE_OPENMP=OFF",
+            "-DSUITESPARSE_CONFIG_USE_OPENMP=OFF",
+            "-DSUITESPARSE_USE_FORTRAN=OFF",
+            "-DSUITESPARSE_USE_CUDA=OFF",
+            "-DSUITESPARSE_USE_PYTHON=OFF",
+            "-DSUITESPARSE_DEMOS=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "suitesparse",
+    version = "7.14.1",
+    default = True,
+    license = "BSD-3-Clause AND LGPL-2.1-or-later",
+    homepage = "https://people.engr.tamu.edu/davis/suitesparse.html",
+    src = https_tarball(
+        url = "https://github.com/DrTimothyAldenDavis/SuiteSparse/archive/refs/tags/v7.14.1.tar.gz",
+        hash = "sha256:81e560e1f74546df139edb765b3f5bc865866da23062312ffe8fd821063c8397",
+        strip_prefix = "SuiteSparse-7.14.1",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _suitesparse_build_cmd,
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/libklu.dylib* 2>/dev/null)"' if ctx.target.os == "darwin" else (
+        'test -n "$(ls /usr/lib/bomtree/suitesparse-*/libklu.so* 2>/dev/null)"'
+    ),
+)
