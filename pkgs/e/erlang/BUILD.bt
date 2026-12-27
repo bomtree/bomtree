@@ -1,0 +1,57 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _erlang_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--without-javac",
+        "--without-wx",
+        "--without-odbc",
+        "--without-observer",
+        "--without-debugger",
+        "--without-et",
+        "--with-termcap",
+        "--with-ssl",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+autotools_package(
+    name = "erlang",
+    version = "28.5.0.11",
+    default = True,
+    description = "Concurrent, fault-tolerant programming language and runtime system (OTP)",
+    license = "Apache-2.0",
+    homepage = "https://www.erlang.org/",
+    src = https_tarball(
+        url = "https://github.com/erlang/otp/releases/download/OTP-28.5.0.11/otp_src_28.5.0.11.tar.gz",
+        hash = "sha256:8a16d1cc815be6c3ae327cfafb56bc84b309334867df2cf477e6778dd215d717",
+        strip_prefix = "otp_src_28.5.0.11",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+        "//pkgs/m/m4",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _erlang_build_cmd,
+    test_cmd = 'erl -eval \'io:format("~s ok~n", [erlang:system_info(otp_release)]), halt().\' -noshell | grep -q "28 ok"',
+)
