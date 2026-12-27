@@ -1,0 +1,25 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "perl-http-date",
+    version = "6.08",
+    kind = "binary",
+    default = True,
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    purl = "pkg:bomtree/perl-http-date@6.08",
+    homepage = "https://github.com/libwww-perl/HTTP-Date",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/HTTP-Date-6.08.tar.gz",
+        hash = "sha256:b57d80ca6d821c6949ca48b27467d45aba7a9c77346562306facca781a003e44",
+        strip_prefix = "HTTP-Date-6.08",
+    ),
+    build_deps = ["//pkgs/p/perl", "//pkgs/m/make"],
+    runtime_deps = ["//pkgs/p/perl"],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
+    test_cmd = 'perl -MHTTP::Date -e \'die unless time2str(0) eq "Thu, 01 Jan 1970 00:00:00 GMT"; print "$HTTP::Date::VERSION\\n"\'',
+)
