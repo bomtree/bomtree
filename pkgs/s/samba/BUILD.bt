@@ -1,0 +1,101 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _samba_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "\n".join([
+            'echo "samba is Linux-only in this recipe" >&2',
+            "exit 1",
+        ])
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--sbindir=/usr/bin",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--localstatedir=/var",
+        "--with-piddir=/run/samba",
+        "--with-sockets-dir=/run/samba",
+        "--with-lockdir=/var/lib/samba/lock",
+        "--with-statedir=/var/lib/samba",
+        "--with-cachedir=/var/cache/samba",
+        "--disable-python",
+        "--without-ad-dc",
+        "--without-ldap",
+        "--without-ads",
+        "--without-pam",
+        "--without-systemd",
+        "--without-systemd-userdb",
+        "--without-lttng",
+        "--without-libarchive",
+        "--without-acl-support",
+        "--without-regedit",
+        "--without-winbind",
+        "--without-quotas",
+        "--disable-cups",
+        "--disable-iprint",
+        "--disable-avahi",
+        "--disable-spotlight",
+        "--without-gettext",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'export PYTHON=python3',
+        "./configure " + " ".join(flags),
+        'python3 ./buildtools/bin/waf build -j"$JOBS"',
+        'python3 ./buildtools/bin/waf install --destdir="$OUT/out"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+    ])
+
+c_package(
+    name = "samba",
+    version = "4.25.4",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.samba.org/",
+    description = "SMB/CIFS file and print server and client suite",
+    src = https_tarball(
+        url = "https://download.samba.org/pub/samba/stable/samba-4.25.4.tar.gz",
+        hash = "sha256:1a9e4545100e412e5404879689e07be8d9ded2b9675745984dbe115ec3e61355",
+        strip_prefix = "samba-4.25.4",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/b/bison",
+        "//pkgs/f/flex",
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-parse-yapp",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/b/bison",
+        "//pkgs/f/flex",
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-parse-yapp",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/gnutls",
+        "//pkgs/j/jansson",
+        "//pkgs/l/lmdb",
+        "//pkgs/p/popt",
+        "//pkgs/n/ncurses",
+        "//pkgs/r/readline",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/g/gnutls",
+        "//pkgs/j/jansson",
+        "//pkgs/l/lmdb",
+        "//pkgs/p/popt",
+        "//pkgs/n/ncurses",
+        "//pkgs/r/readline",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _samba_build_cmd,
+    test_cmd = "smbd --version && smbclient --version",
+)
