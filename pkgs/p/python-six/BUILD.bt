@@ -1,0 +1,43 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/six-1.17.0.dist-info"',
+        'mkdir -p "$DISTINFO"',
+        'cp six.py "$SITE/six.py"',
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: six",
+        "Version: 1.17.0",
+        "Summary: Python 2 and 3 compatibility utilities",
+        "License: MIT",
+        "EOF",
+    ])
+
+def _test_cmd(ctx):
+    return 'PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$OUT/out/usr/lib/python3.13/site-packages" python3 -c "import six, importlib.metadata; assert six.__version__ == \'1.17.0\'; assert importlib.metadata.version(\'six\') == \'1.17.0\'"'
+
+c_package(
+    name = "python-six",
+    version = "1.17.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/benjaminp/six",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68a0e064b6af791aa332cf192da575fd474ed7d6f16a2/six-1.17.0.tar.gz",
+        hash = "sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81",
+        strip_prefix = "six-1.17.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = _test_cmd,
+)
