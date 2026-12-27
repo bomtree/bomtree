@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "breeze-icons",
+    version = "6.33.0",
+    default = True,
+    description = "Breeze icon theme for KDE Plasma and freedesktop desktops",
+    license = "LGPL-3.0-or-later",
+    homepage = "https://invent.kde.org/frameworks/breeze-icons",
+    src = https_tarball(
+        url = "https://github.com/KDE/breeze-icons/archive/refs/tags/v6.33.0.tar.gz",
+        hash = "sha256:959c82db3b537228a634da115e87f353c8811ef8ed9370d522ad5bd2e585a559",
+        strip_prefix = "breeze-icons-6.33.0",
+    ),
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'DEST="$OUT/out/usr/share/icons/breeze"',
+        'mkdir -p "$DEST"',
+        'for d in icons/*/; do',
+        '  [ -d "$d" ] || continue',
+        '  cp -a "$d" "$DEST/"',
+        'done',
+        'cat icons/breeze.theme.in icons/commonthemeinfo.theme.in > "$DEST/index.theme"',
+        'mkdir -p "$OUT/out/usr/share/licenses/breeze-icons"',
+        'cp -a COPYING-ICONS COPYING.LIB "$OUT/out/usr/share/licenses/breeze-icons/"',
+    ]),
+    test_cmd = 'test -f /usr/share/icons/breeze/index.theme && grep -q "Name=Breeze" /usr/share/icons/breeze/index.theme && test -d /usr/share/icons/breeze/actions',
+)
