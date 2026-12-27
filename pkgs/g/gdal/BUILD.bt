@@ -1,0 +1,81 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gdal_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_TESTING=OFF",
+            "-DBUILD_PYTHON_BINDINGS=OFF",
+            "-DGDAL_USE_CURL=ON",
+            "-DGDAL_USE_EXPAT=ON",
+            "-DGDAL_USE_GEOS=ON",
+            "-DGDAL_USE_JPEG=ON",
+            "-DGDAL_USE_LIBXML2=ON",
+            "-DGDAL_USE_PNG=ON",
+            "-DGDAL_USE_SQLITE3=ON",
+            "-DGDAL_USE_TIFF=ON",
+            "-DGDAL_USE_ZLIB=ON",
+            "-DGDAL_USE_ZSTD=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ])
+
+c_package(
+    name = "gdal",
+    version = "3.13.4",
+    default = True,
+    description = "Translator library for raster and vector geospatial data formats",
+    license = "MIT",
+    homepage = "https://gdal.org/",
+    src = https_tarball(
+        url = "https://github.com/OSGeo/gdal/archive/refs/tags/v3.13.4.tar.gz",
+        hash = "sha256:2267063753d4e2b03d6be4afb9e947c228fe0e65b20d1f33cb0e06f56b22122d",
+        strip_prefix = "gdal-3.13.4",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/c/curl",
+        "//pkgs/e/expat",
+        "//pkgs/g/geos",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libxml2",
+        "//pkgs/p/proj",
+        "//pkgs/s/sqlite",
+        "//pkgs/t/tiff",
+        "//pkgs/z/zlib",
+        "//pkgs/z/zstd",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/c/curl",
+        "//pkgs/e/expat",
+        "//pkgs/g/geos",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libxml2",
+        "//pkgs/p/proj",
+        "//pkgs/s/sqlite",
+        "//pkgs/t/tiff",
+        "//pkgs/z/zlib",
+        "//pkgs/z/zstd",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _gdal_build_cmd,
+    test_cmd = "gdalinfo --version",
+)
