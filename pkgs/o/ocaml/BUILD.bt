@@ -1,0 +1,45 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _ocaml_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib/ocaml",
+        "--disable-ocamldoc",
+        "--disable-ocamltest",
+        "--disable-debug-runtime",
+        "--disable-instrumented-runtime",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" world.opt',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+autotools_package(
+    name = "ocaml",
+    version = "5.5.2",
+    default = True,
+    description = "General-purpose functional, imperative, and object-oriented programming language",
+    license = "LGPL-2.1-only WITH OCaml-LGPL-linking-exception",
+    homepage = "https://ocaml.org/",
+    src = https_tarball(
+        url = "https://github.com/ocaml/ocaml/releases/download/5.5.2/ocaml-5.5.2.tar.gz",
+        hash = "sha256:bb3ffef5e4fce4f04915b9f254f570663311e1f227fd669aa87a5ef7de9a1523",
+        strip_prefix = "ocaml-5.5.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _ocaml_build_cmd,
+    test_cmd = 'ocaml -version | grep -q "5.5.2" && ocamlc -version | grep -q "5.5.2"',
+)
