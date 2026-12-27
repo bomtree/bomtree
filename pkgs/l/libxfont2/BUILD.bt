@@ -1,0 +1,49 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxfont2",
+    version = "2.0.10",
+    default = True,
+    description = "X11 font rasterisation library",
+    license = "MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxfont",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXfont2-2.0.10.tar.xz",
+        hash = "sha256:cef1f4ad9cd69f439bb1ac484bdc8f9d7f8e70215b92d8ca86b96e31513e5f9c",
+        strip_prefix = "libXfont2-2.0.10",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+        "//pkgs/x/xtrans",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+        "//pkgs/x/xtrans",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/f/freetype",
+        "//pkgs/l/libfontenc",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/f/freetype",
+        "//pkgs/l/libfontenc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-devel-docs",
+        "--without-xmlto",
+        "--without-fop",
+        "--without-bzip2",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxfont2-*/libXfont2*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxfont2-*/libXfont2.so* 2>/dev/null)"',
+)
