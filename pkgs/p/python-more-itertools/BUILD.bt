@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _python_more_itertools_build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE"',
+        'cp -r more_itertools "$SITE/more_itertools"',
+    ])
+
+c_package(
+    name = "python-more-itertools",
+    version = "11.2.1",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/more-itertools/more-itertools",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/52/b8/c63995bebbb9ac9c059350e0fb8c82c2420c85aeca7d34e40aecf3df9281/more_itertools-11.2.1.tar.gz",
+        hash = "sha256:cbf08fd0af284dc69718b9b76a8e6203df624d70209ea511e4219d350c856f63",
+        strip_prefix = "more_itertools-11.2.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _python_more_itertools_build_cmd,
+    test_cmd = "PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import more_itertools; assert list(more_itertools.chunked([1,2,3,4], 2)) == [[1,2],[3,4]]\"",
+)
