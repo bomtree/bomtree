@@ -1,0 +1,42 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libwpd",
+    version = "0.10.3",
+    default = True,
+    description = "Library for importing and exporting WordPerfect documents",
+    license = "MPL-2.0 OR LGPL-2.1-or-later",
+    homepage = "https://libwpd.sourceforge.net/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/libwpd/libwpd/libwpd-0.10.3/libwpd-0.10.3.tar.xz",
+        hash = "sha256:2465b0b662fdc5d4e3bebcdc9a79027713fb629ca2bff04a3c9251fdec42dd09",
+        strip_prefix = "libwpd-0.10.3",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/librevenge",
+        "//pkgs/b/boost",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/l/librevenge",
+        "//pkgs/b/boost",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--disable-werror",
+        "--disable-weffc",
+        "--without-docs",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libwpd-*/libwpd*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libwpd-*/libwpd-*.so* 2>/dev/null)"',
+)
