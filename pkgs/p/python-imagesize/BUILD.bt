@@ -1,0 +1,43 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/imagesize-2.0.2.dist-info"',
+        'mkdir -p "$DISTINFO"',
+        "cp -r imagesize \"$SITE/imagesize\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: imagesize",
+        "Version: 2.0.2",
+        "Summary: Getting image size from png/jpeg/jpeg2000/gif file",
+        "License: MIT",
+        "EOF",
+    ])
+
+def _test_cmd(ctx):
+    return "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import imagesize, importlib.metadata; assert imagesize.__version__ == '2.0.2'; assert importlib.metadata.version('imagesize') == '2.0.2'\""
+
+c_package(
+    name = "python-imagesize",
+    version = "2.0.2",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/shibukawa/imagesize_py",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/4e/fb/adf4e1fb668393ecc68a7bc6dda026fc9c398aebe9c9f087ef0b30084dba/imagesize-2.0.2.tar.gz",
+        hash = "sha256:04bb6059acb22cbc4bc4bd6f292bd8ade46cd9fa0aa26095eb94e21611d38196",
+        strip_prefix = "imagesize-2.0.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = _test_cmd,
+)
