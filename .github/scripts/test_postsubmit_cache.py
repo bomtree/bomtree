@@ -3,8 +3,10 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -14,7 +16,14 @@ ALLOWLIST_PATH = REPO_ROOT / ".github" / "cache-license-allowlist.txt"
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from postsubmit_cache import is_license_allowed, load_allowlist  # noqa: E402
+from postsubmit_cache import (  # noqa: E402
+    build_parser,
+    compute_wave,
+    is_license_allowed,
+    load_allowlist,
+    pack_shards,
+    probe_cache_hashes,
+)
 
 
 class TestSpdxLicenseEvaluator(unittest.TestCase):
@@ -180,6 +189,207 @@ class TestRepoAllowlistIntegration(unittest.TestCase):
         for pkg, expr in denied_cases.items():
             with self.subTest(pkg=pkg, expr=expr):
                 self.assertFalse(is_license_allowed(expr, self.allowset))
+
+
+def _node(
+    nid: str,
+    pkg: str,
+    h: str,
+    lic: str = "MIT",
+    kind: str = "binary",
+    build_deps: list[str] | None = None,
+    runtime_deps: list[str] | None = None,
+) -> dict:
+    return {
+        "kind": kind,
+        "package": pkg,
+        "version": "1.0",
+        "input_hash": h,
+        "license": lic,
+        "build_deps": build_deps or [],
+        "runtime_deps": runtime_deps or [],
+        "features": {},
+    }
+
+
+class TestWavePlanning(unittest.TestCase):
+    def setUp(self) -> None:
+        self.allow = frozenset({"MIT", "Apache-2.0"})
+
+    def test_direct_and_source_deps(self) -> None:
+        nodes = {
+            "src1": _node("src1", "src-a", "sha256:s1", lic="MIT", kind="source"),
+            "lib": _node("lib", "liba", "sha256:h1", lic="MIT", build_deps=["src1"]),
+            "app": _node("app", "appa", "sha256:h2", lic="MIT", runtime_deps=["lib"]),
+        }
+        w1 = compute_wave(nodes, self.allow, cached_hashes=set(), excluded_failed_hashes=set())
+        self.assertEqual([i["package"] for i in w1["ready"]], ["liba"])
+        self.assertEqual([i["package"] for i in w1["blocked"]], ["appa"])
+        self.assertEqual(w1["remaining_count"], 2)
+
+        w2 = compute_wave(nodes, self.allow, cached_hashes={"sha256:h1"}, excluded_failed_hashes=set())
+        self.assertEqual([i["package"] for i in w2["ready"]], ["appa"])
+        self.assertEqual(w2["blocked"], [])
+        self.assertEqual(w2["remaining_count"], 1)
+
+    def test_transitive_allowlisted_dep_behind_non_allowlisted(self) -> None:
+        # app (MIT) -> unrar (LicenseRef-UnRAR) -> libc (MIT)
+        nodes = {
+            "libc": _node("libc", "libc", "sha256:hc", lic="MIT"),
+            "unrar": _node("unrar", "unrar", "sha256:hu", lic="LicenseRef-UnRAR", runtime_deps=["libc"]),
+            "app": _node("app", "app", "sha256:ha", lic="MIT", runtime_deps=["unrar"]),
+        }
+        w1 = compute_wave(nodes, self.allow, cached_hashes=set(), excluded_failed_hashes=set())
+        self.assertEqual([i["package"] for i in w1["ready"]], ["libc"])
+        self.assertEqual([i["package"] for i in w1["blocked"]], ["app"])
+        self.assertEqual(w1["blocked"][0]["blocked_by"], ["sha256:hc"])
+
+        # Once libc is cached, app is ready even though unrar is NOT cached.
+        w2 = compute_wave(nodes, self.allow, cached_hashes={"sha256:hc"}, excluded_failed_hashes=set())
+        self.assertEqual([i["package"] for i in w2["ready"]], ["app"])
+        self.assertEqual(w2["ready_unallowlisted"]["sha256:ha"], ["sha256:hu"])
+        self.assertEqual([i["package"] for i in w2["skipped"]], ["unrar"])
+
+    def test_cycle_and_failed_exclusion(self) -> None:
+        nodes = {
+            "a": _node("a", "pkga", "sha256:a", lic="MIT", build_deps=["b"]),
+            "b": _node("b", "pkgb", "sha256:b", lic="LicenseRef-Bad", build_deps=["a"]),
+            "ok": _node("ok", "pkgok", "sha256:ok", lic="MIT"),
+            "dep_on_ok": _node("dep_on_ok", "pkgdep", "sha256:dep", lic="MIT", runtime_deps=["ok"]),
+        }
+        w = compute_wave(nodes, self.allow, cached_hashes=set(), excluded_failed_hashes={"sha256:ok"})
+        # a traverses through b back to itself (cycle guard ignores start node -> ready).
+        self.assertEqual([i["package"] for i in w["ready"]], ["pkga"])
+        self.assertEqual([i["package"] for i in w["failed"]], ["pkgok"])
+        self.assertEqual([i["package"] for i in w["blocked_by_failed"]], ["pkgdep"])
+
+    def test_deduplicates_identical_input_hashes(self) -> None:
+        nodes = {
+            "n1": _node("n1", "foo", "sha256:same", lic="MIT"),
+            "n2": _node("n2", "foo", "sha256:same", lic="MIT"),
+        }
+        w = compute_wave(nodes, self.allow, cached_hashes=set(), excluded_failed_hashes=set())
+        self.assertEqual(w["total_allowed"], 1)
+        self.assertEqual(len(w["ready"]), 1)
+
+
+class TestPackShards(unittest.TestCase):
+    def _items(self, count: int) -> list[dict]:
+        return [
+            {
+                "package": f"pkg-{i:02d}",
+                "version": "1.0",
+                "ref": f"bomtree#pkg-{i:02d}:1.0",
+                "new_input_hash": f"sha256:{i:02d}",
+            }
+            for i in range(count)
+        ]
+
+    def test_empty_and_under_cap(self) -> None:
+        self.assertEqual(pack_shards([], 10), [])
+        shards = pack_shards(self._items(3), 10)
+        self.assertEqual(len(shards), 3)
+        self.assertTrue(all(len(s) == 1 for s in shards))
+
+    def test_balanced_and_groups_unallowlisted_deps(self) -> None:
+        items = self._items(7)
+        dep_map = {
+            "sha256:00": ["sha256:u1"],
+            "sha256:05": ["sha256:u1"],
+            "sha256:01": ["sha256:u2"],
+            "sha256:06": ["sha256:u2"],
+        }
+        shards = pack_shards(items, 3, dep_map)
+        self.assertEqual([len(s) for s in shards], [3, 2, 2])
+        shard_sets = [{it["package"] for it in s} for s in shards]
+        self.assertIn({"pkg-00", "pkg-05"}, shard_sets)
+        self.assertIn({"pkg-01", "pkg-06"}, shard_sets)
+
+
+class TestProbeCacheHashes(unittest.TestCase):
+    def test_file_cache_concurrent_probe(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            real_dir = Path(tmp) / "realisations"
+            real_dir.mkdir()
+            (real_dir / "aaa.json").write_text("{}", encoding="utf-8")
+            (real_dir / "ccc.json").write_text("{}", encoding="utf-8")
+            cached, errs = probe_cache_hashes(
+                f"file://{tmp}",
+                ["sha256:aaa", "sha256:bbb", "sha256:ccc", "sha256:ddd"],
+                workers=4,
+            )
+            self.assertEqual(errs, [])
+            self.assertEqual(cached, {"sha256:aaa", "sha256:ccc"})
+
+
+class TestMergeRoundState(unittest.TestCase):
+    def test_merge_round_state_progress_and_stop(self) -> None:
+        from postsubmit_cache import cmd_merge_round_state
+
+        parser = build_parser()
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            plan_dir = t / "plans"
+            res_dir = t / "results"
+            sign_dir = t / "sign"
+            plan_dir.mkdir()
+            res_dir.mkdir()
+            sign_dir.mkdir()
+            (plan_dir / "plan-wave-x86_64.json").write_text(
+                json.dumps({"total_allowed": 5, "cached_count": 2, "ready_count": 2, "shard_count": 2, "blocked_count": 1}),
+                encoding="utf-8",
+            )
+            (plan_dir / "plan-wave-aarch64.json").write_text(
+                json.dumps({"total_allowed": 5, "cached_count": 5, "ready_count": 0, "shard_count": 0, "blocked_count": 0}),
+                encoding="utf-8",
+            )
+            (res_dir / "result-x86_64-00.json").write_text(
+                json.dumps({"failed": [{"input_hash": "sha256:bad1"}], "deferred_time": []}),
+                encoding="utf-8",
+            )
+            # Duplicate input_hash across shards must only count once.
+            (sign_dir / "sign-push-x86_64.json").write_text(
+                json.dumps([{"input_hash": "sha256:ok1"}, {"input_hash": "sha256:ok1"}]),
+                encoding="utf-8",
+            )
+            gh_out = t / "gh_out.txt"
+            state_out = t / "state.json"
+            failed_dir = t / "failed"
+            args = parser.parse_args([
+                "merge-round-state",
+                "--round", "1",
+                "--arches", "x86_64,aarch64",
+                "--plan-dir", str(plan_dir),
+                "--results-dir", str(res_dir),
+                "--sign-dir", str(sign_dir),
+                "--out-state", str(state_out),
+                "--out-failed-dir", str(failed_dir),
+                "--github-output", str(gh_out),
+            ])
+            self.assertEqual(cmd_merge_round_state(args), 0)
+            out_kv = dict(line.split("=", 1) for line in gh_out.read_text().splitlines() if "=" in line)
+            self.assertEqual(out_kv["newly_pushed"], "1")
+            self.assertEqual(out_kv["remaining_count"], "2")
+            self.assertEqual(out_kv["made_progress"], "true")
+            self.assertEqual((failed_dir / "failed-x86_64.txt").read_text().strip(), "sha256:bad1")
+
+            # Round 2 with zero pushed and zero deferred stops early.
+            (sign_dir / "sign-push-x86_64.json").write_text("[]", encoding="utf-8")
+            gh_out2 = t / "gh_out2.txt"
+            args2 = parser.parse_args([
+                "merge-round-state",
+                "--round", "2",
+                "--arches", "x86_64,aarch64",
+                "--prev-state", str(state_out),
+                "--plan-dir", str(plan_dir),
+                "--results-dir", str(res_dir),
+                "--sign-dir", str(sign_dir),
+                "--out-state", str(t / "state2.json"),
+                "--github-output", str(gh_out2),
+            ])
+            self.assertEqual(cmd_merge_round_state(args2), 0)
+            out_kv2 = dict(line.split("=", 1) for line in gh_out2.read_text().splitlines() if "=" in line)
+            self.assertEqual(out_kv2["made_progress"], "false")
 
 
 if __name__ == "__main__":
