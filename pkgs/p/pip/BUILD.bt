@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _pip_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$OUT/out/usr/bin"',
+        'cp -r src/pip "$SITE/pip"',
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/pip\"",
+        shebang,
+        "import sys",
+        "from pip._internal.cli.main import cli",
+        "if __name__ == '__main__':",
+        "    sys.exit(cli())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/pip"',
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/pip3\"",
+        shebang,
+        "import sys",
+        "from pip._internal.cli.main import cli",
+        "if __name__ == '__main__':",
+        "    sys.exit(cli())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/pip3"',
+    ])
+
+c_package(
+    name = "pip",
+    version = "26.3.1",
+    default = True,
+    license = "MIT",
+    homepage = "https://pip.pypa.io/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/a0/8b/08f444d34df3d628402a0ab6ba23de930808fe69f56f4a6cd25aecbf7609/pip-26.3.1.tar.gz",
+        hash = "sha256:ee241985dd691cdaad474d27452e5014a546fb24b174c8b6419f8b77792c6a79",
+        strip_prefix = "pip-26.3.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _pip_build_cmd,
+    test_cmd = "pip --version | grep -q '26.3.1' && pip3 --version | grep -q '26.3.1'",
+)
