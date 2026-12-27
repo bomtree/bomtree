@@ -1,12 +1,10 @@
-load("//lib/fetch.bt", "https")
+load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _freeimage_build_cmd(ctx):
     return "\n".join([
         'set -eu',
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
-        'python3 -c "import zipfile; zipfile.ZipFile(\'$SRC/FreeImage3180.zip\').extractall(\'.\')"',
-        'cd FreeImage',
         "sed -i 's/_byteswap_ulong/__builtin_bswap32/g' Source/LibJXR/image/decode/segdec.c",
         'CFLAGS="-O2 -fPIC -fexceptions -fvisibility=hidden -include unistd.h -include wchar.h -DHAVE_UNISTD_H -std=gnu11" CXXFLAGS="-O2 -fPIC -fexceptions -fvisibility=hidden -Wno-ctor-dtor-privacy -Wno-deprecated-declarations -std=gnu++14" make -f Makefile.gnu -j"$JOBS" libfreeimage-3.18.0.so',
         'mkdir -p "$OUT/out/usr/lib" "$OUT/out/usr/include"',
@@ -22,14 +20,22 @@ c_package(
     license = "GPL-2.0-only OR GPL-3.0-only OR FreeImage",
     homepage = "https://freeimage.sourceforge.io/",
     description = "Open-source library supporting popular graphics image formats",
-    src = https(
-        url = "https://downloads.sourceforge.net/project/freeimage/Source%20Distribution/3.18.0/FreeImage3180.zip",
-        hash = "sha256:f41379682f9ada94ea7b34fe86bf9ee00935a3147be41b6569c9605a53e438fd",
+    src = https_tarball(
+        url = "https://github.com/danoli3/FreeImage/archive/391a64050e6db1f8cc650f6926b3186432c7a4de.tar.gz",
+        hash = "sha256:427d6eeba69d6f858766c5cc78570ba9ed21042d63e4edad58d386fb6869fcff",
+        strip_prefix = "FreeImage-391a64050e6db1f8cc650f6926b3186432c7a4de",
     ),
+    patches = [
+        patch("cve-2024-31570.patch", fixes = ["CVE-2024-31570"]),
+        patch("cve-2024-9029.patch", fixes = ["CVE-2024-9029"]),
+        patch("cve-2026-118752.patch", fixes = ["CVE-2026-118752"]),
+        patch("cve-2026-118753.patch", fixes = ["CVE-2026-118753"]),
+        patch("cve-2026-150465.patch", fixes = ["CVE-2026-150465"]),
+        patch("cve-2026-111149.patch", fixes = ["CVE-2026-111149"]),
+    ],
     build_deps = [
         "//pkgs/g/gcc",
         "//pkgs/m/make",
-        "//pkgs/p/python",
     ],
     build_cmd = _freeimage_build_cmd,
     test_cmd = "ls /usr/lib/bomtree/freeimage-*/libfreeimage.so.3 >/dev/null 2>&1 || test -f /usr/lib/libfreeimage.so.3",
