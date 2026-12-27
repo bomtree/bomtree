@@ -16,14 +16,17 @@ def _wpa_build_cmd(ctx):
 
 c_package(
     name = "wpa-supplicant",
-    version = "2.12",
+    version = "2.12.2",
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://w1.fi/wpa_supplicant/",
+    ignored_cves = {
+        "CVE-2024-5290": "Not affected: Ubuntu-specific D-Bus policy issue (2.4-0ubuntu10 to < 2:2.6-15ubuntu2.8+esm1) allowing netdev users to load arbitrary shared objects via D-Bus. Upstream wpa_supplicant only exposes D-Bus to root, and this recipe disables CONFIG_CTRL_IFACE_DBUS_NEW.",
+    },
     src = https_tarball(
-        url = "https://w1.fi/releases/wpa_supplicant-2.12.tar.gz",
-        hash = "sha256:08e23937e16d0155e55cab2b51f51fbe10d80a1aa91c4e15442645059b737ef6",
-        strip_prefix = "wpa_supplicant-2.12",
+        url = "https://w1.fi/releases/wpa_supplicant-2.12.2.tar.gz",
+        hash = "sha256:69355cba5418b1beefbb0ab1dee8516ad863b19abab942b22535b6cd113012c5",
+        strip_prefix = "wpa_supplicant-2.12.2",
     ),
     build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
@@ -37,5 +40,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _wpa_build_cmd,
-    test_cmd = "wpa_supplicant -v 2>&1 | grep -q v2.12",
+    test_cmd = "wpa_supplicant -v 2>&1 | grep -q v2.12.2",
 )
