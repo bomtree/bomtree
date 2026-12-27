@@ -1,0 +1,57 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _scons_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$OUT/out/usr/bin"',
+        'cp -r SCons "$SITE/SCons"',
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/scons\"",
+        shebang,
+        "import sys",
+        "from SCons.Script.Main import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/sconsign\"",
+        shebang,
+        "import sys",
+        "from SCons.Utilities.sconsign import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/scons-configure-cache\"",
+        shebang,
+        "import sys",
+        "from SCons.Utilities.ConfigureCache import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/scons" "$OUT/out/usr/bin/sconsign" "$OUT/out/usr/bin/scons-configure-cache"',
+    ])
+
+c_package(
+    name = "scons",
+    version = "4.11.1",
+    default = True,
+    license = "MIT",
+    homepage = "https://scons.org/",
+    src = https_tarball(
+        url = "https://github.com/SCons/scons/archive/refs/tags/4.11.1.tar.gz",
+        hash = "sha256:9087b5068572e9e4d9347c987e3fa5ab0edf3fa84935f7ac5c0508792bb7a776",
+        strip_prefix = "scons-4.11.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _scons_build_cmd,
+    test_cmd = "scons --version",
+)
