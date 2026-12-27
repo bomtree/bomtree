@@ -1,0 +1,72 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _enchant_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        'find . -name "*vala.stamp" -exec touch {} +',
+        'for f in lib/Makefile.in src/Makefile.in; do [ -f "$f" ] && sed -i "s/groff -mandoc -Thtml.*/touch \\$@/g" "$f" || true; done',
+        'export CFLAGS="-O2 -Wno-useless-cast ${CFLAGS:-}"',
+        'export CXXFLAGS="-O2 -Wno-useless-cast ${CXXFLAGS:-}"',
+        "./configure \\",
+        "  --prefix=/usr \\",
+        "  --libdir=/usr/lib \\",
+        "  --enable-shared \\",
+        "  --disable-static \\",
+        "  --disable-relocatable \\",
+        "  --with-hunspell \\",
+        "  --without-aspell \\",
+        "  --without-hspell \\",
+        "  --without-voikko \\",
+        "  --without-nuspell \\",
+        "  --without-zemberek \\",
+        "  --without-applespell",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true GROFF=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true GROFF=true',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'rm -f "$OUT/out/usr/lib/"*.a "$OUT/out/usr/lib/"*.la',
+    ])
+
+def _enchant_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "enchant-2 --version"
+    return (
+        'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/enchant-* /usr/lib/bomtree/glib-* /usr/lib/bomtree/hunspell-* /usr/lib/bomtree/libffi-* /usr/lib/bomtree/pcre2-* /usr/lib/bomtree/zlib-* | tr \' \' \':\')" ' +
+        'enchant-2 --version && ' +
+        'test -n "$(ls /usr/lib/bomtree/enchant-*/libenchant-2.so* 2>/dev/null)"'
+    )
+
+autotools_package(
+    name = "enchant",
+    version = "2.8.22",
+    default = True,
+    description = "Generic spell checking wrapper library",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://rrthomas.github.io/enchant/",
+    src = https_tarball(
+        url = "https://github.com/rrthomas/enchant/releases/download/v2.8.22/enchant-2.8.22.tar.gz",
+        hash = "sha256:f3e79415f72d9a164093fda774f38744549ce7ce8203e644e3034d858204b32d",
+        strip_prefix = "enchant-2.8.22",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/h/hunspell",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glib",
+        "//pkgs/h/hunspell",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _enchant_build_cmd,
+    test_cmd = _enchant_test_cmd,
+)
