@@ -4,6 +4,7 @@ load("//lib/c.bt", "c_package")
 def _rpm_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        ": > po/CMakeLists.txt",
         " ".join([
             "cmake -S . -B build",
             "-DCMAKE_BUILD_TYPE=Release",
@@ -17,6 +18,7 @@ def _rpm_build_cmd(ctx):
             "-DENABLE_PYTHON=OFF",
             "-DENABLE_PLUGINS=OFF",
             "-DENABLE_SQLITE=ON",
+            "-DENABLE_NLS=OFF",
             "-DENABLE_NDB=ON",
             "-DENABLE_TESTSUITE=OFF",
             "-DWITH_OPENSSL=ON",
@@ -92,5 +94,5 @@ c_package(
     ],
     outputs = ["out", "dev", "doc"],
     build_cmd = _rpm_build_cmd,
-    test_cmd = 'rpm --version | grep -q "6.1.1"',
+    test_cmd = lambda ctx: 'rpm --version | grep -q "6.1.1"' if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" rpm --version | grep -q "6.1.1"',
 )
