@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _distlib_build_cmd(ctx):
+    _ = ctx
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/distlib-0.4.5.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r distlib "$SITE/distlib"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: distlib",
+        "Version: 0.4.5",
+        "Summary: Distribution utilities",
+        "EOF",
+        'if [ -f LICENSE.txt ]; then mkdir -p "$OUT/out/usr/share/licenses/python-distlib" && cp LICENSE.txt "$OUT/out/usr/share/licenses/python-distlib/"; fi',
+    ])
+
+c_package(
+    name = "python-distlib",
+    version = "0.4.5",
+    default = True,
+    license = "Python-2.0.1",
+    homepage = "https://github.com/pypa/distlib",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/45/30/f92307340139a1313826cf048b116353d3d188b2df690f4c67cfbcfd23e2/distlib-0.4.5.tar.gz",
+        hash = "sha256:0e40821787eb8831fad1a5a240bc1492f4b206dac47b2f6307576109a6539020",
+        strip_prefix = "distlib-0.4.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _distlib_build_cmd,
+    test_cmd = "python3 -c \"import distlib, distlib.version, distlib.markers, distlib.wheel; assert distlib.__version__ == '0.4.5'\"",
+)
