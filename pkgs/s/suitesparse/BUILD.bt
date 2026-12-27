@@ -4,6 +4,7 @@ load("//lib/c.bt", "c_package")
 def _suitesparse_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "sed -i 's/${BLA_VENDOR}/\"${BLA_VENDOR}\"/g' SuiteSparse_config/cmake_modules/SuiteSparse__blas_threading.cmake",
         " ".join([
             "cmake -S . -B build",
             "-DCMAKE_BUILD_TYPE=Release",
