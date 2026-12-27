@@ -1,0 +1,37 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libfontenc",
+    version = "1.1.10",
+    default = True,
+    license = "MIT",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libfontenc",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libfontenc-1.1.10.tar.xz",
+        hash = "sha256:daa186a49e3cc2b6fc585ca09971351e6f010f618abc6a164eda82e42e4aa4d6",
+        strip_prefix = "libfontenc-1.1.10",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+    test_cmd = "test -n \"$(ls /usr/lib/bomtree/libfontenc-*/libfontenc.so* 2>/dev/null)\"",
+)
