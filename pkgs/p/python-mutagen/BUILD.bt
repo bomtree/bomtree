@@ -1,0 +1,74 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _mutagen_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    tools = [
+        ("mid3cp", "mutagen._tools.mid3cp"),
+        ("mid3iconv", "mutagen._tools.mid3iconv"),
+        ("mid3v2", "mutagen._tools.mid3v2"),
+        ("moggsplit", "mutagen._tools.moggsplit"),
+        ("mutagen-inspect", "mutagen._tools.mutagen_inspect"),
+        ("mutagen-pony", "mutagen._tools.mutagen_pony"),
+    ]
+    cmds = [
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/mutagen-1.48.1.dist-info"',
+        'mkdir -p "$SITE" "$DIST" "$OUT/out/usr/bin"',
+        'cp -r mutagen "$SITE/mutagen"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: mutagen",
+        "Version: 1.48.1",
+        "Summary: read and write audio tags for many formats",
+        "EOF",
+    ]
+    for bin_name, mod in tools:
+        cmds.extend([
+            "cat <<'SCRIPT' > \"$OUT/out/usr/bin/{}\"".format(bin_name),
+            shebang,
+            "import sys",
+            "from {} import entry_point".format(mod),
+            "if __name__ == '__main__':",
+            "    sys.exit(entry_point())",
+            "SCRIPT",
+            'chmod 0755 "$OUT/out/usr/bin/{}"'.format(bin_name),
+        ])
+    cmds.extend([
+        'if [ -d man ]; then mkdir -p "$OUT/out/usr/share/man/man1" && cp man/*.1 "$OUT/out/usr/share/man/man1/"; fi',
+        'if [ -f COPYING ]; then mkdir -p "$OUT/out/usr/share/licenses/python-mutagen" && cp COPYING "$OUT/out/usr/share/licenses/python-mutagen/"; fi',
+    ])
+    return "\n".join(cmds)
+
+c_package(
+    name = "python-mutagen",
+    version = "1.48.1",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://mutagen.readthedocs.io",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/df/70/1675da133ea92227da41bf5b24e1c66be597ff736a1533ade41da986852f/mutagen-1.48.1.tar.gz",
+        hash = "sha256:8f95637ab9f6f305cec6bd1294e197debe207998e3e068596563c74f86b0a173",
+        strip_prefix = "mutagen-1.48.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _mutagen_build_cmd,
+    test_cmd = " && ".join([
+        "python3 -c \"import mutagen; assert mutagen.version_string == '1.48.1'\"",
+        "mid3cp --version >/dev/null",
+        "mid3iconv --version >/dev/null",
+        "mid3v2 --version >/dev/null",
+        "moggsplit --version >/dev/null",
+        "mutagen-inspect --help >/dev/null",
+        "mutagen-pony >/dev/null",
+    ]),
+)
