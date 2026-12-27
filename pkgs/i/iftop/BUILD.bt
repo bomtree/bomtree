@@ -25,6 +25,11 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://pdw.ex-parrot.com/iftop/",
+    ignored_cves = {
+        "CVE-2026-3826": "Not affected: unrelated product name collision (WellChoose IFTOP firewall appliance web UI, fixed in IFTOP_P4_181); this package is Paul Warren's iftop terminal bandwidth monitor.",
+        "CVE-2026-3824": "Not affected: unrelated product name collision (WellChoose IFTOP firewall appliance web UI, fixed in IFTOP_P4_181); this package is Paul Warren's iftop terminal bandwidth monitor.",
+        "CVE-2026-3825": "Not affected: unrelated product name collision (WellChoose IFTOP firewall appliance web UI, fixed in IFTOP_P4_181); this package is Paul Warren's iftop terminal bandwidth monitor.",
+    },
     src = https_tarball(
         url = "https://deb.debian.org/debian/pool/main/i/iftop/iftop_1.0~pre4.orig.tar.gz",
         hash = "sha256:f733eeea371a7577f8fe353d86dd88d16f5b2a2e702bd96f5ffb2c197d9b4f97",
