@@ -7,6 +7,9 @@ autotools_package(
     default = True,
     license = "MIT",
     homepage = "http://www.graphicsmagick.org/",
+    ignored_cves = {
+        "CVE-2026-77118": "Not affected: fixed upstream in 1.3.48 (CNA range 1.0.0 <= v < 1.3.48); 1.3.50 coders/pcd.c DecodeImage() includes the plane_end overflow check. The match comes from the Debian packaging entry '< 1.4+really1.3.48-1', a distro version string that does not apply to upstream 1.3.50.",
+    },
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/graphicsmagick/graphicsmagick/1.3.50/GraphicsMagick-1.3.50.tar.xz",
         hash = "sha256:86d0e17c428ca8fbd7a313879831a2d3cd8f62ff436ab906fdec0b9b83a13d8f",
