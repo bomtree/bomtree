@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _sord_build_cmd(ctx):
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        "meson setup build --prefix=/usr --libdir=lib -Ddocs=disabled -Dtests=disabled -Dtools=enabled",
+        "meson compile -C build",
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+    ])
+
+c_package(
+    name = "sord",
+    version = "0.16.14",
+    default = True,
+    description = "Lightweight C library for storing RDF data in memory",
+    license = "ISC",
+    homepage = "https://drobilla.net/software/sord.html",
+    src = https_tarball(
+        url = "https://download.drobilla.net/sord-0.16.14.tar.xz",
+        hash = "sha256:220fd97d5fcb216e7b85db66f685bfdaad7dc58a50d1f96dfb2558dbc6c4731b",
+        strip_prefix = "sord-0.16.14",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/s/serd",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/s/serd",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _sord_build_cmd,
+    test_cmd = "LD_LIBRARY_PATH=\"$(echo /usr/lib/bomtree/sord-* /usr/lib/bomtree/serd-* | tr ' ' ':')\" sordi -v",
+)
