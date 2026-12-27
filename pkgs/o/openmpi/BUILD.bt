@@ -1,0 +1,61 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _openmpi_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--sysconfdir=/usr/share/factory/etc/openmpi",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-mpi-fortran",
+        "--disable-mpi-cxx",
+        "--disable-oshmem",
+        "--disable-openmp",
+        "--disable-wrapper-rpath",
+        "--with-zlib=/usr",
+        "--with-libevent=external",
+        "--with-hwloc=external",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/openmpi/"*.la',
+    ])
+
+autotools_package(
+    name = "openmpi",
+    version = "5.0.11",
+    default = True,
+    description = "Open source Message Passing Interface (MPI) implementation",
+    license = "BSD-3-Clause",
+    homepage = "https://www.open-mpi.org/",
+    src = https_tarball(
+        url = "https://download.open-mpi.org/release/open-mpi/v5.0/openmpi-5.0.11.tar.bz2",
+        hash = "sha256:e668a3c4acd50c41dc204c8a6dd98a611e0f26af89cf677577fa9be8a2698003",
+        strip_prefix = "openmpi-5.0.11",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+        "//pkgs/l/libevent",
+        "//pkgs/h/hwloc",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libevent",
+        "//pkgs/h/hwloc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _openmpi_build_cmd,
+    test_cmd = 'ompi_info --version | grep -q "5.0.11"',
+)
