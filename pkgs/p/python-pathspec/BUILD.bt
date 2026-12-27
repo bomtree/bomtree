@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _python_pathspec_build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE"',
+        'cp -r pathspec "$SITE/pathspec"',
+    ])
+
+c_package(
+    name = "python-pathspec",
+    version = "1.1.1",
+    default = True,
+    license = "MPL-2.0",
+    homepage = "https://github.com/cpburnz/python-pathspec",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/5a/82/42f767fc1c1143d6fd36efb827202a2d997a375e160a71eb2888a925aac1/pathspec-1.1.1.tar.gz",
+        hash = "sha256:17db5ecd524104a120e173814c90367a96a98d07c45b2e10c2f3919fff91bf5a",
+        strip_prefix = "pathspec-1.1.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _python_pathspec_build_cmd,
+    test_cmd = "PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import pathspec; s = pathspec.PathSpec.from_lines('gitignore', ['*.pyc']); assert s.match_file('a.pyc')\"",
+)
