@@ -1,0 +1,77 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _sox_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--disable-openmp",
+        "--without-libltdl",
+        "--without-magic",
+        "--without-png",
+        "--without-ladspa",
+        "--without-mad",
+        "--without-id3tag",
+        "--without-twolame",
+        "--without-opus",
+        "--without-amrwb",
+        "--without-amrnb",
+        "--without-wavpack",
+        "--without-ao",
+        "--without-pulseaudio",
+        "--without-oss",
+        "--without-gsm",
+        "--without-lpc10",
+    ]
+    if ctx.target.os == "darwin":
+        flags.extend(["--without-alsa", "--with-coreaudio"])
+    else:
+        flags.extend(["--with-alsa", "--without-coreaudio"])
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        "sed -i '1i #include <math.h>' src/sox_sample_test.h",
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+    ])
+
+c_package(
+    name = "sox",
+    version = "14.4.2",
+    default = True,
+    license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    homepage = "https://sourceforge.net/projects/sox/",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/sox/sox/14.4.2/sox-14.4.2.tar.bz2",
+        hash = "sha256:81a6956d4330e75b5827316e44ae381e6f1e8928003c6aa45896da9041ea149c",
+        strip_prefix = "sox-14.4.2",
+    ),
+    build_deps = lambda ctx: ["//pkgs/p/pkg-config"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/f/flac",
+        "//pkgs/l/lame",
+        "//pkgs/l/libogg",
+        "//pkgs/l/libsndfile",
+        "//pkgs/l/libvorbis",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/a/alsa-lib",
+        "//pkgs/f/flac",
+        "//pkgs/g/glibc",
+        "//pkgs/l/lame",
+        "//pkgs/l/libogg",
+        "//pkgs/l/libsndfile",
+        "//pkgs/l/libvorbis",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _sox_build_cmd,
+    test_cmd = lambda ctx: "sox --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/sox-* /usr/lib/bomtree/libogg-* | tr " " ":")" sox --version',
+)
