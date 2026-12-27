@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        "perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1",
+        "make",
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete 2>/dev/null || true',
+    ])
+
+c_package(
+    name = "perl-file-sharedir-install",
+    version = "0.14",
+    default = True,
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/File-ShareDir-Install",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/E/ET/ETHER/File-ShareDir-Install-0.14.tar.gz",
+        hash = "sha256:8f9533b198f2d4a9a5288cbc7d224f7679ad05a7a8573745599789428bc5aea0",
+        strip_prefix = "File-ShareDir-Install-0.14",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/perl",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/perl",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _build_cmd,
+    test_cmd = "perl -MFile::ShareDir::Install -e 'print $File::ShareDir::Install::VERSION'",
+)
