@@ -37,6 +37,13 @@ c_package(
         hash = "sha256:5f7ed412b76575621df0525a762b31da5874afff352b3a890c6308db4ac7204c",
         strip_prefix = "assimp-6.0.6",
     ),
+    patches = [
+        patch("cve-2026-134861.patch", fixes = ["CVE-2026-134861"]),
+        patch("cve-2026-134859.patch", fixes = ["CVE-2026-134859"]),
+        patch("cve-2026-136170.patch", fixes = ["CVE-2026-136170"]),
+        patch("cve-2026-136172.patch", fixes = ["CVE-2026-136172"]),
+        patch("cve-2026-138382.patch", fixes = ["CVE-2026-138382"]),
+    ],
     build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
         "//pkgs/m/make",
