@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _fish_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_SYSCONFDIR=/usr/share/factory/etc",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DWITH_GETTEXT=OFF",
+            "-DBUILD_DOCS=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -rf "$OUT/out/etc"',
+    ])
+
+c_package(
+    name = "fish",
+    version = "3.7.1",
+    default = True,
+    description = "Friendly interactive command-line shell",
+    license = "GPL-2.0-only",
+    homepage = "https://fishshell.com/",
+    src = https_tarball(
+        url = "https://github.com/fish-shell/fish-shell/releases/download/3.7.1/fish-3.7.1.tar.xz",
+        hash = "sha256:614c9f5643cd0799df391395fa6bbc3649427bb839722ce3b114d3bbc1a3b250",
+        strip_prefix = "fish-3.7.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+        "//pkgs/p/pcre2",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ncurses",
+        "//pkgs/p/pcre2",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = _fish_build_cmd,
+    test_cmd = 'fish --version | grep -q "3.7.1" && fish -c "echo ok" | grep -q ok',
+)
