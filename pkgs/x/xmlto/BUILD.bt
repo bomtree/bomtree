@@ -1,0 +1,58 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _xmlto_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "autoreconf -fi",
+        " ".join([
+            "./configure --prefix=/usr",
+            "--with-find=/usr/bin/find",
+            "--with-getopt=/usr/bin/getopt",
+            "FIND=/usr/bin/find",
+            "GETOPT=/usr/bin/getopt",
+            "XMLTO_BASH_PATH=/usr/bin/bash",
+            "MKTEMP=/usr/bin/mktemp",
+            "XSLTPROC=/usr/bin/xsltproc",
+            "XMLLINT=/usr/bin/xmllint",
+        ]),
+        'make -j"$JOBS" dist_man1_MANS=""',
+        'make install DESTDIR="$OUT/out" dist_man1_MANS=""',
+    ])
+
+c_package(
+    name = "xmlto",
+    version = "0.0.29",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://pagure.io/xmlto/",
+    src = https_tarball(
+        url = "https://ftp.debian.org/debian/pool/main/x/xmlto/xmlto_0.0.29.orig.tar.bz2",
+        hash = "sha256:6000d8e8f0f9040426c4f85d7ad86789bc88d4aeaef585c4d4110adb0b214f21",
+        strip_prefix = "xmlto-0.0.29",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/a/autoconf",
+        "//pkgs/a/automake",
+        "//pkgs/m/m4",
+        "//pkgs/f/flex",
+        "//pkgs/b/bash",
+        "//pkgs/f/findutils",
+        "//pkgs/u/util-linux",
+        "//pkgs/l/libxslt",
+        "//pkgs/l/libxml2",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/b/bash",
+        "//pkgs/f/findutils",
+        "//pkgs/u/util-linux",
+        "//pkgs/l/libxslt",
+        "//pkgs/l/libxml2",
+    ],
+    outputs = ["out"],
+    build_cmd = _xmlto_build_cmd,
+    test_cmd = "xmlto --version && test -x /usr/bin/xmlif",
+)
