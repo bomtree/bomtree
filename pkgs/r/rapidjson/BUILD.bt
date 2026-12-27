@@ -36,6 +36,14 @@ c_package(
         "//pkgs/c/cmake",
     ],
     runtime_deps = [],
+    patches = [
+        patch("cve-2024-38517.patch", fixes = ["CVE-2024-38517"]),
+        patch("cve-2024-39684.patch", fixes = ["CVE-2024-39684"]),
+        patch("cve-2026-116620.patch", fixes = ["CVE-2026-116620"]),
+        patch("cve-2026-124586.patch", fixes = ["CVE-2026-124586"]),
+        patch("cve-2026-137415.patch", fixes = ["CVE-2026-137415"]),
+        patch("cve-2026-151564.patch", fixes = ["CVE-2026-151564"]),
+    ],
     outputs = ["out"],
     build_cmd = _rapidjson_build_cmd,
 )
