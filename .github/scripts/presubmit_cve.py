@@ -135,6 +135,11 @@ def make_scan_dir(pkgs: list[dict], fetch_bt_src: Path, dest_dir: Path) -> None:
                 if build_dir_resolved in target.parents:
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.touch()
+        if p.get("ignored_cves"):
+            lines.append("    ignored_cves = {")
+            for cid, reason in sorted(p["ignored_cves"].items()):
+                lines.append(f"        {starlark_str(cid)}: {starlark_str(reason)},")
+            lines.append("    },")
         lines.append(
             f'    src = https(url = "https://example.invalid/scan-{idx}", hash = "sha256:{"0" * 64}"),'
         )
@@ -216,11 +221,13 @@ def detect_changes(
             prev.get("homepage", ""),
             tuple(prev.get("patches") or ()),
             tuple(prev.get("patched_cves") or ()),
+            prev.get("ignored_cves") or {},
         ) != (
             p.get("purl", ""),
             p.get("homepage", ""),
             tuple(p.get("patches") or ()),
             tuple(p.get("patched_cves") or ()),
+            p.get("ignored_cves") or {},
         ):
             changed_pkg_names.add(name)
             changed_head_pkgs.add((name, ver))
@@ -285,6 +292,7 @@ def format_markdown(
     failed: bool,
     include_marker: bool,
     patched_cves_declared: list[tuple[str, str, list[str]]] | None = None,
+    ignored: list[dict] | None = None,
 ) -> str:
     status = "FAIL" if failed else "PASS"
     lines: list[str] = []
@@ -303,6 +311,8 @@ def format_markdown(
         lines.append("- **Patched CVEs declared:** " + "; ".join(parts))
     lines.append(f"- **Blocking (new HIGH/CRITICAL):** {blocking_count}")
     lines.append(f"- **CVEs in changed packages:** {len(entries)} total ({new_count} new, {preexisting_count} pre-existing)")
+    if ignored:
+        lines.append(f"- **Ignored CVEs (justified):** {len(ignored)}")
     if resolved:
         lines.append(f"- **Resolved CVEs:** {len(resolved)}")
     if feed_sources:
@@ -344,6 +354,22 @@ def format_markdown(
                 f"*Showing first {MAX_COMMENT_ROWS} of {len(entries)} CVEs. "
                 "See the uploaded `cve-presubmit-report` artifact for the full list.*"
             )
+
+    if ignored:
+        lines.append("")
+        lines.append("#### Ignored CVEs")
+        lines.append("")
+        lines.append("| Severity | CVE | Package | Justification |")
+        lines.append("| --- | --- | --- | --- |")
+        for e in ignored[:MAX_COMMENT_ROWS]:
+            sev_label = e["severity"]
+            if e.get("score"):
+                sev_label = f"{sev_label} ({e['score']:.1f})"
+            cve_id = e["cve_id"]
+            cve_link = f"[{cve_id}](https://www.cve.org/CVERecord?id={cve_id})"
+            pkg_label = f"`{e['package']}:{e['version']}`"
+            reason = md_escape(e.get("ignore_reason") or "-")
+            lines.append(f"| {sev_label} | {cve_link} | {pkg_label} | {reason} |")
 
     if resolved:
         lines.append("")
@@ -437,6 +463,7 @@ def main() -> int:
                 p.get("homepage", ""),
                 tuple(p.get("patches") or ()),
                 tuple(p.get("patched_cves") or ()),
+                json.dumps(p.get("ignored_cves") or {}, sort_keys=True),
             )
             for p in base_subset
         }
@@ -446,6 +473,7 @@ def main() -> int:
                 p.get("homepage", ""),
                 tuple(p.get("patches") or ()),
                 tuple(p.get("patched_cves") or ()),
+                json.dumps(p.get("ignored_cves") or {}, sort_keys=True),
             )
             for p in head_subset
         }
@@ -458,6 +486,7 @@ def main() -> int:
 
         base_matches: list[dict] = []
         head_matches: list[dict] = []
+        head_ignored: list[dict] = []
         cves_scanned = 0
         feed_sources: list[str] = []
 
@@ -474,6 +503,10 @@ def main() -> int:
                     base_matches.append(m)
                 if nv in head_nv:
                     head_matches.append(m)
+            for m in scan_report.get("ignored") or []:
+                nv = (m["package"], m["version"])
+                if nv in head_nv:
+                    head_ignored.append(m)
         else:
             if base_subset:
                 base_scan_dir = tmp_path / "scan-base"
@@ -486,6 +519,7 @@ def main() -> int:
             make_scan_dir(dedup_packages(head_subset), fetch_bt, head_scan_dir)
             head_report = run_cve_scan(bomtree_bin, head_scan_dir, feed_args)
             head_matches = list(head_report.get("matches") or [])
+            head_ignored = list(head_report.get("ignored") or [])
             cves_scanned = int(head_report.get("cves_scanned") or cves_scanned)
             if not feed_sources:
                 feed_sources = list(head_report.get("feed_sources") or [])
@@ -556,6 +590,40 @@ def main() -> int:
         for (pkg, ver), cves in sorted(patched_by_nv.items())
     ]
 
+    ignored_entries: list[dict] = []
+    seen_ignored: set[tuple[str, str, str]] = set()
+    for m in head_ignored:
+        nv = (m["package"], m["version"])
+        if nv not in changed_head_pkgs:
+            continue
+        key = (m["cve_id"], m["package"], m["version"])
+        if key in seen_ignored:
+            continue
+        seen_ignored.add(key)
+        sev = normalize_severity(m.get("severity"), m.get("score"))
+        ignored_entries.append(
+            {
+                "cve_id": m["cve_id"],
+                "severity": sev,
+                "score": float(m.get("score") or 0.0),
+                "package": m["package"],
+                "version": m["version"],
+                "affected_range": m.get("affected_range") or "",
+                "summary": m.get("summary") or "",
+                "references": list(m.get("references") or []),
+                "ignore_reason": m.get("ignore_reason") or "",
+            }
+        )
+    ignored_entries.sort(
+        key=lambda e: (
+            SEVERITY_ORDER.get(e["severity"], 4),
+            -e["score"],
+            e["package"],
+            e["version"],
+            e["cve_id"],
+        )
+    )
+
     blocking_count = sum(1 for e in entries if e["blocking"])
     new_count = sum(1 for e in entries if e["new"])
     preexisting_count = len(entries) - new_count
@@ -574,9 +642,11 @@ def main() -> int:
         "blocking_count": blocking_count,
         "new_count": new_count,
         "preexisting_count": preexisting_count,
+        "ignored_count": len(ignored_entries),
         "resolved": [{"package": pkg, "cve_id": cid} for pkg, cid in resolved],
         "failed": failed,
         "matches": entries,
+        "ignored": ignored_entries,
     }
 
     if args.out_json:
@@ -597,6 +667,7 @@ def main() -> int:
         failed=failed,
         include_marker=True,
         patched_cves_declared=patched_cves_declared,
+        ignored=ignored_entries,
     )
     if args.out_comment:
         Path(args.out_comment).parent.mkdir(parents=True, exist_ok=True)
@@ -617,6 +688,7 @@ def main() -> int:
             failed=failed,
             include_marker=False,
             patched_cves_declared=patched_cves_declared,
+            ignored=ignored_entries,
         )
         with open(args.summary, "a", encoding="utf-8") as fh:
             fh.write(summary_md)
@@ -625,11 +697,14 @@ def main() -> int:
     print(
         f"CVE presubmit {'FAIL' if failed else 'PASS'}: "
         f"changed_packages={len(pkg_summaries)} cves={len(entries)} "
-        f"(new={new_count}, preexisting={preexisting_count}, blocking={blocking_count}, resolved={len(resolved)})"
+        f"(new={new_count}, preexisting={preexisting_count}, blocking={blocking_count}, "
+        f"ignored={len(ignored_entries)}, resolved={len(resolved)})"
     )
     for e in entries:
         tag = "NEW-BLOCKING" if e["blocking"] else ("NEW" if e["new"] else "PREEXISTING")
         print(f"  [{tag}] {e['severity']} {e['cve_id']} {e['package']}:{e['version']}")
+    for e in ignored_entries:
+        print(f"  [IGNORED] {e['severity']} {e['cve_id']} {e['package']}:{e['version']} — {e['ignore_reason']}")
 
     return 1 if failed else 0
 

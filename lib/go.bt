@@ -29,6 +29,7 @@ def go_binary(
     homepage = "",
     maintainer = "",
     description = "",
+    ignored_cves = None,
     aliases = None,
     default = False,
     runtime_deps = None,
@@ -47,6 +48,8 @@ def go_binary(
         extra["maintainer"] = maintainer
     if description:
         extra["description"] = description
+    if ignored_cves != None:
+        extra["ignored_cves"] = ignored_cves
     if test_cmd:
         extra["test_cmd"] = test_cmd
     if extra_srcs != None:
