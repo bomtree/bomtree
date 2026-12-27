@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-file-which",
+    version = "1.27",
+    description = "Perl implementation of the which utility as an API",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/File-Which",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/File-Which-1.27.tar.gz",
+        hash = "sha256:3201f1a60e3f16484082e6045c896842261fc345de9fb2e620fd2a2c7af3a93a",
+        strip_prefix = "File-Which-1.27",
+    ),
+    build_deps = ["//pkgs/m/make", "//pkgs/p/perl"],
+    runtime_deps = ["//pkgs/p/perl"],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MFile::Which=which -e \'my $p = which("perl"); die "perl not found" unless defined $p && -x $p\'',
+)
