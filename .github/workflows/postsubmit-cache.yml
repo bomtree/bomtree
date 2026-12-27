@@ -345,11 +345,14 @@ jobs:
 
           python3 - "$RUNNER_TEMP/trusted-plan.json" "$RUNNER_TEMP/allow-hashes.txt" << 'PY'
           import json, sys
+          sys.path.insert(0, ".github/scripts")
+          from postsubmit_cache import is_license_allowed
+
           plan = json.load(open(sys.argv[1]))
           allowset = set(plan["allowlist"])
           hashes = sorted(
               h for h, meta in plan["license_by_input_hash"].items()
-              if meta.get("license") in allowset
+              if is_license_allowed(meta.get("license") or "", allowset)
           )
           with open(sys.argv[2], "w", encoding="utf-8") as fh:
               fh.write("\n".join(hashes) + ("\n" if hashes else ""))

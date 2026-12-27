@@ -227,6 +227,14 @@ def cache_has_realisation(cache_url: str, input_hash: str) -> tuple[bool, str | 
     return False, f"unsupported cache URL scheme {parsed.scheme!r} in {raw!r}"
 
 
+def _normalize_license_atom(raw: str) -> str:
+    return " ".join(raw.split())
+
+
+_SPDX_TOKEN_RE = re.compile(r"\s+|([()])|([A-Za-z0-9.+:-]+)")
+_SPDX_KEYWORDS = frozenset({"AND", "OR", "WITH"})
+
+
 def load_allowlist(path: Path) -> list[str]:
     if not path.is_file():
         sys.stderr.write(f"error: license allowlist file not found: {path}\n")
@@ -234,7 +242,7 @@ def load_allowlist(path: Path) -> list[str]:
     entries: list[str] = []
     seen: set[str] = set()
     for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.strip()
+        line = _normalize_license_atom(raw)
         if not line or line.startswith("#"):
             continue
         if line not in seen:
@@ -244,6 +252,97 @@ def load_allowlist(path: Path) -> list[str]:
         sys.stderr.write(f"error: license allowlist is empty: {path}\n")
         sys.exit(1)
     return sorted(entries)
+
+
+def is_license_allowed(expr: str, allowset: set[str] | frozenset[str]) -> bool:
+    """Evaluate an SPDX license expression against an allowlist (fail-closed).
+
+    Supports parentheses and case-sensitive ``WITH``, ``AND``, and ``OR`` with
+    standard SPDX precedence (``()`` > ``WITH`` > ``AND`` > ``OR``).
+    A ``<license> WITH <exception>`` expression is allowed only if the exact
+    canonical ``"<license> WITH <exception>"`` atom is present in ``allowset``.
+    """
+    raw = (expr or "").strip()
+    if not raw:
+        return False
+
+    tokens: list[str] = []
+    pos = 0
+    length = len(raw)
+    while pos < length:
+        match = _SPDX_TOKEN_RE.match(raw, pos)
+        if not match:
+            return False
+        paren = match.group(1)
+        ident = match.group(2)
+        if paren is not None:
+            tokens.append(paren)
+        elif ident is not None:
+            tokens.append(ident)
+        pos = match.end()
+
+    if not tokens:
+        return False
+
+    idx = 0
+
+    def peek() -> str | None:
+        return tokens[idx] if idx < len(tokens) else None
+
+    def consume() -> str:
+        nonlocal idx
+        tok = tokens[idx]
+        idx += 1
+        return tok
+
+    def parse_or() -> bool:
+        val = parse_and()
+        while peek() == "OR":
+            consume()
+            rhs = parse_and()
+            # Always parse rhs before combining so malformed tails fail closed.
+            val = val or rhs
+        return val
+
+    def parse_and() -> bool:
+        val = parse_atom()
+        while peek() == "AND":
+            consume()
+            rhs = parse_atom()
+            val = val and rhs
+        return val
+
+    def parse_atom() -> bool:
+        tok = peek()
+        if tok is None:
+            raise ValueError("unexpected end of expression")
+        if tok == "(":
+            consume()
+            val = parse_or()
+            if peek() != ")":
+                raise ValueError("missing closing parenthesis")
+            consume()
+            return val
+        if tok == ")" or tok in _SPDX_KEYWORDS:
+            raise ValueError(f"unexpected token: {tok!r}")
+        lic = consume()
+        if peek() == "WITH":
+            consume()
+            exc = peek()
+            if exc is None or exc in ("(", ")") or exc in _SPDX_KEYWORDS:
+                raise ValueError("invalid exception identifier")
+            consume()
+            return f"{lic} WITH {exc}" in allowset
+        return lic in allowset
+
+    try:
+        allowed = parse_or()
+    except ValueError:
+        return False
+
+    if idx != len(tokens):
+        return False
+    return allowed
 
 
 def parse_package_list(raw: str) -> list[str]:
@@ -732,7 +831,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
             "old_input_hash": old_hash,
             "new_input_hash": new_hash,
         }
-        if lic in allowset:
+        if is_license_allowed(lic, allowset):
             allowed_candidates.append(item)
         else:
             skipped.append(item)
@@ -913,7 +1012,7 @@ def run_build_streaming(cmd: list[str]) -> tuple[int, str, str]:
 
 def cmd_build_and_push(args: argparse.Namespace) -> int:
     plan = json.loads(Path(args.plan_json).read_text(encoding="utf-8"))
-    allowlist = set(plan.get("allowlist") or [])
+    allowlist = {_normalize_license_atom(s) for s in (plan.get("allowlist") or [])}
     lic_map: dict[str, dict] = plan.get("license_by_input_hash") or {}
     allowed_targets: list[dict] = plan.get("allowed") or []
     skipped_targets: list[dict] = plan.get("skipped") or []
@@ -975,7 +1074,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
             target_ref = target["ref"]
             target_hash = target["new_input_hash"]
             target_lic = (target.get("license") or "").strip()
-            if target_lic not in allowlist:
+            if not is_license_allowed(target_lic, allowlist):
                 sys.stderr.write(
                     f"refusing to build/push {target_ref}: license {target_lic!r} is not in allowlist\n"
                 )
@@ -1099,7 +1198,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                     continue
 
                 dep_lic = (meta.get("license") or "").strip()
-                if dep_lic not in allowlist:
+                if not is_license_allowed(dep_lic, allowlist):
                     if in_hash not in seen_skipped_deps:
                         seen_skipped_deps.add(in_hash)
                         print(
