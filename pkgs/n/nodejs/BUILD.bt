@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _nodejs_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--shared-zlib",
+        "--shared-openssl",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "python3 ./configure " + " ".join(flags),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+    ])
+
+c_package(
+    name = "nodejs",
+    version = "26.15.1",
+    default = True,
+    description = "JavaScript runtime built on Chrome's V8 JavaScript engine",
+    license = "MIT",
+    homepage = "https://nodejs.org/",
+    src = https_tarball(
+        url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1.tar.xz",
+        hash = "sha256:d8c56403ffefb6540335541eb03261a3bb107ada6f4f5798b39890f35556e1f7",
+        strip_prefix = "node-v26.15.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _nodejs_build_cmd,
+    test_cmd = 'node --version | grep -q "v26.15.1" && node -e "console.log(require(\'crypto\').createHash(\'sha256\').update(\'ok\').digest(\'hex\').length)" | grep -q 64',
+)
