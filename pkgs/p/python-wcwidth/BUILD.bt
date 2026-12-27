@@ -1,0 +1,32 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _python_wcwidth_build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE"',
+        'cp -r wcwidth "$SITE/wcwidth"',
+        "rm -f \"$SITE/wcwidth/_wcwidth_c.c\" \"$SITE/wcwidth/_wcwidth_c.pyi\"",
+    ])
+
+c_package(
+    name = "python-wcwidth",
+    version = "0.9.6",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/jquast/wcwidth",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/26/a7/47de4acf6d05145685a9c8ac9de666af935a1cf491197e8add76d4c4f21d/wcwidth-0.9.6.tar.gz",
+        hash = "sha256:17ed780897b9dcc95eb71324425b2bc0500a6f4d4f2461db6ac4fd212daa3f3c",
+        strip_prefix = "wcwidth-0.9.6",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _python_wcwidth_build_cmd,
+    test_cmd = "PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import wcwidth; assert wcwidth.wcswidth('ab') == 2 and wcwidth.wcwidth('\\u4e2d') == 2\"",
+)
