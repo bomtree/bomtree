@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-io-socket-ssl",
+    version = "2.099",
+    description = "SSL sockets with IO::Socket interface for Perl",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/IO-Socket-SSL",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/S/SU/SULLR/IO-Socket-SSL-2.099.tar.gz",
+        hash = "sha256:a0be800ff4852b1567ee5500e772417ad7a360abff80c01b5b875c15d44be832",
+        strip_prefix = "IO-Socket-SSL-2.099",
+    ),
+    build_deps = ["//pkgs/m/make", "//pkgs/p/perl", "//pkgs/p/perl-net-ssleay", "//pkgs/o/openssl"],
+    runtime_deps = ["//pkgs/p/perl", "//pkgs/p/perl-net-ssleay", "//pkgs/o/openssl"],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'PERL_MM_USE_DEFAULT=1 perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MIO::Socket::SSL -e \'print "$IO::Socket::SSL::VERSION\\n"\'',
+)
