@@ -1,0 +1,25 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "perl-uri",
+    version = "5.40",
+    kind = "binary",
+    default = True,
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    purl = "pkg:bomtree/perl-uri@5.40",
+    homepage = "https://github.com/libwww-perl/URI",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/URI-5.40.tar.gz",
+        hash = "sha256:ef5d2ef099a1a24a6e83ffe543de73337805d3d39c00b84fa205d725ad1a1b63",
+        strip_prefix = "URI-5.40",
+    ),
+    build_deps = ["//pkgs/p/perl", "//pkgs/m/make"],
+    runtime_deps = ["//pkgs/p/perl"],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
+    test_cmd = 'perl -MURI -e \'my $u = URI->new("https://example.com/a"); die unless $u->host eq "example.com"; print "$URI::VERSION\\n"\'',
+)
