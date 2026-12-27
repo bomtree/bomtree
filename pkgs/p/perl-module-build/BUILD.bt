@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-module-build",
+    version = "0.4234",
+    default = True,
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/pod/Module::Build",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/L/LE/LEONT/Module-Build-0.4234.tar.gz",
+        hash = "sha256:66aeac6127418be5e471ead3744648c766bd01482825c5b66652675f2bc86a8f",
+        strip_prefix = "Module-Build-0.4234",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/perl",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/perl",
+    ],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'perl Build.PL --installdirs vendor --destdir "$OUT/out" --create_packlist 0',
+        "./Build",
+        "./Build install",
+        'find "$OUT/out" \\( -name ".packlist" -o -name "perllocal.pod" \\) -delete',
+        'find "$OUT/out" -type d -empty -delete',
+    ]),
+    test_cmd = "perl -MModule::Build -e 'die unless $Module::Build::VERSION eq \"0.4234\"'",
+)
