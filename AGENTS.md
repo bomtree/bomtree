@@ -31,6 +31,25 @@ Guidelines for contributors and AI agents working on package recipes in `bomtree
   - Use **`runtime_deps` / `build_deps`** referencing a binary package under `pkgs/` (preferred).
   - Use **`source_deps` / `go_deps` / `cargo_deps`** referencing a `kind = "source"` package under `sources/` when an upstream build requires an in-tree source dependency, so it remains tracked in the dependency graph, SBOM, and CVE scans.
 
+## Patches
+
+Use `patches = [...]` on `package()`, `c_package()`, `autotools_package()`, `go_binary()`, or `cargo_binary()` for compatibility fixes and security backports applied to the source tree before `build_cmd` runs.
+
+- Place unified diff `.patch` files in the package directory alongside `BUILD.bt`.
+- Name each patch file after the reason it exists (e.g., `openssl4-compat.patch` or `cve-2026-1234.patch`).
+- Use plain strings for non-CVE patches, and `patch("<file>", fixes = ["CVE-..."])` for security patches:
+
+  ```starlark
+  patches = [
+      "openssl4-compat.patch",
+      patch("cve-2026-1234.patch", fixes = ["CVE-2026-1234", "CVE-2026-1235"]),
+  ]
+  ```
+
+- Only CVEs explicitly listed in `fixes = [...]` suppress findings in `bomtree cve-check` and the CVE presubmit (filenames alone do not suppress CVEs).
+- `fixes` is metadata-only and excluded from `input_hash`, so tagging a late-assigned CVE ID on an existing patch does not trigger a rebuild.
+- Patches are applied in declaration order, their file contents are included in `input_hash`, and both patch hashes and `fixes` are recorded in generated SBOMs.
+
 ## Recipe Conventions
 
 - Use the appropriate helper from `//lib/c.bt`, `//lib/go.bt`, `//lib/rust.bt`, and `//lib/fetch.bt`.

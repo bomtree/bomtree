@@ -16,6 +16,7 @@ def c_package(
     runtime_deps = None,
     source_deps = None,
     extra_srcs = None,
+    patches = None,
     configure_flags = None,
     build_cmd = None,
     test_cmd = None,
@@ -46,6 +47,8 @@ def c_package(
         extra["test_cmd"] = test_cmd
     if extra_srcs != None:
         extra["extra_srcs"] = extra_srcs
+    if patches != None:
+        extra["patches"] = patches
 
     package(
         name = name,
