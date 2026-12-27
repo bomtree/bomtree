@@ -1,0 +1,30 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "xdg-utils",
+    version = "1.2.1",
+    default = True,
+    description = "Command line tools that assist applications with a variety of desktop integration tasks",
+    license = "MIT",
+    homepage = "https://www.freedesktop.org/wiki/Software/xdg-utils/",
+    src = https_tarball(
+        url = "https://gitlab.freedesktop.org/xdg/xdg-utils/-/archive/v1.2.1/xdg-utils-v1.2.1.tar.gz",
+        hash = "sha256:f6b648c064464c2636884c05746e80428110a576f8daacf46ef2e554dcfdae75",
+        strip_prefix = "xdg-utils-v1.2.1",
+    ),
+    build_deps = [
+        "//pkgs/m/make",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = lambda ctx: "\n".join([
+        "./configure --prefix=/usr",
+        "for s in xdg-desktop-menu xdg-desktop-icon xdg-mime xdg-icon-resource xdg-open xdg-email xdg-screensaver xdg-settings; do",
+        '    : > "scripts/${s}.txt"',
+        "done",
+        "make -C scripts xdg-desktop-menu xdg-desktop-icon xdg-mime xdg-icon-resource xdg-open xdg-email xdg-screensaver xdg-settings",
+        'make -C scripts install DESTDIR="$OUT/out"',
+    ]),
+    test_cmd = "xdg-open --version && xdg-mime --version",
+)
