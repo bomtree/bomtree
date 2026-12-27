@@ -1,0 +1,74 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libxmlb_build_cmd(ctx):
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        "meson setup build \\",
+        "  --prefix=/usr \\",
+        "  --libdir=lib \\",
+        "  -Dgtkdoc=false \\",
+        "  -Dintrospection=false \\",
+        "  -Dtests=false \\",
+        "  -Dstemmer=false \\",
+        "  -Dcli=true \\",
+        "  -Dlzma=enabled \\",
+        "  -Dzstd=enabled \\",
+        "  -Dwrap_mode=nodownload",
+        "meson compile -C build",
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+    ])
+
+def _libxmlb_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "xb-tool --help >/dev/null"
+    return (
+        'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libxmlb-* /usr/lib/bomtree/glib-* /usr/lib/bomtree/libffi-* /usr/lib/bomtree/pcre2-* /usr/lib/bomtree/zlib-* /usr/lib/bomtree/xz-* /usr/lib/bomtree/zstd-* | tr \' \' \':\')" ' +
+        "xb-tool --help >/dev/null"
+    )
+
+c_package(
+    name = "libxmlb",
+    version = "0.3.30",
+    default = True,
+    description = "Library to help create and query binary XML blobs",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://github.com/hughsie/libxmlb",
+    src = https_tarball(
+        url = "https://github.com/hughsie/libxmlb/releases/download/0.3.30/libxmlb-0.3.30.tar.xz",
+        hash = "sha256:2cb894b873aac5fc9e9b6228d4e795f7236d16e429ed2de8f95179a131be3a68",
+        strip_prefix = "libxmlb-0.3.30",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/x/xz",
+        "//pkgs/z/zstd",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+        "//pkgs/x/xz",
+        "//pkgs/z/zstd",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libxmlb_build_cmd,
+    test_cmd = _libxmlb_test_cmd,
+)
