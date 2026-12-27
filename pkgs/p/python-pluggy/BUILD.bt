@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/pluggy-1.7.0.dist-info"',
+        'mkdir -p "$DISTINFO"',
+        "cp -r src/pluggy \"$SITE/pluggy\"",
+        "rm -rf \"$SITE/pluggy.egg-info\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: pluggy",
+        "Version: 1.7.0",
+        "Summary: plugin and hook calling mechanisms for python",
+        "License: MIT",
+        "EOF",
+    ])
+
+def _test_cmd(ctx):
+    return "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import pluggy, importlib.metadata; assert pluggy.__version__ == '1.7.0'; assert importlib.metadata.version('pluggy') == '1.7.0'; assert pluggy.PluginManager('t') is not None\""
+
+c_package(
+    name = "python-pluggy",
+    version = "1.7.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/pytest-dev/pluggy",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/bf/db/7fc19e6f2dc92a966727031389fc2e08b558f0f25eb7403c1119ad4713cd/pluggy-1.7.0.tar.gz",
+        hash = "sha256:d1eaa46ebb595891b860ab086b4d09c8588af65ebd4361b8e8f4bb8920b90ba8",
+        strip_prefix = "pluggy-1.7.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = _test_cmd,
+)
