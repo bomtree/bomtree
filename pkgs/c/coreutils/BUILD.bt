@@ -3,14 +3,14 @@ load("//lib/c.bt", "autotools_package")
 
 autotools_package(
     name = "coreutils",
-    version = "9.5",
+    version = "9.13",
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/coreutils/",
     description = "GNU core file, shell, and text manipulation utilities",
     src = https_tarball(
-        url = "https://ftp.gnu.org/gnu/coreutils/coreutils-9.5.tar.xz",
-        hash = "sha256:cd328edeac92f6a665de9f323c93b712af1858bc2e0d88f3f7100469470a1b8a",
-        strip_prefix = "coreutils-9.5",
+        url = "https://ftp.gnu.org/gnu/coreutils/coreutils-9.13.tar.xz",
+        hash = "sha256:10eecd69e248a3c78c8103acbedb28eaa40e8d411f0f2bc779ba1c016daa78f9",
+        strip_prefix = "coreutils-9.13",
     ),
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     runtime_deps = ["//pkgs/g/glibc"],
@@ -26,4 +26,5 @@ autotools_package(
         "--disable-xattr",
         "--disable-libcap",
     ],
+    test_cmd = "ls --version",
 )
