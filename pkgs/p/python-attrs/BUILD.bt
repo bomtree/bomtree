@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/attrs-26.1.0.dist-info"',
+        'mkdir -p "$DISTINFO"',
+        "cp -r src/attr \"$SITE/attr\"",
+        "cp -r src/attrs \"$SITE/attrs\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: attrs",
+        "Version: 26.1.0",
+        "Summary: Classes Without Boilerplate",
+        "License: MIT",
+        "EOF",
+    ])
+
+def _test_cmd(ctx):
+    return "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import attr, attrs, importlib.metadata; assert importlib.metadata.version('attrs') == '26.1.0'; assert attr.__version__ == '26.1.0'; c = attrs.define(type('C', (), {'__annotations__': {'x': int}}))(1); assert c.x == 1\""
+
+c_package(
+    name = "python-attrs",
+    version = "26.1.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://www.attrs.org/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz",
+        hash = "sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32",
+        strip_prefix = "attrs-26.1.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = _test_cmd,
+)
