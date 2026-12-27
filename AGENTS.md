@@ -135,7 +135,7 @@ Follow **Pull Request Scope**: **one binary package update per PR** (plus any di
 
 2. Verify the upstream release at `release_url` / `candidate_download_url`, download the archive to compute its real `sha256:` hash, and update `<file_path>` (version, URL, hash, `test_cmd` if version-checked, and any changed `sources/` dependencies).
 3. Check `git grep "<pkg>:"` to see if any other recipe pins the old version; keep the old version alongside the new `default = True` version if needed.
-4. Treat core bootstrap toolchain packages (`linux-headers`, `glibc`, `gcc`, `binutils`, `bash`, `coreutils`, `gawk`, `make`, etc.) with extra care, as updating them can affect bootstrap stages and trigger wide rebuilds.
+4. Core bootstrap toolchain packages (`linux-headers`, `glibc`, `gcc`, `binutils`, `bash`, `coreutils`, `gawk`, `make`, `m4`, `openssl`, `pcre2`, etc.) **should still be updated**—do not skip them solely because they are in the bootstrap set. Check carefully for breaking or incompatible changes (and bootstrap stage impact); if a major update may break downstream packages, keep the previous version alongside the new version in `BUILD.bt` (for example, keeping two major versions of a compiler or library with `default = True` on the chosen default so packages that need the older major version can pin it).
 5. Commit your changes locally and verify using **Testing Additions** (`bomtree eval` for `x86_64` and `aarch64`, `bomtree fetch`, `bomtree build` with `test_cmd`, and `bomtree run`).
 
 ### 4. Push and open the PR
