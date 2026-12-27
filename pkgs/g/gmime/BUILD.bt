@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _gmime_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/gmime-*/libgmime-3.0.*dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/gmime-*/libgmime-3.0.so* 2>/dev/null)"'
+
+autotools_package(
+    name = "gmime",
+    version = "3.2.16",
+    default = True,
+    description = "C/C++ MIME creation and parser library with GLib",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://github.com/jstedfast/gmime",
+    src = https_tarball(
+        url = "https://github.com/jstedfast/gmime/releases/download/3.2.16/gmime-3.2.16.tar.xz",
+        hash = "sha256:c633b79e4375f274ae4dfb19a7c7a1a8d687ebd502de39ee3521052068195342",
+        strip_prefix = "gmime-3.2.16",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/g/gpgme",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+        "//pkgs/g/gpgme",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-introspection",
+        "--disable-vala",
+        "--disable-gtk-doc",
+        "--disable-smime",
+    ],
+    test_cmd = _gmime_test_cmd,
+)
