@@ -1,0 +1,43 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        "SITE=\"$OUT/out/usr/lib/python3.13/site-packages\"",
+        "DISTINFO=\"$SITE/pyproject_metadata-0.12.1.dist-info\"",
+        "mkdir -p \"$DISTINFO\"",
+        "cp -r pyproject_metadata \"$SITE/pyproject_metadata\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: pyproject-metadata",
+        "Version: 0.12.1",
+        "Summary: PEP 621 metadata parsing for Python packaging",
+        "License: MIT",
+        "EOF",
+        "find \"$SITE\" -type d -name __pycache__ -exec rm -rf {} +",
+    ])
+
+c_package(
+    name = "python-pyproject-metadata",
+    version = "0.12.1",
+    default = True,
+    description = "PEP 621 metadata parsing for Python packaging",
+    license = "MIT",
+    homepage = "https://github.com/pypa/pyproject-metadata",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/4f/76/1cae539918a7b1746d624c2f01560b793c22cd8c081157505bb9bbf0e34d/pyproject_metadata-0.12.1.tar.gz",
+        hash = "sha256:8809a4df6fe08279b39a8890669506ed3158e0617855ac9aff098fcbe772ae4c",
+        strip_prefix = "pyproject_metadata-0.12.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-packaging",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import pyproject_metadata, importlib.metadata; assert pyproject_metadata.__version__ == '0.12.1'; assert importlib.metadata.version('pyproject-metadata') == '0.12.1'\"",
+)
