@@ -3,13 +3,13 @@ load("//lib/c.bt", "autotools_package")
 
 autotools_package(
     name = "bash",
-    version = "5.2.37",
+    version = "5.3",
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/bash/",
     src = https_tarball(
-        url = "https://ftp.gnu.org/gnu/bash/bash-5.2.37.tar.gz",
-        hash = "sha256:9599b22ecd1d5787ad7d3b7bf0c59f312b3396d1e281175dd1f8a4014da621ff",
-        strip_prefix = "bash-5.2.37",
+        url = "https://ftp.gnu.org/gnu/bash/bash-5.3.tar.gz",
+        hash = "sha256:0d5cd86965f869a26cf64f4b71be7b96f90a3ba8b3d74e27e8e9d9d5550f31ba",
+        strip_prefix = "bash-5.3",
     ),
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     runtime_deps = ["//pkgs/g/glibc"],
@@ -19,4 +19,5 @@ autotools_package(
         "CFLAGS": "-O2 -Wno-implicit-function-declaration",
     },
     configure_flags = ["--prefix=/usr", "--without-bash-malloc", "--without-curses", "--disable-nls"],
+    test_cmd = "bash --version",
 )
