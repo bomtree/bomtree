@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/markupsafe-3.0.4.dist-info"',
+        'mkdir -p "$DISTINFO"',
+        "cp -r src/markupsafe \"$SITE/markupsafe\"",
+        "rm -f \"$SITE/markupsafe/_speedups.c\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: MarkupSafe",
+        "Version: 3.0.4",
+        "Summary: Safely add untrusted strings to HTML/XML markup.",
+        "License: BSD-3-Clause",
+        "EOF",
+    ])
+
+def _test_cmd(ctx):
+    return "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import markupsafe, importlib.metadata; assert importlib.metadata.version('MarkupSafe') == '3.0.4'; assert str(markupsafe.escape('<b>')) == '&lt;b&gt;'\""
+
+c_package(
+    name = "python-markupsafe",
+    version = "3.0.4",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://github.com/pallets/markupsafe/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/38/9b/e422a865e1d5d57d0e509b4e0bf1c1a70a7f6382c29a5aa428df994c8bc8/markupsafe-3.0.4.tar.gz",
+        hash = "sha256:2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6",
+        strip_prefix = "markupsafe-3.0.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = _test_cmd,
+)
