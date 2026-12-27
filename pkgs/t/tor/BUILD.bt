@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://www.torproject.org/",
+    description = "Anonymity network daemon and router",
     src = https_tarball(
         url = "https://dist.torproject.org/tor-0.4.9.18.tar.gz",
         hash = "sha256:d40321e3b9fadd8783e2c9d1606586592f2c65184b1c6e81d1fbe3fd586cdc59",

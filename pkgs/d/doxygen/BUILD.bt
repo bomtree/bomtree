@@ -29,6 +29,7 @@ c_package(
     default = True,
     license = "GPL-2.0-only",
     homepage = "https://www.doxygen.nl/",
+    description = "Documentation generator for C++, C, and other languages",
     src = https_tarball(
         url = "https://github.com/doxygen/doxygen/releases/download/Release_1_18_0/doxygen-1.18.0.src.tar.gz",
         hash = "sha256:a1deed70a6785bbec95a2b2a9e419dc7f7b223a9d74a8644ae611c8e2dcdd354",

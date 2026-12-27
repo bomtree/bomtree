@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "LGPL-3.0-or-later",
     homepage = "https://gegl.org/babl/",
+    description = "Dynamic pixel format translation library",
     src = https_tarball(
         url = "https://download.gimp.org/babl/0.1/babl-0.1.128.tar.xz",
         hash = "sha256:e676507b421d414d49db8627415dc1eadbd787536baa7d6fe94a1f1971cbe73e",

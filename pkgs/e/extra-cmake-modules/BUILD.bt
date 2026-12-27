@@ -23,6 +23,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://invent.kde.org/frameworks/extra-cmake-modules",
+    description = "Extra modules and scripts for CMake",
     src = https_tarball(
         url = "https://github.com/KDE/extra-cmake-modules/archive/refs/tags/v6.33.0.tar.gz",
         hash = "sha256:85726eaf9c3a73d2666b34d8bea24a9b9154e1985d6742ca579cbef1bc5a3675",

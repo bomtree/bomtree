@@ -26,6 +26,7 @@ c_package(
     default = True,
     license = "LGPL-2.0-or-later OR MPL-1.1",
     homepage = "https://github.com/gdraheim/zziplib",
+    description = "Lightweight library for extracting data from ZIP archives",
     src = https_tarball(
         url = "https://github.com/gdraheim/zziplib/archive/refs/tags/v0.13.81.tar.gz",
         hash = "sha256:264f3d07d66fa32b2d18918c85de702242913970f3bdfaa349d13b0ebf9b3976",

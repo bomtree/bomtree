@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://libzip.org/",
+    description = "C library for reading, creating, and modifying zip archives",
     src = https_tarball(
         url = "https://github.com/nih-at/libzip/releases/download/v1.12.1/libzip-1.12.1.tar.gz",
         hash = "sha256:3b66fe92cbc768d8d4d16e1427bfb7399e15d9c2795c2fc482e7b30a6332a422",

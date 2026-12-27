@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/pbnjay/memory",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/pbnjay/memory",
     versions = {
         "0.0.0-20210728143218-7b4eea64cf58": https(
             url = "https://proxy.golang.org/github.com/pbnjay/memory/@v/v0.0.0-20210728143218-7b4eea64cf58.zip",

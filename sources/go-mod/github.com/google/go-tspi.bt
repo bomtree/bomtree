@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/google/go-tspi",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/google/go-tspi",
     versions = {
         "0.3.0": https(
             url = "https://proxy.golang.org/github.com/google/go-tspi/@v/v0.3.0.zip",

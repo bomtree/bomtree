@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT",
     homepage = "https://rockdaboot.github.io/libpsl/",
+    description = "C library for the Public Suffix List",
     src = https_tarball(
         url = "https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz",
         hash = "sha256:93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be",

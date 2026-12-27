@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/tailscale/tscert",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/tailscale/tscert",
     versions = {
         "0.0.0-20251216020129-aea342f6d747": https(
             url = "https://proxy.golang.org/github.com/tailscale/tscert/@v/v0.0.0-20251216020129-aea342f6d747.zip",

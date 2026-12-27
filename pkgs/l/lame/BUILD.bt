@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.0-or-later",
     homepage = "https://lame.sourceforge.io/",
+    description = "High-quality MPEG Audio Layer III (MP3) encoder",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/lame/lame/4.1/lame-4.1.tar.gz",
         hash = "sha256:9e429838b6f7d222c1c8b13aba22adf51a3dbb5e85ef835a1a9dc3d17967bb11",

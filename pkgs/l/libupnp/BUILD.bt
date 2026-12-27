@@ -28,6 +28,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://github.com/pupnp/pupnp",
+    description = "Portable open-source UPnP development kit",
     src = https_tarball(
         url = "https://github.com/pupnp/pupnp/releases/download/release-22.4.1/libupnp-22.4.1.tar.bz2",
         hash = "sha256:32fa209831eebe09f0bc8ae1fb710c213cc5e63068c706a5f70948f486967070",

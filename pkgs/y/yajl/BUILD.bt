@@ -31,6 +31,7 @@ c_package(
     default = True,
     license = "ISC",
     homepage = "https://lloyd.github.io/yajl/",
+    description = "Yet Another JSON Library written in ANSI C",
     src = https_tarball(
         url = "https://github.com/lloyd/yajl/archive/refs/tags/2.1.0.tar.gz",
         hash = "sha256:3fb73364a5a30efe615046d07e6db9d09fd2b41c763c5f7d3bfb121cd5c5ac5a",

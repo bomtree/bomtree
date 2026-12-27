@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later AND GPL-3.0-or-later",
     homepage = "https://www.gnutls.org/",
+    description = "Secure communications library implementing SSL, TLS, and DTLS",
     src = https_tarball(
         url = "https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.14.tar.xz",
         hash = "sha256:7e2d258071f5db9620aa7ff34259331d004f7beafa3eb18560cfaf60acfbf02a",

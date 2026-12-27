@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/DeRuina/timberjack",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/DeRuina/timberjack",
     versions = {
         "1.4.8": https(
             url = "https://proxy.golang.org/github.com/!de!ruina/timberjack/@v/v1.4.8.zip",

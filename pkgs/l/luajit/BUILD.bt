@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://luajit.org/",
+    description = "Just-In-Time compiler for the Lua programming language",
     src = https_tarball(
         url = "https://github.com/LuaJIT/LuaJIT/archive/b82d612fe6d4d9901e63cb9fb9d7ddd201b03180.tar.gz",
         hash = "sha256:f3d3ac2702e8fac5e7db30d8ac8092e5180113f769d6f5ae0ac88d1f79c2ae9e",

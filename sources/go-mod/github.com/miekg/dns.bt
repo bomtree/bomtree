@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/miekg/dns",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/miekg/dns",
     versions = {
         "1.1.73": https(
             url = "https://proxy.golang.org/github.com/miekg/dns/@v/v1.1.73.zip",

@@ -30,6 +30,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://github.com/google/leveldb",
+    description = "Fast key-value storage library written by Google",
     src = https_tarball(
         url = "https://github.com/google/leveldb/archive/refs/tags/1.23.tar.gz",
         hash = "sha256:9a37f8a6174f09bd622bc723b55881dc541cd50747cbd08831c2a82d620f6d76",

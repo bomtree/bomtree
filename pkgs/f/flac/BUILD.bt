@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "BSD-3-Clause AND GPL-2.0-or-later",
     homepage = "https://xiph.org/flac/",
+    description = "Free Lossless Audio Codec library and tools",
     src = https_tarball(
         url = "https://github.com/xiph/flac/releases/download/1.5.0/flac-1.5.0.tar.xz",
         hash = "sha256:f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920",

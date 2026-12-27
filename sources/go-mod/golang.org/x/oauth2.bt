@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/golang.org/x/oauth2",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/golang.org/x/oauth2",
     versions = {
         "0.37.0": https(
             url = "https://proxy.golang.org/golang.org/x/oauth2/@v/v0.37.0.zip",

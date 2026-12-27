@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://github.com/cisco/libsrtp",
+    description = "Library implementing the Secure Real-time Transport Protocol (SRTP)",
     src = https_tarball(
         url = "https://github.com/cisco/libsrtp/archive/refs/tags/v2.8.3.tar.gz",
         hash = "sha256:dd658603493bfca0c66acee174c9655083a267f56f69d92a9d931300eb21b059",

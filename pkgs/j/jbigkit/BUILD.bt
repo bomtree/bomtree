@@ -50,6 +50,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://www.cl.cam.ac.uk/~mgk25/jbigkit/",
+    description = "Lossless bi-level image compression library and tools",
     src = https_tarball(
         url = "https://www.cl.cam.ac.uk/~mgk25/jbigkit/download/jbigkit-2.2.tar.gz",
         hash = "sha256:3302109c93b7befbffa3cfe8bceb4355f19dea0ee7dcb5f33710b1648bf6645c",

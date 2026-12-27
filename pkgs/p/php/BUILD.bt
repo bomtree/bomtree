@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "PHP-3.01",
     homepage = "https://www.php.net/",
+    description = "Popular general-purpose scripting language suited to web development",
     src = https_tarball(
         url = "https://www.php.net/distributions/php-8.6.1.tar.xz",
         hash = "sha256:0f10e14e6ba8727db99623ec63f71db63f7057bb64553b6da5b6332673cb95dd",

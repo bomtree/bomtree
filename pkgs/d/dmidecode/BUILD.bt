@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://www.nongnu.org/dmidecode/",
+    description = "Tool for dumping DMI/SMBIOS table contents in human-readable format",
     src = https_tarball(
         url = "https://download.savannah.gnu.org/releases/dmidecode/dmidecode-3.7.tar.xz",
         hash = "sha256:2c3aed12c85a1e6a9410d406d5e417c455466dc1bc7c89278bb32cf7cad91e8a",

@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/go-logr/logr",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/go-logr/logr",
     versions = {
         "1.4.4": https(
             url = "https://proxy.golang.org/github.com/go-logr/logr/@v/v1.4.4.zip",

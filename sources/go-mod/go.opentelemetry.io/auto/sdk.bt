@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/go.opentelemetry.io/auto/sdk",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/go.opentelemetry.io/auto/sdk",
     versions = {
         "1.2.1": https(
             url = "https://proxy.golang.org/go.opentelemetry.io/auto/sdk/@v/v1.2.1.zip",

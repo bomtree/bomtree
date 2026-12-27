@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "LGPL-2.1-or-later AND GPL-2.0-or-later",
     homepage = "https://audiofile.68k.org/",
+    description = "Audio file format reading and writing library",
     src = https_tarball(
         url = "https://audiofile.68k.org/audiofile-0.3.6.tar.gz",
         hash = "sha256:cdc60df19ab08bfe55344395739bb08f50fc15c92da3962fac334d3bff116965",

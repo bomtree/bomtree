@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://github.com/tjko/jpegoptim",
+    description = "Utility to optimize and compress JPEG files",
     src = https_tarball(
         url = "https://github.com/tjko/jpegoptim/releases/download/v1.5.7/jpegoptim-1.5.7.tar.gz",
         hash = "sha256:2a445c03ec6cd9d0b2474ae2db039ff0a54554ebcf44e69e41d86c3e821dae92",

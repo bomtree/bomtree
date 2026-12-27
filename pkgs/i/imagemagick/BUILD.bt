@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "ImageMagick",
     homepage = "https://imagemagick.org/",
+    description = "Software suite for creating, editing, and converting bitmap images",
     src = https_tarball(
         url = "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/7.1.2-39.tar.gz",
         hash = "sha256:963130f248a8282fc5caa3cb65b1dada8cd6092229b08976839a24c9ee5a5f74",

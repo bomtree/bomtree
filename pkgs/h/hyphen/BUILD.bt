@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1",
     homepage = "https://github.com/hunspell/hyphen",
+    description = "High-quality hyphenation library",
     src = https_tarball(
         url = "https://github.com/hunspell/hyphen/releases/download/v2.8.10/hyphen-2.8.10.tar.gz",
         hash = "sha256:a51c876e588108695e88450310d9b3ea9d94d30bcd455c9a2bad2ffed09c1160",

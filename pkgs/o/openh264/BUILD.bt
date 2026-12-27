@@ -40,6 +40,7 @@ c_package(
     default = True,
     license = "BSD-2-Clause",
     homepage = "https://www.openh264.org/",
+    description = "Open-source H.264 video codec library",
     src = https_tarball(
         url = "https://github.com/cisco/openh264/archive/refs/tags/v2.7.0.tar.gz",
         hash = "sha256:5178775c8b440073e70920e97d195efff721c0e56d0a78cc82c919e95d54924d",

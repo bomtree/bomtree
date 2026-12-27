@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "BSD-2-Clause",
     homepage = "https://jemalloc.net/",
+    description = "General-purpose scalable concurrent malloc implementation",
     src = https_tarball(
         url = "https://github.com/jemalloc/jemalloc/releases/download/5.4.0/jemalloc-5.4.0.tar.bz2",
         hash = "sha256:200776fac271093e7c2f21edd6d62657ecd2be578d9328633f2a86bfa6ef4f1d",

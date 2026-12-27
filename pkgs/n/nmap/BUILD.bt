@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "LicenseRef-NPSL-0.95",
     homepage = "https://nmap.org/",
+    description = "Utility for network discovery and security auditing",
     src = https_tarball(
         url = "https://nmap.org/dist/nmap-7.993.tar.bz2",
         hash = "sha256:270e55f04915bfcecb5db8feb959d4c5ba86a48c094520a4f1c07571e1c79c59",

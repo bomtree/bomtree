@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/yuin/goldmark",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/yuin/goldmark",
     versions = {
         "1.8.6": https(
             url = "https://proxy.golang.org/github.com/yuin/goldmark/@v/v1.8.6.zip",

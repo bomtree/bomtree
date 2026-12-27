@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/go.etcd.io/bbolt",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/go.etcd.io/bbolt",
     versions = {
         "1.5.0": https(
             url = "https://proxy.golang.org/go.etcd.io/bbolt/@v/v1.5.0.zip",

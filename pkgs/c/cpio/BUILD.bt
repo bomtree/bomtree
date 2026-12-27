@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/cpio/",
+    description = "GNU tool for creating and extracting cpio archives",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/cpio/cpio-2.15.tar.gz",
         hash = "sha256:efa50ef983137eefc0a02fdb51509d624b5e3295c980aa127ceee4183455499e",

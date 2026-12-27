@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-only AND LGPL-2.1-only",
     homepage = "https://github.com/numactl/numactl",
+    description = "Simple NUMA policy support utilities and library",
     src = https_tarball(
         url = "https://github.com/numactl/numactl/releases/download/v2.0.19/numactl-2.0.19.tar.gz",
         hash = "sha256:f2672a0381cb59196e9c246bf8bcc43d5568bc457700a697f1a1df762b9af884",

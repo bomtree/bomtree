@@ -18,6 +18,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://libexpat.github.io/",
+    description = "Fast stream-oriented XML parser library written in C",
     src = https_tarball(
         url = "https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.xz",
         hash = "sha256:61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa",

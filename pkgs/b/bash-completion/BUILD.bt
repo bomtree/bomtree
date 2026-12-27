@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://github.com/scop/bash-completion",
+    description = "Programmable completion functions for Bash",
     src = https_tarball(
         url = "https://github.com/scop/bash-completion/releases/download/2.19.0/bash-completion-2.19.0.tar.xz",
         hash = "sha256:2cd4103fedb5ab801d5dcee45fecc894a5452a76c9d4986039692b2f8899829f",

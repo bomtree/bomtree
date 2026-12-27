@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/x448/float16",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/x448/float16",
     versions = {
         "0.8.4": https(
             url = "https://proxy.golang.org/github.com/x448/float16/@v/v0.8.4.zip",

@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "BSD-2-Clause AND BSD-3-Clause",
     homepage = "https://gstreamer.freedesktop.org/modules/orc.html",
+    description = "Oil Runtime Compiler for portable SIMD code generation",
     src = https_tarball(
         url = "https://gstreamer.freedesktop.org/src/orc/orc-0.4.44.tar.xz",
         hash = "sha256:4aeb97aea2b58224029dc2b23d7d064cfa990cb4fb8c4da440bcbe9c95bc5d2d",

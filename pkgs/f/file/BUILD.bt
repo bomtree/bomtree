@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "BSD-2-Clause",
     homepage = "https://www.darwinsys.com/file/",
+    description = "File type identification utility and libmagic library",
     src = https_tarball(
         url = "https://astron.com/pub/file/file-5.48.tar.gz",
         hash = "sha256:ed14656883b23a364b4057c05595d93252da9bc473d30106519519d0da141283",

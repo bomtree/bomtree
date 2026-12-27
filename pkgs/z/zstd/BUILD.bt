@@ -15,6 +15,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause OR GPL-2.0-only",
     homepage = "https://facebook.github.io/zstd/",
+    description = "Zstandard fast real-time lossless compression algorithm",
     src = https_tarball(
         url = "https://github.com/meta/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz",
         hash = "sha256:2ba599ae2a257976278e7e71e998433a387bfd18aa7b78678229fd5d84f5e9b8",

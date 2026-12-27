@@ -25,6 +25,7 @@ c_package(
     default = True,
     license = "Apache-2.0 OR MIT OR BSL-1.0",
     homepage = "https://github.com/fastfloat/fast_float",
+    description = "Fast and exact C++ implementation of from_chars for float and double",
     src = https_tarball(
         url = "https://github.com/fastfloat/fast_float/archive/refs/tags/v9.0.2.tar.gz",
         hash = "sha256:9626c2e310e0ae2f96efb971ccfa612c92fe9a3a4b13620098bf95feaf9b25a6",

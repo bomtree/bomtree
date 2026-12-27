@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/glpk/",
+    description = "GNU Linear Programming Kit",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/glpk/glpk-5.0.tar.gz",
         hash = "sha256:4a1013eebb50f728fc601bdd833b0b2870333c3b3e5a816eeba921d95bec6f15",

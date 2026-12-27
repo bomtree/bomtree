@@ -17,6 +17,7 @@ autotools_package(
     default = True,
     license = "BSL-1.0",
     homepage = "https://think-async.com/Asio/",
+    description = "Cross-platform C++ library for network and low-level I/O programming",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/asio/asio/1.40.0%20%28Stable%29/asio-1.40.0.tar.bz2",
         hash = "sha256:e5a837381f48370cff194b926589da81582091f22676bf6f5f7c27ffd66abdfe",

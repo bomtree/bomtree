@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/dgraph-io/badger",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/dgraph-io/badger",
     versions = {
         "1.6.2": https(
             url = "https://proxy.golang.org/github.com/dgraph-io/badger/@v/v1.6.2.zip",

@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/shopspring/decimal",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/shopspring/decimal",
     versions = {
         "1.4.0": https(
             url = "https://proxy.golang.org/github.com/shopspring/decimal/@v/v1.4.0.zip",

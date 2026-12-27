@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://libgeos.org/",
+    description = "Geometry Engine Open Source C/C++ library",
     src = https_tarball(
         url = "https://github.com/libgeos/geos/releases/download/3.15.1/geos-3.15.1.tar.bz2",
         hash = "sha256:8eb6dc2ea78b00c2f5109c6b0dba9e028c60bad42d7b1b0cc9952b12dc71f571",

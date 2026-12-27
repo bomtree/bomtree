@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "Linux-man-pages-copyleft AND GPL-2.0-or-later AND BSD-3-Clause AND MIT",
     homepage = "https://www.kernel.org/doc/man-pages/",
+    description = "Linux manual pages documenting system calls and C library functions",
     src = https_tarball(
         url = "https://mirrors.edge.kernel.org/pub/linux/docs/man-pages/man-pages-6.21.tar.xz",
         hash = "sha256:074b40760c7cf9ad5c8c26e92616435d433870a5d78cbaf6269aeea11b833aa6",

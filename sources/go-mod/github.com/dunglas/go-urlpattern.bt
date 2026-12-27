@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/dunglas/go-urlpattern",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/dunglas/go-urlpattern",
     versions = {
         "1.0.0": https(
             url = "https://proxy.golang.org/github.com/dunglas/go-urlpattern/@v/v1.0.0.zip",

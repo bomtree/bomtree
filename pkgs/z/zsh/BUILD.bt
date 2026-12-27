@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "MIT-Modern-Variant",
     homepage = "https://www.zsh.org/",
+    description = "Powerful interactive command interpreter and shell",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/zsh/zsh/5.9.3/zsh-5.9.3.tar.xz",
         hash = "sha256:460a07591097aab196da8befad6941e9495bd8412d1470e2fc3fac6b74d40c26",

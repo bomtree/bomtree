@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://duktape.org/",
+    description = "Embeddable JavaScript engine with a focus on portability and compact footprint",
     src = https_tarball(
         url = "https://duktape.org/duktape-2.7.0.tar.xz",
         hash = "sha256:90f8d2fa8b5567c6899830ddef2c03f3c27960b11aca222fa17aa7ac613c2890",

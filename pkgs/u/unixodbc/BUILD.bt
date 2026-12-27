@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later AND GPL-2.0-or-later",
     homepage = "https://www.unixodbc.org/",
+    description = "Open-source ODBC driver manager and libraries",
     src = https_tarball(
         url = "https://www.unixodbc.org/unixODBC-2.3.14.tar.gz",
         hash = "sha256:4e2814de3e01fc30b0b9f75e83bb5aba91ab0384ee951286504bb70205524771",

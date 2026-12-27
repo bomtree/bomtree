@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/grep/",
+    description = "GNU regular expression pattern matcher",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/grep/grep-3.12.tar.xz",
         hash = "sha256:2649b27c0e90e632eadcd757be06c6e9a4f48d941de51e7c0f83ff76408a07b9",

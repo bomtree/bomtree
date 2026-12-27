@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/pkg/errors",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/pkg/errors",
     versions = {
         "0.9.1": https(
             url = "https://proxy.golang.org/github.com/pkg/errors/@v/v0.9.1.zip",

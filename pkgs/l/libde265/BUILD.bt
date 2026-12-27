@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "LGPL-3.0-or-later AND MIT",
     homepage = "https://github.com/strukturag/libde265",
+    description = "Open H.265/HEVC video codec implementation",
     src = https_tarball(
         url = "https://github.com/strukturag/libde265/releases/download/v1.1.3/libde265-1.1.3.tar.gz",
         hash = "sha256:554228bd17788c99a7e63b37ab5634722190e6e2bf60c1dcb01cef328e133905",

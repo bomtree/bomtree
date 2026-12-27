@@ -17,6 +17,7 @@ c_package(
     default = True,
     license = "LGPL-3.0-or-later",
     homepage = "https://tdb.samba.org/",
+    description = "Trivial Database key-value store similar to GDBM",
     src = https_tarball(
         url = "https://www.samba.org/ftp/tdb/tdb-1.4.16.tar.gz",
         hash = "sha256:2e0482c4c8578f0b740bff6b849dbe8a0c79e601edbf4f8fe25f2bee58b98ec8",

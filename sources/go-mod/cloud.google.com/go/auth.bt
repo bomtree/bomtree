@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/cloud.google.com/go/auth",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/cloud.google.com/go/auth",
     versions = {
         "0.23.3": https(
             url = "https://proxy.golang.org/cloud.google.com/go/auth/@v/v0.23.3.zip",

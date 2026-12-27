@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://www.cabextract.org.uk/libmspack/",
+    description = "Library for Microsoft compression formats (CAB, CHM, etc.)",
     src = https_tarball(
         url = "https://www.cabextract.org.uk/libmspack/libmspack-0.12alpha.tar.gz",
         hash = "sha256:1834d1079a6e8db9546fa95d3a1fc2cf676124a8a60bbdd7f30b2db4eb4ad683",

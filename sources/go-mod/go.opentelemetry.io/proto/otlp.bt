@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/go.opentelemetry.io/proto/otlp",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/go.opentelemetry.io/proto/otlp",
     versions = {
         "1.11.0": https(
             url = "https://proxy.golang.org/go.opentelemetry.io/proto/otlp/@v/v1.11.0.zip",

@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/mattn/go-isatty",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/mattn/go-isatty",
     versions = {
         "0.0.24": https(
             url = "https://proxy.golang.org/github.com/mattn/go-isatty/@v/v0.0.24.zip",

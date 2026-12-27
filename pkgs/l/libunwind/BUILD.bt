@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/libunwind/libunwind",
+    description = "Portable C API to determine the call-chain of a program",
     src = https_tarball(
         url = "https://github.com/libunwind/libunwind/releases/download/v1.8.3/libunwind-1.8.3.tar.gz",
         hash = "sha256:be30d910e67f58d82e753231f1357f326a1a088acf126b21ff77e60aab19b90b",

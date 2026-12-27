@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "Apache-2.0 OR MIT",
     homepage = "https://github.com/KhronosGroup/Vulkan-Headers",
+    description = "Khronos Vulkan API header files",
     src = https_tarball(
         url = "https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz",
         hash = "sha256:e5c30210ffe513138552c12f5e3cc98224c9982df6ed93a4b7c76e7a8524ac1e",

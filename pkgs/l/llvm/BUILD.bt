@@ -38,6 +38,7 @@ c_package(
     default = True,
     license = "Apache-2.0 WITH LLVM-exception",
     homepage = "https://llvm.org/",
+    description = "Collection of modular and reusable compiler and toolchain technologies",
     src = https_tarball(
         url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/llvm-project-23.1.8.src.tar.xz",
         hash = "sha256:3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433",

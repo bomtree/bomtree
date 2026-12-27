@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://rsync.samba.org/",
+    description = "Fast, versatile local and remote file-copying tool",
     src = https_tarball(
         url = "https://download.samba.org/pub/rsync/src/rsync-3.5.2.tar.gz",
         hash = "sha256:a10d591825251e070f74c98df3daad195def4ed81b4a2de16169026aea33f6c8",

@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/jackc/pgx/v5",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/jackc/pgx/v5",
     versions = {
         "5.11.0": https(
             url = "https://proxy.golang.org/github.com/jackc/pgx/v5/@v/v5.11.0.zip",

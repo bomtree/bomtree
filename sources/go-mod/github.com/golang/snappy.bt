@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/golang/snappy",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/golang/snappy",
     versions = {
         "1.0.0": https(
             url = "https://proxy.golang.org/github.com/golang/snappy/@v/v1.0.0.zip",

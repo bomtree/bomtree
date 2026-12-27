@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/rs/xid",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/rs/xid",
     versions = {
         "1.6.0": https(
             url = "https://proxy.golang.org/github.com/rs/xid/@v/v1.6.0.zip",

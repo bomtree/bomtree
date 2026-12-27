@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/quic-go/qpack",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/quic-go/qpack",
     versions = {
         "0.6.0": https(
             url = "https://proxy.golang.org/github.com/quic-go/qpack/@v/v0.6.0.zip",

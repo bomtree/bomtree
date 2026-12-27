@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://www.wavpack.com/",
+    description = "Hybrid lossless audio compression format and tools",
     src = https_tarball(
         url = "https://github.com/dbry/WavPack/releases/download/5.9.0/wavpack-5.9.0.tar.xz",
         hash = "sha256:b5291bc4e6d69ebbd3da3800c5bf4a70f19bb92679b23e09b3b612c1e648d1ff",

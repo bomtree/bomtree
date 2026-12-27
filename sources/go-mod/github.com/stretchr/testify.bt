@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/stretchr/testify",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/stretchr/testify",
     versions = {
         "1.12.1": https(
             url = "https://proxy.golang.org/github.com/stretchr/testify/@v/v1.12.1.zip",

@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://www.lzop.org/",
+    description = "File compressor using the LZO compression library",
     src = https_tarball(
         url = "https://www.lzop.org/download/lzop-1.04.tar.gz",
         hash = "sha256:7e72b62a8a60aff5200a047eea0773a8fb205caf7acbe1774d95147f305a2f41",

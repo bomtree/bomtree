@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/ccoveille/go-safecast/v2",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/ccoveille/go-safecast/v2",
     versions = {
         "2.0.1": https(
             url = "https://proxy.golang.org/github.com/ccoveille/go-safecast/v2/@v/v2.0.1.zip",

@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-3.0-or-later OR BSD-2-Clause",
     homepage = "https://www.greenwoodsoftware.com/less/",
+    description = "Terminal pager program for viewing text files",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/less/less-710.tar.gz",
         hash = "sha256:d1008fb78dcae1323ddab664bcb352a61f022b1b131bd8018548e021d975ec7a",

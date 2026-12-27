@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/prometheus/client_model",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/prometheus/client_model",
     versions = {
         "0.6.3": https(
             url = "https://proxy.golang.org/github.com/prometheus/client_model/@v/v0.6.3.zip",

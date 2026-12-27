@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MPL-2.0 OR LGPL-2.1-or-later",
     homepage = "https://sourceforge.net/p/libwpd/wiki/librevenge/",
+    description = "Base library for writing document import filters",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/libwpd/librevenge/librevenge-0.0.7/librevenge-0.0.7.tar.xz",
         hash = "sha256:8ffaf60e29ba53a2becb662502987044d718cd5a79ee0dee173a8839b0f31360",

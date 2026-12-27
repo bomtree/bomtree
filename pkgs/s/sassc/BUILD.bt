@@ -18,6 +18,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://sass-lang.com/libsass/",
+    description = "C wrapper around libsass to compile Sass to CSS",
     src = https_tarball(
         url = "https://github.com/sass/sassc/archive/refs/tags/3.6.2.tar.gz",
         hash = "sha256:608dc9002b45a91d11ed59e352469ecc05e4f58fc1259fc9a9f5b8f0f8348a03",

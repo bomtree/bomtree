@@ -34,6 +34,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://harfbuzz.github.io/",
+    description = "Text shaping engine for OpenType fonts",
     src = https_tarball(
         url = "https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz",
         hash = "sha256:e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb",

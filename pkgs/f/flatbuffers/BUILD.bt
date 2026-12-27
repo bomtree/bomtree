@@ -25,6 +25,7 @@ c_package(
     default = True,
     license = "Apache-2.0",
     homepage = "https://flatbuffers.dev/",
+    description = "Memory-efficient cross-platform serialization library",
     src = https_tarball(
         url = "https://github.com/google/flatbuffers/archive/refs/tags/v26.12.11.tar.gz",
         hash = "sha256:e08a67d118193cde575ad720f8c153984cfa2309971343cf7196612e689cb301",

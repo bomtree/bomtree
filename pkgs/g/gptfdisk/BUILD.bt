@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://www.rodsbooks.com/gdisk/",
+    description = "GPT disk partitioning tool suite (gdisk, cgdisk, sgdisk)",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/gptfdisk/gptfdisk/1.0.10/gptfdisk-1.0.10.tar.gz",
         hash = "sha256:2abed61bc6d2b9ec498973c0440b8b804b7a72d7144069b5a9209b2ad693a282",

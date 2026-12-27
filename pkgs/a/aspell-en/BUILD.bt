@@ -21,6 +21,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "http://aspell.net/",
+    description = "English dictionaries for GNU Aspell",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/aspell/dict/en/aspell6-en-2026.02.25-0.tar.bz2",
         hash = "sha256:77a5cb437c45d1115f3b593802c20651d8c93803ed1073278dc1a1240016f10d",

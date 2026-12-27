@@ -30,6 +30,7 @@ c_package(
     default = True,
     license = "JasPer-2.0",
     homepage = "https://www.ece.uvic.ca/~frodo/jasper/",
+    description = "Library for coding and manipulation of JPEG-2000 images",
     src = https_tarball(
         url = "https://github.com/jasper-software/jasper/releases/download/version-4.2.9/jasper-4.2.9.tar.gz",
         hash = "sha256:f71cf643937a5fcaedcfeb30a22ba406912948ad4413148214df280afc425454",

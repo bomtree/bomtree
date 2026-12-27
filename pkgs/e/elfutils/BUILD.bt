@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later OR LGPL-3.0-or-later",
     homepage = "https://sourceware.org/elfutils/",
+    description = "Utilities and libraries for handling ELF object files and DWARF data",
     src = https_tarball(
         url = "https://sourceware.org/elfutils/ftp/0.197/elfutils-0.197.tar.bz2",
         hash = "sha256:1fdf525f22dcf796d99a99ba3ea00a1f7b1ae5421bc62e8443a708920b99b904",

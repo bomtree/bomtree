@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT",
     homepage = "https://bitmath.org/code/mtdev/",
+    description = "Multitouch protocol translation library",
     src = https_tarball(
         url = "https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2",
         hash = "sha256:a107adad2101fecac54ac7f9f0e0a0dd155d954193da55c2340c97f2ff1d814e",

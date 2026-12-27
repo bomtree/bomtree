@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/go.uber.org/automaxprocs",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/go.uber.org/automaxprocs",
     versions = {
         "1.6.0": https(
             url = "https://proxy.golang.org/go.uber.org/automaxprocs/@v/v1.6.0.zip",

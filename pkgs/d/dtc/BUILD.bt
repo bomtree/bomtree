@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://github.com/dgibson/dtc",
+    description = "Device Tree Compiler for flat device tree files",
     src = https_tarball(
         url = "https://www.kernel.org/pub/software/utils/dtc/dtc-1.8.1.tar.xz",
         hash = "sha256:23526015a6f1550e0541a53fe7acea1b5a11e3697cdf3a3bdc076abc38f6045d",

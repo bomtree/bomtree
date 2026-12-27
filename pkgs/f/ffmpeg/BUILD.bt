@@ -30,6 +30,7 @@ c_package(
     default = True,
     license = "LGPL-3.0-or-later",
     homepage = "https://ffmpeg.org/",
+    description = "Complete solution to record, convert, and stream audio and video",
     src = https_tarball(
         url = "https://ffmpeg.org/releases/ffmpeg-9.1.tar.gz",
         hash = "sha256:a7a5c7219a9232e2017f7584922b50e96c1d6d7b55737184f94e394a229d13c7",

@@ -25,6 +25,7 @@ c_package(
     default = True,
     license = "BSL-1.0",
     homepage = "https://github.com/catchorg/Catch2",
+    description = "Modern C++-native test framework for unit tests, TDD, and BDD",
     src = https_tarball(
         url = "https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz",
         hash = "sha256:d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d",

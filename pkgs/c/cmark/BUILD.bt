@@ -24,6 +24,7 @@ c_package(
     default = True,
     license = "BSD-2-Clause",
     homepage = "https://github.com/commonmark/cmark",
+    description = "CommonMark parsing and rendering library and program in C",
     src = https_tarball(
         url = "https://github.com/commonmark/cmark/archive/refs/tags/0.31.2.tar.gz",
         hash = "sha256:f9bc5ca38bcb0b727f0056100fac4d743e768872e3bacec7746de28f5700d697",

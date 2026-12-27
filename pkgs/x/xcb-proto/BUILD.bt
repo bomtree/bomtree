@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT",
     homepage = "https://xcb.freedesktop.org/",
+    description = "XML-XCB protocol descriptions",
     src = https_tarball(
         url = "https://xorg.freedesktop.org/archive/individual/proto/xcb-proto-1.17.0.tar.xz",
         hash = "sha256:2c1bacd2110f4799f74de6ebb714b94cf6f80fb112316b1219480fd22562148c",

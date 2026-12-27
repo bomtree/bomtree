@@ -36,6 +36,7 @@ c_package(
     default = True,
     license = "GPL-2.0-only AND LGPL-2.0-only",
     homepage = "https://e2fsprogs.sourceforge.net/",
+    description = "Ext2, ext3, and ext4 filesystem utilities",
     src = https_tarball(
         url = "https://mirrors.edge.kernel.org/pub/linux/kernel/people/tytso/e2fsprogs/v1.47.4/e2fsprogs-1.47.4.tar.xz",
         hash = "sha256:fd5bf388cbdbe006a3d3b318d983b2948382440acc85a87f1e7d108653e8db0b",

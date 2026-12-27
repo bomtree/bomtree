@@ -55,6 +55,7 @@ c_package(
     default = True,
     license = "bzip2-1.0.6",
     homepage = "https://sourceware.org/bzip2/",
+    description = "Freely available high-quality block-sorting data compressor",
     src = https_tarball(
         url = "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz",
         hash = "sha256:ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269",

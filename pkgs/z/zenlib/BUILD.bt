@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "Zlib",
     homepage = "https://mediaarea.net/en/MediaInfo",
+    description = "Small C++ derivate class library used by MediaInfo",
     src = https_tarball(
         url = "https://github.com/MediaArea/ZenLib/archive/refs/tags/v0.4.42.tar.gz",
         hash = "sha256:e197cd1701b3d1709295fed46675e1a41751ac542531fdf2008b412f4d1b5c1b",

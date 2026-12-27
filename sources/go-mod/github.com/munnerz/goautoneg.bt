@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/munnerz/goautoneg",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/munnerz/goautoneg",
     versions = {
         "0.0.0-20191010083416-a7dc8b61c822": https(
             url = "https://proxy.golang.org/github.com/munnerz/goautoneg/@v/v0.0.0-20191010083416-a7dc8b61c822.zip",

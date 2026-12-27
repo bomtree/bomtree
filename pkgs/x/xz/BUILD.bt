@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "0BSD AND GPL-2.0-or-later",
     homepage = "https://tukaani.org/xz/",
+    description = "General-purpose data compression software with LZMA2",
     src = https_tarball(
         url = "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.xz",
         hash = "sha256:753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2",

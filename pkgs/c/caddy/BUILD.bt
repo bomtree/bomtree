@@ -23,6 +23,7 @@ go_binary(
     version = "2.11.9",
     license = "Apache-2.0",
     homepage = "https://caddyserver.com/",
+    description = "Extensible HTTP/HTTPS web server with automatic TLS",
     src = https_tarball(
         url = "https://github.com/caddyserver/caddy/archive/refs/tags/v2.11.9.tar.gz",
         hash = "sha256:fefbe1f72b7a7e244f348c20eba377bb1e6964f51594229d2f38c49eaa2aa9a4",

@@ -7,6 +7,7 @@ package(
     license = "LGPL-3.0-or-later",
     purl = "pkg:gnu/gmp@6.3.0",
     homepage = "https://gmplib.org/",
+    description = "GNU Multiple Precision Arithmetic Library",
     src = https_tarball(
         url = "https://ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.xz",
         hash = "sha256:a3c2b80201b89e68616f4ad30bc66aee4927c3ce50e33929ca819d5c43538898",

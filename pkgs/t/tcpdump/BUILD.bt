@@ -21,6 +21,7 @@ autotools_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://www.tcpdump.org/",
+    description = "Powerful command-line packet analyzer",
     src = https_tarball(
         url = "https://www.tcpdump.org/release/tcpdump-4.99.7.tar.xz",
         hash = "sha256:39675dfa06fb0e99be8da5d4a1784acbaab58ae0870231d956ff7870cb99eec1",

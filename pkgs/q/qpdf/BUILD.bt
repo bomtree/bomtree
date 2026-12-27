@@ -29,6 +29,7 @@ c_package(
     default = True,
     license = "Apache-2.0",
     homepage = "https://qpdf.sourceforge.io/",
+    description = "Command-line tool and C++ library for transforming PDF files",
     src = https_tarball(
         url = "https://github.com/qpdf/qpdf/releases/download/v12.4.4/qpdf-12.4.4.tar.gz",
         hash = "sha256:a01a144904e591f075ffb9e9e559efb52996279badd88ac46d662d3bbc5e36ef",

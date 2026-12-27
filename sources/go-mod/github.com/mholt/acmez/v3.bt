@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/mholt/acmez/v3",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/mholt/acmez/v3",
     versions = {
         "3.1.7": https(
             url = "https://proxy.golang.org/github.com/mholt/acmez/v3/@v/v3.1.7.zip",

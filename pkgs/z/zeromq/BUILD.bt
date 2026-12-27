@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MPL-2.0",
     homepage = "https://zeromq.org/",
+    description = "High-performance asynchronous messaging library",
     src = https_tarball(
         url = "https://github.com/zeromq/libzmq/releases/download/v4.3.5/zeromq-4.3.5.tar.gz",
         hash = "sha256:6653ef5910f17954861fe72332e68b03ca6e4d9c7160eb3a8de5a5a913bfab43",

@@ -24,6 +24,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/google/woff2",
+    description = "Web Open Font Format 2.0 compression and decompression library",
     src = https_tarball(
         url = "https://github.com/google/woff2/archive/refs/tags/v1.0.3.tar.gz",
         hash = "sha256:d57762026a77a83f85f6fac7b73fbf431e3258305cdfd8497447bad5b36f36c3",

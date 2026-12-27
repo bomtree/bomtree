@@ -14,6 +14,7 @@ c_package(
     default = True,
     license = "BSD-2-Clause AND GPL-2.0-or-later",
     homepage = "https://lz4.org/",
+    description = "Extremely fast lossless compression algorithm and tool",
     src = https_tarball(
         url = "https://github.com/lz4/lz4/releases/download/v1.12.0/lz4-1.12.0.tar.gz",
         hash = "sha256:90da509d3f0e5d4c6457ab1046a32c986a8e0785ab899086df1cffbcc2220954",

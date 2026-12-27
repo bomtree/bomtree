@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/tailscale/go-winio",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/tailscale/go-winio",
     versions = {
         "0.0.0-20231025203758-c4f33415bf55": https(
             url = "https://proxy.golang.org/github.com/tailscale/go-winio/@v/v0.0.0-20231025203758-c4f33415bf55.zip",

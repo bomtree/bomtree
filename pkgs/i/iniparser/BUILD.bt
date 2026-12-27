@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/ndevilla/iniparser",
+    description = "Standalone INI file parsing library in ANSI C",
     src = https_tarball(
         url = "https://github.com/ndevilla/iniparser/archive/refs/tags/v4.3.2.tar.gz",
         hash = "sha256:e9eb6be555c30fbef87e5a07333fcff6ef8c5bbbdc5710321bbad7ebae0612a7",

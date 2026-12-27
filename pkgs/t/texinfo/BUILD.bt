@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/texinfo/",
+    description = "GNU documentation system producing info, HTML, PDF, and other formats",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/texinfo/texinfo-7.3.tar.xz",
         hash = "sha256:51f74eb0f51cfa9873b85264dfdd5d46e8957ec95b88f0fb762f63d9e164c72e",

@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://www.gnu.org/software/libmicrohttpd/",
+    description = "Small C library for embedding an HTTP server in applications",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/libmicrohttpd/libmicrohttpd-1.0.11.tar.gz",
         hash = "sha256:f227a044b75688e449b58ddedf0582255cc562899ff69f173a8ef76439744b4e",

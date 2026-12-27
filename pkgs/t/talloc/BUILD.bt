@@ -17,6 +17,7 @@ c_package(
     default = True,
     license = "LGPL-3.0-or-later",
     homepage = "https://talloc.samba.org/",
+    description = "Hierarchical, reference-counted memory pool system with destructors",
     src = https_tarball(
         url = "https://www.samba.org/ftp/talloc/talloc-2.6.0.tar.gz",
         hash = "sha256:26e4cfaaf37ef924b453079fcc08ef5deb612caf6579b11fe29ebedd6f60d93d",

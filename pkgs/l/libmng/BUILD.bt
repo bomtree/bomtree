@@ -30,6 +30,7 @@ c_package(
     default = True,
     license = "Zlib",
     homepage = "https://www.libmng.com/",
+    description = "Reference library for Multiple-image Network Graphics (MNG)",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/libmng/libmng-devel/2.0.3/libmng-2.0.3.tar.xz",
         hash = "sha256:4a462fdd48d4bc82c1d7a21106c8a18b62f8cc0042454323058e6da0dbb57dd3",

@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/KimMachineGun/automemlimit",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/KimMachineGun/automemlimit",
     versions = {
         "1.0.0": https(
             url = "https://proxy.golang.org/github.com/!kim!machine!gun/automemlimit/@v/v1.0.0.zip",

@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/smallstep/cli-utils",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/smallstep/cli-utils",
     versions = {
         "0.12.2": https(
             url = "https://proxy.golang.org/github.com/smallstep/cli-utils/@v/v0.12.2.zip",

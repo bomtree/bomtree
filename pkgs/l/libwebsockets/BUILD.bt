@@ -34,6 +34,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://libwebsockets.org/",
+    description = "Lightweight pure C library for WebSocket and HTTP networking",
     src = https_tarball(
         url = "https://github.com/warmcat/libwebsockets/archive/refs/tags/v5.1.0.tar.gz",
         hash = "sha256:9acbba00aaa9e6178ae09c6f920d95449b527c1417e81d2cdd4103bc6d64d13f",

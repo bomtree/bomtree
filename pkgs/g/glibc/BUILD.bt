@@ -33,6 +33,7 @@ c_package(
     version = "2.40",
     license = "LGPL-2.1-or-later",
     homepage = "https://www.gnu.org/software/libc/",
+    description = "GNU C Library",
     src = https_tarball(
         url = "https://ftp.gnu.org/gnu/glibc/glibc-2.40.tar.xz",
         hash = "sha256:19a890175e9263d748f627993de6f4b1af9cd21e03f080e4bfb3a1fac10205a2",

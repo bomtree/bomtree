@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/huandu/xstrings",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/huandu/xstrings",
     versions = {
         "1.6.1": https(
             url = "https://proxy.golang.org/github.com/huandu/xstrings/@v/v1.6.1.zip",

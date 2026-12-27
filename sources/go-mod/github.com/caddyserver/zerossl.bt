@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/github.com/caddyserver/zerossl",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/github.com/caddyserver/zerossl",
     versions = {
         "0.1.6": https(
             url = "https://proxy.golang.org/github.com/caddyserver/zerossl/@v/v0.1.6.zip",

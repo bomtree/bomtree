@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/google.golang.org/genproto/googleapis/rpc",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/google.golang.org/genproto/googleapis/rpc",
     versions = {
         "0.0.0-20260921155816-b14227669459": https(
             url = "https://proxy.golang.org/google.golang.org/genproto/googleapis/rpc/@v/v0.0.0-20260921155816-b14227669459.zip",

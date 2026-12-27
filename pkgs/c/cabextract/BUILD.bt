@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.cabextract.org.uk/",
+    description = "Program for extracting Microsoft cabinet (.cab) files",
     src = https_tarball(
         url = "https://www.cabextract.org.uk/cabextract-1.12.tar.gz",
         hash = "sha256:8f39ad5f9c076b9c62c67dea4f8649e75dcc16899a2d8122ca32ba68262cb713",

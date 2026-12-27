@@ -6,6 +6,7 @@ autotools_package(
     version = "1.14.1",
     license = "Apache-2.0",
     homepage = "https://maxmind.github.io/libmaxminddb/",
+    description = "C library for reading MaxMind DB GeoIP database files",
     src = https_tarball(
         url = "https://github.com/maxmind/libmaxminddb/releases/download/1.14.1/libmaxminddb-1.14.1.tar.gz",
         hash = "sha256:ca5c87d41339f8bc4daabb53e8a9356b3c995f2d2419b85d7bff823b2ecc252d",

@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/howett.net/plist",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/howett.net/plist",
     versions = {
         "1.0.1": https(
             url = "https://proxy.golang.org/howett.net/plist/@v/v1.0.1.zip",

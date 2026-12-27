@@ -4,6 +4,7 @@ load("//lib/go.bt", "go_module_versions")
 go_module_versions(
     name = "go-mod/google.golang.org/grpc",
     license = "NOASSERTION",
+    homepage = "https://pkg.go.dev/google.golang.org/grpc",
     versions = {
         "1.83.2": https(
             url = "https://proxy.golang.org/google.golang.org/grpc/@v/v1.83.2.zip",

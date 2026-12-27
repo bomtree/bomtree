@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-2.0-only",
     homepage = "https://wiki.linuxfoundation.org/networking/iproute2",
+    description = "Linux networking and traffic control utilities",
     src = https_tarball(
         url = "https://mirrors.edge.kernel.org/pub/linux/utils/net/iproute2/iproute2-7.4.0.tar.xz",
         hash = "sha256:4aeec92e1997e8a01ed67dd3677f243dd8c4342f972e82e7cd57dfdad92ec250",
