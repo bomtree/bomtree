@@ -14,8 +14,14 @@ def _erlang_build_cmd(ctx):
         "--with-termcap",
         "--with-ssl",
     ]
+    pre = []
+    if ctx.target.os != "darwin":
+        # bomtree's ncurses is built wide-char only (libncursesw, no libtinfo/libncurses),
+        # so teach erts' termcap probe to look for ncursesw as well.
+        pre.append("sed -i 's/termcap_libs=\"tinfo ncurses /termcap_libs=\"tinfo ncursesw ncurses /' erts/configure")
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ] + pre + [
         'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
         "./configure " + " ".join(flags),
         'make -j"$JOBS"',
