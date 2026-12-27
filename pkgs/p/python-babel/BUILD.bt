@@ -1,0 +1,47 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$SITE/babel-2.19.0.dist-info" "$OUT/out/usr/bin"',
+        'cp -r babel "$SITE/babel"',
+        'cat <<\'META\' > "$SITE/babel-2.19.0.dist-info/METADATA"',
+        "Metadata-Version: 2.1",
+        "Name: babel",
+        "Version: 2.19.0",
+        "Summary: Internationalization utilities",
+        "License: BSD-3-Clause",
+        "META",
+        'cat <<\'EP\' > "$SITE/babel-2.19.0.dist-info/entry_points.txt"',
+        "[console_scripts]",
+        "pybabel = babel.messages.frontend:main",
+        "EP",
+        'cat <<\'SCRIPT\' > "$OUT/out/usr/bin/pybabel"',
+        shebang,
+        "import sys",
+        "from babel.messages.frontend import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/pybabel"',
+    ])
+
+c_package(
+    name = "python-babel",
+    version = "2.19.0",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://babel.pocoo.org/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/32/44/744169ce3677a541439bc9506ef08bd85674e9d6e3895ebe5a87ff65fb7a/babel-2.19.0.tar.gz",
+        hash = "sha256:fddd2cbbbac7c299af3c2880be23609c331bd94f0912baca6cb0abfe054dfc27",
+        strip_prefix = "babel-2.19.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "pybabel --version && python3 -c \"import babel; assert babel.__version__ == '2.19.0'; assert babel.Locale('en', 'US').english_name\"",
+)
