@@ -1,0 +1,82 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libvncserver_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DWITH_ZLIB=ON",
+            "-DWITH_LZO=ON",
+            "-DWITH_JPEG=ON",
+            "-DWITH_PNG=ON",
+            "-DWITH_OPENSSL=ON",
+            "-DWITH_GTK=OFF",
+            "-DWITH_SDL=OFF",
+            "-DWITH_QT=OFF",
+            "-DWITH_XCB=OFF",
+            "-DWITH_LIBSSHTUNNEL=OFF",
+            "-DWITH_SYSTEMD=OFF",
+            "-DWITH_GNUTLS=OFF",
+            "-DWITH_GCRYPT=OFF",
+            "-DWITH_SASL=OFF",
+            "-DWITH_FFMPEG=OFF",
+            "-DWITH_TESTS=OFF",
+            "-DWITH_EXAMPLES=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "libvncserver",
+    version = "0.9.15",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://libvnc.github.io/",
+    description = "Library for implementing VNC servers and clients",
+    src = https_tarball(
+        url = "https://github.com/LibVNC/libvncserver/archive/refs/tags/LibVNCServer-0.9.15.tar.gz",
+        hash = "sha256:62352c7795e231dfce044beb96156065a05a05c974e5de9e023d688d8ff675d7",
+        strip_prefix = "libvncserver-LibVNCServer-0.9.15",
+    ),
+    patches = [
+        patch("cve-2026-157866.patch", fixes = ["CVE-2026-157866"]),
+        patch("cve-2026-44988.patch", fixes = ["CVE-2026-44988"]),
+        patch("cve-2026-50538.patch", fixes = ["CVE-2026-50538"]),
+        patch("cve-2026-32853.patch", fixes = ["CVE-2026-32853"]),
+        patch("cve-2026-32854.patch", fixes = ["CVE-2026-32854"]),
+    ],
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/z/zlib",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/o/openssl:3",
+        "//pkgs/l/lzo",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zlib",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/o/openssl:3",
+        "//pkgs/l/lzo",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libvncserver_build_cmd,
+)
