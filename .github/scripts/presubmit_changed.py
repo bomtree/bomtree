@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import heapq
 import json
 import os
 import subprocess
@@ -173,6 +174,98 @@ def short_hash(h: str) -> str:
     return h[:12]
 
 
+def discover_directly_changed_packages(repo: str, base_sha: str, head_sha: str) -> set[str]:
+    """Return package names whose files under pkgs/<letter>/<pkg>/ changed between base and head."""
+    res = run(["git", "-C", repo, "diff", "--name-only", base_sha, head_sha], check=False)
+    if res.returncode != 0:
+        return set()
+    pkgs: set[str] = set()
+    for raw_line in res.stdout.splitlines():
+        parts = raw_line.strip().split("/")
+        if len(parts) >= 3 and parts[0] == "pkgs":
+            pkgs.add(parts[2])
+    return pkgs
+
+
+def _topo_sort_group(
+    items: list[dict],
+    head_nodes: dict[str, dict],
+    item_node_ids: dict[tuple[str, str], str],
+) -> list[dict]:
+    if len(items) <= 1:
+        return list(items)
+
+    def sort_key(nid: str) -> tuple[str, str, str]:
+        n = head_nodes[nid]
+        return (n.get("package", ""), n.get("version", ""), format_ref(n))
+
+    by_node_id: dict[str, list[dict]] = {}
+    group_node_ids: set[str] = set()
+    unmapped: list[dict] = []
+    for item in items:
+        nid = item_node_ids.get((item["ref"], item["new_input_hash"]))
+        if nid and nid in head_nodes:
+            by_node_id.setdefault(nid, []).append(item)
+            group_node_ids.add(nid)
+        else:
+            unmapped.append(item)
+
+    indegree: dict[str, int] = {nid: 0 for nid in group_node_ids}
+    dependents: dict[str, list[str]] = {nid: [] for nid in group_node_ids}
+    for nid in group_node_ids:
+        n = head_nodes[nid]
+        deps = set(n.get("build_deps") or []) | set(n.get("runtime_deps") or [])
+        for dep in deps:
+            if dep in group_node_ids and dep != nid:
+                dependents[dep].append(nid)
+                indegree[nid] += 1
+
+    heap: list[tuple[tuple[str, str, str], str]] = []
+    for nid, deg in indegree.items():
+        if deg == 0:
+            heapq.heappush(heap, (sort_key(nid), nid))
+
+    ordered: list[dict] = []
+    emitted_ids: set[str] = set()
+    while heap:
+        _, nid = heapq.heappop(heap)
+        emitted_ids.add(nid)
+        ordered.extend(sorted(by_node_id[nid], key=lambda x: (x["package"], x["version"], x["ref"])))
+        for dep_of in dependents[nid]:
+            indegree[dep_of] -= 1
+            if indegree[dep_of] == 0:
+                heapq.heappush(heap, (sort_key(dep_of), dep_of))
+
+    # Deterministic fallback if any cycle exists or an item could not be mapped to a node ID.
+    remaining: list[dict] = list(unmapped)
+    for nid, group_items in by_node_id.items():
+        if nid not in emitted_ids:
+            remaining.extend(group_items)
+    remaining.sort(key=lambda x: (x["package"], x["version"], x["ref"]))
+    ordered.extend(remaining)
+    return ordered
+
+
+def order_changed_items(
+    changed: list[dict],
+    head_nodes: dict[str, dict],
+    item_node_ids: dict[tuple[str, str], str] | None = None,
+) -> list[dict]:
+    """Order changed packages with directly modified packages first, each group topologically sorted."""
+    if item_node_ids is None:
+        item_node_ids = {}
+        for nid, n in head_nodes.items():
+            if n.get("kind") == "binary":
+                key = (format_ref(n), n.get("input_hash", ""))
+                item_node_ids.setdefault(key, nid)
+
+    direct = [item for item in changed if item.get("directly_changed")]
+    indirect = [item for item in changed if not item.get("directly_changed")]
+    return _topo_sort_group(direct, head_nodes, item_node_ids) + _topo_sort_group(
+        indirect, head_nodes, item_node_ids
+    )
+
+
 def write_summary(
     path: str,
     arch: str,
@@ -193,11 +286,12 @@ def write_summary(
     if not changed:
         lines.append("No changed input hashes — build skipped.")
     else:
-        lines.append("| Package | Ref | Old Input Hash | New Input Hash |")
-        lines.append("| --- | --- | --- | --- |")
+        lines.append("| Package | Ref | Direct | Old Input Hash | New Input Hash |")
+        lines.append("| --- | --- | --- | --- | --- |")
         for item in changed:
+            direct_label = "yes" if item.get("directly_changed") else "no"
             lines.append(
-                f"| `{item['package']}:{item['version']}` | `{item['ref']}` | "
+                f"| `{item['package']}:{item['version']}` | `{item['ref']}` | {direct_label} | "
                 f"`{short_hash(item['old_input_hash'])}` | `{short_hash(item['new_input_hash'])}` |"
             )
     lines.append("")
@@ -255,14 +349,17 @@ def main() -> int:
         )
 
     base_bins = [n for n in base_nodes.values() if n.get("kind") == "binary"]
-    head_bins = [n for n in head_nodes.values() if n.get("kind") == "binary"]
+    head_bins = [(nid, n) for nid, n in head_nodes.items() if n.get("kind") == "binary"]
+
+    directly_changed_pkgs = discover_directly_changed_packages(repo, base_sha, head_sha)
 
     base_hashes = {n["input_hash"] for n in base_bins}
     base_by_ident = {node_ident(n): n["input_hash"] for n in base_bins}
 
     seen_changed: set[tuple[str, str]] = set()
+    item_node_ids: dict[tuple[str, str], str] = {}
     changed: list[dict] = []
-    for n in head_bins:
+    for nid, n in head_bins:
         new_hash = n["input_hash"]
         if new_hash in base_hashes:
             continue
@@ -271,6 +368,7 @@ def main() -> int:
         if dedup_key in seen_changed:
             continue
         seen_changed.add(dedup_key)
+        item_node_ids[dedup_key] = nid
         ident = node_ident(n)
         changed.append(
             {
@@ -278,12 +376,13 @@ def main() -> int:
                 "package": n["package"],
                 "version": n["version"],
                 "features": node_enabled_features(n),
+                "directly_changed": n["package"] in directly_changed_pkgs,
                 "old_input_hash": base_by_ident.get(ident, ""),
                 "new_input_hash": new_hash,
             }
         )
 
-    changed.sort(key=lambda item: (item["package"], item["version"], item["ref"]))
+    changed = order_changed_items(changed, head_nodes, item_node_ids)
 
     report = {
         "base_sha": base_sha,
@@ -291,6 +390,7 @@ def main() -> int:
         "arch": args.arch,
         "base_binary_nodes": len(base_bins),
         "head_binary_nodes": len(head_bins),
+        "directly_changed_packages": sorted(directly_changed_pkgs),
         "changed_count": len(changed),
         "changed": changed,
     }
