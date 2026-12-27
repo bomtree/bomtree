@@ -1,0 +1,71 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _netcdf_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_TESTING=OFF",
+            "-DNETCDF_ENABLE_HDF5=OFF",
+            "-DNETCDF_ENABLE_HDF4=OFF",
+            "-DNETCDF_ENABLE_NCZARR=OFF",
+            "-DNETCDF_ENABLE_PNETCDF=OFF",
+            "-DNETCDF_ENABLE_S3_AWS=OFF",
+            "-DNETCDF_ENABLE_S3_INTERNAL=OFF",
+            "-DNETCDF_ENABLE_PLUGINS=OFF",
+            "-DNETCDF_ENABLE_FILTER_SZIP=OFF",
+            "-DNETCDF_ENABLE_FILTER_BZ2=OFF",
+            "-DNETCDF_ENABLE_FILTER_BLOSC=OFF",
+            "-DNETCDF_ENABLE_FILTER_ZSTD=OFF",
+            "-DNETCDF_ENABLE_DAP=ON",
+            "-DNETCDF_ENABLE_LIBXML2=ON",
+            "-DNETCDF_BUILD_UTILITIES=ON",
+            "-DNETCDF_ENABLE_TESTS=OFF",
+            "-DNETCDF_ENABLE_UNIT_TESTS=OFF",
+            "-DNETCDF_ENABLE_DAP_REMOTE_TESTS=OFF",
+            "-DNETCDF_ENABLE_EXAMPLES=OFF",
+            "-DNETCDF_ENABLE_DOXYGEN=OFF",
+            "-DNETCDF_ENABLE_CONVERSION_WARNINGS=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+c_package(
+    name = "netcdf",
+    version = "4.10.1",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://www.unidata.ucar.edu/software/netcdf/",
+    src = https_tarball(
+        url = "https://github.com/Unidata/netcdf-c/archive/refs/tags/v4.10.1.tar.gz",
+        hash = "sha256:33c27231c478c3b35da7c7758fbdd02da1fe407abcb16ddfe195f69d164f930d",
+        strip_prefix = "netcdf-c-4.10.1",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/c/curl",
+        "//pkgs/l/libxml2",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/c/curl",
+        "//pkgs/l/libxml2",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _netcdf_build_cmd,
+    test_cmd = "nc-config --version",
+)
