@@ -52,6 +52,11 @@ c_package(
         "//pkgs/l/libexif",
         "//pkgs/l/libtool",
     ],
+    patches = [
+        patch("cve-2026-120451.patch", fixes = ["CVE-2026-120451"]),
+        patch("cve-2026-120452.patch", fixes = ["CVE-2026-120452"]),
+        patch("cve-2026-138158.patch", fixes = ["CVE-2026-138158"]),
+    ],
     build_cmd = _libgphoto2_build_cmd,
     test_cmd = "gphoto2-config --version",
 )
