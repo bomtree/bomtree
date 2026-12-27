@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/sphinxcontrib_devhelp-2.0.0.dist-info"',
+        'mkdir -p "$SITE/sphinxcontrib" "$DIST"',
+        'cp -r sphinxcontrib/devhelp "$SITE/sphinxcontrib/devhelp"',
+        "cat <<'META' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: sphinxcontrib-devhelp",
+        "Version: 2.0.0",
+        "META",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-sphinxcontrib-devhelp",
+    version = "2.0.0",
+    default = True,
+    description = "Sphinx extension which outputs Devhelp documents",
+    license = "BSD-2-Clause",
+    homepage = "https://www.sphinx-doc.org/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/f6/d2/5beee64d3e4e747f316bae86b55943f51e82bb86ecd325883ef65741e7da/sphinxcontrib_devhelp-2.0.0.tar.gz",
+        hash = "sha256:411f5d96d445d1d73bb5d52133377b4248ec79db5c793ce7dbe59e074b4dd1ad",
+        strip_prefix = "sphinxcontrib_devhelp-2.0.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import importlib.metadata, pathlib; assert importlib.metadata.version('sphinxcontrib-devhelp') == '2.0.0'; p = pathlib.Path('/usr/lib/python3.13/site-packages/sphinxcontrib/devhelp'); [compile(f.read_text(), str(f), 'exec') for f in p.glob('*.py')]; print('ok')\"",
+)
