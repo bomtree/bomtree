@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _python_pyproject_hooks_build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE"',
+        'cp -r src/pyproject_hooks "$SITE/pyproject_hooks"',
+    ])
+
+c_package(
+    name = "python-pyproject-hooks",
+    version = "1.3.3",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/pypa/pyproject-hooks",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/6d/5d/f2ddeef4a855a102aaae5e97826a0260007522ab504421b75addfdb1517c/pyproject_hooks-1.3.3.tar.gz",
+        hash = "sha256:defda19b854fa0d3bd4f76ea4ddcba8abd7dcfcdd585a6690ade050744fc5f43",
+        strip_prefix = "pyproject_hooks-1.3.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _python_pyproject_hooks_build_cmd,
+    test_cmd = "PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import pyproject_hooks; assert pyproject_hooks.__version__ == '1.3.3'\"",
+)
