@@ -1,0 +1,61 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _lvm2_build_cmd(ctx):
+    flags = [
+        "./configure",
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--with-usrlibdir=/usr/lib",
+        "--with-staticdir=/usr/bin",
+        "--sysconfdir=/usr/share/lvm2",
+        "--localstatedir=/tmp/lvm2",
+        "--enable-pkgconfig",
+        "--enable-cmdlib",
+        "--disable-udev_sync",
+        "--disable-udev_rules",
+        "--disable-selinux",
+        "--disable-readline",
+        "--disable-nls",
+        "--without-systemd",
+        "--without-udev",
+        "--disable-use-lvmlockd",
+        "--disable-use-lvmpolld",
+        "--disable-systemd-journal",
+        "--disable-notify-dbus",
+        "--disable-dbus-service",
+    ]
+    return "\n".join([
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join(flags),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'chmod -R u+w "$OUT/out"',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+        'rm -rf "$OUT/out/tmp" "$OUT/out/var" "$OUT/out/etc" "$OUT/out/usr/sbin" "$OUT/out/sbin"',
+    ])
+
+c_package(
+    name = "lvm2",
+    version = "2.03.43",
+    license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    homepage = "https://sourceware.org/lvm2/",
+    description = "Logical Volume Manager 2 utilities and device-mapper libraries",
+    src = https_tarball(
+        url = "https://sourceware.org/pub/lvm2/LVM2.2.03.43.tgz",
+        hash = "sha256:d87ec0dac9061f1fa58ebced5c6b1360c87d4c5cd7b455dc0ebe1d3f036920d7",
+        strip_prefix = "LVM2.2.03.43",
+    ),
+    build_deps = [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = [
+        "//pkgs/l/libaio",
+    ],
+    build_cmd = _lvm2_build_cmd,
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/lvm2-* /usr/lib/bomtree/libaio-* | tr \' \' \':\')" dmsetup --version',
+)
