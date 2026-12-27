@@ -1,0 +1,58 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/argcomplete-3.9.3.dist-info"',
+        'mkdir -p "$SITE" "$DIST" "$OUT/out/usr/bin"',
+        'cp -r argcomplete "$SITE/argcomplete"',
+        "cat <<'META' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: argcomplete",
+        "Version: 3.9.3",
+        "META",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/activate-global-python-argcomplete\"",
+        shebang,
+        "import sys",
+        "from argcomplete.scripts.activate_global_python_argcomplete import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/register-python-argcomplete\"",
+        shebang,
+        "import sys",
+        "from argcomplete.scripts.register_python_argcomplete import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/activate-global-python-argcomplete" "$OUT/out/usr/bin/register-python-argcomplete"',
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-argcomplete",
+    version = "3.9.3",
+    default = True,
+    description = "Bash tab completion for argparse",
+    license = "Apache-2.0",
+    homepage = "https://github.com/kislyuk/argcomplete",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/81/49/ed5eda857def796df933e7f09e44af15f585408f5baa80fe0415197ff751/argcomplete-3.9.3.tar.gz",
+        hash = "sha256:4a5c5e3fa695b75c0d8691c9240d9720c076f22590009f34f3ee5695f8bef138",
+        strip_prefix = "argcomplete-3.9.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import argcomplete; print(argcomplete.__name__)\" && register-python-argcomplete --help >/dev/null",
+)
