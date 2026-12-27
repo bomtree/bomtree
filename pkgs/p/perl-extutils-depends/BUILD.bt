@@ -1,0 +1,25 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "perl-extutils-depends",
+    version = "0.8002",
+    kind = "binary",
+    default = True,
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    purl = "pkg:bomtree/perl-extutils-depends@0.8002",
+    homepage = "http://gtk2-perl.sourceforge.net",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/E/ET/ETJ/ExtUtils-Depends-0.8002.tar.gz",
+        hash = "sha256:02b9a46450050ce19b325b23e46bb4ec644229d7f2d95044f67a86d8efacdc29",
+        strip_prefix = "ExtUtils-Depends-0.8002",
+    ),
+    build_deps = ["//pkgs/p/perl", "//pkgs/m/make"],
+    runtime_deps = ["//pkgs/p/perl"],
+    outputs = ["out"],
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
+    test_cmd = 'perl -MExtUtils::Depends -e \'print "$ExtUtils::Depends::VERSION\\n"\'',
+)
