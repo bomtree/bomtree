@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libvisio",
+    version = "0.1.9",
+    default = True,
+    description = "Library for parsing Microsoft Visio diagrams",
+    license = "MPL-2.0",
+    homepage = "https://wiki.documentfoundation.org/DLP/Libraries/libvisio",
+    src = https_tarball(
+        url = "https://dev-www.libreoffice.org/src/libvisio/libvisio-0.1.9.tar.xz",
+        hash = "sha256:4a61d086daa3f5c9db8a3fd1b6dbfc29ba756057aa6b3cc23878fd4854362af9",
+        strip_prefix = "libvisio-0.1.9",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/g/gperf",
+        "//pkgs/p/perl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/g/gperf",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/librevenge",
+        "//pkgs/l/libxml2",
+        "//pkgs/i/icu",
+        "//pkgs/b/boost",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/l/librevenge",
+        "//pkgs/l/libxml2",
+        "//pkgs/i/icu",
+        "//pkgs/b/boost",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--disable-tests",
+        "--disable-werror",
+        "--disable-weffc",
+        "--without-docs",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libvisio-*/libvisio*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libvisio-*/libvisio-*.so* 2>/dev/null)"',
+)
