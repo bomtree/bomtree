@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    cmds = [
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$SITE/psutil-7.2.2.dist-info"',
+        'cp -r psutil "$SITE/psutil"',
+        'rm -rf "$SITE/psutil/arch" "$SITE/psutil/"*.c',
+        'cat <<\'META\' > "$SITE/psutil-7.2.2.dist-info/METADATA"',
+        "Metadata-Version: 2.1",
+        "Name: psutil",
+        "Version: 7.2.2",
+        "Summary: Cross-platform lib for process and system monitoring.",
+        "License: BSD-3-Clause",
+        "META",
+    ]
+    if ctx.target.os != "darwin":
+        cmds.append('gcc -shared -fPIC -O2 -I/usr/include/python3.13 -DPSUTIL_POSIX=1 -DPSUTIL_LINUX=1 -DPSUTIL_SIZEOF_PID_T=4 -DPSUTIL_VERSION=722 psutil/_psutil_linux.c psutil/arch/all/*.c psutil/arch/posix/*.c psutil/arch/linux/*.c -o "$SITE/psutil/_psutil_linux.so"')
+    return "\n".join(cmds)
+
+c_package(
+    name = "python-psutil",
+    version = "7.2.2",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://github.com/giampaolo/psutil",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/aa/c6/d1ddf4abb55e93cebc4f2ed8b5d6dbad109ecb8d63748dd2b20ab5e57ebe/psutil-7.2.2.tar.gz",
+        hash = "sha256:0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372",
+        strip_prefix = "psutil-7.2.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13", "//pkgs/g/gcc"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13", "//pkgs/g/glibc"],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import psutil; assert psutil.__version__ == '7.2.2'; assert psutil.cpu_count() >= 1; assert psutil.virtual_memory().total > 0\"",
+)
