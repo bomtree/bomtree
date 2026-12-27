@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _platformdirs_build_cmd(ctx):
+    _ = ctx
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/platformdirs-4.16.0.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r src/platformdirs "$SITE/platformdirs"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: platformdirs",
+        "Version: 4.16.0",
+        "Summary: A small Python package for determining appropriate platform-specific dirs.",
+        "EOF",
+        'if [ -f LICENSE ]; then mkdir -p "$OUT/out/usr/share/licenses/python-platformdirs" && cp LICENSE "$OUT/out/usr/share/licenses/python-platformdirs/"; fi',
+    ])
+
+c_package(
+    name = "python-platformdirs",
+    version = "4.16.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/tox-dev/platformdirs",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/b8/8d/c3b0840a40572d99481fdec63432d5c628be59b9757f1c94252c6196a8b6/platformdirs-4.16.0.tar.gz",
+        hash = "sha256:95b650a05a7ff99a7b1dc618e19ae3fd4711431d0bd42fef3ece7d4014b6a2ef",
+        strip_prefix = "platformdirs-4.16.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _platformdirs_build_cmd,
+    test_cmd = "python3 -c \"import platformdirs; assert platformdirs.__version__ == '4.16.0'; assert platformdirs.user_config_dir('test')\"",
+)
