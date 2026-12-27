@@ -1,10 +1,57 @@
-# SPDX license expressions allowed for automatic binary cache publishing on postsubmit.
-# Exact match against each package's `license` field; blank lines and '#' comments are ignored.
-MIT
-GPL-3.0-or-later
-BSD-3-Clause
-GPL-2.0-or-later
-LGPL-2.1-or-later
+# SPDX license identifiers (or `<id> WITH <exception>` atoms) allowed for automatic
+# binary cache publishing on postsubmit. Blank lines and '#' comments are ignored.
+# Package `license` fields are evaluated as SPDX expressions (fail-closed):
+#   - `AND` requires every operand to be allowed
+#   - `OR` requires at least one operand to be allowed
+#   - `WITH` matches only if the exact `<id> WITH <exception>` atom is listed
+#   - Parentheses override default precedence (`()` > `WITH` > `AND` > `OR`)
+
+# Permissive and public-domain-equivalent licenses
+0BSD
+AFL-2.1
 Apache-2.0
+Apache-2.0 WITH LLVM-exception
+Artistic-1.0-Perl
+BSD-1-Clause
 BSD-2-Clause
+BSD-3-Clause
+BSL-1.0
+Beerware
+CC0-1.0
+CFITSIO
+IJG
+ISC
+Info-ZIP
+JasPer-2.0
+MIT
+MIT-open-group
+OLDAP-2.8
+OML
+PSF-2.0
+Qhull
+SSH-OpenSSH
+TU-Berlin-1.0
+Unicode-3.0
+Zlib
+blessing
+bzip2-1.0.6
+curl
+libtiff
+
+# Copyleft and weak-copyleft licenses
+CDDL-1.0
+EPL-2.0
+GPL-1.0-or-later
 GPL-2.0-only
+GPL-2.0-or-later
+GPL-3.0-only
+GPL-3.0-or-later
+GPL-3.0-or-later WITH Autoconf-exception-3.0
+LGPL-2.0-only
+LGPL-2.0-or-later
+LGPL-2.1-only
+LGPL-2.1-or-later
+LGPL-3.0-or-later
+Linux-man-pages-copyleft
+MPL-1.1
+MPL-2.0
