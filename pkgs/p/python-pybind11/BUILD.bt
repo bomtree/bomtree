@@ -1,0 +1,63 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$SITE/pybind11-3.1.0.dist-info" "$OUT/out/usr/bin" "$OUT/out/usr/include" "$OUT/out/usr/share/pkgconfig" "$SITE/pybind11/include" "$SITE/pybind11/share/pkgconfig"',
+        'cp -r include/pybind11 "$OUT/out/usr/include/pybind11"',
+        'cp -r pybind11/* "$SITE/pybind11/"',
+        'cp -r include/pybind11 "$SITE/pybind11/include/pybind11"',
+        'cat <<\'VER\' > "$SITE/pybind11/_version.py"',
+        '__version__ = "3.1.0"',
+        "version_info = (3, 1, 0)",
+        "VER",
+        'cat <<\'PC\' > "$OUT/out/usr/share/pkgconfig/pybind11.pc"',
+        "prefix=/usr",
+        "includedir=/usr/include",
+        "",
+        "Name: pybind11",
+        "Description: Seamless operability between C++11 and Python",
+        "Version: 3.1.0",
+        "Cflags: -I${includedir}",
+        "PC",
+        'cp "$OUT/out/usr/share/pkgconfig/pybind11.pc" "$SITE/pybind11/share/pkgconfig/pybind11.pc"',
+        'cat <<\'META\' > "$SITE/pybind11-3.1.0.dist-info/METADATA"',
+        "Metadata-Version: 2.1",
+        "Name: pybind11",
+        "Version: 3.1.0",
+        "Summary: Seamless operability between C++11 and Python",
+        "License: BSD-3-Clause",
+        "META",
+        'cat <<\'EP\' > "$SITE/pybind11-3.1.0.dist-info/entry_points.txt"',
+        "[console_scripts]",
+        "pybind11-config = pybind11.__main__:main",
+        "EP",
+        'cat <<\'SCRIPT\' > "$OUT/out/usr/bin/pybind11-config"',
+        shebang,
+        "import sys",
+        "from pybind11.__main__ import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/pybind11-config"',
+    ])
+
+c_package(
+    name = "python-pybind11",
+    version = "3.1.0",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://github.com/pybind/pybind11",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/76/f3/95b0f40b31df41dbfe6bb0857419c9442c15839cbac4796f1c26ae0b6081/pybind11-3.1.0.tar.gz",
+        hash = "sha256:a1cc06b524ab3edca51f8ad3895f9c4fa20b8b19283173dff4ae781449dc9639",
+        strip_prefix = "pybind11-3.1.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "pybind11-config --version && pybind11-config --includes && test -f /usr/include/pybind11/pybind11.h && test -f /usr/share/pkgconfig/pybind11.pc && python3 -c \"import pybind11; assert pybind11.__version__ == '3.1.0'; assert pybind11.get_include()\"",
+)
