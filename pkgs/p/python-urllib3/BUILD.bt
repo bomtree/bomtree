@@ -1,0 +1,35 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$SITE/urllib3-2.8.1.dist-info"',
+        'cp -r src/urllib3 "$SITE/urllib3"',
+        'cat <<\'META\' > "$SITE/urllib3-2.8.1.dist-info/METADATA"',
+        "Metadata-Version: 2.1",
+        "Name: urllib3",
+        "Version: 2.8.1",
+        "Summary: HTTP library with thread-safe connection pooling, file post, and more.",
+        "License: MIT",
+        "META",
+    ])
+
+c_package(
+    name = "python-urllib3",
+    version = "2.8.1",
+    default = True,
+    license = "MIT",
+    homepage = "https://urllib3.readthedocs.io",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/d4/a4/bbf89623456fed491a6620fb1983795ae40d3bdd29baa3816895f4047240/urllib3-2.8.1.tar.gz",
+        hash = "sha256:e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95",
+        strip_prefix = "urllib3-2.8.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/p/python:3.13"],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import urllib3; assert urllib3.__version__ == '2.8.1'; assert urllib3.PoolManager()\"",
+)
