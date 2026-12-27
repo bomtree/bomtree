@@ -1,0 +1,55 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        shebang = "#!/usr/bin/env python3"
+    else:
+        shebang = "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/idna-3.22.dist-info"',
+        'mkdir -p "$DISTINFO" "$OUT/out/usr/bin"',
+        "cp -r idna \"$SITE/idna\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: idna",
+        "Version: 3.22",
+        "Summary: Internationalized Domain Names in Applications (IDNA)",
+        "License: BSD-3-Clause",
+        "EOF",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/idna\"",
+        shebang,
+        "import sys",
+        "from idna.cli import main",
+        "if __name__ == '__main__':",
+        "    sys.exit(main())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/idna"',
+    ])
+
+def _test_cmd(ctx):
+    return "PYTHONDONTWRITEBYTECODE=1 python3 -c \"import idna, importlib.metadata; assert idna.__version__ == '3.22'; assert importlib.metadata.version('idna') == '3.22'; assert idna.encode('b\u00fccher.example').decode() == 'xn--bcher-kva.example'\" && idna --help >/dev/null"
+
+c_package(
+    name = "python-idna",
+    version = "3.22",
+    default = True,
+    license = "BSD-3-Clause",
+    homepage = "https://github.com/kjd/idna",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/f4/93/83426e4c44739bb1a111a50d9bbb4a6153da9626b0a662a5abf646d95a02/idna-3.22.tar.gz",
+        hash = "sha256:136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed",
+        strip_prefix = "idna-3.22",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = _test_cmd,
+)
