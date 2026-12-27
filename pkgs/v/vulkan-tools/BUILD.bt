@@ -1,0 +1,84 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _vulkan_tools_build_cmd(ctx):
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'VL_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/vulkan-loader-*; VL_LIBDIR="$1"',
+        'if [ -d /usr/lib/cmake/VulkanLoader ] && [ -d "$VL_LIBDIR" ]; then ' +
+        'mkdir -p ../bomtree-cmake && cp -a /usr/lib/cmake/VulkanLoader ../bomtree-cmake/VulkanLoader && ' +
+        """python3 -c 'import glob,re,sys
+d,l=sys.argv[1],sys.argv[2]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\\(_IMPORT_PREFIX \\"[^\\"]+\\" PATH\\)","set(_IMPORT_PREFIX \\"/usr\\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/libvulkan",l+"/libvulkan").replace("/usr/lib/libvulkan",l+"/libvulkan")
+    open(f,"w").write(s)
+' ../bomtree-cmake/VulkanLoader "$VL_LIBDIR" && VL_DIR_FLAG="-DVulkanLoader_DIR=$PWD/../bomtree-cmake/VulkanLoader"; fi""",
+    ]
+    flags = [
+        "cmake -S . -B build",
+        "$VL_DIR_FLAG",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DCMAKE_SKIP_RPATH=ON",
+        "-DBUILD_TESTS=OFF",
+        "-DBUILD_WERROR=OFF",
+        "-DBUILD_CUBE=OFF",
+        "-DBUILD_VULKANINFO=ON",
+        "-DBUILD_ICD=ON",
+    ]
+    if ctx.target.os != "darwin":
+        flags.extend([
+            "-DBUILD_WSI_XCB_SUPPORT=OFF",
+            "-DBUILD_WSI_XLIB_SUPPORT=OFF",
+            "-DBUILD_WSI_XLIB_XRANDR_SUPPORT=OFF",
+            "-DBUILD_WSI_WAYLAND_SUPPORT=OFF",
+            "-DBUILD_WSI_DIRECTFB_SUPPORT=OFF",
+        ])
+    lines.extend([
+        " ".join(flags),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "vulkan-tools",
+    version = "1.4.370.0",
+    default = True,
+    description = "Khronos official Vulkan tools and utilities (vulkaninfo, mock ICD)",
+    license = "Apache-2.0",
+    homepage = "https://github.com/KhronosGroup/Vulkan-Tools",
+    src = https_tarball(
+        url = "https://github.com/KhronosGroup/Vulkan-Tools/archive/refs/tags/vulkan-sdk-1.4.370.0.tar.gz",
+        hash = "sha256:1fd217d1a7adc4dd224840bd4c606bd8d8423771ce98f7d6288baba2419fccc7",
+        strip_prefix = "Vulkan-Tools-vulkan-sdk-1.4.370.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/python",
+        "//pkgs/v/vulkan-headers",
+        "//pkgs/g/glslang",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/python",
+        "//pkgs/v/vulkan-headers",
+        "//pkgs/g/glslang",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/v/vulkan-loader",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/v/vulkan-loader",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _vulkan_tools_build_cmd,
+    test_cmd = lambda ctx: "test -x /usr/bin/vulkaninfo" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/vulkan-loader-* | tr \' \' \':\')" test -x /usr/bin/vulkaninfo',
+)
