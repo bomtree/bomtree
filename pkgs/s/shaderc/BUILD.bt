@@ -29,7 +29,7 @@ for f in glob.glob(d+"/*.cmake"):
     s=open(f).read()
     s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
     s=re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)","set(PACKAGE_PREFIX_DIR \"/usr\")",s)
-    s=s.replace("/lib/cmake/glslang/glslang-targets.cmake",d+"/glslang-targets.cmake").replace("glslang-targets.cmake",d+"/glslang-targets.cmake") if f.endswith("config.cmake") else s
+    s=re.sub(r"include\(\"[^\"]*glslang-targets\.cmake\"\)",f"include(\"{d}/glslang-targets.cmake\")",s) if f.endswith("config.cmake") else s
     for p in ("libglslang","libSPIRV","libMachineIndependent","libGenericCodeGen","libOSDependent","libHLSL","libOGLCompiler","libSPVRemapper"):
         s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p).replace("//lib/"+p,l+"/"+p)
     open(f,"w").write(s)
