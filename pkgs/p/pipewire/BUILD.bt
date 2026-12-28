@@ -70,7 +70,7 @@ def _pipewire_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         "meson setup build " + " ".join(flags) + " >&2",
-        'ninja -C build -j"$JOBS"',
+        'ninja -C build -j"$JOBS" >&2',
         """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
         'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
         'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
