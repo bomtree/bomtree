@@ -1,0 +1,85 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _sdl_mixer_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-sdltest",
+        "--disable-music-mod",
+        "--disable-music-mod-shared",
+        "--disable-music-midi",
+        "--disable-music-timidity-midi",
+        "--disable-music-native-midi",
+        "--disable-music-fluidsynth-midi",
+        "--disable-music-fluidsynth-shared",
+        "--enable-music-ogg",
+        "--disable-music-ogg-shared",
+        "--enable-music-flac",
+        "--disable-music-flac-shared",
+        "--disable-music-mp3",
+        "--disable-music-mp3-shared",
+        "--enable-music-mp3-mad-gpl",
+    ]
+    cmds = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if ctx.target.os != "darwin":
+        cmds.append("cp -f /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub build-scripts/")
+    cmds.extend([
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        'CFLAGS="-O2 -Wno-incompatible-pointer-types" ./configure ' + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+    return "\n".join(cmds)
+
+def _sdl_mixer_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/sdl-mixer-*/libSDL_mixer*.dylib /usr/lib/libSDL_mixer*.dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/sdl-mixer-*/libSDL_mixer*.so* /usr/lib/libSDL_mixer*.so* 2>/dev/null)"'
+
+autotools_package(
+    name = "sdl-mixer",
+    version = "1.2.12",
+    default = True,
+    description = "Multi-channel audio mixer library for Simple DirectMedia Layer 1.2",
+    license = "Zlib AND GPL-2.0-or-later",
+    homepage = "https://www.libsdl.org/projects/old/SDL_mixer/release-1.2.html",
+    src = https_tarball(
+        url = "https://www.libsdl.org/projects/SDL_mixer/release/SDL_mixer-1.2.12.tar.gz",
+        hash = "sha256:1644308279a975799049e4826af2cfc787cad2abb11aa14562e402521f86992a",
+        strip_prefix = "SDL_mixer-1.2.12",
+    ),
+    patches = [
+        "music-mad-return.patch",
+    ],
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/s/sdl12-compat",
+        "//pkgs/l/libogg",
+        "//pkgs/l/libvorbis",
+        "//pkgs/f/flac",
+        "//pkgs/l/libmad",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/s/sdl12-compat",
+        "//pkgs/l/libogg",
+        "//pkgs/l/libvorbis",
+        "//pkgs/f/flac",
+        "//pkgs/l/libmad",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _sdl_mixer_build_cmd,
+    test_cmd = _sdl_mixer_test_cmd,
+)
