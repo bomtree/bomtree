@@ -4,6 +4,7 @@ load("//lib/c.bt", "c_package")
 def _antlr_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "if [ ! -f runtime/Cpp/LICENSE.txt ] && [ -f LICENSE.txt ]; then cp LICENSE.txt runtime/Cpp/LICENSE.txt; fi",
         " ".join([
             "cmake -S runtime/Cpp -B build",
             "-DCMAKE_BUILD_TYPE=Release",
