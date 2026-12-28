@@ -1,0 +1,20 @@
+--- a/gtk/gtkmain.c
++++ b/gtk/gtkmain.c
+@@ -47,7 +47,7 @@
+ #include <windows.h>
+ #endif
+ 
+-#include <hb-glib.h>
++#include <hb.h>
+ 
+ #include <glib/gi18n-lib.h>
+ 
+@@ -748,7 +748,7 @@
+         {
+           hb_script_t script;
+ 
+-          script = hb_glib_script_to_script ((GUnicodeScript) scripts[i]);
++          script = hb_script_from_iso15924_tag ((hb_tag_t) g_unicode_script_to_iso15924 ((GUnicodeScript) scripts[i]));
+ 
+           switch (hb_script_get_horizontal_direction (script))
+             {
