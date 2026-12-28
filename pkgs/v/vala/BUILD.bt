@@ -51,5 +51,5 @@ autotools_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _vala_build_cmd,
-    test_cmd = "valac --version",
+    test_cmd = lambda ctx: "valac --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" valac --version',
 )
