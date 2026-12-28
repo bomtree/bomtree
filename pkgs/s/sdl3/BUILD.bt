@@ -25,6 +25,7 @@ def _sdl3_build_cmd(ctx):
             "-DSDL_DUMMYVIDEO=ON",
             "-DSDL_DUMMYAUDIO=ON",
             "-DSDL_X11=OFF",
+            "-DSDL_UNIX_CONSOLE_BUILD=ON",
             "-DSDL_OPENGL=OFF",
             "-DSDL_OPENGLES=OFF",
             "-DSDL_VULKAN=OFF",
