@@ -41,7 +41,7 @@ def _samba_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         'export PYTHON=python3',
-        "./configure " + " ".join(flags),
+        "./configure " + " ".join(flags) + " >&2 || { tail -60 bin/config.log >&2; exit 1; }",
         'python3 ./buildtools/bin/waf build -j"$JOBS"',
         'python3 ./buildtools/bin/waf install --destdir="$OUT/out"',
         'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
