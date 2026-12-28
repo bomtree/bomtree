@@ -90,5 +90,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _mpd_build_cmd,
-    test_cmd = '"$OUT/out/usr/bin/mpd" --version',
+    test_cmd = 'mpd --version',
 )
