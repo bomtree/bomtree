@@ -1,0 +1,42 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/pycparser-3.12.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r pycparser "$SITE/pycparser"',
+        "cat <<'META' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: pycparser",
+        "Version: 3.12",
+        "Summary: C parser in Python",
+        "License: BSD-3-Clause",
+        "META",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-pycparser",
+    version = "3.12",
+    default = True,
+    description = "C parser written in pure Python",
+    license = "BSD-3-Clause",
+    homepage = "https://github.com/eliben/pycparser",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/cb/27/eeb9f307bf07060f3d9f9aa0fb8c15b01bdfded0a941e4b2719c7f94cacd/pycparser-3.12.tar.gz",
+        hash = "sha256:f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6",
+        strip_prefix = "pycparser-3.12",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import pycparser, importlib.metadata; p = pycparser.CParser(); assert p.parse('int x;') is not None; assert importlib.metadata.version('pycparser') == '3.12'\"",
+)
