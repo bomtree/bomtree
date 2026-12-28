@@ -88,6 +88,7 @@ c_package(
         "//pkgs/n/ncurses",
         "//pkgs/r/readline",
         "//pkgs/z/zlib",
+        "//pkgs/l/libtirpc",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
         "//pkgs/g/gcc",
@@ -98,6 +99,7 @@ c_package(
         "//pkgs/n/ncurses",
         "//pkgs/r/readline",
         "//pkgs/z/zlib",
+        "//pkgs/l/libtirpc",
     ],
     outputs = ["out", "dev"],
     build_cmd = _samba_build_cmd,
