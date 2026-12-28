@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.apis/google-api-services-cloudkms",
+    version = "v1-rev20241111-2.0.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.apis/google-api-services-cloudkms@v1-rev20241111-2.0.0",
+    homepage = "https://nexus.sonatype.org/oss-repository-hosting.html",
+    description = "Maven artifact com.google.apis:google-api-services-cloudkms",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/apis/google-api-services-cloudkms/v1-rev20241111-2.0.0/google-api-services-cloudkms-v1-rev20241111-2.0.0.jar",
+        hash = "sha256:a720d8e6464bd356f9f4afbd67338883e79bf432a60aa221869c170670bcfafc",
+    ),
+)

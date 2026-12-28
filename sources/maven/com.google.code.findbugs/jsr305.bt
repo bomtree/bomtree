@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.code.findbugs/jsr305",
+    version = "3.0.2",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.code.findbugs/jsr305@3.0.2",
+    homepage = "https://findbugs.sourceforge.net/",
+    description = "Maven artifact com.google.code.findbugs:jsr305",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar",
+        hash = "sha256:766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+    ),
+)

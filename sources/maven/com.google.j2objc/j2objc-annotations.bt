@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.j2objc/j2objc-annotations",
+    version = "3.1",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.j2objc/j2objc-annotations@3.1",
+    homepage = "https://github.com/google/j2objc/",
+    description = "Maven artifact com.google.j2objc:j2objc-annotations",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar",
+        hash = "sha256:84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+    ),
+)

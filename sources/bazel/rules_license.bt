@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "bazel/rules_license",
+    version = "1.0.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/rules_license@1.0.0",
+    homepage = "https://github.com/bazelbuild/rules_license",
+    description = "License metadata rules for Bazel",
+    src = https_tarball(
+        url = "https://github.com/bazelbuild/rules_license/releases/download/1.0.0/rules_license-1.0.0.tar.gz",
+        hash = "sha256:26d4021f6898e23b82ef953078389dd49ac2b5618ac564ade4ef87cced147b38",
+    ),
+)

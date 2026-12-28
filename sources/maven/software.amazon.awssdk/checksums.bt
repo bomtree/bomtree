@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/checksums",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/checksums@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:checksums",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/checksums/2.54.3/checksums-2.54.3.jar",
+        hash = "sha256:c326abec8e5313c4636a6db941b95db89693fbd18dd639154779f89b01c04749",
+    ),
+)

@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.http-client/google-http-client",
+    version = "2.1.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.http-client/google-http-client@2.1.0",
+    homepage = "https://github.com/googleapis/google-http-java-client",
+    description = "Maven artifact com.google.http-client:google-http-client",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/http-client/google-http-client/2.1.0/google-http-client-2.1.0.jar",
+        hash = "sha256:20aa0948f6ceb5cfa9b2b3adddd9b7e990ab40230e084081642cbb81235d3eef",
+    ),
+)

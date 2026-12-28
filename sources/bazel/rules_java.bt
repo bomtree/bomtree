@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "bazel/rules_java",
+    version = "9.9.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/rules_java@9.9.0",
+    homepage = "https://github.com/bazelbuild/rules_java",
+    description = "Bazel rules for Java",
+    src = https_tarball(
+        url = "https://github.com/bazelbuild/rules_java/releases/download/9.9.0/rules_java-9.9.0.tar.gz",
+        hash = "sha256:0ad9898f81f8a3caf143fdbcf6229dbbff5da398b04c44c1c99c24888469a176",
+    ),
+)

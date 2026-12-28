@@ -1,0 +1,16 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "bazel/bazel_features",
+    version = "1.42.1",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/bazel_features@1.42.1",
+    homepage = "https://github.com/bazel-contrib/bazel_features",
+    description = "Feature detection library for Bazel versions",
+    src = https_tarball(
+        url = "https://github.com/bazel-contrib/bazel_features/releases/download/v1.42.1/bazel_features-v1.42.1.tar.gz",
+        hash = "sha256:8189bac9a6bf9cc155a854c4cbebfebf58b9ca7a2d0a67645f7d0c1f83c523ac",
+        strip_prefix = "bazel_features-1.42.1",
+    ),
+)

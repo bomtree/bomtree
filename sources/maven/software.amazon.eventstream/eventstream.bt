@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.eventstream/eventstream",
+    version = "1.0.1",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.eventstream/eventstream@1.0.1",
+    homepage = "https://github.com/awslabs/aws-eventstream-java",
+    description = "Maven artifact software.amazon.eventstream:eventstream",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/eventstream/eventstream/1.0.1/eventstream-1.0.1.jar",
+        hash = "sha256:0c37d8e696117f02c302191b8110b0d0eb20fa412fce34c3a269ec73c16ce822",
+    ),
+)

@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.crypto.tink/tink-awskms",
+    version = "2.1.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.crypto.tink/tink-awskms@2.1.0",
+    homepage = "https://github.com/tink-crypto/tink-java-awskms",
+    description = "Maven artifact com.google.crypto.tink:tink-awskms",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/crypto/tink/tink-awskms/2.1.0/tink-awskms-2.1.0.jar",
+        hash = "sha256:db067a6a7248676f3b588e49202c3067a5b7b5b17d01628b38b3b9e1bd5e343a",
+    ),
+)

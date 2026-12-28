@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.auth/google-auth-library-oauth2-http",
+    version = "1.48.0",
+    kind = "source",
+    license = "BSD-3-Clause",
+    purl = "pkg:maven/com.google.auth/google-auth-library-oauth2-http@1.48.0",
+    homepage = "https://github.com/googleapis/google-cloud-java",
+    description = "Maven artifact com.google.auth:google-auth-library-oauth2-http",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/auth/google-auth-library-oauth2-http/1.48.0/google-auth-library-oauth2-http-1.48.0.jar",
+        hash = "sha256:2ab4c031319b0e933a1be7cdc89dc8eef1cc5ce03eb779a3bfd7fd9dc5e15cd8",
+    ),
+)

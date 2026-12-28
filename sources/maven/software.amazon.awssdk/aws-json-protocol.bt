@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/aws-json-protocol",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/aws-json-protocol@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:aws-json-protocol",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/aws-json-protocol/2.54.3/aws-json-protocol-2.54.3.jar",
+        hash = "sha256:fa2aee23f831ab6ef8872dbc03015cfe134ebd2bf8ad8c4fde86a5bb47940e80",
+    ),
+)

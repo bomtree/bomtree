@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/io.netty/netty-transport",
+    version = "4.1.137.Final",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/io.netty/netty-transport@4.1.137.Final",
+    homepage = "https://netty.io/",
+    description = "Maven artifact io.netty:netty-transport",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/io/netty/netty-transport/4.1.137.Final/netty-transport-4.1.137.Final.jar",
+        hash = "sha256:6251adc2a2921572382732a2db188d4f4f2251fd6ebb49c5d44bbf33d6bfb1a7",
+    ),
+)

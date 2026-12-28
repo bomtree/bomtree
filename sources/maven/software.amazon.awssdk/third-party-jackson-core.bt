@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/third-party-jackson-core",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/third-party-jackson-core@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:third-party-jackson-core",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/third-party-jackson-core/2.54.3/third-party-jackson-core-2.54.3.jar",
+        hash = "sha256:bf1b1cd73e4571dd33f132ab423a3ac5f42f856fca9c3cb007212144fd976594",
+    ),
+)

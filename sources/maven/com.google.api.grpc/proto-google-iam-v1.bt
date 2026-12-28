@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.api.grpc/proto-google-iam-v1",
+    version = "1.67.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.api.grpc/proto-google-iam-v1@1.67.0",
+    homepage = "https://github.com/googleapis/sdk-platform-java",
+    description = "Maven artifact com.google.api.grpc:proto-google-iam-v1",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/api/grpc/proto-google-iam-v1/1.67.0/proto-google-iam-v1-1.67.0.jar",
+        hash = "sha256:e94faa2a082025af6837b4aab74fcfac975f5720b8ead4d96008f0e09fb1c8ab",
+    ),
+)

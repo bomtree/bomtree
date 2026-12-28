@@ -1,0 +1,16 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "bazel/package_metadata",
+    version = "0.0.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/package_metadata@0.0.3",
+    homepage = "https://github.com/bazel-contrib/supply-chain",
+    description = "Package metadata rules for Bazel",
+    src = https_tarball(
+        url = "https://github.com/bazel-contrib/supply-chain/releases/download/v0.0.3/supply-chain-v0.0.3.tar.gz",
+        hash = "sha256:0e89367f1cb6d93a5a1afea4b55b11ea6b28f63f653b47154153677ca7d4afea",
+        strip_prefix = "supply-chain-0.0.3/metadata",
+    ),
+)
