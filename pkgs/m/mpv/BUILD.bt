@@ -1,0 +1,104 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _mpv_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    rpath_setup = []
+    ldflags_prefix = ""
+    if not is_darwin:
+        rpath_setup = [
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        ]
+        ldflags_prefix = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" '
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ] + rpath_setup + [
+        " ".join([
+            ldflags_prefix + "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "-Db_lto=false",
+            "-Dlibmpv=true",
+            "-Dcplayer=true",
+            "-Dwayland=" + ("disabled" if is_darwin else "enabled"),
+            "-Ddrm=" + ("disabled" if is_darwin else "enabled"),
+            "-Dalsa=" + ("disabled" if is_darwin else "enabled"),
+            "-Dx11=disabled",
+            "-Dgl=disabled",
+            "-Dvulkan=disabled",
+            "-Dlua=disabled",
+            "-Dvapoursynth=disabled",
+            "-Dmanpage-build=disabled",
+            "-Dhtml-build=disabled",
+            "-Dpdf-build=disabled",
+            "-Dtests=false",
+            "-Dpulse=disabled",
+            "-Dpipewire=disabled",
+            "-Djack=disabled",
+            "-Djavascript=disabled",
+            "-Dwrap_mode=nodownload",
+        ]) + " >&2",
+        'meson compile -C build -j"$JOBS"',
+    ]
+    if not is_darwin:
+        lines.append(
+            """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'"""
+        )
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "mpv",
+    version = "0.42.0",
+    default = True,
+    license = "GPL-2.0-or-later",
+    homepage = "https://mpv.io/",
+    description = "Free, open source, and cross-platform media player",
+    src = https_tarball(
+        url = "https://github.com/mpv-player/mpv/archive/refs/tags/v0.42.0.tar.gz",
+        hash = "sha256:bcfebbfa2b65a6d88dc97ea18117831072373e38b5785a2afb874ed4df5070dd",
+        strip_prefix = "mpv-0.42.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/l/linux-headers",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+        "//pkgs/w/wayland-protocols",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/f/ffmpeg",
+        "//pkgs/l/libplacebo",
+        "//pkgs/l/libass",
+        "//pkgs/l/lcms",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/f/ffmpeg",
+        "//pkgs/l/libplacebo",
+        "//pkgs/w/wayland",
+        "//pkgs/l/libxkbcommon",
+        "//pkgs/l/libdrm",
+        "//pkgs/l/libdisplay-info",
+        "//pkgs/a/alsa-lib",
+        "//pkgs/l/libass",
+        "//pkgs/l/lcms",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _mpv_build_cmd,
+    test_cmd = "mpv --version",
+)
