@@ -1,0 +1,31 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "icon-naming-utils",
+    version = "0.8.90",
+    default = True,
+    description = "Script for maintaining backwards compatibility with current desktop icon themes",
+    license = "GPL-2.0-only",
+    homepage = "https://tango.freedesktop.org/",
+    src = https_tarball(
+        url = "https://tango.freedesktop.org/releases/icon-naming-utils-0.8.90.tar.gz",
+        hash = "sha256:044ab2199ed8c6a55ce36fd4fcd8b8021a5e21f5bab028c0a7cdcf52a5902e1c",
+        strip_prefix = "icon-naming-utils-0.8.90",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-xml-simple",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-xml-simple",
+    ],
+    outputs = ["out"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libexecdir=/usr/libexec",
+    ],
+    test_cmd = "test -x /usr/libexec/icon-name-mapping && test -f /usr/share/icon-naming-utils/legacy-icon-mapping.xml",
+)
