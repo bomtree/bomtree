@@ -1,0 +1,74 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _xterm_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "./configure",
+            "--prefix=/usr",
+            "--with-x",
+            "--with-app-defaults=/usr/share/X11/app-defaults",
+            "--with-xpm",
+            "--enable-wide-chars",
+            "--enable-256-color",
+            "--enable-freetype",
+            "--disable-luit",
+            "--without-utempter",
+            "--without-pcre",
+            "--without-pcre2",
+        ]),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+    ])
+
+autotools_package(
+    name = "xterm",
+    version = "415",
+    default = True,
+    license = "MIT-open-group",
+    homepage = "https://invisible-island.net/xterm/",
+    description = "Terminal emulator for the X Window System",
+    src = https_tarball(
+        url = "https://invisible-mirror.net/archives/xterm/xterm-415.tgz",
+        hash = "sha256:e49e735169ce84f1f9e389f5e84862740f0cc98711bb81f6b9260e41990bd989",
+        strip_prefix = "xterm-415",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libxaw",
+        "//pkgs/l/libxmu",
+        "//pkgs/l/libxt",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libice",
+        "//pkgs/l/libxft",
+        "//pkgs/l/libxpm",
+        "//pkgs/f/freetype",
+        "//pkgs/f/fontconfig",
+        "//pkgs/n/ncurses",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libxaw",
+        "//pkgs/l/libxmu",
+        "//pkgs/l/libxt",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libice",
+        "//pkgs/l/libxft",
+        "//pkgs/l/libxpm",
+        "//pkgs/f/freetype",
+        "//pkgs/f/fontconfig",
+        "//pkgs/n/ncurses",
+    ],
+    build_cmd = _xterm_build_cmd,
+    test_cmd = "xterm -version",
+)
