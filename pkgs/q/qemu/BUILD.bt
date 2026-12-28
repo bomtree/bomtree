@@ -10,6 +10,8 @@ def _qemu_build_cmd(ctx):
             "--libdir=/usr/lib",
             "--target-list=x86_64-softmmu",
             "--disable-docs",
+            # x86 needs no device tree; without this meson tries to fetch the dtc subproject.
+            "--disable-fdt",
             "--disable-tests",
             "--disable-werror",
             "--disable-gtk",
