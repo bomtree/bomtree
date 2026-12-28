@@ -42,6 +42,9 @@ c_package(
     default = True,
     license = "LGPL-2.0-or-later",
     homepage = "https://github.com/polkit-org/polkit",
+    ignored_cves = {
+        "CVE-2021-4034": "Not affected: PwnKit was fixed upstream in polkit 0.120 (commit a2bf5c9c83b6ae46cbd5c779d3055bff81ded683); this recipe packages polkit 128. The CVE record specifies wildcard affected_range '*'.",
+    },
     description = "Application-level authorization framework for Unix-like operating systems",
     src = https_tarball(
         url = "https://github.com/polkit-org/polkit/archive/refs/tags/128.tar.gz",
