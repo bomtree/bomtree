@@ -1,0 +1,42 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xrdb",
+    version = "1.2.3",
+    default = True,
+    description = "X server resource database utility",
+    license = "HPND-DEC AND MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/app/xrdb",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/app/xrdb-1.2.3.tar.xz",
+        hash = "sha256:c88f560243278c896ce4fc92ae5a45a2b505a316ffa427fe55b02e5d5914c4e4",
+        strip_prefix = "xrdb-1.2.3",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxmu",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxmu",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--with-cpp=/usr/bin/cpp",
+    ],
+    test_cmd = 'test -x /usr/bin/xrdb && xrdb --version | grep -q "xrdb 1.2.3"',
+)

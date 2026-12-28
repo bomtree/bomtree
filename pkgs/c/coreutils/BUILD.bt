@@ -25,6 +25,7 @@ autotools_package(
         "--disable-acl",
         "--disable-xattr",
         "--disable-libcap",
+        "--enable-no-install-program=kill,uptime",
     ],
-    test_cmd = "ls --version",
+    test_cmd = "ls --version && ! { /usr/bin/kill --version 2>&1 | grep -q 'GNU coreutils'; } && ! { /usr/bin/uptime --version 2>&1 | grep -q 'GNU coreutils'; }",
 )

@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/io.opencensus/opencensus-api",
+    version = "0.31.1",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/io.opencensus/opencensus-api@0.31.1",
+    homepage = "https://github.com/census-instrumentation/opencensus-java",
+    description = "Maven artifact io.opencensus:opencensus-api",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/io/opencensus/opencensus-api/0.31.1/opencensus-api-0.31.1.jar",
+        hash = "sha256:f1474d47f4b6b001558ad27b952e35eda5cc7146788877fc52938c6eba24b382",
+    ),
+)

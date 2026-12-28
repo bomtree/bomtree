@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/profiles",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/profiles@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:profiles",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/profiles/2.54.3/profiles-2.54.3.jar",
+        hash = "sha256:5c08f2ef3acc58dbf107e6d71fd3d3f983a69dfbd63b684eb4ccd0ce4fb4e5b0",
+    ),
+)

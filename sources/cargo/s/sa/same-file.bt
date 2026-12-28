@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/same-file",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.6": https_tarball(
+            url = "https://static.crates.io/crates/same-file/same-file-1.0.6.crate",
+            hash = "sha256:93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502",
+            strip_prefix = "same-file-1.0.6",
+        ),
+    },
+)

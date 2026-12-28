@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/org.jspecify/jspecify",
+    version = "1.0.1",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/org.jspecify/jspecify@1.0.1",
+    homepage = "https://jspecify.dev/",
+    description = "Maven artifact org.jspecify:jspecify",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/org/jspecify/jspecify/1.0.1/jspecify-1.0.1.jar",
+        hash = "sha256:070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+    ),
+)

@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/io.grpc/grpc-protobuf-lite",
+    version = "1.81.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/io.grpc/grpc-protobuf-lite@1.81.0",
+    homepage = "https://github.com/grpc/grpc-java",
+    description = "Maven artifact io.grpc:grpc-protobuf-lite",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/io/grpc/grpc-protobuf-lite/1.81.0/grpc-protobuf-lite-1.81.0.jar",
+        hash = "sha256:1bf6294b09925cc6aa82b1fd8750650010e45e0c88972670bdc3135c74aaab4c",
+    ),
+)

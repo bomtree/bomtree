@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/annotations",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/annotations@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:annotations",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/annotations/2.54.3/annotations-2.54.3.jar",
+        hash = "sha256:c04a0ef197bf0aa067102d8d77f8a65f9593fa32202cf88f20352d271df5fbbc",
+    ),
+)

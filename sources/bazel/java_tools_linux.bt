@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "bazel/java_tools_linux",
+    version = "21.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/java_tools_linux@21.0",
+    homepage = "https://github.com/bazelbuild/java_tools",
+    description = "Linux x86_64 Bazel Java toolchain binaries",
+    src = https(
+        url = "https://github.com/bazelbuild/java_tools/releases/download/java_v21.0/java_tools_linux-v21.0.zip",
+        hash = "sha256:cf585d7dddf524672815bb09d92bcc8a54f55e5ee7b7e5c862756b6e5ef1be1d",
+    ),
+)

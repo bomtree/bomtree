@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.oauth-client/google-oauth-client",
+    version = "1.39.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.oauth-client/google-oauth-client@1.39.0",
+    homepage = "https://github.com/googleapis/google-oauth-java-client",
+    description = "Maven artifact com.google.oauth-client:google-oauth-client",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/oauth-client/google-oauth-client/1.39.0/google-oauth-client-1.39.0.jar",
+        hash = "sha256:27fc61ee2d526e33d31350b5ea383091c0879345e261f9b2e6fcc97a20c86f88",
+    ),
+)

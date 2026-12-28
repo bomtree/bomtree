@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/getrandom",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.3": https_tarball(
+            url = "https://static.crates.io/crates/getrandom/getrandom-0.4.3.crate",
+            hash = "sha256:300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099",
+            strip_prefix = "getrandom-0.4.3",
+        ),
+    },
+)

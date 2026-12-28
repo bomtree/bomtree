@@ -1,0 +1,11 @@
+--- a/music_mad.c
++++ b/music_mad.c
+@@ -224,7 +224,7 @@
+   if ((mp3_mad->status & MS_playing) == 0) {
+ 	/* We're not supposed to be playing, so send silence instead. */
+ 	memset(stream, 0, len);
+-	return;
++	return len;
+   }
+ 
+   out = stream;

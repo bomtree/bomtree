@@ -1,0 +1,65 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _freeglut_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    return "\n".join([
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        'export LDFLAGS="$RPATH_LINK ${LDFLAGS:-}"',
+        " ".join([
+            "cmake -S . -B build -G Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
+            "-DFREEGLUT_BUILD_SHARED_LIBS=ON",
+            "-DFREEGLUT_BUILD_STATIC_LIBS=OFF",
+            "-DFREEGLUT_BUILD_DEMOS=OFF",
+            "-DFREEGLUT_GLES=OFF",
+            "-DFREEGLUT_WAYLAND=OFF",
+            "-DFREEGLUT_REPLACE_GLUT=ON",
+            "-DOpenGL_GL_PREFERENCE=LEGACY",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+        'test -f "$OUT/out/usr/include/GL/freeglut.h"',
+        'test -f "$OUT/out/usr/lib/pkgconfig/glut.pc"',
+    ])
+
+c_package(
+    name = "freeglut",
+    version = "3.8.0",
+    default = True,
+    description = "Open-source implementation of the OpenGL Utility Toolkit (GLUT)",
+    license = "MIT",
+    homepage = "https://freeglut.sourceforge.net/",
+    src = https_tarball(
+        url = "https://github.com/freeglut/freeglut/releases/download/v3.8.0/freeglut-3.8.0.tar.gz",
+        hash = "sha256:674dcaff25010e09e450aec458b8870d9e98c46f99538db457ab659b321d9989",
+        strip_prefix = "freeglut-3.8.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glu",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxi",
+        "//pkgs/l/libxrandr",
+        "//pkgs/l/libxxf86vm",
+        "//pkgs/m/mesa",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _freeglut_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/freeglut-*/libglut.so* 2>/dev/null)"',
+)

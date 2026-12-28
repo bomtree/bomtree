@@ -24,7 +24,9 @@ def _ghostscript_build_cmd(ctx):
             "--with-libiconv=no",
         ]),
         'make -j"$JOBS"',
+        'make -j"$JOBS" so',
         'make install DESTDIR="$OUT/out"',
+        'make soinstall DESTDIR="$OUT/out"',
         'find "$OUT/out" -name "*.la" -delete',
         'rm -rf "$OUT/out/var" "$OUT/out/run" "$OUT/out/etc"',
     ])
@@ -64,7 +66,7 @@ autotools_package(
         "//pkgs/t/tiff",
         "//pkgs/l/lcms",
     ],
-    outputs = ["out", "doc"],
+    outputs = ["out", "dev", "doc"],
     build_cmd = _ghostscript_build_cmd,
-    test_cmd = "gs --version",
+    test_cmd = lambda ctx: "gs --version" if ctx.target.os == "darwin" else 'gs --version && test -n "$(ls /usr/lib/bomtree/ghostscript-*/libgs.so* 2>/dev/null)"',
 )

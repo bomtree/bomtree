@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/io.grpc/grpc-xds",
+    version = "1.81.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/io.grpc/grpc-xds@1.81.0",
+    homepage = "https://github.com/grpc/grpc-java",
+    description = "Maven artifact io.grpc:grpc-xds",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/io/grpc/grpc-xds/1.81.0/grpc-xds-1.81.0.jar",
+        hash = "sha256:7401920c5f909df5d2ff6a137a82ddb7aa09b31f8a3138fd8d9bc9d5b99737d4",
+    ),
+)

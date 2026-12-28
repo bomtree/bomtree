@@ -1,0 +1,16 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "c/gcem",
+    version = "0.0.0-012ae73c",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:github/kthohr/gcem@012ae73c6d0a2cb09ffe86475f5c6fba3926e200",
+    homepage = "https://github.com/kthohr/gcem",
+    description = "C++ constexpr mathematical functions library (header-only)",
+    src = https_tarball(
+        url = "https://github.com/kthohr/gcem/archive/012ae73c6d0a2cb09ffe86475f5c6fba3926e200.tar.gz",
+        hash = "sha256:34ab0ee87a9eb26d3087fa9b49c2572ea8ee03db0c9705b83648301a3a3fc172",
+        strip_prefix = "gcem-012ae73c6d0a2cb09ffe86475f5c6fba3926e200",
+    ),
+)

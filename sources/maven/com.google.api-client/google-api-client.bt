@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.api-client/google-api-client",
+    version = "2.7.2",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.api-client/google-api-client@2.7.2",
+    homepage = "https://github.com/googleapis/google-api-java-client",
+    description = "Maven artifact com.google.api-client:google-api-client",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/api-client/google-api-client/2.7.2/google-api-client-2.7.2.jar",
+        hash = "sha256:63b754b7c4a92347c4992c42d295812f8d2ed6b9e8743edba4a8c98b92e9ca9b",
+    ),
+)

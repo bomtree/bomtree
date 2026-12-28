@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.errorprone/error_prone_annotations",
+    version = "2.52.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.errorprone/error_prone_annotations@2.52.0",
+    homepage = "https://errorprone.info",
+    description = "Maven artifact com.google.errorprone:error_prone_annotations",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/errorprone/error_prone_annotations/2.52.0/error_prone_annotations-2.52.0.jar",
+        hash = "sha256:24822b246a2da324006fc5a1c940b1d2cf9cd716e530155c39fea695d5ab01c4",
+    ),
+)

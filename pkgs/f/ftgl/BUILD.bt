@@ -1,0 +1,79 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _ftgl_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    return "\n".join([
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        'export LDFLAGS="$RPATH_LINK ${LDFLAGS:-}"',
+        " ".join([
+            "cmake -S . -B build -G Ninja",
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_TESTS=OFF",
+            "-DOpenGL_GL_PREFERENCE=LEGACY",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'mkdir -p "$OUT/out/usr/lib/pkgconfig"',
+        "cat > \"$OUT/out/usr/lib/pkgconfig/ftgl.pc\" <<'EOF'",
+        "prefix=/usr",
+        "exec_prefix=${prefix}",
+        "libdir=${exec_prefix}/lib",
+        "includedir=${prefix}/include",
+        "",
+        "Name: FTGL",
+        "Description: OpenGL frontend to Freetype 2",
+        "Version: 2.4.0",
+        "Libs: -L${libdir} -lftgl",
+        "Requires.private: freetype2",
+        "Libs.private: -lGL -lGLU -lm",
+        "Cflags: -I${includedir} -I${includedir}/FTGL",
+        "EOF",
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+        'test -f "$OUT/out/usr/include/FTGL/ftgl.h"',
+        'test -f "$OUT/out/usr/lib/pkgconfig/ftgl.pc"',
+    ])
+
+c_package(
+    name = "ftgl",
+    version = "2.4.0",
+    default = True,
+    description = "OpenGL frontend to FreeType 2",
+    license = "MIT",
+    homepage = "https://github.com/frankheckenbach/ftgl",
+    src = https_tarball(
+        url = "https://github.com/frankheckenbach/ftgl/archive/refs/tags/v2.4.0.tar.gz",
+        hash = "sha256:aa97da1c3442a8fd3941037655df18016d70b5266381c81d81e8b5335f196ea8",
+        strip_prefix = "ftgl-2.4.0",
+    ),
+    patches = [
+        "cmake-fix-ftlibrary.patch",
+        "freetype-2.13-compat.patch",
+    ],
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/f/freetype",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+        "//pkgs/g/glu",
+        "//pkgs/m/mesa",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _ftgl_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/ftgl-*/libftgl.so* 2>/dev/null)"',
+)

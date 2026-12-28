@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pcre2",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.11": https_tarball(
+            url = "https://static.crates.io/crates/pcre2/pcre2-0.2.11.crate",
+            hash = "sha256:9e970b0fcce0c7ee6ef662744ff711f21ccd6f11b7cf03cd187a80e89797fc67",
+            strip_prefix = "pcre2-0.2.11",
+        ),
+    },
+)

@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "bazel/java_tools_linux_aarch64",
+    version = "21.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/java_tools_linux_aarch64@21.0",
+    homepage = "https://github.com/bazelbuild/java_tools",
+    description = "Linux aarch64 Bazel Java toolchain binaries",
+    src = https(
+        url = "https://github.com/bazelbuild/java_tools/releases/download/java_v21.0/java_tools_linux_aarch64-v21.0.zip",
+        hash = "sha256:e44592d23b88a6773f558a7b19437f42d3fe72cef02a2d3da591c0e304b5cc8d",
+    ),
+)

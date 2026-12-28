@@ -1,0 +1,191 @@
+--- a/tools/elf2efi.py
++++ b/tools/elf2efi.py
+@@ -30,15 +30,147 @@
+ import sys
+ import time
+ import typing
+-from ctypes import (
+-    LittleEndianStructure,
+-    c_char,
+-    c_uint8,
+-    c_uint16,
+-    c_uint32,
+-    c_uint64,
+-    sizeof,
+-)
++import struct
++
++
++class _FieldType:
++    def __init__(self, fmt, size, is_bytes=False):
++        self.fmt = fmt
++        self.size = size
++        self.is_bytes = is_bytes
++
++    def __mul__(self, n):
++        return _FieldType(f'{n}s', n, is_bytes=True)
++
++
++c_char = _FieldType('c', 1, is_bytes=True)
++c_uint8 = _FieldType('B', 1)
++c_uint16 = _FieldType('H', 2)
++c_uint32 = _FieldType('I', 4)
++c_uint64 = _FieldType('Q', 8)
++
++
++def _compute_layout(cls):
++    fields = []
++    offset = 0
++    bf_unit = None
++    bf_offset = 0
++    bf_bits = 0
++    for spec in cls._fields_:
++        name, ftype = spec[0], spec[1]
++        bits = spec[2] if len(spec) > 2 else None
++        if isinstance(ftype, type) and issubclass(ftype, LittleEndianStructure):
++            bf_unit = None
++            sub_size = _struct_size(ftype)
++            fields.append((name, ftype, offset, sub_size, None))
++            offset += sub_size
++        elif bits is not None:
++            if bf_unit is not ftype or bf_bits + bits > ftype.size * 8:
++                bf_unit = ftype
++                bf_offset = offset
++                bf_bits = 0
++                offset += ftype.size
++            fields.append((name, ftype, bf_offset, ftype.size, (bf_bits, bits)))
++            bf_bits += bits
++        else:
++            bf_unit = None
++            fields.append((name, ftype, offset, ftype.size, None))
++            offset += ftype.size
++    return fields
++
++
++def _struct_size(cls):
++    fields = _compute_layout(cls)
++    return max((off + sz for _, _, off, sz, _ in fields), default=0)
++
++
++def sizeof(obj):
++    return _struct_size(obj if isinstance(obj, type) else type(obj))
++
++
++class LittleEndianStructure:
++    _fields_ = ()
++    _anonymous_ = ()
++
++    def __init__(self, *args, _buf=None, **kwargs):
++        buf = bytearray(_struct_size(type(self))) if _buf is None else _buf
++        object.__setattr__(self, '_buf', buf)
++        fields = _compute_layout(type(self))
++        sub_objs = {}
++        for name, ftype, off, sz, _ in fields:
++            if isinstance(ftype, type) and issubclass(ftype, LittleEndianStructure):
++                sub_objs[name] = ftype(_buf=memoryview(buf)[off : off + sz])
++        object.__setattr__(self, '_subs', sub_objs)
++        anon_map = {}
++        for name in getattr(type(self), '_anonymous_', ()):
++            if name in sub_objs:
++                for sub_spec in type(sub_objs[name])._fields_:
++                    anon_map[sub_spec[0]] = sub_objs[name]
++                anon_map.update(object.__getattribute__(sub_objs[name], '_anon_map'))
++        object.__setattr__(self, '_anon_map', anon_map)
++        for (name, _, _, _, _), val in zip(fields, args):
++            setattr(self, name, val)
++        for name, val in kwargs.items():
++            setattr(self, name, val)
++
++    def _find_field(self, name):
++        for spec in _compute_layout(type(self)):
++            if spec[0] == name:
++                return spec
++        return None
++
++    def __getattr__(self, name):
++        subs = object.__getattribute__(self, '_subs')
++        if name in subs:
++            return subs[name]
++        anon_map = object.__getattribute__(self, '_anon_map')
++        if name in anon_map:
++            return getattr(anon_map[name], name)
++        spec = self._find_field(name)
++        if spec is None:
++            raise AttributeError(name)
++        _, ftype, off, sz, bf = spec
++        buf = object.__getattribute__(self, '_buf')
++        if bf is not None:
++            shift, bits = bf
++            raw = struct.unpack_from('<' + ftype.fmt, buf, off)[0]
++            return (raw >> shift) & ((1 << bits) - 1)
++        if ftype.is_bytes:
++            return bytes(buf[off : off + sz]).rstrip(b'\x00')
++        return struct.unpack_from('<' + ftype.fmt, buf, off)[0]
++
++    def __setattr__(self, name, value):
++        if name in ('_buf', '_subs', '_anon_map'):
++            object.__setattr__(self, name, value)
++            return
++        spec = self._find_field(name)
++        if spec is not None:
++            _, ftype, off, sz, bf = spec
++            buf = object.__getattribute__(self, '_buf')
++            if isinstance(ftype, type) and issubclass(ftype, LittleEndianStructure):
++                buf[off : off + sz] = bytes(value)
++                return
++            if bf is not None:
++                shift, bits = bf
++                mask = ((1 << bits) - 1) << shift
++                raw = struct.unpack_from('<' + ftype.fmt, buf, off)[0]
++                raw = (raw & ~mask) | ((int(value) << shift) & mask)
++                struct.pack_into('<' + ftype.fmt, buf, off, raw)
++                return
++            if ftype.is_bytes:
++                raw = bytes(value)[:sz].ljust(sz, b'\x00')
++                buf[off : off + sz] = raw
++                return
++            struct.pack_into('<' + ftype.fmt, buf, off, value)
++            return
++        anon_map = object.__getattribute__(self, '_anon_map')
++        if name in anon_map:
++            setattr(anon_map[name], name, value)
++            return
++        object.__setattr__(self, name, value)
++
++    def __bytes__(self):
++        return bytes(object.__getattribute__(self, '_buf'))
+ 
+ from elftools import elf
+ from elftools.elf import elffile
+@@ -554,9 +686,9 @@
+ 
+         block.PageRVA += segment_offset
+         block.BlockSize = sizeof(PeRelocationBlock) + sizeof(PeRelocationEntry) * n_relocs
+-        data += block
++        data += bytes(block)
+         for entry in sorted(block.entries, key=lambda e: e.Offset):
+-            data += entry
++            data += bytes(entry)
+ 
+     pe_reloc_s = PeSection()
+     pe_reloc_s.Name = b'.reloc'
+@@ -583,8 +715,8 @@
+     file.write(PE_OFFSET.to_bytes(2, byteorder='little'))
+     file.seek(PE_OFFSET, io.SEEK_SET)
+     file.write(PE_MAGIC)
+-    file.write(coff)
+-    file.write(opt)
++    file.write(bytes(coff))
++    file.write(bytes(opt))
+ 
+     offset = opt.SizeOfHeaders
+     for pe_s in sorted(sections, key=lambda s: s.VirtualAddress):
+@@ -594,7 +726,7 @@
+             )
+ 
+         pe_s.PointerToRawData = offset
+-        file.write(pe_s)
++        file.write(bytes(pe_s))
+         offset = align_to(offset + len(pe_s.data), FILE_ALIGNMENT)
+ 
+     assert file.tell() <= opt.SizeOfHeaders

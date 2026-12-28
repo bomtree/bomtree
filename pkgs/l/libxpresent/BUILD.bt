@@ -1,0 +1,47 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxpresent",
+    version = "1.0.2",
+    default = True,
+    description = "X11 Present extension library",
+    license = "HPND-sell-variant AND MIT",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxpresent",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXpresent-1.0.2.tar.xz",
+        hash = "sha256:4e5b21b4812206a4b223013606ae31170502c1043038777a1ef8f70c09d37602",
+        strip_prefix = "libXpresent-1.0.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxfixes",
+        "//pkgs/l/libxrandr",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxfixes",
+        "//pkgs/l/libxrandr",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxpresent-*/libXpresent*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxpresent-*/libXpresent.so* 2>/dev/null)"',
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/crossbeam-deque",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.8": https_tarball(
+            url = "https://static.crates.io/crates/crossbeam-deque/crossbeam-deque-0.8.8.crate",
+            hash = "sha256:622f3fc73690be383c7214310406f28a90e6edeadc3cea882f9d71e495b9711a",
+            strip_prefix = "crossbeam-deque-0.8.8",
+        ),
+    },
+)

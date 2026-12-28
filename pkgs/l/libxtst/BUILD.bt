@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxtst",
+    version = "1.2.6",
+    default = True,
+    description = "X11 Testing -- Resource extension library",
+    license = "MIT-open-group AND HPND",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxtst",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXtst-1.2.6.tar.xz",
+        hash = "sha256:f94f0b37c07d80d877f3eda2c2405cc7e62aa9842f6310354aa349e3d66a4fe5",
+        strip_prefix = "libXtst-1.2.6",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxi",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxi",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-specs",
+        "--without-xmlto",
+        "--without-fop",
+        "--without-xsltproc",
+        "--without-lint",
+        "--disable-lint-library",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxtst-*/libXtst*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxtst-*/libXtst.so* 2>/dev/null)"',
+)

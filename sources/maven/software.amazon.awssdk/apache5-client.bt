@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/apache5-client",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/apache5-client@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:apache5-client",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/apache5-client/2.54.3/apache5-client-2.54.3.jar",
+        hash = "sha256:0ee8d5a754a327c6b6d783b123db990b121090c794774c80529b413d9f3da5ef",
+    ),
+)

@@ -1,0 +1,170 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _mesa_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        meson_args = [
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "--default-library=shared",
+            "-Dplatforms=macos",
+            "-Dglx=disabled",
+            "-Degl=disabled",
+            "-Dgbm=disabled",
+            "-Dgles2=disabled",
+            "-Dglvnd=disabled",
+            "-Dllvm=enabled",
+            "-Dshared-llvm=enabled",
+            "-Dgallium-drivers=llvmpipe,softpipe",
+            "-Dvulkan-drivers=[]",
+            "-Dgallium-rusticl=false",
+            "-Dgallium-va=disabled",
+            "-Dvideo-codecs=[]",
+            "-Dvalgrind=disabled",
+            "-Dlibunwind=disabled",
+            "-Dlmsensors=disabled",
+            "-Dzstd=enabled",
+            "-Dxmlconfig=enabled",
+            "-Dshader-cache=enabled",
+            "-Dbuild-tests=false",
+            "-Dhtml-docs=disabled",
+            "-Dcpp_rtti=false",
+            "-Dwrap_mode=nodownload",
+        ]
+        rpath_setup = []
+        ldflags_prefix = ""
+    else:
+        meson_args = [
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "--default-library=shared",
+            "-Dplatforms=x11,wayland",
+            "-Dglx=dri",
+            "-Degl=enabled",
+            "-Dgbm=enabled",
+            "-Dgles2=enabled",
+            "-Dglvnd=disabled",
+            "-Dllvm=enabled",
+            "-Dshared-llvm=enabled",
+            "-Dgallium-drivers=llvmpipe,softpipe,virgl",
+            "-Dvulkan-drivers=swrast",
+            "-Dgallium-rusticl=false",
+            "-Dgallium-va=disabled",
+            "-Dvideo-codecs=[]",
+            "-Dvalgrind=disabled",
+            "-Dlibunwind=disabled",
+            "-Dlmsensors=disabled",
+            "-Dzstd=enabled",
+            "-Dxmlconfig=enabled",
+            "-Dshader-cache=enabled",
+            "-Dbuild-tests=false",
+            "-Dhtml-docs=disabled",
+            "-Dcpp_rtti=false",
+            "-Dwrap_mode=nodownload",
+        ]
+        rpath_setup = [
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ]
+        ldflags_prefix = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" '
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ] + rpath_setup + [
+        ldflags_prefix + " ".join(meson_args),
+        'ninja -C build -j"$JOBS"',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append(
+            """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'"""
+        )
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+def _mesa_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "true"
+    return " && ".join([
+        'test -n "$(ls /usr/lib/bomtree/mesa-*/libGL.so* 2>/dev/null)"',
+        'test -n "$(ls /usr/lib/bomtree/mesa-*/libEGL.so* 2>/dev/null)"',
+        'test -n "$(ls /usr/lib/bomtree/mesa-*/libGLESv2.so* 2>/dev/null)"',
+        'test -n "$(ls /usr/lib/bomtree/mesa-*/libgbm.so* 2>/dev/null)"',
+    ])
+
+c_package(
+    name = "mesa",
+    version = "26.3.3",
+    default = True,
+    description = "Open-source implementation of OpenGL, Vulkan, and related graphics APIs",
+    license = "MIT AND BSD-3-Clause AND SGI-B-2.0",
+    homepage = "https://mesa3d.org/",
+    src = https_tarball(
+        url = "https://archive.mesa3d.org/mesa-26.3.3.tar.xz",
+        hash = "sha256:36d5dd6f96244ceb3ab27e93cd20da63c8c57800151d032955d4d7adc81df025",
+        strip_prefix = "mesa-26.3.3",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/b/bison",
+        "//pkgs/f/flex",
+        "//pkgs/l/llvm",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-mako",
+        "//pkgs/p/python-packaging",
+        "//pkgs/p/python-pyyaml",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/b/bison",
+        "//pkgs/f/flex",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glslang",
+        "//pkgs/l/llvm",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-mako",
+        "//pkgs/p/python-packaging",
+        "//pkgs/p/python-pyyaml",
+        "//pkgs/s/spirv-tools",
+        "//pkgs/w/wayland-protocols",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/e/expat",
+        "//pkgs/l/llvm",
+        "//pkgs/z/zlib",
+        "//pkgs/z/zstd",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/e/elfutils",
+        "//pkgs/e/eudev",
+        "//pkgs/e/expat",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+        "//pkgs/l/libdrm",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxcb",
+        "//pkgs/l/libxdamage",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxfixes",
+        "//pkgs/l/libxrandr",
+        "//pkgs/l/libxshmfence",
+        "//pkgs/l/libxxf86vm",
+        "//pkgs/l/llvm",
+        "//pkgs/s/spirv-tools",
+        "//pkgs/w/wayland",
+        "//pkgs/z/zlib",
+        "//pkgs/z/zstd",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _mesa_build_cmd,
+    test_cmd = _mesa_test_cmd,
+)

@@ -1,0 +1,16 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "bazel/rules_cc",
+    version = "0.2.17",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/rules_cc@0.2.17",
+    homepage = "https://github.com/bazelbuild/rules_cc",
+    description = "Bazel rules for C and C++",
+    src = https_tarball(
+        url = "https://github.com/bazelbuild/rules_cc/releases/download/0.2.17/rules_cc-0.2.17.tar.gz",
+        hash = "sha256:283fa1cdaaf172337898749cf4b9b1ef5ea269da59540954e51fba0e7b8f277a",
+        strip_prefix = "rules_cc-0.2.17",
+    ),
+)

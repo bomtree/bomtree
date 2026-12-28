@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/io.netty/netty-handler",
+    version = "4.1.137.Final",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/io.netty/netty-handler@4.1.137.Final",
+    homepage = "https://netty.io/",
+    description = "Maven artifact io.netty:netty-handler",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/io/netty/netty-handler/4.1.137.Final/netty-handler-4.1.137.Final.jar",
+        hash = "sha256:d0e4c6ee4779f59f6ab2fb5d388e4f57147c82270164b37945764bb9bda96a44",
+    ),
+)

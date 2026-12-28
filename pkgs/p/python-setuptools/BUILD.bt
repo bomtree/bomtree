@@ -8,6 +8,10 @@ def _build_cmd(ctx):
         'mkdir -p "$DISTINFO"',
         "cp -r setuptools \"$SITE/setuptools\"",
         "cp -r _distutils_hack \"$SITE/_distutils_hack\"",
+        # Register distutils commands / setup keywords (e.g. entry_points); without this
+        # setup.cfg-based projects fail to build with "KeyError: 'entry_points'".
+        "cp setuptools.egg-info/entry_points.txt \"$DISTINFO/entry_points.txt\"",
+        "cp setuptools.egg-info/top_level.txt \"$DISTINFO/top_level.txt\"",
         "rm -rf \"$SITE/setuptools/tests\"",
         "cat <<'EOF' > \"$SITE/distutils-precedence.pth\"",
         "import os; var = 'SETUPTOOLS_USE_DISTUTILS'; enabled = os.environ.get(var, 'local') == 'local'; enabled and __import__('_distutils_hack').add_shim()",
@@ -22,7 +26,7 @@ def _build_cmd(ctx):
     ])
 
 def _test_cmd(ctx):
-    return "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import setuptools, distutils, importlib.metadata; assert setuptools.__version__ == '84.2.1'; assert importlib.metadata.version('setuptools') == '84.2.1'; assert hasattr(setuptools, 'setup')\""
+    return "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import setuptools, distutils, importlib.metadata; assert setuptools.__version__ == '84.2.1'; assert importlib.metadata.version('setuptools') == '84.2.1'; assert hasattr(setuptools, 'setup'); eps = importlib.metadata.entry_points(group='distutils.setup_keywords'); assert any(e.name == 'entry_points' for e in eps)\""
 
 c_package(
     name = "python-setuptools",

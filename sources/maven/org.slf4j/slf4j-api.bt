@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/org.slf4j/slf4j-api",
+    version = "1.7.36",
+    kind = "source",
+    license = "MIT",
+    purl = "pkg:maven/org.slf4j/slf4j-api@1.7.36",
+    homepage = "https://www.slf4j.org",
+    description = "Maven artifact org.slf4j:slf4j-api",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar",
+        hash = "sha256:d3ef575e3e4979678dc01bf1dcce51021493b4d11fb7f1be8ad982877c16a1c0",
+    ),
+)

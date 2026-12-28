@@ -1,0 +1,83 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _spirv_llvm_translator_build_cmd(ctx):
+    lines = [
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'LLVM_DIR_FLAG=""',
+    ]
+    if ctx.target.os != "darwin":
+        lines.extend([
+            'LLVM_LIBDIR="$(ls -d /usr/lib/bomtree/llvm-* 2>/dev/null | head -n1 || true)"',
+            'if [ -n "$LLVM_LIBDIR" ] && [ -d "$LLVM_LIBDIR" ]; then',
+            '    cp -r /usr/lib/cmake/llvm _llvm-cmake',
+            '    chmod -R u+w _llvm-cmake',
+            '    sed -i \'s#get_filename_component(LLVM_INSTALL_PREFIX .*#set(LLVM_INSTALL_PREFIX "/usr")#g\' _llvm-cmake/LLVMConfig.cmake',
+            '    sed -i \'s#set(LLVM_CMAKE_DIR .*#set(LLVM_CMAKE_DIR "${CMAKE_CURRENT_LIST_DIR}")#g\' _llvm-cmake/LLVMConfig.cmake',
+            '    sed -i \'s#get_filename_component(_IMPORT_PREFIX .*#set(_IMPORT_PREFIX "/usr")#g\' _llvm-cmake/LLVMExports.cmake',
+            '    for f in "$LLVM_LIBDIR"/lib*.so*; do',
+            '        b="$(basename "$f")"',
+            '        sed -i "s#\\\\\\${_IMPORT_PREFIX}/lib/${b}\"#${LLVM_LIBDIR}/${b}\"#g" _llvm-cmake/LLVMExports*.cmake',
+            '        sed -i "s#\\\\\\${_IMPORT_PREFIX}/lib/${b};#${LLVM_LIBDIR}/${b};#g" _llvm-cmake/LLVMExports*.cmake',
+            '    done',
+            '    LLVM_DIR_FLAG="-DLLVM_DIR=$PWD/_llvm-cmake"',
+            'fi',
+        ])
+    lines.extend([
+        " ".join([
+            "cmake -S . -B build",
+            "$LLVM_DIR_FLAG",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DLLVM_EXTERNAL_SPIRV_HEADERS_SOURCE_DIR=/usr",
+            "-DLLVM_SPIRV_INCLUDE_TESTS=OFF",
+            "-DLLVM_SPIRV_ENABLE_LIBSPIRV_DIS=ON",
+            "-DCCACHE_ALLOWED=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "spirv-llvm-translator",
+    version = "23.1.4",
+    default = True,
+    license = "NCSA",
+    homepage = "https://github.com/KhronosGroup/SPIRV-LLVM-Translator",
+    description = "Bi-directional translator between LLVM IR and SPIR-V",
+    src = https_tarball(
+        url = "https://github.com/KhronosGroup/SPIRV-LLVM-Translator/archive/refs/tags/v23.1.4.tar.gz",
+        hash = "sha256:8fdf6e9f1991b883af31e7592bb535f7191a1f24438ad8b833099a0989725e86",
+        strip_prefix = "SPIRV-LLVM-Translator-23.1.4",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/s/spirv-headers",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/s/sed",
+        "//pkgs/s/spirv-headers",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/llvm",
+        "//pkgs/s/spirv-tools",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/l/llvm",
+        "//pkgs/s/spirv-tools",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _spirv_llvm_translator_build_cmd,
+    test_cmd = 'llvm-spirv --version | grep -q "LLVM version"',
+)

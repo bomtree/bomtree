@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/http-auth",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/http-auth@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:http-auth",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/http-auth/2.54.3/http-auth-2.54.3.jar",
+        hash = "sha256:23d87a2b8c5d2a724af3f95c5b4719a8702157e5f25ef5e99496036bee9cd1f0",
+    ),
+)

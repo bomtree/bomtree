@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "bazel/platforms",
+    version = "1.1.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/platforms@1.1.0",
+    homepage = "https://github.com/bazelbuild/platforms",
+    description = "Constraint values and platforms for Bazel builds",
+    src = https_tarball(
+        url = "https://github.com/bazelbuild/platforms/releases/download/1.1.0/platforms-1.1.0.tar.gz",
+        hash = "sha256:dbad4a23abcca6171e47b79edc53bd6a41067a3b75f9e8b104656b459ff25046",
+    ),
+)

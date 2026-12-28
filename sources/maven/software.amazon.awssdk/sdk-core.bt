@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/sdk-core",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/sdk-core@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:sdk-core",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/sdk-core/2.54.3/sdk-core-2.54.3.jar",
+        hash = "sha256:14a26108c58a27d4cffea1afdfabadd5f064997731fa08f23d4028d859369a8f",
+    ),
+)

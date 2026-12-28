@@ -1,0 +1,73 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _upower_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "sed -i \"s/subdir('po')/# subdir('po')/\" meson.build",
+        "printf \"install_data('org.freedesktop.upower.rules', install_tag: 'runtime', install_dir: join_paths(datadir, 'polkit-1', 'rules.d'))\\nconfigure_file(input: 'org.freedesktop.upower.policy.in', output: 'org.freedesktop.upower.policy', copy: true, install: true, install_dir: join_paths(datadir, 'polkit-1', 'actions'))\\n\" > policy/meson.build",
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--sysconfdir=/etc",
+            "--localstatedir=/var",
+            "-Dwrap_mode=nodownload",
+            "-Db_lto=false",
+            "-Dman=false",
+            "-Dgtk-doc=false",
+            "-Dintrospection=disabled",
+            "-Didevice=disabled",
+            "-Dinstalled_tests=false",
+            "-Dpolkit=enabled",
+            "-Dsystemdsystemunitdir=no",
+            "-Dudevrulesdir=/usr/lib/udev/rules.d",
+            "-Dudevhwdbdir=/usr/lib/udev/hwdb.d",
+            "-Dzshcompletiondir=no",
+        ]),
+        'meson compile -C build -j"$JOBS"',
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+
+c_package(
+    name = "upower",
+    version = "1.91.6",
+    default = True,
+    description = "Daemon and library for enumerating and managing power devices",
+    license = "GPL-2.0-or-later",
+    homepage = "https://upower.freedesktop.org/",
+    src = https_tarball(
+        url = "https://gitlab.freedesktop.org/upower/upower/-/archive/v1.91.6/upower-v1.91.6.tar.bz2",
+        hash = "sha256:dc86cc0ce71cc76f8b9bdab1dbdab4c2d3ca467444d483f4135fe4e7ee9e7dec",
+        strip_prefix = "upower-v1.91.6",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+        "//pkgs/l/libgudev",
+        "//pkgs/e/eudev",
+        "//pkgs/p/polkit",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _upower_build_cmd,
+    test_cmd = 'upower --help | grep -q UPower && test -x /usr/libexec/upowerd && test -n "$(ls /usr/lib/bomtree/upower-*/libupower-glib.so* /usr/lib/libupower-glib.so* 2>/dev/null)"',
+)
