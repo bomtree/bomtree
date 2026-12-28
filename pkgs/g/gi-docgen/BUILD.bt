@@ -1,0 +1,58 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/gi_docgen-2026.1.dist-info"',
+        'mkdir -p "$SITE" "$DIST" "$OUT/out/usr/bin" "$OUT/out/usr/share/pkgconfig"',
+        'cp -r gidocgen "$SITE/gidocgen"',
+        'cp gi-docgen.py "$OUT/out/usr/bin/gi-docgen"',
+        'chmod 755 "$OUT/out/usr/bin/gi-docgen"',
+        "sed 's/@VERSION@/2026.1/g' gi-docgen.pc.in > \"$OUT/out/usr/share/pkgconfig/gi-docgen.pc\"",
+        "cat <<'META' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: gi-docgen",
+        "Version: 2026.1",
+        "Summary: Documentation tool for GObject-based libraries",
+        "License: GPL-3.0-or-later AND Apache-2.0 AND CC0-1.0",
+        "Requires-Dist: Markdown>=3.2",
+        "Requires-Dist: MarkupSafe",
+        "Requires-Dist: Pygments",
+        "Requires-Dist: jinja2",
+        "Requires-Dist: packaging",
+        "Requires-Dist: typogrify",
+        "META",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "gi-docgen",
+    version = "2026.1",
+    default = True,
+    description = "Documentation tool for GObject-based libraries",
+    license = "Apache-2.0 OR GPL-3.0-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/gi-docgen",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/gi-docgen/2026/gi-docgen-2026.1.tar.xz",
+        hash = "sha256:c316d6c04699976b6823912aae1fb2a6a3ffa2553b422be88fb56eb881acf479",
+        strip_prefix = "gi-docgen-2026.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-jinja2",
+        "//pkgs/p/python-markdown",
+        "//pkgs/p/python-markupsafe",
+        "//pkgs/p/python-packaging",
+        "//pkgs/p/python-pygments",
+        "//pkgs/p/python-smartypants",
+        "//pkgs/p/python-typogrify",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "gi-docgen --version",
+)
