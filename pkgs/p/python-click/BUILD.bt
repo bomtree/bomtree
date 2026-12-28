@@ -27,5 +27,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _python_click_build_cmd,
-    test_cmd = "PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import click; assert callable(click.command)\"",
+    test_cmd = "python3 -c \"import click; assert callable(click.command)\"",
 )

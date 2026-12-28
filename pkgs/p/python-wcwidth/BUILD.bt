@@ -28,5 +28,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _python_wcwidth_build_cmd,
-    test_cmd = "PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import wcwidth; assert wcwidth.wcswidth('ab') == 2 and wcwidth.wcwidth('\\u4e2d') == 2\"",
+    test_cmd = "python3 -c \"import wcwidth; assert wcwidth.wcswidth('ab') == 2 and wcwidth.wcwidth('\\u4e2d') == 2\"",
 )

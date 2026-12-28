@@ -27,5 +27,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _python_more_itertools_build_cmd,
-    test_cmd = "PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import more_itertools; assert list(more_itertools.chunked([1,2,3,4], 2)) == [[1,2],[3,4]]\"",
+    test_cmd = "python3 -c \"import more_itertools; assert list(more_itertools.chunked([1,2,3,4], 2)) == [[1,2],[3,4]]\"",
 )
