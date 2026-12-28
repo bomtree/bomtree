@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-libwww-perl",
+    version = "6.83",
+    description = "The World-Wide Web library for Perl",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/libwww-perl",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/libwww-perl-6.83.tar.gz",
+        hash = "sha256:e75f0fa9d3c6f0daf5a5a72fa9f8b1c9c0d23e3a84a8522ccb4f835232b95505",
+        strip_prefix = "libwww-perl-6.83",
+    ),
+    build_deps = ["//pkgs/m/make", "//pkgs/p/perl"],
+    # IO::HTML is not required by libwww-perl 6.83; HTTP::Daemon is test-only.
+    runtime_deps = [
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-encode-locale",
+        "//pkgs/p/perl-file-listing",
+        "//pkgs/p/perl-html-parser",
+        "//pkgs/p/perl-http-cookies",
+        "//pkgs/p/perl-http-date",
+        "//pkgs/p/perl-http-message",
+        "//pkgs/p/perl-http-negotiate",
+        "//pkgs/p/perl-lwp-mediatypes",
+        "//pkgs/p/perl-net-http",
+        "//pkgs/p/perl-try-tiny",
+        "//pkgs/p/perl-uri",
+        "//pkgs/p/perl-www-robotrules",
+    ],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+        'find "$OUT/out" -type d -empty -delete',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+    ]),
+    test_cmd = 'perl -MLWP::UserAgent -e \'print LWP::UserAgent->VERSION, "\\n"\'',
+)
