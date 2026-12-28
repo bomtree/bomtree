@@ -1,0 +1,133 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _vte_build_cmd(ctx):
+    simdutf_dir = (
+        ".src_deps/c/simdutf@8.2.0"
+        if ctx.target.os == "darwin"
+        else "/src/deps/c/simdutf@8.2.0"
+    )
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    lines = [
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "sed -i \"s/subdir('po')/# subdir('po')/\" meson.build",
+        "rm -rf subprojects/simdutf subprojects/fmt subprojects/fast_float",
+        'cp -RL "{}" subprojects/simdutf'.format(simdutf_dir),
+        "cp -a subprojects/packagefiles/simdutf/. subprojects/simdutf/",
+    ]
+    if ctx.target.os != "darwin":
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'for d in /usr/lib/bomtree/gdk-pixbuf-* /usr/lib/bomtree/graphene-*; do [ -d "$d" ] && RPATH_LINK="$RPATH_LINK -Wl,-rpath,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_prefix = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if ctx.target.os != "darwin" else "meson setup build"
+    lines.extend([
+        " ".join([
+            setup_prefix,
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "--default-library=shared",
+            "-Dwrap_mode=nodownload",
+            "-Db_lto=false",
+            "-Dgtk3=false",
+            "-Dgtk4=true",
+            "-Dgir=false",
+            "-Dvapi=false",
+            "-Ddocs=false",
+            "-D_systemd=false",
+            "-Da11y=true",
+            "-Dfribidi=true",
+            "-Dgnutls=true",
+            "-Dicu=true",
+            "-Dglade=false",
+        ]),
+        'meson compile -C build -j"$JOBS"',
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+    return "\n".join(lines)
+
+def _vte_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return (
+            'test -n "$(ls /usr/lib/libvte-2.91-gtk4.*dylib /usr/lib/bomtree/vte-*/libvte-2.91-gtk4.*dylib 2>/dev/null)" && ' +
+            "vte-2.91-gtk4 --help >/dev/null"
+        )
+    return (
+        'test -n "$(ls /usr/lib/libvte-2.91-gtk4.so* /usr/lib/bomtree/vte-*/libvte-2.91-gtk4.so* 2>/dev/null)" && ' +
+        'test -x /usr/bin/vte-2.91-gtk4 && ' +
+        'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/vte-* | tr \' \' \':\')" /usr/bin/vte-2.91-gtk4 --help >/dev/null'
+    )
+
+c_package(
+    name = "vte",
+    version = "0.84.3",
+    default = True,
+    description = "Terminal emulator widget library for GTK",
+    license = "LGPL-3.0-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/vte",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/vte/0.84/vte-0.84.3.tar.xz",
+        hash = "sha256:eb3cfccf16d394956ab3f339115aa20b0c736ffbd279daf980a660deb70f985d",
+        strip_prefix = "vte-0.84.3",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/f/fast-float",
+        "//pkgs/f/fmt",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/f/fast-float",
+        "//pkgs/f/fmt",
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/f/fribidi",
+        "//pkgs/g/glib",
+        "//pkgs/g/gnutls",
+        "//pkgs/g/gtk",
+        "//pkgs/i/icu",
+        "//pkgs/l/lz4",
+        "//pkgs/p/pango",
+        "//pkgs/p/pcre2",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/f/fribidi",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glib",
+        "//pkgs/g/glibc",
+        "//pkgs/g/gnutls",
+        "//pkgs/g/gtk",
+        "//pkgs/i/icu",
+        "//pkgs/l/lz4",
+        "//pkgs/p/pango",
+        "//pkgs/p/pcre2",
+        "//pkgs/z/zlib",
+    ],
+    source_deps = [
+        "//sources/c/simdutf:8.2.0",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _vte_build_cmd,
+    test_cmd = _vte_test_cmd,
+)
