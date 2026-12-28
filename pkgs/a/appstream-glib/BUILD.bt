@@ -23,7 +23,7 @@ def _appstream_glib_build_cmd(ctx):
         "  -Dman=false \\",
         "  -Dgtk-doc=false \\",
         "  -Dintrospection=false",
-        "meson compile -C build",
+        'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/glib-* /usr/lib/bomtree/libffi-* /usr/lib/bomtree/pcre2-* /usr/lib/bomtree/zlib-* | tr \' \' \':\'):${LD_LIBRARY_PATH:-}" meson compile -C build',
         rpath_filter,
         'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
