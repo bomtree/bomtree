@@ -46,7 +46,7 @@ def _gegl_build_cmd(ctx):
             "-Dumfpack=disabled",
             "-Dparallel-tests=false",
             "-Doperation-test=false",
-        ]),
+        ]) + " >&2",
         'meson compile -C build -j"$JOBS"',
         """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
         'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
