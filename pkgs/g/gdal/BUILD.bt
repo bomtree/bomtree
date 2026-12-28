@@ -1,0 +1,129 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gdal_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'EXPAT_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/expat-*; EXPAT_LIBDIR="$1"',
+        'set -- /usr/lib/cmake/expat-*; EXPAT_CMAKE="$1"',
+        r"""if [ -d "$EXPAT_CMAKE" ] && [ -d "$EXPAT_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a "$EXPAT_CMAKE" ../bomtree-cmake/expat && python3 -c 'import glob,re,sys
+d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)","set(PACKAGE_PREFIX_DIR \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' ../bomtree-cmake/expat "$EXPAT_LIBDIR" libexpat && EXPAT_DIR_FLAG="-Dexpat_DIR=$PWD/../bomtree-cmake/expat -DEXPAT_DIR=$PWD/../bomtree-cmake/expat -DEXPAT_INCLUDE_DIR=/usr/include -DEXPAT_LIBRARY=$EXPAT_LIBDIR/libexpat.so"; fi""",
+        'PROJ_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/proj-*; PROJ_LIBDIR="$1"',
+        'set -- /usr/lib/cmake/proj; PROJ_CMAKE="$1"',
+        r"""if [ -d "$PROJ_CMAKE" ] && [ -d "$PROJ_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a "$PROJ_CMAKE" ../bomtree-cmake/proj && python3 -c 'import glob,re,sys
+d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)","set(PACKAGE_PREFIX_DIR \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' ../bomtree-cmake/proj "$PROJ_LIBDIR" libproj && PROJ_DIR_FLAG="-DPROJ_DIR=$PWD/../bomtree-cmake/proj"; fi""",
+        'GEOS_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/geos-*; GEOS_LIBDIR="$1"',
+        'set -- /usr/lib/cmake/GEOS; GEOS_CMAKE="$1"',
+        r"""if [ -d "$GEOS_CMAKE" ] && [ -d "$GEOS_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a "$GEOS_CMAKE" ../bomtree-cmake/GEOS && python3 -c 'import glob,re,sys
+d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)","set(PACKAGE_PREFIX_DIR \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' ../bomtree-cmake/GEOS "$GEOS_LIBDIR" libgeos && GEOS_DIR_FLAG="-DGEOS_DIR=$PWD/../bomtree-cmake/GEOS"; fi""",
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        'export LDFLAGS="${LDFLAGS:-} $RPATH_LINK"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_TESTING=OFF",
+            "-DBUILD_PYTHON_BINDINGS=OFF",
+            "-DGDAL_USE_CURL=ON",
+            "-DGDAL_USE_EXPAT=ON",
+            "$EXPAT_DIR_FLAG",
+            "$PROJ_DIR_FLAG",
+            "$GEOS_DIR_FLAG",
+            "-DGDAL_USE_GEOS=ON",
+            "-DGDAL_USE_JPEG=ON",
+            "-DGDAL_USE_LIBXML2=ON",
+            "-DGDAL_USE_PNG=ON",
+            "-DGDAL_USE_SQLITE3=ON",
+            "-DGDAL_USE_TIFF=ON",
+            "-DGDAL_USE_ZLIB=ON",
+            "-DGDAL_USE_ZSTD=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ])
+
+c_package(
+    name = "gdal",
+    version = "3.13.4",
+    default = True,
+    ignored_cves = {
+        "CVE-2026-4738": "Not affected: upstream summary states 'This issue affects gdal: before 3.11.0' (fixed via OSGeo/gdal#12244); this recipe packages GDAL 3.13.4. The CVE record specifies defaultStatus=affected without an explicit upper bound.",
+    },
+    patches = [
+        patch("cve-2026-159352.patch", fixes = ["CVE-2026-159352"]),
+    ],
+    description = "Translator library for raster and vector geospatial data formats",
+    license = "MIT",
+    homepage = "https://gdal.org/",
+    src = https_tarball(
+        url = "https://github.com/OSGeo/gdal/archive/refs/tags/v3.13.4.tar.gz",
+        hash = "sha256:2267063753d4e2b03d6be4afb9e947c228fe0e65b20d1f33cb0e06f56b22122d",
+        strip_prefix = "gdal-3.13.4",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/c/curl",
+        "//pkgs/e/expat",
+        "//pkgs/g/geos",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libxml2",
+        "//pkgs/p/proj",
+        "//pkgs/s/sqlite",
+        "//pkgs/t/tiff",
+        "//pkgs/z/zlib",
+        "//pkgs/z/zstd",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/c/curl",
+        "//pkgs/e/expat",
+        "//pkgs/g/geos",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libxml2",
+        "//pkgs/p/proj",
+        "//pkgs/s/sqlite",
+        "//pkgs/t/tiff",
+        "//pkgs/z/zlib",
+        "//pkgs/z/zstd",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _gdal_build_cmd,
+    test_cmd = "gdalinfo --version",
+)
