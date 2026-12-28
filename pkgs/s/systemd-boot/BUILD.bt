@@ -1,0 +1,104 @@
+load("//lib/fetch.bt", "https_tarball")
+
+_SYSTEMD_VERSION = "263"
+
+def _systemd_boot_build_cmd(ctx):
+    deps_root = ".src_deps" if ctx.target.os == "darwin" else "/src/deps"
+    py_path = "{r}/python/jinja2@3.1.6/src:{r}/python/pyelftools@0.33:/usr/lib/python3.13/site-packages".format(r = deps_root)
+    cc = "/usr/bin/gcc" if ctx.target.arch == ctx.host.arch else ctx.target.cc
+    ld = "/usr/bin/ld" if ctx.target.arch == ctx.host.arch else ctx.target.triplet + "-ld"
+
+    return "\n".join([
+        "set -eu",
+        # Strip Bomtree's RPATH wrappers from PATH so freestanding EFI -nostdlib -static-pie
+        # links do not receive -Wl,--enable-new-dtags / -rpath under -Wl,--fatal-warnings.
+        'new_path=""',
+        'IFS=:',
+        "for p in $PATH; do",
+        '  if [ "$p" != "/usr/lib/bomtree-wrappers/bin" ]; then',
+        '    new_path="${new_path:+$new_path:}$p"',
+        "  fi",
+        "done",
+        "unset IFS",
+        'export PATH="$new_path"',
+        'export CC="{cc}"'.format(cc = cc),
+        'export LD="{ld}"'.format(ld = ld),
+        'bomtree_ldpath=""',
+        "for d in /usr/lib/bomtree/*; do",
+        '  if [ -d "$d" ]; then',
+        '    bomtree_ldpath="${bomtree_ldpath:+$bomtree_ldpath:}$d"',
+        "  fi",
+        "done",
+        'export LD_LIBRARY_PATH="${bomtree_ldpath}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        'export PYTHONPATH="{py}${{PYTHONPATH:+:$PYTHONPATH}}"'.format(py = py_path),
+        "meson setup build \\",
+        "  --prefix=/usr \\",
+        "  --buildtype=release \\",
+        "  -Dmode=release \\",
+        "  -Dauto_features=disabled \\",
+        "  -Dbootloader=enabled \\",
+        "  -Defi=true \\",
+        "  -Dtests=false \\",
+        "  -Dtranslations=false \\",
+        "  -Ddefault-compression=auto \\",
+        "  -Dsbat-distro=bomtree \\",
+        '  -Dsbat-distro-summary="Bomtree Linux" \\',
+        "  -Dsbat-distro-pkgname=systemd-boot \\",
+        "  -Dsbat-distro-version={v} \\".format(v = _SYSTEMD_VERSION),
+        "  -Dsbat-distro-url=https://bomtree.org/",
+        'ninja -C build -j"$(nproc)" systemd-boot',
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild --tags systemd-boot',
+    ])
+
+def _systemd_boot_test_cmd(ctx):
+    efi_arch = "aa64" if ctx.target.arch == "aarch64" else "x64"
+    files = [
+        "/usr/lib/systemd/boot/efi/systemd-boot{a}.efi".format(a = efi_arch),
+        "/usr/lib/systemd/boot/efi/linux{a}.efi.stub".format(a = efi_arch),
+        "/usr/lib/systemd/boot/efi/addon{a}.efi.stub".format(a = efi_arch),
+    ]
+    return "\n".join([
+        "set -eu",
+        "for f in " + " ".join(files) + "; do",
+        '  test -s "$f"',
+        "  test \"$(od -An -tx1 -N2 \"$f\" | tr -d ' \\n')\" = \"4d5a\"",
+        "done",
+    ])
+
+package(
+    name = "systemd-boot",
+    version = _SYSTEMD_VERSION,
+    default = True,
+    kind = "binary",
+    license = "LGPL-2.1-or-later",
+    purl = "pkg:bomtree/systemd-boot@" + _SYSTEMD_VERSION,
+    homepage = "https://systemd.io/",
+    description = "UEFI boot manager and Linux EFI stub from systemd",
+    src = https_tarball(
+        url = "https://github.com/systemd/systemd/archive/refs/tags/v{v}.tar.gz".format(v = _SYSTEMD_VERSION),
+        hash = "sha256:0749f85aab882f95d0125077682276e4b3553af9e818ac10a8e16844f46c6851",
+        strip_prefix = "systemd-" + _SYSTEMD_VERSION,
+    ),
+    patches = [
+        "elf2efi-no-ctypes.patch",
+    ],
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/g/gperf",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-markupsafe",
+        "//pkgs/d/diffutils",
+        "//pkgs/f/findutils",
+    ],
+    source_deps = [
+        "//sources/python/jinja2:3.1.6",
+        "//sources/python/pyelftools:0.33",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _systemd_boot_build_cmd,
+    test_cmd = _systemd_boot_test_cmd,
+)
