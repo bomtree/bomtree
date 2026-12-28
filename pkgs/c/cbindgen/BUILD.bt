@@ -24,6 +24,7 @@ cargo_binary(
         hash = "sha256:9b5757e915cf8be523d3aca282b9b5651bafa112e14bf1ba488562ba282807d6",
         strip_prefix = "cbindgen-0.29.4",
     ),
+    patches = ["update-smallvec-1.16.7.patch"],
     rustc = "//pkgs/r/rust",
     runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
@@ -78,7 +79,7 @@ cargo_binary(
         "//sources/cargo/serde_spanned:1.0.0",
         "//sources/cargo/serial_test:2.0.0",
         "//sources/cargo/serial_test_derive:2.0.0",
-        "//sources/cargo/smallvec:1.15.1",
+        "//sources/cargo/smallvec:1.16.7",
         "//sources/cargo/strsim:0.11.1",
         "//sources/cargo/syn:2.0.104",
         "//sources/cargo/tempfile:3.20.0",
