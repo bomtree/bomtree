@@ -42,6 +42,7 @@ c_package(
         url = "https://www.freedesktop.org/software/appstream/releases/AppStream-1.2.4.tar.xz",
         hash = "sha256:2c47e781e9c51962bb4b37e5f016aa975f39be016d880878c5778215a737e551",
         strip_prefix = "AppStream-1.2.4",
+        skip_unsafe_symlinks = True,
     ),
     build_deps = lambda ctx: [
         "//pkgs/m/meson",
