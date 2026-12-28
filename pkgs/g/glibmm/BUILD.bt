@@ -5,7 +5,7 @@ def _glibmm_build_cmd(ctx):
     lines = [
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         " ".join([
-            "meson setup build",
+            "CXXFLAGS=\"-I/usr/lib/sigc++-3.0/include ${CXXFLAGS:-}\" meson setup build",
             "--prefix=/usr",
             "--libdir=lib",
             "--buildtype=release",
