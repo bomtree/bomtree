@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/encoding_rs",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.44": https_tarball(
+            url = "https://static.crates.io/crates/encoding_rs/encoding_rs-0.8.44.crate",
+            hash = "sha256:89253175e704ab869b04f9db224d38630e0211a53841a79181deae0889e169f5",
+            strip_prefix = "encoding_rs-0.8.44",
+        ),
+    },
+)

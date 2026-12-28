@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/zmij",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.23": https_tarball(
+            url = "https://static.crates.io/crates/zmij/zmij-1.0.23.crate",
+            hash = "sha256:29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+            strip_prefix = "zmij-1.0.23",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/termcolor",
+    license = "NOASSERTION",
+    versions = {
+        "1.4.1": https_tarball(
+            url = "https://static.crates.io/crates/termcolor/termcolor-1.4.1.crate",
+            hash = "sha256:06794f8f6c5c898b3275aebefa6b8a1cb24cd2c6c79397ab15774837a0bc5755",
+            strip_prefix = "termcolor-1.4.1",
+        ),
+    },
+)

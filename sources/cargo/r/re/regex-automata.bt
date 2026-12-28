@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/regex-automata",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.19": https_tarball(
+            url = "https://static.crates.io/crates/regex-automata/regex-automata-0.4.19.crate",
+            hash = "sha256:41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158",
+            strip_prefix = "regex-automata-0.4.19",
+        ),
+    },
+)

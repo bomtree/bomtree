@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/memchr",
+    license = "NOASSERTION",
+    versions = {
+        "2.8.3": https_tarball(
+            url = "https://static.crates.io/crates/memchr/memchr-2.8.3.crate",
+            hash = "sha256:cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98",
+            strip_prefix = "memchr-2.8.3",
+        ),
+    },
+)

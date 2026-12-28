@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/jobserver",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.35": https_tarball(
+            url = "https://static.crates.io/crates/jobserver/jobserver-0.1.35.crate",
+            hash = "sha256:1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3",
+            strip_prefix = "jobserver-0.1.35",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/scopeguard",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.0": https_tarball(
+            url = "https://static.crates.io/crates/scopeguard/scopeguard-1.2.0.crate",
+            hash = "sha256:94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49",
+            strip_prefix = "scopeguard-1.2.0",
+        ),
+    },
+)

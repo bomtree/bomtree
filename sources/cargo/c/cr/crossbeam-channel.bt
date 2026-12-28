@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/crossbeam-channel",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.17": https_tarball(
+            url = "https://static.crates.io/crates/crossbeam-channel/crossbeam-channel-0.5.17.crate",
+            hash = "sha256:98b0cc327b5bc766e7fda9c9260cc0fa81b43a8e240440422dff70788e3f9ef1",
+            strip_prefix = "crossbeam-channel-0.5.17",
+        ),
+    },
+)

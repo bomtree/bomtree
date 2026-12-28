@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/simdutf8",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.5": https_tarball(
+            url = "https://static.crates.io/crates/simdutf8/simdutf8-0.1.5.crate",
+            hash = "sha256:e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e",
+            strip_prefix = "simdutf8-0.1.5",
+        ),
+    },
+)

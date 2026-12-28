@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/textwrap",
+    license = "NOASSERTION",
+    versions = {
+        "0.16.4": https_tarball(
+            url = "https://static.crates.io/crates/textwrap/textwrap-0.16.4.crate",
+            hash = "sha256:6ecfad6c3abc80a577f2b91c1e412ee57e7a060d430b553c1b0c940974ebcd49",
+            strip_prefix = "textwrap-0.16.4",
+        ),
+    },
+)
