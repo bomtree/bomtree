@@ -9,6 +9,7 @@ def _samba_build_cmd(ctx):
         ])
     flags = [
         "--prefix=/usr",
+        "--enable-fhs",
         "--libdir=/usr/lib",
         "--sbindir=/usr/bin",
         "--sysconfdir=/usr/share/factory/etc",
