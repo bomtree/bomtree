@@ -1,0 +1,120 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gstreamer_bad_build_cmd(ctx):
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "-Dwrap_mode=nodownload",
+            "-Db_lto=false",
+            "-Dauto_features=disabled",
+            "-Dgpl=disabled",
+            "-Ddoc=disabled",
+            "-Dtests=disabled",
+            "-Dexamples=disabled",
+            "-Dtools=disabled",
+            "-Dintrospection=disabled",
+            "-Dnls=disabled",
+            "-Dorc=disabled",
+            "-Dorc-compiler=disabled",
+            "-Dextra-checks=disabled",
+            "-Dcurl-ssh2=disabled",
+            "-Dopus=enabled",
+            "-Dcurl=enabled",
+            "-Dhls=enabled",
+            "-Dhls-crypto=openssl",
+            "-Ddtls=enabled",
+            "-Daes=enabled",
+            "-Ddash=enabled",
+            "-Dsmoothstreaming=enabled",
+            "-Dwebp=enabled",
+            "-Dbz2=enabled",
+            "-Dvideoparsers=enabled",
+            "-Dmpegtsdemux=enabled",
+            "-Dmpegtsmux=enabled",
+            "-Dmpegpsmux=enabled",
+            "-Drawparse=enabled",
+            "-Dsdp=enabled",
+            "-Drtp=enabled",
+            "-Did3tag=enabled",
+            "-Dadpcmdec=enabled",
+            "-Dadpcmenc=enabled",
+            "-Daiff=enabled",
+        ]),
+        'meson compile -C build -j"$JOBS"',
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+
+def _gstreamer_bad_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/gstreamer-bad-*/gstreamer-1.0/libgsthls.* /usr/lib/gstreamer-1.0/libgsthls.* 2>/dev/null)"'
+    return (
+        'test -n "$(ls /usr/lib/bomtree/gstreamer-bad-*/gstreamer-1.0/libgsthls.so* /usr/lib/gstreamer-1.0/libgsthls.so* 2>/dev/null)" && ' +
+        'test -n "$(ls /usr/lib/bomtree/gstreamer-bad-*/gstreamer-1.0/libgstwebp.so* /usr/lib/gstreamer-1.0/libgstwebp.so* 2>/dev/null)"'
+    )
+
+c_package(
+    name = "gstreamer-bad",
+    version = "1.28.10",
+    default = True,
+    description = "GStreamer bad plug-ins and helper libraries",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://gstreamer.freedesktop.org/",
+    src = https_tarball(
+        url = "https://gstreamer.freedesktop.org/src/gst-plugins-bad/gst-plugins-bad-1.28.10.tar.xz",
+        hash = "sha256:d1f977b31a955f2e4056bf76e4140aedb6514dd4ac6cf827677053b6778b37ae",
+        strip_prefix = "gst-plugins-bad-1.28.10",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/gstreamer",
+        "//pkgs/g/gstreamer-base",
+        "//pkgs/g/glib",
+        "//pkgs/o/opus",
+        "//pkgs/c/curl",
+        "//pkgs/o/openssl:3",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libwebp",
+        "//pkgs/b/bzip2",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gstreamer",
+        "//pkgs/g/gstreamer-base",
+        "//pkgs/g/glib",
+        "//pkgs/o/opus",
+        "//pkgs/c/curl",
+        "//pkgs/o/openssl:3",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libwebp",
+        "//pkgs/b/bzip2",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _gstreamer_bad_build_cmd,
+    test_cmd = _gstreamer_bad_test_cmd,
+)
