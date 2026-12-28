@@ -1113,6 +1113,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
             encoding="utf-8",
         )
 
+        total_targets = len(allowed_targets)
         for idx, target in enumerate(allowed_targets):
             if max_minutes > 0 and (time.monotonic() - start_monotonic) >= max_minutes * 60:
                 deferred_time_items = allowed_targets[idx:]
@@ -1143,7 +1144,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                 emit_warning(f"Package skipped ({args.arch})", f"{target_ref}: {err_msg}")
                 continue
 
-            print(f"=== Building {target_ref} ({target_lic}) ===", flush=True)
+            print(f"=== Building [{idx + 1}/{total_targets}] {target_ref} ({target_lic}) ===", flush=True)
             build_cmd = [
                 bomtree_bin,
                 "build",
