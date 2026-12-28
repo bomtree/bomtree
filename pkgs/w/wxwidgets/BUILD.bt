@@ -58,5 +58,5 @@ c_package(
         'DESTDIR="$OUT/out" cmake --install build',
         'find "$OUT/out" -name "*.la" -delete',
     ]),
-    test_cmd = '"$OUT/out/usr/bin/wx-config" --version',
+    test_cmd = 'wx-config --version',
 )
