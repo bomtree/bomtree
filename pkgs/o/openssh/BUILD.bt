@@ -1,7 +1,38 @@
 load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
+load("//lib/systemd.bt", "sysusers_config", "tmpfiles_config")
+
+_SSHD_SERVICE = """[Unit]
+Description=OpenSSH Daemon
+After=network.target sshd-keygen.service
+Wants=sshd-keygen.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/sshd -D
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=2s
+
+[Install]
+WantedBy=multi-user.target
+"""
+
+_SSHD_KEYGEN_SERVICE = """[Unit]
+Description=OpenSSH Host Key Generation
+Before=sshd.service
+ConditionPathExists=|!/etc/ssh/ssh_host_rsa_key
+ConditionPathExists=|!/etc/ssh/ssh_host_ecdsa_key
+ConditionPathExists=|!/etc/ssh/ssh_host_ed25519_key
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ssh-keygen -A
+RemainAfterExit=yes
+"""
 
 def _openssh_build_cmd(ctx):
+    is_linux = ctx.target.os != "darwin"
     flags = [
         "--prefix=/usr",
         "--sbindir=/usr/bin",
@@ -11,7 +42,7 @@ def _openssh_build_cmd(ctx):
         "--with-pid-dir=/run",
         "--with-ssl-engine",
         "--with-zlib",
-        "--without-pam",
+        "--with-pam" if is_linux else "--without-pam",
         "--without-selinux",
         "--without-kerberos5",
         "--without-libedit",
@@ -19,14 +50,27 @@ def _openssh_build_cmd(ctx):
         "--without-audit",
         "--without-security-key-builtin",
     ]
-    return "\n".join([
+    cmds = [
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         "./configure " + " ".join(flags),
         'make -j"$JOBS"',
         'make install-nokeys DESTDIR="$OUT/out"',
         'if [ -d "$OUT/out/etc/ssh" ]; then mkdir -p "$OUT/out/usr/share/factory/etc" && mv "$OUT/out/etc/ssh" "$OUT/out/usr/share/factory/etc/ssh"; fi',
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
-    ])
+    ]
+    if is_linux:
+        cmds.extend([
+            'mkdir -p "$OUT/out/usr/lib/systemd/system"',
+            "cat > \"$OUT/out/usr/lib/systemd/system/sshd.service\" <<'BOMTREE_EOF'",
+            _SSHD_SERVICE.rstrip("\n"),
+            "BOMTREE_EOF",
+            "cat > \"$OUT/out/usr/lib/systemd/system/sshd-keygen.service\" <<'BOMTREE_EOF'",
+            _SSHD_KEYGEN_SERVICE.rstrip("\n"),
+            "BOMTREE_EOF",
+            sysusers_config("sshd", 'u sshd - "Privilege-separated SSH" /var/empty /usr/bin/nologin'),
+            tmpfiles_config("sshd", "d /var/empty 0755 root root -"),
+        ])
+    return "\n".join(cmds)
 
 c_package(
     name = "openssh",
@@ -52,7 +96,9 @@ c_package(
         "//pkgs/g/glibc",
         "//pkgs/o/openssl:3",
         "//pkgs/z/zlib",
+        "//pkgs/p/pam",
     ],
     outputs = ["out", "doc"],
     build_cmd = _openssh_build_cmd,
+    test_cmd = "ssh -V 2>&1 | grep -q OpenSSH",
 )
