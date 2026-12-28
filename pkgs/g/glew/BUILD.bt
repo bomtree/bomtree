@@ -1,0 +1,61 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _glew_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    return "\n".join([
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        'export LDFLAGS="$RPATH_LINK ${LDFLAGS:-}"',
+        " ".join([
+            "cmake -S build/cmake -B build-out -G Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_UTILS=ON",
+            "-DGLEW_X11=ON",
+            "-DGLEW_EGL=OFF",
+            "-DOpenGL_GL_PREFERENCE=LEGACY",
+            "-DOPENGL_glx_LIBRARY=/usr/lib/libGL.so",
+        ]),
+        'cmake --build build-out -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build-out',
+        # CMakeLists.txt builds with -DGLEW_NO_GLU but still writes Requires: glu.
+        'sed -i "s/^Requires: glu$/Requires: gl/" "$OUT/out/usr/lib/pkgconfig/glew.pc"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+
+c_package(
+    name = "glew",
+    version = "2.3.1",
+    default = True,
+    description = "OpenGL Extension Wrangler Library",
+    license = "BSD-3-Clause AND MIT",
+    homepage = "https://glew.sourceforge.net/",
+    src = https_tarball(
+        url = "https://github.com/nigels-com/glew/releases/download/glew-2.3.1/glew-2.3.1.tgz",
+        hash = "sha256:b64790f94b926acd7e8f84c5d6000a86cb43967bd1e688b03089079799c9e889",
+        strip_prefix = "glew-2.3.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/m/mesa",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _glew_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/glew-*/libGLEW.so* 2>/dev/null)" && test -x /usr/bin/glewinfo',
+)
