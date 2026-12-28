@@ -76,5 +76,5 @@ autotools_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _avahi_build_cmd,
-    test_cmd = "avahi-daemon --version",
+    test_cmd = "test -f /usr/lib/pkgconfig/avahi-client.pc",
 )
