@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libxkbfile_build_cmd(ctx):
+    cmds = [
+        "meson setup build --prefix=/usr --libdir=/usr/lib --buildtype=release --default-library=shared -Db_lto=false",
+        "meson compile -C build",
+    ]
+    if ctx.target.os != "darwin":
+        cmds.append(
+            """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'"""
+        )
+    cmds.append('DESTDIR="$OUT/out" meson install -C build --no-rebuild')
+    return "\n".join(cmds)
+
+c_package(
+    name = "libxkbfile",
+    version = "1.2.0",
+    default = True,
+    description = "X11 keyboard file manipulation library",
+    license = "MIT",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxkbfile",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libxkbfile-1.2.0.tar.xz",
+        hash = "sha256:7f71884e5faf56fb0e823f3848599cf9b5a9afce51c90982baeb64f635233ebf",
+        strip_prefix = "libxkbfile-1.2.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libxkbfile_build_cmd,
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxkbfile-*/libxkbfile*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxkbfile-*/libxkbfile.so* 2>/dev/null)"',
+)
