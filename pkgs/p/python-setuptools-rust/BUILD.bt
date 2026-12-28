@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE" "$SITE/setuptools_rust-1.14.0.dist-info"',
+        'cp -r setuptools_rust "$SITE/setuptools_rust"',
+        'cat <<\'META\' > "$SITE/setuptools_rust-1.14.0.dist-info/METADATA"',
+        "Metadata-Version: 2.1",
+        "Name: setuptools-rust",
+        "Version: 1.14.0",
+        "Summary: Setuptools Rust extension plugin",
+        "License: MIT",
+        "META",
+    ])
+
+c_package(
+    name = "python-setuptools-rust",
+    version = "1.14.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/PyO3/setuptools-rust",
+    description = "Setuptools Rust extension plugin",
+    src = https_tarball(
+        url = "https://github.com/PyO3/setuptools-rust/archive/refs/tags/v1.14.0.tar.gz",
+        hash = "sha256:5f27b0f7bab558b38847d51faa89aac84df40e4c13926696b5fa9318c9711157",
+        strip_prefix = "setuptools-rust-1.14.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/python-setuptools",
+        "//pkgs/p/python-semantic-version",
+        "//pkgs/r/rust",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-setuptools",
+        "//pkgs/p/python-semantic-version",
+        "//pkgs/r/rust",
+    ],
+    outputs = ["out"],
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import setuptools_rust; assert setuptools_rust.__version__ == '1.14.0' or hasattr(setuptools_rust, 'RustExtension')\"",
+)
