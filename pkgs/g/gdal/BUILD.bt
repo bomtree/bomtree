@@ -15,7 +15,7 @@ for f in glob.glob(d+"/*.cmake"):
     s=re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)","set(PACKAGE_PREFIX_DIR \"/usr\")",s)
     s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
     open(f,"w").write(s)
-' ../bomtree-cmake/expat "$EXPAT_LIBDIR" libexpat && EXPAT_DIR_FLAG="-Dexpat_DIR=$PWD/../bomtree-cmake/expat"; fi""",
+' ../bomtree-cmake/expat "$EXPAT_LIBDIR" libexpat && EXPAT_DIR_FLAG="-Dexpat_DIR=$PWD/../bomtree-cmake/expat -DEXPAT_DIR=$PWD/../bomtree-cmake/expat -DEXPAT_INCLUDE_DIR=/usr/include -DEXPAT_LIBRARY=$EXPAT_LIBDIR/libexpat.so"; fi""",
         " ".join([
             "cmake -S . -B build",
             "-DCMAKE_BUILD_TYPE=Release",
