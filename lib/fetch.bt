@@ -7,12 +7,13 @@ def https(url, hash):
         hash = hash,
     )
 
-def https_tarball(url, hash, strip_prefix = ""):
+def https_tarball(url, hash, strip_prefix = "", skip_unsafe_symlinks = False):
     return source_spec(
         handler = "https_tarball",
         url = url,
         hash = hash,
         strip_prefix = strip_prefix,
+        skip_unsafe_symlinks = skip_unsafe_symlinks,
     )
 
 def git(url, rev, hash):
