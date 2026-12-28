@@ -1,0 +1,83 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _appstream_glib_build_cmd(ctx):
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        "meson setup build \\",
+        "  --prefix=/usr \\",
+        "  --libdir=lib \\",
+        "  -Dwrap_mode=nodownload \\",
+        "  -Db_lto=false \\",
+        "  -Drpm=false \\",
+        "  -Dalpm=false \\",
+        "  -Ddep11=false \\",
+        "  -Dbuilder=false \\",
+        "  -Dfonts=false \\",
+        "  -Dman=false \\",
+        "  -Dgtk-doc=false \\",
+        "  -Dintrospection=false",
+        'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/glib-* /usr/lib/bomtree/libffi-* /usr/lib/bomtree/pcre2-* /usr/lib/bomtree/zlib-* | tr \' \' \':\'):${LD_LIBRARY_PATH:-}" meson compile -C build',
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+
+def _appstream_glib_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "appstream-util --version"
+    return 'out="$(LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" appstream-util --version 2>&1 || true)"; echo "$out"; echo "$out" | grep -q "0.8.4"'
+
+c_package(
+    name = "appstream-glib",
+    version = "0.8.4",
+    default = True,
+    description = "Objects and helper methods for reading and writing AppStream metadata",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://github.com/hughsie/appstream-glib",
+    src = https_tarball(
+        url = "https://github.com/hughsie/appstream-glib/releases/download/appstream_glib_0_8_4/appstream-glib-0.8.4.tar.xz",
+        hash = "sha256:132575f3ef2712cd0fc8a7f0c9287ff5c4264d75921953220dd2089911272946",
+        strip_prefix = "appstream-glib-0.8.4",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/g/gperf",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/gperf",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/j/json-glib",
+        "//pkgs/l/libarchive",
+        "//pkgs/c/curl",
+        "//pkgs/u/util-linux",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/j/json-glib",
+        "//pkgs/l/libarchive",
+        "//pkgs/c/curl",
+        "//pkgs/u/util-linux",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _appstream_glib_build_cmd,
+    test_cmd = _appstream_glib_test_cmd,
+)
