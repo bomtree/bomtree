@@ -90,5 +90,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _mpd_build_cmd,
-    test_cmd = 'mpd --version',
+    test_cmd = lambda ctx: "mpd --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" mpd --version',
 )
