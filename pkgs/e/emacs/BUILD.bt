@@ -1,0 +1,96 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _emacs_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--without-x",
+        "--with-gnutls",
+        "--with-xml2",
+        "--with-zlib",
+        "--without-makeinfo",
+        "--without-tree-sitter",
+        "--without-native-compilation",
+        "--without-gpm",
+        "--without-dbus",
+        "--without-selinux",
+        "--without-sound",
+        "--without-libsystemd",
+        "--without-compress-install",
+        "--disable-build-details",
+    ]
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append('export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"')
+    lines.extend([
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+    return "\n".join(lines)
+
+autotools_package(
+    name = "emacs",
+    version = "31.1",
+    default = True,
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/emacs/",
+    ignored_cves = {
+        "CVE-2026-77219": "Not affected: fixed upstream in Emacs 31.0.91 (commit b07e634e4cf45162ae0178e32092b040587f2c6c); this recipe packages Emacs 31.1. The CVE record lists defaultStatus=affected without an upper bound.",
+    },
+    patches = [
+        patch("cve-2026-131959.patch", fixes = ["CVE-2026-131959"]),
+        patch("cve-2026-96442.patch", fixes = ["CVE-2026-96442"]),
+        patch("cve-2026-108976.patch", fixes = ["CVE-2026-108976"]),
+        patch("cve-2026-96269.patch", fixes = ["CVE-2026-96269"]),
+    ],
+    description = "Extensible, customizable, self-documenting text editor",
+    src = https_tarball(
+        url = "https://ftp.gnu.org/gnu/emacs/emacs-31.1.tar.xz",
+        hash = "sha256:1da5790d9580c81932b5bf700633114468da7b3412d69faa767daebf974f4586",
+        strip_prefix = "emacs-31.1",
+    ),
+    configure_flags = [
+        "--prefix=/usr",
+        "--without-x",
+        "--with-gnutls",
+        "--with-xml2",
+        "--with-zlib",
+        "--without-makeinfo",
+        "--without-tree-sitter",
+        "--without-native-compilation",
+        "--without-gpm",
+        "--without-dbus",
+        "--without-selinux",
+        "--without-sound",
+        "--without-libsystemd",
+        "--without-compress-install",
+        "--disable-build-details",
+    ],
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/n/ncurses",
+        "//pkgs/g/gnutls",
+        "//pkgs/l/libxml2",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/n/ncurses",
+        "//pkgs/g/gnutls",
+        "//pkgs/l/libxml2",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out"],
+    build_cmd = _emacs_build_cmd,
+    test_cmd = lambda ctx: "emacs --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" emacs --version',
+)
