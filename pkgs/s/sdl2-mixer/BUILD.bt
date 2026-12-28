@@ -1,0 +1,87 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _sdl2_mixer_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-sdltest",
+        "--disable-music-cmd",
+        "--enable-music-wave",
+        "--disable-music-mod",
+        "--disable-music-midi",
+        "--disable-music-gme",
+        "--disable-music-wavpack",
+        "--enable-music-ogg",
+        "--disable-music-ogg-stb",
+        "--enable-music-ogg-vorbis",
+        "--disable-music-ogg-vorbis-shared",
+        "--enable-music-flac",
+        "--disable-music-flac-drflac",
+        "--enable-music-flac-libflac",
+        "--disable-music-flac-libflac-shared",
+        "--enable-music-mp3",
+        "--disable-music-mp3-minimp3",
+        "--enable-music-mp3-mpg123",
+        "--disable-music-mp3-mpg123-shared",
+        "--enable-music-opus",
+        "--disable-music-opus-shared",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+    ])
+
+def _sdl2_mixer_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/sdl2-mixer-*/libSDL2_mixer*.dylib /usr/lib/libSDL2_mixer*.dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/sdl2-mixer-*/libSDL2_mixer*.so* /usr/lib/libSDL2_mixer*.so* 2>/dev/null)"'
+
+c_package(
+    name = "sdl2-mixer",
+    version = "2.8.2",
+    default = True,
+    license = "Zlib",
+    homepage = "https://github.com/libsdl-org/SDL_mixer",
+    description = "Multi-channel audio mixer library for Simple DirectMedia Layer 2",
+    src = https_tarball(
+        url = "https://github.com/libsdl-org/SDL_mixer/releases/download/release-2.8.2/SDL2_mixer-2.8.2.tar.gz",
+        hash = "sha256:938dff531d00ace2296557a6599abe6f34599e2f34f0a4a08a397e2ccac8b8f7",
+        strip_prefix = "SDL2_mixer-2.8.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/s/sdl2",
+        "//pkgs/f/flac",
+        "//pkgs/l/libvorbis",
+        "//pkgs/l/libogg",
+        "//pkgs/o/opus",
+        "//pkgs/o/opusfile",
+        "//pkgs/m/mpg123",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/s/sdl2",
+        "//pkgs/f/flac",
+        "//pkgs/l/libvorbis",
+        "//pkgs/l/libogg",
+        "//pkgs/o/opus",
+        "//pkgs/o/opusfile",
+        "//pkgs/m/mpg123",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _sdl2_mixer_build_cmd,
+    test_cmd = _sdl2_mixer_test_cmd,
+)
