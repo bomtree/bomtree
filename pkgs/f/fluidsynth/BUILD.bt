@@ -2,8 +2,14 @@ load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _fluidsynth_build_cmd(ctx):
+    gcem_dir = (
+        ".src_deps/c/gcem@0.0.0-012ae73c"
+        if ctx.target.os == "darwin"
+        else "/src/deps/c/gcem@0.0.0-012ae73c"
+    )
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "rm -rf gcem && cp -a " + gcem_dir + " gcem",
         " ".join([
             "cmake -S . -B build",
             "-DCMAKE_BUILD_TYPE=Release",
@@ -61,6 +67,9 @@ c_package(
         "//pkgs/g/glib",
         "//pkgs/a/alsa-lib",
         "//pkgs/l/libsndfile",
+    ],
+    source_deps = [
+        "//sources/c/gcem:0.0.0-012ae73c",
     ],
     outputs = ["out", "dev"],
     build_cmd = _fluidsynth_build_cmd,
