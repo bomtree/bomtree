@@ -1,0 +1,106 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _kwidgetsaddons_build_cmd(ctx):
+    common_flags = [
+        "cmake -S . -B build -G Ninja",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=OFF",
+        "-DBUILD_QCH=OFF",
+        "-DBUILD_DESIGNERPLUGIN=OFF",
+        "-DBUILD_PYTHON_BINDINGS=OFF",
+    ]
+    if ctx.target.os == "darwin":
+        setup_lines = []
+        flags = common_flags
+    else:
+        setup_lines = [
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            'export LDFLAGS="$RPATH_LINK ${LDFLAGS:-}"',
+            'set -- /usr/lib/bomtree/qt-*; QT_LIBDIR="$1"',
+            'mkdir -p ../bomtree-cmake/lib/cmake',
+            'cp -a /usr/lib/cmake/Qt6* ../bomtree-cmake/lib/cmake/',
+            r"""python3 -c 'import pathlib, re, sys
+root, qt_libdir = pathlib.Path(sys.argv[1]), sys.argv[2]
+imp_re = re.compile(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)")
+pkg_re = re.compile(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)")
+qt_prefix_re = re.compile(r"get_filename_component\(QT6_INSTALL_PREFIX \$\{CMAKE_CURRENT_LIST_DIR\}/(?:\.\./)+ ABSOLUTE\)")
+lib_imp_re = re.compile(r"(?<!libexec/)\$\{_IMPORT_PREFIX\}/lib/(libQt6[^\";\s\)]*)")
+lib_usr_re = re.compile(r"(?<!libexec/)/usr/lib/(libQt6[^\";\s\)]*)")
+has_unrelocated = bool(list(pathlib.Path("/usr/lib").glob("libQt6Core.so.*.*")))
+for f in root.rglob("*.cmake"):
+    lines = f.read_text().splitlines(keepends=True)
+    out = []
+    for line in lines:
+        line = imp_re.sub("set(_IMPORT_PREFIX \"/usr\")", line)
+        line = pkg_re.sub("set(PACKAGE_PREFIX_DIR \"/usr\")", line)
+        line = qt_prefix_re.sub("set(QT6_INSTALL_PREFIX \"/usr\")", line)
+        if not has_unrelocated:
+            line = lib_imp_re.sub(qt_libdir + r"/\1", line)
+            line = lib_usr_re.sub(qt_libdir + r"/\1", line)
+        out.append(line)
+    f.write_text("".join(out))
+' ../bomtree-cmake/lib/cmake "$QT_LIBDIR" """,
+        ]
+        flags = common_flags + [
+            "-DCMAKE_C_COMPILER=/usr/lib/bomtree-wrappers/bin/cc",
+            "-DCMAKE_CXX_COMPILER=/usr/lib/bomtree-wrappers/bin/c++",
+            "-DCMAKE_SKIP_RPATH=ON",
+            '-DCMAKE_PREFIX_PATH="$PWD/../bomtree-cmake;/usr"',
+            '-DQt6_DIR="$PWD/../bomtree-cmake/lib/cmake/Qt6"',
+        ]
+    return "\n".join([
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "rm -rf po poqm",
+    ] + setup_lines + [
+        " ".join(flags),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+def _kwidgetsaddons_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "test -f /usr/lib/libKF6WidgetsAddons.dylib"
+    return 'test -n "$(ls /usr/lib/bomtree/kwidgetsaddons-*/libKF6WidgetsAddons.so* 2>/dev/null)"'
+
+c_package(
+    name = "kwidgetsaddons",
+    version = "6.33.0",
+    default = True,
+    license = "LGPL-2.0-or-later",
+    homepage = "https://invent.kde.org/frameworks/kwidgetsaddons",
+    description = "Addons to QtWidgets",
+    src = https_tarball(
+        url = "https://github.com/KDE/kwidgetsaddons/archive/refs/tags/v6.33.0.tar.gz",
+        hash = "sha256:abc393cdb5a2dc1b637a97e99ced7d92d7e9e78bc0554d5674589b7503e703fb",
+        strip_prefix = "kwidgetsaddons-6.33.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/e/extra-cmake-modules",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/e/extra-cmake-modules",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/q/qt",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/m/mesa",
+        "//pkgs/q/qt",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _kwidgetsaddons_build_cmd,
+    test_cmd = _kwidgetsaddons_test_cmd,
+)
