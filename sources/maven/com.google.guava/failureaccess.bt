@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.guava/failureaccess",
+    version = "1.0.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.guava/failureaccess@1.0.3",
+    homepage = "https://github.com/google/guava",
+    description = "Maven artifact com.google.guava:failureaccess",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar",
+        hash = "sha256:cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+    ),
+)

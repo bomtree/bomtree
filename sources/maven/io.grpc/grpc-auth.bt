@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/io.grpc/grpc-auth",
+    version = "1.81.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/io.grpc/grpc-auth@1.81.0",
+    homepage = "https://github.com/grpc/grpc-java",
+    description = "Maven artifact io.grpc:grpc-auth",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/io/grpc/grpc-auth/1.81.0/grpc-auth-1.81.0.jar",
+        hash = "sha256:7f1b81147a731f3f097c609ccb76ee875350027a098e490ec54237b664d8ddff",
+    ),
+)

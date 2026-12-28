@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/io.netty/netty-codec-http2",
+    version = "4.1.137.Final",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/io.netty/netty-codec-http2@4.1.137.Final",
+    homepage = "https://netty.io/",
+    description = "Maven artifact io.netty:netty-codec-http2",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/io/netty/netty-codec-http2/4.1.137.Final/netty-codec-http2-4.1.137.Final.jar",
+        hash = "sha256:576ddcfb51b78e86f145c9a52b60e500b1a1d5a257cafec8aa5416ffba044b49",
+    ),
+)

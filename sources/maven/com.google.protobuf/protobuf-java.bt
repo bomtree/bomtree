@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.protobuf/protobuf-java",
+    version = "4.33.6",
+    kind = "source",
+    license = "BSD-3-Clause",
+    purl = "pkg:maven/com.google.protobuf/protobuf-java@4.33.6",
+    homepage = "https://developers.google.com/protocol-buffers/",
+    description = "Maven artifact com.google.protobuf:protobuf-java",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/protobuf/protobuf-java/4.33.6/protobuf-java-4.33.6.jar",
+        hash = "sha256:c24b2464ecfe9ac1d44e3a8fe281fca09e6ad2ca73dbd689dd7d6d719df987b5",
+    ),
+)

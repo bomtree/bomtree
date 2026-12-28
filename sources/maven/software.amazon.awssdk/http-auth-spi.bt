@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/http-auth-spi",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/http-auth-spi@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:http-auth-spi",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/http-auth-spi/2.54.3/http-auth-spi-2.54.3.jar",
+        hash = "sha256:7005064913182f9a67a16ad673251ce3ea62e442ed58acdb879e313d03fcac99",
+    ),
+)

@@ -1,0 +1,16 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "bazel/rules_shell",
+    version = "0.8.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/rules_shell@0.8.0",
+    homepage = "https://github.com/bazel-contrib/rules_shell",
+    description = "Bazel rules for Shell scripts",
+    src = https_tarball(
+        url = "https://github.com/bazel-contrib/rules_shell/releases/download/v0.8.0/rules_shell-v0.8.0.tar.gz",
+        hash = "sha256:20721f63908879c083f94869e618ea8d4ff5edb91ff9a72a2ebee357fdbc352d",
+        strip_prefix = "rules_shell-0.8.0",
+    ),
+)

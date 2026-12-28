@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "bazel/java_tools_darwin_arm64",
+    version = "21.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/java_tools_darwin_arm64@21.0",
+    homepage = "https://github.com/bazelbuild/java_tools",
+    description = "macOS arm64 Bazel Java toolchain binaries",
+    src = https(
+        url = "https://github.com/bazelbuild/java_tools/releases/download/java_v21.0/java_tools_darwin_arm64-v21.0.zip",
+        hash = "sha256:fcac51b9198e16bb0f3eaa583efc584cb87df9c22eb637b3e64a54d2998653ca",
+    ),
+)

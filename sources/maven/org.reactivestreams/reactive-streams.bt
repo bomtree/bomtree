@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/org.reactivestreams/reactive-streams",
+    version = "1.0.4",
+    kind = "source",
+    license = "MIT-0",
+    purl = "pkg:maven/org.reactivestreams/reactive-streams@1.0.4",
+    homepage = "https://www.reactive-streams.org/",
+    description = "Maven artifact org.reactivestreams:reactive-streams",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/org/reactivestreams/reactive-streams/1.0.4/reactive-streams-1.0.4.jar",
+        hash = "sha256:f75ca597789b3dac58f61857b9ac2e1034a68fa672db35055a8fb4509e325f28",
+    ),
+)

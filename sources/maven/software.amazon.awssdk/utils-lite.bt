@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/utils-lite",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/utils-lite@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:utils-lite",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/utils-lite/2.54.3/utils-lite-2.54.3.jar",
+        hash = "sha256:78f777c7a1d115adeb914586e913f016ba619947880f903b2933b3d44a1329be",
+    ),
+)

@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/endpoints-spi",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/endpoints-spi@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:endpoints-spi",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/endpoints-spi/2.54.3/endpoints-spi-2.54.3.jar",
+        hash = "sha256:21befe22116972bf1a1b466731ce4b70e99293762c9bc0d9bd6d507f1a38ef91",
+    ),
+)

@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.cloud/google-cloud-kms",
+    version = "2.96.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.cloud/google-cloud-kms@2.96.0",
+    homepage = "https://github.com/googleapis/google-cloud-java",
+    description = "Maven artifact com.google.cloud:google-cloud-kms",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/cloud/google-cloud-kms/2.96.0/google-cloud-kms-2.96.0.jar",
+        hash = "sha256:ed1cb1bd3c97a704251817ec76a020025a617cfd832e41980f3886e4b8834a1f",
+    ),
+)

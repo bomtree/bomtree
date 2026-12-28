@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/org.codehaus.mojo/animal-sniffer-annotations",
+    version = "1.27",
+    kind = "source",
+    license = "MIT",
+    purl = "pkg:maven/org.codehaus.mojo/animal-sniffer-annotations@1.27",
+    homepage = "https://www.mojohaus.org/animal-sniffer",
+    description = "Maven artifact org.codehaus.mojo:animal-sniffer-annotations",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/org/codehaus/mojo/animal-sniffer-annotations/1.27/animal-sniffer-annotations-1.27.jar",
+        hash = "sha256:cfd7e51a828fe6b98bc0dbb99e34900c9e9012322cb9ddd57fd8dd0b02da5e27",
+    ),
+)
