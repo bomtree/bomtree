@@ -46,7 +46,8 @@ autotools_package(
     env = {
         "CFLAGS": "-O2 -Wno-implicit-function-declaration -Wno-incompatible-pointer-types",
     },
-    configure_flags = [
+    configure_flags = lambda ctx: [
+        "--build=" + (ctx.target.arch + "-unknown-linux-gnu" if ctx.target.os != "darwin" else ctx.target.arch + "-apple-darwin"),
         "--prefix=/usr",
         "--sbindir=/usr/bin",
         "--libdir=/usr/lib",
