@@ -1,0 +1,78 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _pangomm_build_cmd(ctx):
+    rpath_setup = []
+    ldflags_prefix = ""
+    if ctx.target.os != "darwin":
+        rpath_setup = [
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        ]
+        ldflags_prefix = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" '
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ] + rpath_setup + [
+        " ".join([
+            ldflags_prefix + 'CXXFLAGS="-I/usr/lib/sigc++-3.0/include -I/usr/lib/glibmm-2.68/include -I/usr/lib/giomm-2.68/include -I/usr/lib/cairomm-1.16/include ${CXXFLAGS:-}" meson setup build',
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "--default-library=shared",
+            "-Dmaintainer-mode=false",
+            "-Dbuild-documentation=false",
+            "-Dwrap_mode=nodownload",
+        ]) + " >&2",
+        'ninja -C build -j"$JOBS" >&2',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append(
+            """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'"""
+        )
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "pangomm",
+    version = "2.58.0",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://www.gtkmm.org/",
+    description = "C++ interface for Pango",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/pangomm/2.58/pangomm-2.58.0.tar.xz",
+        hash = "sha256:217514c1a65035c2fce6e69e33b0d92bafa2594cc474e995a4473441b10f3a33",
+        strip_prefix = "pangomm-2.58.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/g/glibmm",
+        "//pkgs/c/cairomm",
+        "//pkgs/l/libsigcxx",
+        "//pkgs/p/pango",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glib",
+        "//pkgs/g/glibmm",
+        "//pkgs/c/cairomm",
+        "//pkgs/l/libsigcxx",
+        "//pkgs/p/pango",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _pangomm_build_cmd,
+    test_cmd = "ls /usr/lib/bomtree/pangomm-*/libpangomm*.so* >/dev/null 2>&1 || test -n \"$(ls /usr/lib/libpangomm*.dylib 2>/dev/null)\"",
+)
