@@ -17,6 +17,7 @@ def _lensfun_build_cmd(ctx):
             "-DBUILD_DOC=OFF",
             "-DBUILD_LENSTOOL=OFF",
             "-DINSTALL_PYTHON_MODULE=OFF",
+            "-DPYTHON=",
             "-DINSTALL_HELPER_SCRIPTS=OFF",
         ] + sse_flags),
         'cmake --build build -j"$JOBS"',
