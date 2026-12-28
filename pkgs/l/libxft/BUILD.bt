@@ -1,0 +1,47 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxft",
+    version = "2.3.9",
+    default = True,
+    description = "FreeType-based font drawing library for X",
+    license = "HPND-sell-variant",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxft",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXft-2.3.9.tar.xz",
+        hash = "sha256:60a25b78945ed6932635b3bb1899a517d31df7456e69867ffba27f89ff3976f5",
+        strip_prefix = "libXft-2.3.9",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/f/fontconfig",
+        "//pkgs/f/freetype",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxrender",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/f/fontconfig",
+        "//pkgs/f/freetype",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxrender",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxft-*/libXft*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxft-*/libXft.so* 2>/dev/null)"',
+)
