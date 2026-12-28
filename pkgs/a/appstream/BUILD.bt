@@ -45,12 +45,14 @@ c_package(
         skip_unsafe_symlinks = True,
     ),
     build_deps = lambda ctx: [
+        "//pkgs/g/gperf",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
         "//pkgs/p/python",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/g/gperf",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
@@ -59,6 +61,7 @@ c_package(
     runtime_deps = lambda ctx: [
         "//pkgs/g/glib",
         "//pkgs/l/libxml2",
+        "//pkgs/l/libxmlb",
         "//pkgs/l/libfyaml",
         "//pkgs/l/libyaml",
         "//pkgs/c/curl",
@@ -67,6 +70,7 @@ c_package(
         "//pkgs/g/glibc",
         "//pkgs/g/glib",
         "//pkgs/l/libxml2",
+        "//pkgs/l/libxmlb",
         "//pkgs/l/libfyaml",
         "//pkgs/l/libyaml",
         "//pkgs/c/curl",
