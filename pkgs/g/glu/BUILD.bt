@@ -1,0 +1,53 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _glu_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "mkdir -p \"$OUT/out/usr\""
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build --prefix=/usr --libdir=lib --buildtype=release --default-library=shared -Dgl_provider=gl -Dwrap_mode=nodownload',
+        'ninja -C build -j"$JOBS"',
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+c_package(
+    name = "glu",
+    version = "9.0.3",
+    default = True,
+    description = "Mesa OpenGL Utility library",
+    license = "SGI-B-2.0",
+    homepage = "https://gitlab.freedesktop.org/mesa/glu",
+    src = https_tarball(
+        url = "https://archive.mesa3d.org/glu/glu-9.0.3.tar.xz",
+        hash = "sha256:bd43fe12f374b1192eb15fe20e45ff456b9bc26ab57f0eee919f96ca0f8a330f",
+        strip_prefix = "glu-9.0.3",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+        "//pkgs/m/mesa",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _glu_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/glu-*/libGLU.so* 2>/dev/null)"',
+)
