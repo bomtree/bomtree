@@ -71,5 +71,5 @@ autotools_package(
         "//pkgs/c/cairo-graphics-library",
     ],
     outputs = ["out", "dev"],
-    test_cmd = 'dot -V',
+    test_cmd = lambda ctx: "dot -V" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" dot -V',
 )
