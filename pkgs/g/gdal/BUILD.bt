@@ -4,6 +4,18 @@ load("//lib/c.bt", "c_package")
 def _gdal_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'EXPAT_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/expat-*; EXPAT_LIBDIR="$1"',
+        'set -- /usr/lib/cmake/expat-*; EXPAT_CMAKE="$1"',
+        r"""if [ -d "$EXPAT_CMAKE" ] && [ -d "$EXPAT_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a "$EXPAT_CMAKE" ../bomtree-cmake/expat && python3 -c 'import glob,re,sys
+d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)","set(PACKAGE_PREFIX_DIR \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
+    open(f,"w").write(s)
+' ../bomtree-cmake/expat "$EXPAT_LIBDIR" libexpat && EXPAT_DIR_FLAG="-Dexpat_DIR=$PWD/../bomtree-cmake/expat"; fi""",
         " ".join([
             "cmake -S . -B build",
             "-DCMAKE_BUILD_TYPE=Release",
@@ -15,6 +27,7 @@ def _gdal_build_cmd(ctx):
             "-DBUILD_PYTHON_BINDINGS=OFF",
             "-DGDAL_USE_CURL=ON",
             "-DGDAL_USE_EXPAT=ON",
+            "$EXPAT_DIR_FLAG",
             "-DGDAL_USE_GEOS=ON",
             "-DGDAL_USE_JPEG=ON",
             "-DGDAL_USE_LIBXML2=ON",
