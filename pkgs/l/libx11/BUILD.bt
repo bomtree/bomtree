@@ -1,0 +1,52 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libx11",
+    version = "1.8.14",
+    default = True,
+    description = "Core X11 protocol client library",
+    license = "MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libx11",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libX11-1.8.14.tar.xz",
+        hash = "sha256:bbc78c46217174655c2b32b138ad119f3ac15f50808b4d0b3a2677a4b1afc950",
+        strip_prefix = "libX11-1.8.14",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+        "//pkgs/x/xtrans",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+        "//pkgs/x/xtrans",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libxcb",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libxcb",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--datadir=/usr/share",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-specs",
+        "--disable-xf86bigfont",
+        "--without-xmlto",
+        "--without-fop",
+        "--without-xsltproc",
+        "--without-lint",
+        "--disable-lint-library",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libx11-*/libX11*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libx11-*/libX11.so* 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/libx11-*/libX11-xcb.so* 2>/dev/null)"',
+)
