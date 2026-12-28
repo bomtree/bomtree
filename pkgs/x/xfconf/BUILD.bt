@@ -1,0 +1,54 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _xfconf_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "xfconf-query --version >/dev/null"
+    return (
+        'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/xfconf-* /usr/lib/bomtree/libxfce4util-* /usr/lib/bomtree/glib-* /usr/lib/bomtree/libffi-* /usr/lib/bomtree/pcre2-* /usr/lib/bomtree/zlib-* | tr \' \' \':\')" ' +
+        "xfconf-query --version >/dev/null"
+    )
+
+autotools_package(
+    name = "xfconf",
+    version = "4.20.0",
+    default = True,
+    description = "Hierarchical (tree-like) configuration system for Xfce",
+    license = "GPL-2.0-or-later",
+    homepage = "https://docs.xfce.org/xfce/xfconf/start",
+    src = https_tarball(
+        url = "https://archive.xfce.org/src/xfce/xfconf/4.20/xfconf-4.20.0.tar.bz2",
+        hash = "sha256:8bc43c60f1716b13cf35fc899e2a36ea9c6cdc3478a8f051220eef0f53567efd",
+        strip_prefix = "xfconf-4.20.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/l/libxfce4util",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+        "//pkgs/l/libxfce4util",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-nls",
+        "--disable-introspection",
+        "--disable-vala",
+        "--disable-gtk-doc",
+        "--disable-gsettings-backend",
+    ],
+    test_cmd = _xfconf_test_cmd,
+)
