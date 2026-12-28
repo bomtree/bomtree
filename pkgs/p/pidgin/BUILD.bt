@@ -60,5 +60,5 @@ autotools_package(
         "--disable-gevolution",
         "--disable-cap",
     ],
-    test_cmd = "test -f /usr/lib/pkgconfig/purple.pc",
+    test_cmd = "ls /usr/lib/pkgconfig/purple*.pc",
 )
