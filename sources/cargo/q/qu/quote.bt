@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/quote",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.47": https_tarball(
+            url = "https://static.crates.io/crates/quote/quote-1.0.47.crate",
+            hash = "sha256:1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+            strip_prefix = "quote-1.0.47",
+        ),
+    },
+)

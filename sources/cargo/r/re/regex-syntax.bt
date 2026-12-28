@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/regex-syntax",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.12": https_tarball(
+            url = "https://static.crates.io/crates/regex-syntax/regex-syntax-0.8.12.crate",
+            hash = "sha256:d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6",
+            strip_prefix = "regex-syntax-0.8.12",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/syn",
+    license = "NOASSERTION",
+    versions = {
+        "3.0.10": https_tarball(
+            url = "https://static.crates.io/crates/syn/syn-3.0.10.crate",
+            hash = "sha256:4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",
+            strip_prefix = "syn-3.0.10",
+        ),
+    },
+)

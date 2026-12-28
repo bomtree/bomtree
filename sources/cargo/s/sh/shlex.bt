@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/shlex",
+    license = "NOASSERTION",
+    versions = {
+        "2.0.1": https_tarball(
+            url = "https://static.crates.io/crates/shlex/shlex-2.0.1.crate",
+            hash = "sha256:f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba",
+            strip_prefix = "shlex-2.0.1",
+        ),
+    },
+)
