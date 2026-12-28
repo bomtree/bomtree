@@ -28,15 +28,15 @@ def _glibmm_build_cmd(ctx):
 
 c_package(
     name = "glibmm",
-    version = "2.88.0",
+    version = "2.90.0",
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://www.gtkmm.org/",
     description = "C++ interface for GLib and GIO",
     src = https_tarball(
-        url = "https://download.gnome.org/sources/glibmm/2.88/glibmm-2.88.0.tar.xz",
-        hash = "sha256:a6549da3a6c43de83b8717dae5413c57a60d92f6ecc624615c612d0bb0ad0fe2",
-        strip_prefix = "glibmm-2.88.0",
+        url = "https://download.gnome.org/sources/glibmm/2.90/glibmm-2.90.0.tar.xz",
+        hash = "sha256:e2efa45643f16b9fea2d6299f2f403d672eaeacddf0ff7f8094e1af9b0f5980b",
+        strip_prefix = "glibmm-2.90.0",
     ),
     build_deps = lambda ctx: [
         "//pkgs/m/meson",
@@ -59,5 +59,8 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _glibmm_build_cmd,
-    test_cmd = "ls /usr/lib/bomtree/glibmm-*/libglibmm*.so* >/dev/null 2>&1 || test -n \"$(ls /usr/lib/libglibmm*.dylib 2>/dev/null)\"",
+    test_cmd = (
+        'ls /usr/lib/bomtree/glibmm-*/libglibmm*.so* /usr/lib/bomtree/glibmm-*/libgiomm*.so* >/dev/null 2>&1' +
+        ' || (test -n "$(ls /usr/lib/libglibmm*.dylib 2>/dev/null)" && test -n "$(ls /usr/lib/libgiomm*.dylib 2>/dev/null)")'
+    ),
 )
