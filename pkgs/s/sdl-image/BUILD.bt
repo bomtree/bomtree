@@ -1,0 +1,83 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _sdl_image_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-sdltest",
+        "--enable-jpg",
+        "--disable-jpg-shared",
+        "--enable-png",
+        "--disable-png-shared",
+        "--enable-tif",
+        "--disable-tif-shared",
+        "--enable-webp",
+        "--disable-webp-shared",
+    ]
+    if ctx.target.os == "darwin":
+        flags.append("--disable-imageio")
+        copy_aux = ""
+    else:
+        copy_aux = "cp -f /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub ."
+    cmds = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if copy_aux:
+        cmds.append(copy_aux)
+    cmds.extend([
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        'CFLAGS="-O2 -Wno-incompatible-pointer-types" ./configure ' + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+    return "\n".join(cmds)
+
+def _sdl_image_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/sdl-image-*/libSDL_image*.dylib /usr/lib/libSDL_image*.dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/sdl-image-*/libSDL_image*.so* /usr/lib/libSDL_image*.so* 2>/dev/null)"'
+
+autotools_package(
+    name = "sdl-image",
+    version = "1.2.12",
+    default = True,
+    description = "Image file loading library for Simple DirectMedia Layer 1.2",
+    license = "Zlib",
+    homepage = "https://www.libsdl.org/projects/old/SDL_image/release-1.2.html",
+    src = https_tarball(
+        url = "https://www.libsdl.org/projects/SDL_image/release/SDL_image-1.2.12.tar.gz",
+        hash = "sha256:0b90722984561004de84847744d566809dbb9daf732a9e503b91a1b5a84e5699",
+        strip_prefix = "SDL_image-1.2.12",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/s/sdl12-compat",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/t/tiff",
+        "//pkgs/l/libwebp",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/s/sdl12-compat",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/t/tiff",
+        "//pkgs/l/libwebp",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _sdl_image_build_cmd,
+    test_cmd = _sdl_image_test_cmd,
+)
