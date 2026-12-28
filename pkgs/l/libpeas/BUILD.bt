@@ -56,5 +56,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _libpeas_build_cmd,
-    test_cmd = "test -f /usr/include/libpeas-2/libpeas.h",
+    test_cmd = "ls /usr/lib/bomtree/libpeas-*/libpeas*.so* >/dev/null 2>&1 || test -n \"$(ls /usr/lib/libpeas*.dylib 2>/dev/null)\"",
 )
