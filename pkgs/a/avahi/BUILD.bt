@@ -76,5 +76,5 @@ autotools_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _avahi_build_cmd,
-    test_cmd = "test -f /usr/lib/pkgconfig/avahi-client.pc",
+    test_cmd = "ls /usr/lib/bomtree/avahi-*/libavahi-client.so* >/dev/null 2>&1 || test -f /usr/lib/libavahi-client.dylib",
 )
