@@ -45,6 +45,12 @@ c_package(
     name = "gdal",
     version = "3.13.4",
     default = True,
+    ignored_cves = {
+        "CVE-2026-4738": "Not affected: upstream summary states 'This issue affects gdal: before 3.11.0' (fixed via OSGeo/gdal#12244); this recipe packages GDAL 3.13.4. The CVE record specifies defaultStatus=affected without an explicit upper bound.",
+    },
+    patches = [
+        patch("cve-2026-159352.patch", fixes = ["CVE-2026-159352"]),
+    ],
     description = "Translator library for raster and vector geospatial data formats",
     license = "MIT",
     homepage = "https://gdal.org/",
