@@ -31,7 +31,9 @@ def _appstream_glib_build_cmd(ctx):
     ])
 
 def _appstream_glib_test_cmd(ctx):
-    return "appstream-util --version >/dev/null"
+    if ctx.target.os == "darwin":
+        return "appstream-util --version"
+    return 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" appstream-util --version'
 
 c_package(
     name = "appstream-glib",
