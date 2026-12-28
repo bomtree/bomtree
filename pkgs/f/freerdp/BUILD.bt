@@ -16,6 +16,7 @@ def _freerdp_build_cmd(ctx):
         "-DCMAKE_SKIP_RPATH=OFF",
         "-DWITH_CLIENT=ON",
         "-DWITH_CUPS=OFF",
+        "-DCHANNEL_URBDRC=OFF",
         "-DWITH_CLIENT_SDL=OFF",
         "-DWITH_X11=OFF",
         "-DWITH_WAYLAND=ON",
