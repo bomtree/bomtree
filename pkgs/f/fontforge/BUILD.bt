@@ -65,5 +65,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _build_cmd,
-    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'fontforge --version >/dev/null || test -x "$OUT/out/usr/bin/fontforge"',
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/fontforge-* | tr \' \' \':\')" fontforge --version',
 )
