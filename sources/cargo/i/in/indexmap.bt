@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/indexmap",
+    license = "NOASSERTION",
+    versions = {
+        "2.5.0": https_tarball(
+            url = "https://static.crates.io/crates/indexmap/indexmap-2.5.0.crate",
+            hash = "sha256:68b900aa2f7301e21c36462b170ee99994de34dff39a4a6a528e80e7376d07e5",
+            strip_prefix = "indexmap-2.5.0",
+        ),
+    },
+)

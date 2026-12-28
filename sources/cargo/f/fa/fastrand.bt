@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/fastrand",
+    license = "NOASSERTION",
+    versions = {
+        "2.3.0": https_tarball(
+            url = "https://static.crates.io/crates/fastrand/fastrand-2.3.0.crate",
+            hash = "sha256:37909eebbb50d72f9059c3b6d82c0463f2ff062c9e95845c43a6c9c0355411be",
+            strip_prefix = "fastrand-2.3.0",
+        ),
+    },
+)

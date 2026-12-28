@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/once_cell_polyfill",
+    license = "NOASSERTION",
+    versions = {
+        "1.70.1": https_tarball(
+            url = "https://static.crates.io/crates/once_cell_polyfill/once_cell_polyfill-1.70.1.crate",
+            hash = "sha256:a4895175b425cb1f87721b59f0f286c2092bd4af812243672510e1ac53e2e0ad",
+            strip_prefix = "once_cell_polyfill-1.70.1",
+        ),
+    },
+)

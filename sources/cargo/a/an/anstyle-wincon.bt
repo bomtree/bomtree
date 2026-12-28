@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/anstyle-wincon",
+    license = "NOASSERTION",
+    versions = {
+        "3.0.9": https_tarball(
+            url = "https://static.crates.io/crates/anstyle-wincon/anstyle-wincon-3.0.9.crate",
+            hash = "sha256:403f75924867bb1033c59fbf0797484329750cfbe3c4325cd33127941fabc882",
+            strip_prefix = "anstyle-wincon-3.0.9",
+        ),
+    },
+)

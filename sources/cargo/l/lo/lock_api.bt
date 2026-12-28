@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/lock_api",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.13": https_tarball(
+            url = "https://static.crates.io/crates/lock_api/lock_api-0.4.13.crate",
+            hash = "sha256:96936507f153605bddfcda068dd804796c84324ed2510809e5b2a624c81da765",
+            strip_prefix = "lock_api-0.4.13",
+        ),
+    },
+)

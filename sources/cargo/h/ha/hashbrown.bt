@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/hashbrown",
+    license = "NOASSERTION",
+    versions = {
+        "0.14.5": https_tarball(
+            url = "https://static.crates.io/crates/hashbrown/hashbrown-0.14.5.crate",
+            hash = "sha256:e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1",
+            strip_prefix = "hashbrown-0.14.5",
+        ),
+    },
+)

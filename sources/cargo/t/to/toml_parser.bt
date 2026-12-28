@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/toml_parser",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.1": https_tarball(
+            url = "https://static.crates.io/crates/toml_parser/toml_parser-1.0.1.crate",
+            hash = "sha256:97200572db069e74c512a14117b296ba0a80a30123fbbb5aa1f4a348f639ca30",
+            strip_prefix = "toml_parser-1.0.1",
+        ),
+    },
+)

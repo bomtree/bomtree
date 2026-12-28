@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/windows_x86_64_gnullvm",
+    license = "NOASSERTION",
+    versions = {
+        "0.52.6": https_tarball(
+            url = "https://static.crates.io/crates/windows_x86_64_gnullvm/windows_x86_64_gnullvm-0.52.6.crate",
+            hash = "sha256:24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d",
+            strip_prefix = "windows_x86_64_gnullvm-0.52.6",
+        ),
+    },
+)

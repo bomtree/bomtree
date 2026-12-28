@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/yansi",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.1": https_tarball(
+            url = "https://static.crates.io/crates/yansi/yansi-1.0.1.crate",
+            hash = "sha256:cfe53a6657fd280eaa890a3bc59152892ffa3e30101319d168b781ed6529b049",
+            strip_prefix = "yansi-1.0.1",
+        ),
+    },
+)
