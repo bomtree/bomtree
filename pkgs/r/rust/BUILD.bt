@@ -113,6 +113,7 @@ def _rust_build_cmd(ctx):
         'debug = false',
         'optimize = true',
         'debuginfo-level = 0',
+        'incremental = false',
         'rpath = true',
         'lld = false',
         'bootstrap-override-lld = false',
