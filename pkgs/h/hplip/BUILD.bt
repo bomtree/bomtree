@@ -1,0 +1,96 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _hplip_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    flags = [
+        "./configure",
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--sysconfdir=/usr/share/hp",
+        "--localstatedir=/tmp/hp",
+        "--disable-static",
+        "--enable-shared",
+        "--disable-doc-build",
+        "--disable-gui-build",
+        "--disable-qt3",
+        "--disable-qt4",
+        "--disable-qt5",
+        "--disable-apparmor_build",
+        "--disable-fax-build",
+        "--disable-network-build",
+        "--disable-pp-build",
+        "--disable-imageProcessor-build",
+        "--enable-scan-build",
+        "--enable-dbus-build",
+        "--enable-hpcups-install",
+        "--enable-cups-drv-install",
+        "--with-cupsbackenddir=/usr/lib/cups/backend",
+        "--with-cupsfilterdir=/usr/lib/cups/filter",
+        "--with-drvdir=/usr/share/cups/drv/hp",
+        "--with-mimedir=/usr/share/cups/mime",
+        "--with-hpppddir=/usr/share/ppd/HP",
+        "PYTHON=python3",
+    ]
+    return "\n".join([
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'if [ -d /usr/lib/bomtree ]; then export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; fi',
+        'if [ -d /usr/lib/dbus-1.0/include ]; then export CPPFLAGS="-I/usr/lib/dbus-1.0/include ${CPPFLAGS:-}"; fi',
+        # Skip unconditional install-data-hook copies and -lImageProcessor link to proprietary prebuilt blobs.
+        'sed -i -e "s|-L\\./prnt/hpcups/ ||" -e "s|-lImageProcessor ||" -e "s|cp prnt/hpcups/libImageProcessor[^;]*|true|" -e "s|chmod 775 \\$(libdir)/libImageProcessor[^;]*|true|" -e "s|ln -sf \\$(libdir)/libImageProcessor[^;]*|true|" -e "s|cp prnt/ipp-usb/HPLIP.conf[^;]*|true|" Makefile.in',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        " ".join(flags),
+        'make -j"$JOBS" ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" rulesdir=/usr/lib/udev/rules.d rulessystemdir=/usr/lib/systemd/system hplip_confdir=/usr/share/hp hplip_statedir=/tmp/hp ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'chmod -R u+w "$OUT/out"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+        'rm -rf "$OUT/out/tmp" "$OUT/out/var" "$OUT/out/etc" "$OUT/out/run" "$OUT/out/usr/sbin"',
+    ])
+
+def _hplip_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "true"
+    return (
+        'test -n "$(ls /usr/lib/libhpmud.so* /usr/lib/bomtree/hplip-*/libhpmud.so* 2>/dev/null)" && ' +
+        'test -n "$(ls /usr/lib/sane/libsane-hpaio.so* /usr/lib/bomtree/hplip-*/sane/libsane-hpaio.so* 2>/dev/null)" && ' +
+        'test -x /usr/lib/cups/filter/hpcups && ' +
+        'test -f /usr/lib/cups/backend/hp && ' +
+        'rc=0 && { /usr/lib/cups/filter/hpcups >/dev/null 2>&1 || rc=$?; } && test "$rc" -ne 127'
+    )
+
+c_package(
+    name = "hplip",
+    version = "3.26.10",
+    default = True,
+    description = "HP Linux Imaging and Printing drivers, CUPS filters, and SANE backend",
+    license = "GPL-2.0-or-later AND BSD-3-Clause AND MIT",
+    homepage = "https://developers.hp.com/hp-linux-imaging-and-printing",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/hplip/hplip/3.26.10/hplip-3.26.10.tar.gz",
+        hash = "sha256:55ddf24e22d3050bbbfd95ffd797c20f83d6e962bb40157b3e07a35d9e5eec45",
+        strip_prefix = "hplip-3.26.10",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/c/cups",
+        "//pkgs/s/sane-backends",
+        "//pkgs/l/libusb",
+        "//pkgs/o/openssl",
+        "//pkgs/d/dbus",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/z/zlib",
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    build_cmd = _hplip_build_cmd,
+    test_cmd = _hplip_test_cmd,
+)
