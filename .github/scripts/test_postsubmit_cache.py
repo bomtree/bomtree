@@ -144,13 +144,14 @@ class TestRepoAllowlistIntegration(unittest.TestCase):
         cls.allowset = set(cls.allowlist)
 
     def test_allowlist_entry_count(self) -> None:
-        self.assertEqual(len(self.allowlist), 46)
+        self.assertEqual(len(self.allowlist), 47)
 
     def test_run_52099118284_allowed_expressions(self) -> None:
         allowed_cases = {
             "zstd": "BSD-3-Clause OR GPL-2.0-only",
             "llvm": "Apache-2.0 WITH LLVM-exception",
             "autoconf-archive": "GPL-3.0-or-later WITH Autoconf-exception-3.0",
+            "openjdk": "GPL-2.0-only WITH Classpath-exception-2.0",
             "util-linux": "GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause",
             "perl": "Artistic-1.0-Perl OR GPL-1.0-or-later",
             "xz": "0BSD AND GPL-2.0-or-later",
