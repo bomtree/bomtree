@@ -1,0 +1,48 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/wheel-0.48.0.dist-info"',
+        'mkdir -p "$DISTINFO"',
+        "cp -r src/wheel \"$SITE/wheel\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.4",
+        "Name: wheel",
+        "Version: 0.48.0",
+        "Summary: Command line tool for manipulating wheel files",
+        "License-Expression: MIT",
+        "Requires-Dist: packaging >= 24.0",
+        "EOF",
+    ])
+
+def _test_cmd(ctx):
+    return "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import wheel, importlib.metadata; assert wheel.__version__ == '0.48.0'; assert importlib.metadata.version('wheel') == '0.48.0'\""
+
+c_package(
+    name = "python-wheel",
+    version = "0.48.0",
+    default = True,
+    description = "Built-package format and command line tool for Python wheels",
+    license = "MIT",
+    homepage = "https://github.com/pypa/wheel",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/d0/20/50ed6bdf27dec98b568a8ae25dc599f35baa3d9709f9e83fd1edb56b9a90/wheel-0.48.0.tar.gz",
+        hash = "sha256:94800765601e9171bf5d58d066e640662842bcedcbab982b2c90787a2c987322",
+        strip_prefix = "wheel-0.48.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/p/python-packaging",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-packaging",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = _test_cmd,
+)

@@ -56,7 +56,10 @@ c_package(
         "//pkgs/n/ninja",
         "//pkgs/p/perl",
         "//pkgs/p/pkg-config",
+        "//pkgs/p/pip",
         "//pkgs/p/python:3.13",
+        "//pkgs/p/python-setuptools",
+        "//pkgs/p/python-wheel",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/b/bison",
         "//pkgs/f/flex",
@@ -66,7 +69,10 @@ c_package(
         "//pkgs/n/ninja",
         "//pkgs/p/perl",
         "//pkgs/p/pkg-config",
+        "//pkgs/p/pip",
         "//pkgs/p/python:3.13",
+        "//pkgs/p/python-setuptools",
+        "//pkgs/p/python-wheel",
     ],
     runtime_deps = lambda ctx: [
         "//pkgs/b/bzip2",
