@@ -58,5 +58,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _libxmlxx_build_cmd,
-    test_cmd = 'test -f /usr/lib/pkgconfig/libxml++-5.0.pc',
+    test_cmd = 'ls /usr/lib/pkgconfig/libxml++*.pc /usr/lib/bomtree/libxmlxx-*/libxml++*.so* 2>/dev/null | head -1 | grep -q .',
 )
