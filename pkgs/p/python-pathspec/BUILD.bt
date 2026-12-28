@@ -27,5 +27,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _python_pathspec_build_cmd,
-    test_cmd = "PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import pathspec; s = pathspec.PathSpec.from_lines('gitignore', ['*.pyc']); assert s.match_file('a.pyc')\"",
+    test_cmd = "python3 -c \"import pathspec; s = pathspec.PathSpec.from_lines('gitignore', ['*.pyc']); assert s.match_file('a.pyc')\"",
 )
