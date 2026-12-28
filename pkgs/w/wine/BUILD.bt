@@ -45,7 +45,7 @@ def _wine_build_cmd(ctx):
         'make -j"$JOBS"',
         'make install DESTDIR="$OUT/out"',
         'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
-        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/usr/share/applications"',
     ])
 
 autotools_package(
@@ -54,6 +54,9 @@ autotools_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://www.winehq.org/",
+    ignored_cves = {
+        "CVE-2026-48831": "Not affected: CVE is about Wine shipping a .desktop file registering itself as a MIME handler for Windows executables. This headless build removes /usr/share/applications so no .desktop MIME handlers are installed.",
+    },
     description = "Compatibility layer for running Windows applications (headless 64-bit)",
     src = https_tarball(
         url = "https://dl.winehq.org/wine/source/11.0/wine-11.0.tar.xz",
