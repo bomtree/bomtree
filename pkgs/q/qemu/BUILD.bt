@@ -25,6 +25,9 @@ def _qemu_build_cmd(ctx):
             "--enable-pixman",
             "--enable-zstd",
         ]),
+        # The build runs bzip2 -dc on bundled firmware (pc-bios/*.fd.bz2); in the sandbox
+        # bzip2's libbz2 lives in a per-package lib dir, so make it visible to the loader.
+        'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/bzip2-* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
         'make -j"$JOBS"',
         'make install DESTDIR="$OUT/out"',
     ])
