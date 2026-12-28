@@ -123,5 +123,5 @@ c_package(
     ],
     outputs = ["out", "dev", "doc"],
     build_cmd = _mariadb_build_cmd,
-    test_cmd = lambda ctx: "mariadbd --version && mariadb --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/mariadb-* | tr \' \' \':\')" sh -c \'mariadbd --version && mariadb --version\'',
+    test_cmd = lambda ctx: "mariadbd --no-defaults --version && mariadb --no-defaults --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/mariadb-* | tr \' \' \':\')" sh -c \'mariadbd --no-defaults --version && mariadb --no-defaults --version\'',
 )
