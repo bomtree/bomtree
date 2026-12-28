@@ -60,5 +60,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _gtk_doc_build_cmd,
-    test_cmd = '"$OUT/out/usr/bin/gtkdoc-scan" --version',
+    test_cmd = 'gtkdoc-scan --version',
 )
