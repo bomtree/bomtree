@@ -85,7 +85,7 @@ def _vlc_build_cmd(ctx):
         'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
         'BUILDCC="${CC:-gcc}" CFLAGS="-I/usr/lib/dbus-1.0/include ${CFLAGS:--O2}" CXXFLAGS="-I/usr/lib/dbus-1.0/include ${CXXFLAGS:--O2}" ./configure ' + " ".join(flags),
         'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
-        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" appdata_DATA= MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
         'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
     ])
