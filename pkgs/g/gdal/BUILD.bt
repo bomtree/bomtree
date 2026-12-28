@@ -40,6 +40,9 @@ for f in glob.glob(d+"/*.cmake"):
     s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
     open(f,"w").write(s)
 ' ../bomtree-cmake/GEOS "$GEOS_LIBDIR" libgeos && GEOS_DIR_FLAG="-DGEOS_DIR=$PWD/../bomtree-cmake/GEOS"; fi""",
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        'export LDFLAGS="${LDFLAGS:-} $RPATH_LINK"',
         " ".join([
             "cmake -S . -B build",
             "-DCMAKE_BUILD_TYPE=Release",
