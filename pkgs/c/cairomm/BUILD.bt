@@ -15,7 +15,7 @@ def _cairomm_build_cmd(ctx):
             "-Dbuild-examples=false",
             "-Dbuild-tests=false",
         ]) + " >&2",
-        'ninja -C build -j"$JOBS"',
+        'ninja -C build -j"$JOBS" >&2',
     ]
     if ctx.target.os != "darwin":
         lines.append(
