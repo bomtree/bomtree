@@ -372,6 +372,10 @@ class TestMergeRoundState(unittest.TestCase):
             self.assertEqual(out_kv["remaining_count"], "2")
             self.assertEqual(out_kv["made_progress"], "true")
             self.assertEqual((failed_dir / "failed-x86_64.txt").read_text().strip(), "sha256:bad1")
+            state1 = json.loads(state_out.read_text(encoding="utf-8"))
+            self.assertIn("sha256:bad1", state1["failed_details"]["x86_64"])
+            self.assertEqual(state1["failed_details"]["x86_64"]["sha256:bad1"]["round"], 1)
+            self.assertEqual(state1["failed_details"]["x86_64"]["sha256:bad1"]["shard"], "00")
 
             # Round 2 with zero pushed and zero deferred stops early.
             (sign_dir / "sign-push-x86_64.json").write_text("[]", encoding="utf-8")
@@ -390,6 +394,126 @@ class TestMergeRoundState(unittest.TestCase):
             self.assertEqual(cmd_merge_round_state(args2), 0)
             out_kv2 = dict(line.split("=", 1) for line in gh_out2.read_text().splitlines() if "=" in line)
             self.assertEqual(out_kv2["made_progress"], "false")
+
+    def test_failed_details_persist_and_clear_on_push(self) -> None:
+        from postsubmit_cache import cmd_merge_round_state
+
+        parser = build_parser()
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            plan_dir = t / "plans"
+            res_dir = t / "results"
+            sign_dir = t / "sign"
+            plan_dir.mkdir()
+            res_dir.mkdir()
+            sign_dir.mkdir()
+            (plan_dir / "plan-wave-x86_64.json").write_text(
+                json.dumps({"total_allowed": 3, "cached_count": 0, "ready_count": 2, "shard_count": 1, "blocked_count": 0}),
+                encoding="utf-8",
+            )
+            (res_dir / "result-x86_64-03.json").write_text(
+                json.dumps({
+                    "failed": [
+                        {
+                            "package": "ffmpeg",
+                            "version": "7.1.1",
+                            "ref": "bomtree#ffmpeg:7.1.1",
+                            "input_hash": "sha256:ff1",
+                            "stage": "build",
+                            "error": "exit 1",
+                            "error_tail": "line1\nline2",
+                        }
+                    ],
+                    "deferred_time": [],
+                }),
+                encoding="utf-8",
+            )
+            (sign_dir / "sign-push-x86_64.json").write_text("[]", encoding="utf-8")
+            state1_path = t / "state1.json"
+            args1 = parser.parse_args([
+                "merge-round-state",
+                "--round", "1",
+                "--arches", "x86_64",
+                "--plan-dir", str(plan_dir),
+                "--results-dir", str(res_dir),
+                "--sign-dir", str(sign_dir),
+                "--out-state", str(state1_path),
+            ])
+            self.assertEqual(cmd_merge_round_state(args1), 0)
+            s1 = json.loads(state1_path.read_text(encoding="utf-8"))
+            detail = s1["failed_details"]["x86_64"]["sha256:ff1"]
+            self.assertEqual(detail["package"], "ffmpeg")
+            self.assertEqual(detail["version"], "7.1.1")
+            self.assertEqual(detail["ref"], "bomtree#ffmpeg:7.1.1")
+            self.assertEqual(detail["stage"], "build")
+            self.assertEqual(detail["error_tail"], "line1\nline2")
+            self.assertEqual(detail["round"], 1)
+            self.assertEqual(detail["shard"], "03")
+
+            # Round 2 has no new failure results; detail persists.
+            res_dir2 = t / "results2"
+            res_dir2.mkdir()
+            state2_path = t / "state2.json"
+            args2 = parser.parse_args([
+                "merge-round-state",
+                "--round", "2",
+                "--arches", "x86_64",
+                "--prev-state", str(state1_path),
+                "--plan-dir", str(plan_dir),
+                "--results-dir", str(res_dir2),
+                "--sign-dir", str(sign_dir),
+                "--out-state", str(state2_path),
+            ])
+            self.assertEqual(cmd_merge_round_state(args2), 0)
+            s2 = json.loads(state2_path.read_text(encoding="utf-8"))
+            self.assertIn("sha256:ff1", s2["failed_details"]["x86_64"])
+
+            # Round 3 pushes sha256:ff1; both failed_hashes and failed_details are cleared.
+            (sign_dir / "sign-push-x86_64.json").write_text(
+                json.dumps([{"input_hash": "sha256:ff1"}]),
+                encoding="utf-8",
+            )
+            state3_path = t / "state3.json"
+            args3 = parser.parse_args([
+                "merge-round-state",
+                "--round", "3",
+                "--arches", "x86_64",
+                "--prev-state", str(state2_path),
+                "--plan-dir", str(plan_dir),
+                "--results-dir", str(res_dir2),
+                "--sign-dir", str(sign_dir),
+                "--out-state", str(state3_path),
+            ])
+            self.assertEqual(cmd_merge_round_state(args3), 0)
+            s3 = json.loads(state3_path.read_text(encoding="utf-8"))
+            self.assertEqual(s3["failed_hashes"]["x86_64"], [])
+            self.assertEqual(s3["failed_details"]["x86_64"], {})
+
+
+class TestRunBuildStreaming(unittest.TestCase):
+    def test_captures_bounded_stderr_tail_and_truncates(self) -> None:
+        from postsubmit_cache import MAX_ERROR_TAIL_CHARS, MAX_ERROR_TAIL_LINES, run_build_streaming
+
+        script = (
+            "import sys; "
+            "print('{\"ok\":true}'); "
+            "[sys.stderr.write(f'err-line-{i:03d}\\n') for i in range(60)]; "
+            "sys.exit(7)"
+        )
+        rc, stdout, last_err, tail = run_build_streaming([sys.executable, "-c", script])
+        self.assertEqual(rc, 7)
+        self.assertEqual(stdout.strip(), '{"ok":true}')
+        self.assertEqual(last_err, "err-line-059")
+        lines = tail.splitlines()
+        self.assertEqual(len(lines), MAX_ERROR_TAIL_LINES)
+        self.assertEqual(lines[0], "err-line-020")
+        self.assertEqual(lines[-1], "err-line-059")
+
+        long_script = f"import sys; sys.stderr.write('x' * {MAX_ERROR_TAIL_CHARS + 500} + '\\n')"
+        rc2, _, _, long_tail = run_build_streaming([sys.executable, "-c", long_script])
+        self.assertEqual(rc2, 0)
+        self.assertTrue(long_tail.startswith("... (truncated)\n"))
+        self.assertEqual(len(long_tail), len("... (truncated)\n") + MAX_ERROR_TAIL_CHARS)
 
 
 if __name__ == "__main__":

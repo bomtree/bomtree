@@ -30,13 +30,17 @@ on:
         description: Run cache warm-up and export packages.json without updating the daily or daily-yyyy-mm-dd tags
         type: boolean
         default: false
+      file_issues:
+        description: File or update GitHub issues for packages that fail to build
+        type: boolean
+        default: true
       bomtree_system_rev:
         description: bomtree/bomtree-system Git revision to build bomtree from
         type: string
         default: main
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: tag-daily
@@ -56,6 +60,7 @@ jobs:
       max_build_minutes: ${{ steps.pick.outputs.max_build_minutes }}
       bomtree_system_rev: ${{ steps.pick.outputs.bomtree_system_rev }}
       dry_run_tag: ${{ steps.pick.outputs.dry_run_tag }}
+      file_issues: ${{ steps.pick.outputs.file_issues }}
     steps:
       - name: Checkout full history
         uses: actions/checkout@v4
@@ -72,6 +77,7 @@ jobs:
           INPUT_MAX_BUILD_MINUTES: ${{ inputs.max_build_minutes || '150' }}
           INPUT_SYSTEM_REV: ${{ inputs.bomtree_system_rev || 'main' }}
           INPUT_DRY_RUN: ${{ inputs.dry_run_tag || 'false' }}
+          INPUT_FILE_ISSUES: ${{ github.event_name == 'workflow_dispatch' && inputs.file_issues == false && 'false' || 'true' }}
         run: |
           set -euo pipefail
           HEAD_SHA="$(git rev-parse HEAD)"
@@ -128,6 +134,7 @@ jobs:
             echo "max_build_minutes=${MAX_BUILD_MIN}"
             echo "bomtree_system_rev=${INPUT_SYSTEM_REV}"
             echo "dry_run_tag=${INPUT_DRY_RUN}"
+            echo "file_issues=${INPUT_FILE_ISSUES}"
           } >> "$GITHUB_OUTPUT"
 
           {
@@ -138,6 +145,7 @@ jobs:
             echo "- **Max shards per arch:** ${MAX_SHARDS}"
             echo "- **Max rounds:** ${MAX_ROUNDS}"
             echo "- **Dry run tag:** \`${INPUT_DRY_RUN}\`"
+            echo "- **File issues:** \`${INPUT_FILE_ISSUES}\`"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -444,3 +452,48 @@ jobs:
             ${{ runner.temp }}/dist/packages.json
             ${{ runner.temp }}/dist/packages.json.sha256
           retention-days: 30
+
+  report-build-failures:
+    name: Report build failure issues
+    needs: [select-commit, round-1, round-2, round-3, round-4, round-5]
+    if: ${{ !cancelled() && needs.select-commit.result == 'success' }}
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout target commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.select-commit.outputs.target_sha }}
+          fetch-depth: 1
+
+      - name: Download warm-up state artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: daily-state-r*
+          path: ${{ runner.temp }}/states
+          merge-multiple: false
+
+      - name: File or update build failure issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ needs.select-commit.outputs.target_sha }}
+          DRY_RUN_TAG: ${{ needs.select-commit.outputs.dry_run_tag }}
+          FILE_ISSUES: ${{ needs.select-commit.outputs.file_issues }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=()
+          if [ "$DRY_RUN_TAG" = "true" ] || [ "$FILE_ISSUES" != "true" ]; then
+            EXTRA_ARGS+=(--dry-run)
+          fi
+          python3 .github/scripts/daily_failure_issues.py \
+            --states-dir "$RUNNER_TEMP/states" \
+            --repo "$GITHUB_REPOSITORY" \
+            --git-repo "$GITHUB_WORKSPACE" \
+            --commit "$TARGET_SHA" \
+            --run-url "$RUN_URL" \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            "${EXTRA_ARGS[@]}"

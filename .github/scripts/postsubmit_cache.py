@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -40,6 +41,8 @@ from presubmit_changed import (  # noqa: E402
 
 EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 HTTP_USER_AGENT = "bomtree-postsubmit-cache/1"
+MAX_ERROR_TAIL_LINES = 40
+MAX_ERROR_TAIL_CHARS = 4096
 _DURATION_TOKEN_RE = re.compile(r"(\d+)([smhd])")
 _DURATION_UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 
@@ -1028,8 +1031,8 @@ def emit_warning(title: str, message: str) -> None:
         sys.stderr.flush()
 
 
-def run_build_streaming(cmd: list[str]) -> tuple[int, str, str]:
-    """Run bomtree build while streaming stderr live and capturing stdout JSON and the last stderr line."""
+def run_build_streaming(cmd: list[str]) -> tuple[int, str, str, str]:
+    """Run bomtree build while streaming stderr live and capturing stdout JSON, last stderr line, and stderr tail."""
     proc = subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,
@@ -1048,17 +1051,22 @@ def run_build_streaming(cmd: list[str]) -> tuple[int, str, str]:
     reader.start()
 
     last_err_line = ""
+    tail_lines: deque[str] = deque(maxlen=MAX_ERROR_TAIL_LINES)
     assert proc.stderr is not None
     for line in proc.stderr:
         sys.stderr.write(line)
         sys.stderr.flush()
-        stripped = line.strip()
-        if stripped:
-            last_err_line = stripped
+        cleaned = line.rstrip("\r\n")
+        if cleaned.strip():
+            last_err_line = cleaned.strip()
+            tail_lines.append(cleaned)
 
     reader.join()
     rc = proc.wait()
-    return rc, "".join(stdout_chunks), last_err_line
+    error_tail = "\n".join(tail_lines)
+    if len(error_tail) > MAX_ERROR_TAIL_CHARS:
+        error_tail = "... (truncated)\n" + error_tail[-MAX_ERROR_TAIL_CHARS:]
+    return rc, "".join(stdout_chunks), last_err_line, error_tail
 
 
 def cmd_build_and_push(args: argparse.Namespace) -> int:
@@ -1162,7 +1170,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                 target_ref,
             ]
             # Stream stderr live to the GitHub Actions log while capturing BuildResult JSON on stdout.
-            rc, build_stdout, last_err = run_build_streaming(build_cmd)
+            rc, build_stdout, last_err, error_tail = run_build_streaming(build_cmd)
             if rc != 0:
                 err_msg = f"bomtree build exited with status {rc}"
                 if last_err:
@@ -1175,6 +1183,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                         "input_hash": target_hash,
                         "stage": "build",
                         "error": err_msg,
+                        "error_tail": error_tail,
                     }
                 )
                 emit_warning(f"Package build failed ({args.arch})", f"{target_ref}: {err_msg}")
@@ -1192,6 +1201,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                         "input_hash": target_hash,
                         "stage": "build",
                         "error": err_msg,
+                        "error_tail": error_tail,
                     }
                 )
                 emit_warning(f"Package build failed ({args.arch})", f"{target_ref}: {err_msg}")
@@ -1815,12 +1825,22 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
     if args.prev_state and Path(args.prev_state).is_file():
         state = json.loads(Path(args.prev_state).read_text(encoding="utf-8"))
     else:
-        state = {"failed_hashes": {}, "history": []}
+        state = {"failed_hashes": {}, "failed_details": {}, "history": []}
 
     failed_by_arch: dict[str, set[str]] = {
         arch: {normalize_input_hash(h) for h in hashes}
         for arch, hashes in (state.get("failed_hashes") or {}).items()
     }
+    failed_details_by_arch: dict[str, dict[str, dict]] = {}
+    for arch, details in (state.get("failed_details") or {}).items():
+        if not isinstance(details, dict):
+            continue
+        arch_map: dict[str, dict] = {}
+        for raw_hash, entry in details.items():
+            norm_hash = normalize_input_hash(raw_hash)
+            if norm_hash and isinstance(entry, dict):
+                arch_map[norm_hash] = dict(entry)
+        failed_details_by_arch[arch] = arch_map
 
     arches = [a.strip() for a in args.arches.split(",") if a.strip()]
     plan_dir = Path(args.plan_dir)
@@ -1835,18 +1855,33 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
 
     for arch in arches:
         failed_set = failed_by_arch.setdefault(arch, set())
+        failed_details = failed_details_by_arch.setdefault(arch, {})
         plan_path = plan_dir / f"plan-wave-{arch}.json"
         plan = json.loads(plan_path.read_text(encoding="utf-8")) if plan_path.is_file() else {}
 
         shard_failed = 0
         shard_deferred_time = 0
+        shard_re = re.compile(rf"^result-{re.escape(arch)}-(.+)\.json$")
         if results_dir and results_dir.is_dir():
             for res_file in sorted(results_dir.rglob(f"result-{arch}-*.json")):
+                m = shard_re.match(res_file.name)
+                shard_id = m.group(1) if m else ""
                 res = json.loads(res_file.read_text(encoding="utf-8"))
                 for item in res.get("failed") or []:
                     ih = normalize_input_hash(item.get("input_hash", ""))
                     if ih:
                         failed_set.add(ih)
+                        failed_details[ih] = {
+                            "package": item.get("package", ""),
+                            "version": item.get("version", ""),
+                            "ref": item.get("ref", ""),
+                            "input_hash": ih,
+                            "stage": item.get("stage", ""),
+                            "error": item.get("error", ""),
+                            "error_tail": item.get("error_tail", ""),
+                            "round": round_num,
+                            "shard": shard_id,
+                        }
                     shard_failed += 1
                 shard_deferred_time += len(res.get("deferred_time") or [])
 
@@ -1859,6 +1894,10 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
                     ih = normalize_input_hash(it.get("input_hash", ""))
                     if ih:
                         pushed_hashes.add(ih)
+
+        for ih in pushed_hashes:
+            failed_set.discard(ih)
+            failed_details.pop(ih, None)
 
         newly_pushed = len(pushed_hashes)
         total_allowed = int(plan.get("total_allowed", 0) or 0)
@@ -1891,6 +1930,10 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
 
     new_state = {
         "failed_hashes": {arch: sorted(hs) for arch, hs in sorted(failed_by_arch.items())},
+        "failed_details": {
+            arch: {h: details[h] for h in sorted(details)}
+            for arch, details in sorted(failed_details_by_arch.items())
+        },
         "history": history,
     }
     Path(args.out_state).parent.mkdir(parents=True, exist_ok=True)
