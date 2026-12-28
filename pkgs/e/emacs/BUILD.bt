@@ -45,6 +45,7 @@ autotools_package(
     patches = [
         patch("cve-2026-131959.patch", fixes = ["CVE-2026-131959"]),
         patch("cve-2026-96442.patch", fixes = ["CVE-2026-96442"]),
+        patch("cve-2026-108976.patch", fixes = ["CVE-2026-108976"]),
     ],
     description = "Extensible, customizable, self-documenting text editor",
     src = https_tarball(
