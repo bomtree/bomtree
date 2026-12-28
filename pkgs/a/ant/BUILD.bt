@@ -1,0 +1,65 @@
+load("//lib/fetch.bt", "https_tarball")
+
+def _ant_build_cmd(ctx):
+    return "\n".join([
+        "set -eu",
+        'export JAVA_HOME="/usr/lib/jvm/openjdk-25"',
+        'if [ ! -d "$JAVA_HOME" ]; then JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"; fi',
+        'export PATH="$JAVA_HOME/bin:$PATH"',
+        "export SOURCE_DATE_EPOCH=1788452572",
+        'export HOME="/tmp"',
+        'mkdir -p "$OUT/out/usr/bin" "$OUT/out/usr/share/ant"',
+        'sh ./build.sh -Ddist.dir="$OUT/out/usr/share/ant" dist-lite',
+        'ln -s ../share/ant/bin/ant "$OUT/out/usr/bin/ant"',
+    ])
+
+package(
+    name = "ant",
+    version = "1.10.18",
+    default = True,
+    kind = "binary",
+    license = "Apache-2.0",
+    purl = "pkg:bomtree/ant@1.10.18",
+    homepage = "https://ant.apache.org/",
+    description = "Java library and command-line build tool",
+    src = https_tarball(
+        url = "https://archive.apache.org/dist/ant/source/apache-ant-1.10.18-src.tar.gz",
+        hash = "sha256:a615c40df1812ddc2d7ab864b04aff4a02703a4c2da65b92fbf40b940129db33",
+        strip_prefix = "apache-ant-1.10.18",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/o/openjdk",
+        "//pkgs/b/bash",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/o/openjdk",
+        "//pkgs/b/bash",
+        "//pkgs/c/coreutils",
+        "//pkgs/s/sed",
+        "//pkgs/w/which",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openjdk",
+        "//pkgs/b/bash",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/o/openjdk",
+        "//pkgs/b/bash",
+        "//pkgs/c/coreutils",
+        "//pkgs/s/sed",
+        "//pkgs/w/which",
+    ],
+    outputs = ["out"],
+    build_cmd = _ant_build_cmd,
+    test_cmd = "\n".join([
+        "set -eu",
+        'export JAVA_HOME="/usr/lib/jvm/openjdk-25"',
+        'if [ ! -d "$JAVA_HOME" ]; then JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"; fi',
+        'export PATH="$JAVA_HOME/bin:$PATH"',
+        'ant -version | grep -q "Apache Ant(TM) version 1.10.18"',
+        'cat > /tmp/build.xml <<\'EOF\'',
+        '<project default="hello"><target name="hello"><echo message="bomtree-ant-ok"/></target></project>',
+        'EOF',
+        'ant -f /tmp/build.xml | grep -q "bomtree-ant-ok"',
+        "rm -f /tmp/build.xml",
+    ]),
+)
