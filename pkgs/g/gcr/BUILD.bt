@@ -1,0 +1,91 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gcr_build_cmd(ctx):
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "sed -i \"s/subdir('po')/# subdir('po')/\" meson.build",
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "--default-library=shared",
+            "-Dwrap_mode=nodownload",
+            "-Db_lto=false",
+            "-Dcrypto=libgcrypt",
+            "-Dgtk4=false",
+            "-Dgtk_doc=false",
+            "-Dintrospection=false",
+            "-Dvapi=false",
+            "-Dsystemd=disabled",
+            "-Dssh_agent=true",
+        ]),
+        'meson compile -C build -j"$JOBS"',
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+
+def _gcr_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/libgcr-4.*dylib /usr/lib/bomtree/gcr-*/libgcr-4.*dylib 2>/dev/null)" && test -n "$(ls /usr/lib/libgck-2.*dylib /usr/lib/bomtree/gcr-*/libgck-2.*dylib 2>/dev/null)"'
+    return (
+        'test -n "$(ls /usr/lib/libgcr-4.so* /usr/lib/bomtree/gcr-*/libgcr-4.so* 2>/dev/null)" && ' +
+        'test -n "$(ls /usr/lib/libgck-2.so* /usr/lib/bomtree/gcr-*/libgck-2.so* 2>/dev/null)" && ' +
+        'test -x /usr/libexec/gcr4-ssh-askpass && ' +
+        'test -x /usr/libexec/gcr-ssh-agent'
+    )
+
+c_package(
+    name = "gcr",
+    version = "4.4.1",
+    default = True,
+    description = "Library for displaying certificates and crypto UI, accessing key stores",
+    license = "LGPL-2.0-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/gcr",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/gcr/4.4/gcr-4.4.1.tar.xz",
+        hash = "sha256:c4442c15d4330f17a1f5194df08c576877af68412ab2521446a93bd5e24c931b",
+        strip_prefix = "gcr-4.4.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/l/libgcrypt",
+        "//pkgs/p/p11-kit",
+        "//pkgs/l/libsecret",
+        "//pkgs/g/gnupg",
+        "//pkgs/o/openssh",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+        "//pkgs/l/libgcrypt",
+        "//pkgs/p/p11-kit",
+        "//pkgs/l/libsecret",
+        "//pkgs/g/gnupg",
+        "//pkgs/o/openssh",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _gcr_build_cmd,
+    test_cmd = _gcr_test_cmd,
+)
