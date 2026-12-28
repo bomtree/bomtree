@@ -10,6 +10,9 @@ def _rest_build_cmd(ctx):
         "pickle.dump(d,open(p,\"wb\"))'"
     )
     return "\n".join([
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        'export LDFLAGS="${LDFLAGS:-} $RPATH_LINK"',
         "meson setup build \\",
         "  --prefix=/usr \\",
         "  --libdir=lib \\",
