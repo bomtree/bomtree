@@ -69,6 +69,7 @@ c_package(
             "-DENABLE_KRB5=OFF",
             "-DENABLE_SBC=OFF",
             "-DENABLE_SPANDSP=OFF",
+            "-DENABLE_SPEEXDSP=OFF",
             "-DENABLE_OPUS=OFF",
             "-DENABLE_BCG729=OFF",
             "-DENABLE_AMRNB=OFF",
