@@ -6,6 +6,10 @@ go_module_versions(
     license = "NOASSERTION",
     homepage = "https://pkg.go.dev/golang.org/x/text",
     versions = {
+        "0.28.0": https(
+            url = "https://proxy.golang.org/golang.org/x/text/@v/v0.28.0.zip",
+            hash = "sha256:46259e1416ae7ec6adf1867c5f9fab32af0476a148e3c95f1dfbb134f4acf48d",
+        ),
         "0.42.0": https(
             url = "https://proxy.golang.org/golang.org/x/text/@v/v0.42.0.zip",
             hash = "sha256:a7b64e003056b6470303f408202098d8f3714a115f23091b8cac85edeb265476",

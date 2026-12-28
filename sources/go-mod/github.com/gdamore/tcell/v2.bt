@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/gdamore/tcell/v2",
+    license = "NOASSERTION",
+    versions = {
+        "2.9.0": https(
+            url = "https://proxy.golang.org/github.com/gdamore/tcell/v2/@v/v2.9.0.zip",
+            hash = "sha256:e36d0cb01474c5456b4fd28dc6b0c1dc115d1788ed174885afd4bf5fa2b9af42",
+        ),
+    },
+)

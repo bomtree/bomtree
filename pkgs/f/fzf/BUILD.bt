@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/go.bt", "go_binary")
+
+go_binary(
+    name = "fzf",
+    version = "0.77.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/junegunn/fzf",
+    description = "General-purpose command-line fuzzy finder",
+    src = https_tarball(
+        url = "https://github.com/junegunn/fzf/archive/refs/tags/v0.77.0.tar.gz",
+        hash = "sha256:80f2bf5b5f26ce39958de421f7c757a4ec1b42c365de037349b0acc101449f12",
+        strip_prefix = "fzf-0.77.0",
+    ),
+    go = "//pkgs/g/go",
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    go_deps = [
+        "//sources/go-mod/github.com/charlievieth/fastwalk:1.0.14",
+        "//sources/go-mod/github.com/gdamore/encoding:1.0.1",
+        "//sources/go-mod/github.com/gdamore/tcell/v2:2.9.0",
+        "//sources/go-mod/github.com/junegunn/go-shellwords:0.0.0-20250127100254-2aa3b3277741",
+        "//sources/go-mod/github.com/lucasb-eyer/go-colorful:1.2.0",
+        "//sources/go-mod/github.com/mattn/go-isatty:0.0.24",
+        "//sources/go-mod/github.com/mattn/go-runewidth:0.0.16",
+        "//sources/go-mod/github.com/rivo/uniseg:0.4.7",
+        "//sources/go-mod/golang.org/x/sys:0.35.0",
+        "//sources/go-mod/golang.org/x/term:0.34.0",
+        "//sources/go-mod/golang.org/x/text:0.28.0",
+    ],
+    build_cmd = "\n".join([
+        "set -eu",
+        'export HOME="/tmp"',
+        "export CGO_ENABLED=0",
+        "export GOTOOLCHAIN=local",
+        'mkdir -p "$OUT/out/usr/bin"',
+        'go build -trimpath -ldflags="-s -w -X main.version=0.77.0 -X main.revision=bomtree" -o "$OUT/out/usr/bin/fzf" .',
+    ]),
+    test_cmd = "\n".join([
+        "set -eu",
+        'fzf --version | grep -q "0.77.0"',
+        'printf "alpha\\nbeta\\ngamma\\n" | fzf --filter=bet | grep -qx "beta"',
+    ]),
+)

@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/charlievieth/fastwalk",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.14": https(
+            url = "https://proxy.golang.org/github.com/charlievieth/fastwalk/@v/v1.0.14.zip",
+            hash = "sha256:08fb812ab587d7bb10d70d88adce496218e7501c7b1719138937a54d81f5fec9",
+        ),
+    },
+)

@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/mattn/go-runewidth",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.16": https(
+            url = "https://proxy.golang.org/github.com/mattn/go-runewidth/@v/v0.0.16.zip",
+            hash = "sha256:179d2d900c76ee3560fbeda60d0237a3be6acb734d0cb7423b55e5ccb0cedbca",
+        ),
+    },
+)
