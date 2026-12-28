@@ -80,5 +80,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _sdl3_build_cmd,
-    test_cmd = "test -f /usr/include/SDL3/SDL.h",
+    test_cmd = "ls /usr/lib/bomtree/sdl3-*/libSDL3.so* >/dev/null 2>&1 || test -f /usr/lib/libSDL3.dylib",
 )
