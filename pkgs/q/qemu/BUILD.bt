@@ -43,10 +43,10 @@ c_package(
         url = "https://download.qemu.org/qemu-11.2.0.tar.xz",
         hash = "sha256:baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5",
         strip_prefix = "qemu-11.2.0",
-        # The upstream tarball ships vendored ROM sources (roms/hexagon-hypervisor/...)
-        # containing dangling absolute symlinks to internal vendor paths
-        # (e.g. /prj/qct/...). Skip those instead of failing the fetch; they are
-        # documentation images and unused by this build.
+        # The upstream tarball ships vendored ROM sources (roms/hexagon-hypervisor,
+        # roms/edk2) containing dangling absolute symlinks to vendor-internal or
+        # host paths (e.g. /prj/qct/..., /opt/X11/include). Skip those instead of
+        # failing the fetch; they are doc images / macOS-only helpers unused by this build.
         skip_unsafe_symlinks = True,
     ),
     build_deps = lambda ctx: [
