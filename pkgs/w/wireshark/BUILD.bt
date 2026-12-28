@@ -70,6 +70,7 @@ c_package(
             "-DENABLE_SBC=OFF",
             "-DENABLE_SPANDSP=OFF",
             "-DENABLE_SPEEXDSP=OFF",
+            "-DCMAKE_DISABLE_FIND_PACKAGE_SpeexDSP=ON",
             "-DENABLE_OPUS=OFF",
             "-DENABLE_BCG729=OFF",
             "-DENABLE_AMRNB=OFF",
