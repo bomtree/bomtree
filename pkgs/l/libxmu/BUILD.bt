@@ -1,0 +1,53 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxmu",
+    version = "1.3.1",
+    default = True,
+    description = "X11 miscellaneous utility libraries",
+    license = "MIT-open-group AND HPND-sell-variant AND ISC",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxmu",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXmu-1.3.1.tar.xz",
+        hash = "sha256:81a99e94c4501e81c427cbaa4a11748b584933e94b7a156830c3621256857bc4",
+        strip_prefix = "libXmu-1.3.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxt",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxt",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-docs",
+        "--without-xmlto",
+        "--without-fop",
+        "--without-xsltproc",
+        "--without-lint",
+        "--disable-lint-library",
+        "--disable-unit-tests",
+        "--without-glib",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxmu-*/libXmu*.dylib 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/libxmu-*/libXmuu*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxmu-*/libXmu.so* 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/libxmu-*/libXmuu.so* 2>/dev/null)"',
+)
