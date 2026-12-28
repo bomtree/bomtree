@@ -64,7 +64,9 @@ def _mariadb_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         'CURSES_INC_FLAG=""',
-        'if [ -d /usr/include/ncursesw ]; then CURSES_INC_FLAG="-DCURSES_INCLUDE_PATH=/usr/include/ncursesw -DCURSES_HAVE_CURSES_H=ON -DHAVE_CURSES_H=1 -DHAVE_TERM_H=1"; export CFLAGS="${CFLAGS:-} -I/usr/include/ncursesw" CXXFLAGS="${CXXFLAGS:-} -I/usr/include/ncursesw"; elif [ -f /usr/include/curses.h ]; then CURSES_INC_FLAG="-DCURSES_INCLUDE_PATH=/usr/include"; fi',
+        'CURSES_H="$(find /usr/include -maxdepth 2 -name curses.h 2>/dev/null | head -n1)"',
+        'echo "mariadb: curses.h=$CURSES_H"; find /usr/include -maxdepth 2 \\( -name term.h -o -name curses.h \\) 2>/dev/null || true',
+        'if [ -n "$CURSES_H" ]; then CURSES_DIR="$(dirname "$CURSES_H")"; CURSES_INC_FLAG="-DCURSES_INCLUDE_PATH=$CURSES_DIR -DCURSES_HAVE_CURSES_H=ON -DHAVE_CURSES_H=1 -DHAVE_TERM_H=1"; export CFLAGS="${CFLAGS:-} -I$CURSES_DIR -DHAVE_CURSES_H=1 -DHAVE_TERM_H=1" CXXFLAGS="${CXXFLAGS:-} -I$CURSES_DIR -DHAVE_CURSES_H=1 -DHAVE_TERM_H=1"; fi',
         " ".join(cmake_flags) + " $CURSES_INC_FLAG",
         'cmake --build build -j"$JOBS"',
         'DESTDIR="$OUT/out" cmake --install build',
