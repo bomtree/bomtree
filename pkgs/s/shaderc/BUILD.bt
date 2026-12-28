@@ -46,7 +46,7 @@ s = re.sub(r"add_custom_target\(build-version\b.*?\.\"\)\s*\n", "add_custom_targ
 open(p, "w").write(s)
 '""",
         'mkdir -p build',
-        'printf \x27"shaderc 2026.5\\n"\n"spirv-tools 1.4.370.0\\n"\n"glslang 16.7.0\\n"\n\x27 > build/build-version.inc',
+        'printf \'"%s\\\\n"\\n\' "shaderc 2026.5" "spirv-tools 1.4.370.0" "glslang 16.7.0" > build/build-version.inc',
         " ".join([
             "cmake -S . -B build",
             "$CMAKE_EXTRA_FLAGS",
