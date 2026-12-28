@@ -1,0 +1,164 @@
+load("//lib/fetch.bt", "https_tarball")
+
+_SYSTEMD_VERSION = "263"
+
+def _systemd_build_cmd(ctx):
+    deps_root = ".src_deps" if ctx.target.os == "darwin" else "/src/deps"
+    py_path = "{r}/python/jinja2@3.1.6/src:/usr/lib/python3.13/site-packages".format(r = deps_root)
+
+    patch_rpath_py = r'''python3 - <<'PY'
+import pickle
+
+p = "build/meson-private/install.dat"
+d = pickle.load(open(p, "rb"))
+
+for t in d.targets:
+    if hasattr(t, "rpath_dirs_to_remove") and t.rpath_dirs_to_remove:
+        t.rpath_dirs_to_remove = {
+            r for r in t.rpath_dirs_to_remove
+            if b"/usr/lib/bomtree/" not in r and r not in (b"/usr/lib", b"/usr/lib/systemd")
+        }
+    if hasattr(t, "install_rpath"):
+        t.install_rpath = ""
+pickle.dump(d, open(p, "wb"))
+PY'''
+
+    return "\n".join([
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || echo 1)"',
+        'bomtree_ldpath=""',
+        "for d in /usr/lib/bomtree/*; do",
+        '  [ -d "$d" ] && bomtree_ldpath="${bomtree_ldpath:+$bomtree_ldpath:}$d"',
+        "done",
+        'export LD_LIBRARY_PATH="${bomtree_ldpath}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        'export LDFLAGS="-Wl,--enable-new-dtags -Wl,-rpath,/usr/lib/systemd${LDFLAGS:+ $LDFLAGS}"',
+        'export PYTHONPATH="{py}${{PYTHONPATH:+:$PYTHONPATH}}"'.format(py = py_path),
+        "meson setup build \\",
+        "  --prefix=/usr \\",
+        "  --libdir=lib \\",
+        "  --sbindir=bin \\",
+        "  --sysconfdir=/etc \\",
+        "  --localstatedir=/var \\",
+        "  --buildtype=release \\",
+        "  -Dmode=release \\",
+        "  -Dauto_features=disabled \\",
+        "  -Dbootloader=disabled \\",
+        "  -Defi=true \\",
+        "  -Dman=disabled \\",
+        "  -Dhtml=disabled \\",
+        "  -Dtranslations=false \\",
+        "  -Dtests=false \\",
+        "  -Dcompat-sysv-interfaces=false \\",
+        "  -Dsplit-bin=false \\",
+        "  -Dfallback-default-target=multi-user.target \\",
+        "  -Dblkid=enabled \\",
+        "  -Dlibmount=enabled \\",
+        "  -Dlibcrypt=enabled \\",
+        "  -Dnetworkd=true \\",
+        "  -Dresolve=true \\",
+        "  -Dtimesyncd=true \\",
+        "  -Dlogind=true \\",
+        "  -Dhostnamed=true \\",
+        "  -Dtimedated=true \\",
+        "  -Dlocaled=true \\",
+        "  -Dsysusers=true \\",
+        "  -Dtmpfiles=true \\",
+        "  -Drandomseed=true \\",
+        "  -Dfirstboot=true \\",
+        "  -Dhwdb=true \\",
+        "  -Duserdb=true \\",
+        "  -Dnss-systemd=true \\",
+        "  -Dnss-resolve=enabled \\",
+        "  -Dnss-myhostname=true \\",
+        "  -Dpam=enabled \\",
+        "  -Dpamlibdir=/usr/lib/security \\",
+        "  -Dseccomp=enabled \\",
+        "  -Dacl=enabled \\",
+        "  -Dkmod=enabled \\",
+        "  -Dopenssl=enabled \\",
+        "  -Dzstd=enabled \\",
+        "  -Dxz=enabled \\",
+        "  -Dlz4=enabled \\",
+        "  -Dlibidn2=enabled \\",
+        "  -Ddefault-dnssec=no \\",
+        "  -Ddefault-compression=auto \\",
+        "  -Dntp-servers= \\",
+        "  -Dfallback-hostname=bomtree \\",
+        "  -Dnobody-user=nobody \\",
+        "  -Dnobody-group=nogroup",
+        'ninja -C build -j"$JOBS"',
+        patch_rpath_py,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        # Relocate installed /etc into /usr/share/factory/etc so compiled paths still read mutable /etc.
+        'if [ -d "$OUT/out/etc" ]; then mkdir -p "$OUT/out/usr/share/factory/etc" && cp -a "$OUT/out/etc/." "$OUT/out/usr/share/factory/etc/" && rm -rf "$OUT/out/etc"; fi',
+        'rm -rf "$OUT/out/var" "$OUT/out/run"',
+        # Ensure merged-/usr /usr/sbin/init -> ../lib/systemd/systemd exists.
+        'mkdir -p "$OUT/out/usr/sbin"',
+        'ln -sf ../lib/systemd/systemd "$OUT/out/usr/sbin/init"',
+    ])
+
+def _systemd_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "true"
+    return "\n".join([
+        "set -eu",
+        "systemctl --version",
+        "udevadm --version",
+        "systemd-analyze --version",
+        "systemd-tmpfiles --version",
+        "test -x /usr/lib/systemd/systemd",
+        "test -L /usr/sbin/init",
+        "for b in /usr/bin/systemctl /usr/bin/udevadm /usr/bin/systemd-analyze /usr/bin/systemd-tmpfiles /usr/lib/systemd/systemd; do",
+        '  if command -v ldd >/dev/null 2>&1; then ! ldd "$b" 2>&1 | grep -q "not found"; fi',
+        "done",
+    ])
+
+package(
+    name = "systemd",
+    version = _SYSTEMD_VERSION,
+    default = True,
+    kind = "binary",
+    license = "LGPL-2.1-or-later AND GPL-2.0-or-later",
+    purl = "pkg:bomtree/systemd@" + _SYSTEMD_VERSION,
+    homepage = "https://systemd.io/",
+    description = "System and service manager for Linux",
+    src = https_tarball(
+        url = "https://github.com/systemd/systemd/archive/refs/tags/v{v}.tar.gz".format(v = _SYSTEMD_VERSION),
+        hash = "sha256:0749f85aab882f95d0125077682276e4b3553af9e818ac10a8e16844f46c6851",
+        strip_prefix = "systemd-" + _SYSTEMD_VERSION,
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/g/gperf",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-markupsafe",
+        "//pkgs/l/linux-headers",
+        "//pkgs/d/diffutils",
+        "//pkgs/f/findutils",
+        "//pkgs/m/m4",
+    ],
+    source_deps = [
+        "//sources/python/jinja2:3.1.6",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libcap",
+        "//pkgs/u/util-linux",
+        "//pkgs/l/libxcrypt",
+        "//pkgs/k/kmod",
+        "//pkgs/a/acl",
+        "//pkgs/l/libseccomp",
+        "//pkgs/p/pam",
+        "//pkgs/o/openssl:3",
+        "//pkgs/z/zstd",
+        "//pkgs/x/xz",
+        "//pkgs/l/lz4",
+        "//pkgs/l/libidn2",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _systemd_build_cmd,
+    test_cmd = _systemd_test_cmd,
+)
