@@ -34,6 +34,9 @@ c_package(
     name = "graphene",
     version = "1.10.8",
     default = True,
+    ignored_cves = {
+        "CVE-2026-152363": "Not affected: unrelated product name collision (WordPress Graphene theme XSS by Graphene Digital PLT, fixed in 2.9.7); this package is the ebassi/graphene C library for graphic data types.",
+    },
     description = "Thin layer of graphic data types for C and GObject",
     license = "MIT",
     homepage = "https://ebassi.github.io/graphene/",
