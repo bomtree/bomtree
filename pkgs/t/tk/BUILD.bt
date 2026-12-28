@@ -1,0 +1,81 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _tk_build_cmd(ctx):
+    extra_flags = ["--enable-aqua=no", "--with-x"] if ctx.target.os == "darwin" else []
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'TCL_CFG="$(find /usr/lib -maxdepth 3 -name tclConfig.sh | head -n 1)"',
+        'test -n "$TCL_CFG"',
+        'TCL_CFG_DIR="$(dirname "$TCL_CFG")"',
+        "cd unix",
+        "./configure " + " ".join([
+            "--prefix=/usr",
+            "--libdir=/usr/lib",
+            '--with-tcl="$TCL_CFG_DIR"',
+            "--enable-64bit",
+            "--enable-shared",
+            "--enable-xft",
+            "--enable-xss",
+            "--disable-bidi",
+            "--disable-libcups",
+            "--disable-zipfs",
+        ] + extra_flags),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'ln -sf wish9.1 "$OUT/out/usr/bin/wish"',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+def _tk_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -x /usr/bin/wish && test -n "$(ls /usr/lib/bomtree/tk-*/libtcl9tk*.dylib /usr/lib/bomtree/tk-*/libtk*.dylib 2>/dev/null)"'
+    return 'test -x /usr/bin/wish && test -n "$(ls /usr/lib/bomtree/tk-*/libtcl9tk*.so* /usr/lib/bomtree/tk-*/libtk*.so* 2>/dev/null)"'
+
+c_package(
+    name = "tk",
+    version = "9.1.0",
+    default = True,
+    license = "TCL",
+    homepage = "https://www.tcl-lang.org/",
+    description = "Cross-platform GUI toolkit for Tcl",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/tcl/Tcl/9.1.0/tk9.1.0-src.tar.gz",
+        hash = "sha256:772ce7a97c07c2db4c957c93af7ab4dff4bd3037772836b6afbcd0974023b3d6",
+        strip_prefix = "tk9.1.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/t/tcl-lang",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxft",
+        "//pkgs/l/libxrender",
+        "//pkgs/l/libxscrnsaver",
+        "//pkgs/f/fontconfig",
+        "//pkgs/f/freetype",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/t/tcl-lang",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxft",
+        "//pkgs/l/libxrender",
+        "//pkgs/l/libxscrnsaver",
+        "//pkgs/f/fontconfig",
+        "//pkgs/f/freetype",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _tk_build_cmd,
+    test_cmd = _tk_test_cmd,
+)
