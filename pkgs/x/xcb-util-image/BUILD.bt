@@ -1,0 +1,43 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xcb-util-image",
+    version = "0.4.1",
+    default = True,
+    description = "Utility library for XCB image operations",
+    license = "MIT",
+    homepage = "https://xcb.freedesktop.org/",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/xcb-util-image-0.4.1.tar.xz",
+        hash = "sha256:ccad8ee5dadb1271fd4727ad14d9bd77a64e505608766c4e98267d9aede40d3d",
+        strip_prefix = "xcb-util-image-0.4.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libxcb",
+        "//pkgs/x/xcb-util",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libxcb",
+        "//pkgs/x/xcb-util",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/xcb-util-image-*/libxcb-image*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/xcb-util-image-*/libxcb-image.so* 2>/dev/null)"',
+)
