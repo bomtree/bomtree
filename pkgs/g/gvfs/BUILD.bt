@@ -1,0 +1,105 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gvfs_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "sed -i \"s/subdir('po')/# subdir('po')/\" meson.build",
+        "sed -i -e \"s/i18n.merge_file(/configure_file(/\" -e \"s/po_dir: po_dir,/copy: true,/\" daemon/meson.build",
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--sysconfdir=/etc",
+            "--localstatedir=/var",
+            "-Dwrap_mode=nodownload",
+            "-Db_lto=false",
+            "-Dadmin=true",
+            "-Dafc=false",
+            "-Dafp=false",
+            "-Darchive=false",
+            "-Dbluray=false",
+            "-Dcdda=false",
+            "-Ddnssd=false",
+            "-Dfuse=true",
+            "-Dgcr=false",
+            "-Dgcrypt=false",
+            "-Dgoa=false",
+            "-Dgoogle=false",
+            "-Dgphoto2=false",
+            "-Dgudev=true",
+            "-Dhttp=true",
+            "-Dinstalled_tests=false",
+            "-Dkeyring=true",
+            "-Dlibusb=false",
+            "-Dlogind=false",
+            "-Dman=false",
+            "-Dmtp=false",
+            "-Dnfs=false",
+            "-Donedrive=false",
+            "-Dsftp=true",
+            "-Dsmb=false",
+            "-Dsystemduserunitdir=no",
+            "-Dtmpfilesdir=no",
+            "-Dudisks2=false",
+            "-Dunit_tests=false",
+            "-Dwsdd=false",
+        ]),
+        'meson compile -C build -j"$JOBS"',
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+
+def _gvfs_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "true"
+    return 'test -x /usr/libexec/gvfsd && test -x /usr/libexec/gvfsd-http && test -n "$(ls /usr/lib/gio/modules/libgvfsdbus.so /usr/lib/bomtree/gvfs-*/gio/modules/libgvfsdbus.so 2>/dev/null)"'
+
+c_package(
+    name = "gvfs",
+    version = "1.62.0",
+    default = True,
+    description = "Userspace virtual filesystem implementation for GIO",
+    license = "LGPL-2.0-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/gvfs",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/gvfs/1.62/gvfs-1.62.0.tar.xz",
+        hash = "sha256:dd8e6c255fd3bed5eeb190b59027c88b38e63c1be0932ddce9cfeb48f3c43d0f",
+        strip_prefix = "gvfs-1.62.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+        "//pkgs/l/libgudev",
+        "//pkgs/e/eudev",
+        "//pkgs/d/dbus",
+        "//pkgs/l/libcap",
+        "//pkgs/l/libfuse",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libsoup",
+        "//pkgs/l/libsecret",
+        "//pkgs/p/polkit",
+        "//pkgs/g/gsettings-desktop-schemas",
+    ],
+    outputs = ["out"],
+    build_cmd = _gvfs_build_cmd,
+    test_cmd = _gvfs_test_cmd,
+)
