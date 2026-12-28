@@ -1,0 +1,49 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "raptor2",
+    version = "2.0.16",
+    default = True,
+    description = "RDF syntax library for parsing and serializing RDF formats",
+    license = "LGPL-2.1-or-later OR GPL-2.0-or-later OR Apache-2.0",
+    homepage = "https://librdf.org/raptor/",
+    src = https_tarball(
+        url = "https://download.librdf.org/source/raptor2-2.0.16.tar.gz",
+        hash = "sha256:089db78d7ac982354bdbf39d973baf09581e6904ac4c92a98c5caadb3de44680",
+        strip_prefix = "raptor2-2.0.16",
+    ),
+    patches = [
+        "libxml2-compat.patch",
+    ],
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/c/curl",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxslt",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/c/curl",
+        "//pkgs/g/glibc",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxslt",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--with-www=curl",
+        "--with-yajl=no",
+        "--disable-gtk-doc",
+        "--disable-gtk-doc-html",
+        "--disable-gtk-doc-pdf",
+    ],
+    test_cmd = "rapper --version",
+)
