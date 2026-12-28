@@ -31,6 +31,11 @@ c_package(
     name = "qemu",
     version = "11.2.0",
     default = True,
+    ignored_cves = {
+        "CVE-2023-2680": "Not affected: Red Hat-specific packaging issue (incomplete fix for CVE-2021-3750 in RHEL 9.1 RHSA-2022:7967); Red Hat states this CVE is not applicable to any upstream QEMU version.",
+        "CVE-2024-6519": "Not affected: fixed upstream in QEMU 11.0.0-rc2; this recipe packages QEMU 11.2.0. The CVE record lists defaultStatus=affected without an upper bound.",
+        "CVE-2023-3354": "Not affected: fixed upstream in QEMU 8.1 (https://wiki.qemu.org/ChangeLog/8.1), and this recipe also explicitly passes --disable-vnc.",
+    },
     description = "Generic and open-source machine emulator and virtualizer",
     license = "GPL-2.0-only",
     homepage = "https://www.qemu.org/",
