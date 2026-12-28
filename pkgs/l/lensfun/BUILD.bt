@@ -60,5 +60,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _lensfun_build_cmd,
-    test_cmd = "test -f /usr/include/lensfun/lensfun.h",
+    test_cmd = "ls /usr/lib/bomtree/lensfun-*/liblensfun.so* >/dev/null 2>&1 || test -f /usr/lib/liblensfun.dylib",
 )
