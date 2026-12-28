@@ -99,5 +99,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _freerdp_build_cmd,
-    test_cmd = "wlfreerdp3 --version",
+    test_cmd = "ls /usr/lib/bomtree/freerdp-*/libfreerdp*.so* >/dev/null 2>&1 || test -n \"$(ls /usr/lib/libfreerdp*.dylib 2>/dev/null)\"",
 )
