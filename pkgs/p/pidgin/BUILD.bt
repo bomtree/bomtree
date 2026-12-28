@@ -36,7 +36,7 @@ autotools_package(
     configure_flags = [
         "--prefix=/usr",
         "--libdir=/usr/lib",
-        "--enable-consoleui",
+        "--disable-consoleui",
         "--enable-gnutls=yes",
         "--disable-nss",
         "--disable-gtkui",
@@ -60,5 +60,5 @@ autotools_package(
         "--disable-gevolution",
         "--disable-cap",
     ],
-    test_cmd = "finch --version",
+    test_cmd = "test -f /usr/lib/pkgconfig/purple.pc",
 )
