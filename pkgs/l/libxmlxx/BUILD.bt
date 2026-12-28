@@ -58,5 +58,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _libxmlxx_build_cmd,
-    test_cmd = 'test -f "$OUT/out/usr/lib/pkgconfig/libxml++-5.0.pc"',
+    test_cmd = 'test -f /usr/lib/pkgconfig/libxml++-5.0.pc',
 )
