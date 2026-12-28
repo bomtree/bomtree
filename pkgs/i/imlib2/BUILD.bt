@@ -11,7 +11,7 @@ def _imlib2_build_cmd(ctx):
             "--libdir=/usr/lib",
             "--enable-shared",
             "--disable-static",
-            "--without-x",
+            "--with-x",
             "--without-avif",
             "--without-heif",
             "--without-j2k",
@@ -33,6 +33,7 @@ def _imlib2_build_cmd(ctx):
         'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
         'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
         'find "$OUT/out/usr/lib" -name "*.la" -delete',
+        "nm -gU \"$OUT/out/usr/lib/libImlib2.dylib\" | grep -q ' _imlib_context_set_display$'" if ctx.target.os == "darwin" else "readelf -Ws \"$OUT/out/usr/lib/libImlib2.so\" | grep -Eq 'GLOBAL[[:space:]]+DEFAULT[[:space:]]+[0-9]+[[:space:]]+imlib_context_set_display$'",
     ])
 
 autotools_package(
@@ -49,12 +50,17 @@ autotools_package(
     ),
     build_deps = lambda ctx: [
         "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
         "//pkgs/m/make",
         "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
     ],
     runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxcb",
         "//pkgs/l/libjpeg-turbo",
         "//pkgs/l/libpng",
         "//pkgs/t/tiff",
@@ -66,6 +72,9 @@ autotools_package(
         "//pkgs/x/xz",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxcb",
         "//pkgs/l/libjpeg-turbo",
         "//pkgs/l/libpng",
         "//pkgs/t/tiff",
@@ -78,5 +87,9 @@ autotools_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _imlib2_build_cmd,
-    test_cmd = lambda ctx: "imlib2_conv -h" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/imlib2-* | tr \' \' \':\')" imlib2_conv -h',
+    test_cmd = lambda ctx: (
+        "imlib2_conv -h && grep -qa imlib_context_set_display /usr/lib/libImlib2*.dylib"
+        if ctx.target.os == "darwin"
+        else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/imlib2-* | tr \' \' \':\')" imlib2_conv -h && grep -qa imlib_context_set_display /usr/lib/bomtree/imlib2-*/libImlib2.so.*'
+    ),
 )
