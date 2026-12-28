@@ -85,7 +85,7 @@ c_package(
     homepage = "https://pipewire.org/",
     description = "Low-latency audio and video processing server and library (headless)",
     src = https_tarball(
-        url = "https://gitlab.freedesktop.org/pipewire/pipewire/-/archive/1.6.12/pipewire-1.6.12.tar.gz",
+        url = "https://github.com/PipeWire/pipewire/archive/refs/tags/1.6.12.tar.gz",
         hash = "sha256:73dd5d5c7e67993d33de0930df5189bd5cb8883d8e3c81ab7866b1370f029eb3",
         strip_prefix = "pipewire-1.6.12",
     ),
