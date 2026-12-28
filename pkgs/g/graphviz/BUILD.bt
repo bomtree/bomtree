@@ -71,5 +71,5 @@ autotools_package(
         "//pkgs/c/cairo-graphics-library",
     ],
     outputs = ["out", "dev"],
-    test_cmd = '"$OUT/out/usr/bin/dot" -V',
+    test_cmd = 'dot -V',
 )
