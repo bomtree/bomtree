@@ -54,7 +54,7 @@ Use `patches = [...]` on `package()`, `c_package()`, `autotools_package()`, `go_
 
 - Use the appropriate helper from `//lib/c.bt`, `//lib/go.bt`, `//lib/rust.bt`, and `//lib/fetch.bt`.
 - Set accurate `description` (short 1-line description), `license`, `homepage`, and real verified `sha256:` hashes (never placeholders).
-- Add a `test_cmd` whenever practical (e.g., verifying `<bin> --version` or a quick smoke check against the installed binary). `bomtree build` runs `test_cmd` automatically after building.
+- Add a `test_cmd` whenever practical (e.g., verifying `<bin> --version` or a quick smoke check against the installed binary). `bomtree build` runs `test_cmd` automatically after building in a fresh sandbox where the package's `out/usr` output and its `runtime_deps` are staged at `/usr` — **not** at `$OUT/out/usr`. Always invoke binaries via `PATH` or `/usr/...` (never `$OUT/out/usr/...`).
 - Keep Phase 2 builds hermetic:
   - Builds run offline (`CLONE_NEWNET`); never fetch files during `build_cmd`.
   - Explicitly disable optional host-library auto-detection (e.g., `--disable-nls`, `--without-...`).

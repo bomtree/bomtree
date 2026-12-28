@@ -85,5 +85,5 @@ c_package(
         'DESTDIR="$OUT/out" cmake --install build',
         'find "$OUT/out" -name "*.la" -delete',
     ]),
-    test_cmd = '"$OUT/out/usr/bin/tshark" --version',
+    test_cmd = "tshark --version",
 )
