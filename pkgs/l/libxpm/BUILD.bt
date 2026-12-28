@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxpm",
+    version = "3.5.20",
+    default = True,
+    description = "X11 pixmap library",
+    license = "MIT",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxpm",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXpm-3.5.20.tar.xz",
+        hash = "sha256:c064ead03e4dde78afdeb121fe0b644d25c550444cf903fbdc537f1a78f3ef74",
+        strip_prefix = "libXpm-3.5.20",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-open-zfile",
+        "--disable-stat-zfile",
+        "--with-localedir=no",
+        "--disable-unit-tests",
+        "--without-glib",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxpm-*/libXpm*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxpm-*/libXpm.so* 2>/dev/null)"',
+)
