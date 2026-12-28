@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "rasqal",
+    version = "0.9.33",
+    default = True,
+    description = "RDF Query Library handling SPARQL query execution and syntax",
+    license = "LGPL-2.1-or-later OR GPL-2.0-or-later OR Apache-2.0",
+    homepage = "https://librdf.org/rasqal/",
+    src = https_tarball(
+        url = "https://download.librdf.org/source/rasqal-0.9.33.tar.gz",
+        hash = "sha256:6924c9ac6570bd241a9669f83b467c728a322470bf34f4b2da4f69492ccfd97c",
+        strip_prefix = "rasqal-0.9.33",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/r/raptor2",
+        "//pkgs/l/libxml2",
+        "//pkgs/m/mpfr",
+        "//pkgs/g/gmp",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/r/raptor2",
+        "//pkgs/l/libxml2",
+        "//pkgs/m/mpfr",
+        "//pkgs/g/gmp",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--with-regex-library=posix",
+        "--disable-pcre",
+        "--with-digest-library=internal",
+        "--with-uuid-library=internal",
+        "--with-decimal=mpfr",
+        "--disable-gtk-doc",
+        "--disable-gtk-doc-html",
+        "--disable-gtk-doc-pdf",
+    ],
+    test_cmd = "roqet --version",
+)
