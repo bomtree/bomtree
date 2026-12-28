@@ -10,6 +10,16 @@ def _pip_build_cmd(ctx):
         'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
         'mkdir -p "$SITE" "$OUT/out/usr/bin"',
         'cp -r src/pip "$SITE/pip"',
+        # importlib.metadata needs dist-info so tools (e.g. QEMU's mkvenv) can detect pip.
+        'DISTINFO="$SITE/pip-26.3.1.dist-info"',
+        'mkdir -p "$DISTINFO"',
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: pip",
+        "Version: 26.3.1",
+        "Summary: The PyPA recommended tool for installing Python packages.",
+        "License: MIT",
+        "EOF",
         "cat <<'SCRIPT' > \"$OUT/out/usr/bin/pip\"",
         shebang,
         "import sys",
@@ -47,5 +57,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _pip_build_cmd,
-    test_cmd = "pip --version | grep -q '26.3.1' && pip3 --version | grep -q '26.3.1'",
+    test_cmd = "pip --version | grep -q '26.3.1' && pip3 --version | grep -q '26.3.1' && python3 -c \"import importlib.metadata; assert importlib.metadata.version('pip') == '26.3.1'\"",
 )
