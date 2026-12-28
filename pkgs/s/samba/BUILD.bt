@@ -54,6 +54,9 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://www.samba.org/",
+    ignored_cves = {
+        "CVE-2026-58221": "Not affected: vulnerability is in Samba Active Directory Domain Controller (AD DC), which is explicitly disabled via --without-ad-dc.",
+    },
     description = "SMB/CIFS file and print server and client suite",
     src = https_tarball(
         url = "https://download.samba.org/pub/samba/stable/samba-4.25.4.tar.gz",
