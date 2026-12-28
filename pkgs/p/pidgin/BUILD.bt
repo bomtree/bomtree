@@ -60,5 +60,5 @@ autotools_package(
         "--disable-gevolution",
         "--disable-cap",
     ],
-    test_cmd = "ls /usr/lib/pkgconfig/purple*.pc",
+    test_cmd = "ls /usr/lib/bomtree/pidgin-*/libpurple.so* >/dev/null 2>&1 || test -f /usr/lib/libpurple.dylib",
 )
