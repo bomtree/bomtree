@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/smartypants-2.0.2.dist-info"',
+        'mkdir -p "$SITE" "$DIST" "$OUT/out/usr/bin"',
+        'cp smartypants.py "$SITE/smartypants.py"',
+        'printf "%s\\n" "' + shebang + '" > "$OUT/out/usr/bin/smartypants"',
+        'tail -n +2 smartypants >> "$OUT/out/usr/bin/smartypants"',
+        'chmod 0755 "$OUT/out/usr/bin/smartypants"',
+        "cat <<'META' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: smartypants",
+        "Version: 2.0.2",
+        "Summary: Python with the SmartyPants",
+        "License: BSD-3-Clause",
+        "META",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-smartypants",
+    version = "2.0.2",
+    default = True,
+    description = "Python port of SmartyPants typography filter",
+    license = "BSD-3-Clause",
+    homepage = "https://github.com/justinmayer/smartypants.py",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/6c/8f/a033f78196d9467b402d100ec40b95166d43fa2642693f23f771473d8195/smartypants-2.0.2.tar.gz",
+        hash = "sha256:39d64ce1d7cc6964b698297bdf391bc12c3251b7f608e6e55d857cd7c5f800c6",
+        strip_prefix = "smartypants-2.0.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import smartypants, importlib.metadata; assert '&#8220;' in smartypants.smartypants('\\\"hi\\\"'); assert importlib.metadata.version('smartypants') == '2.0.2'\"",
+)
