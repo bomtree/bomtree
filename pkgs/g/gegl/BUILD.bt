@@ -80,6 +80,7 @@ c_package(
     ],
     runtime_deps = lambda ctx: [
         "//pkgs/g/glib",
+        "//pkgs/j/json-glib",
         "//pkgs/b/babl",
         "//pkgs/l/libpng",
         "//pkgs/l/libjpeg-turbo",
@@ -88,6 +89,7 @@ c_package(
         "//pkgs/g/glibc",
         "//pkgs/g/gcc",
         "//pkgs/g/glib",
+        "//pkgs/j/json-glib",
         "//pkgs/b/babl",
         "//pkgs/l/libpng",
         "//pkgs/l/libjpeg-turbo",
