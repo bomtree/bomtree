@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxcomposite",
+    version = "0.4.7",
+    default = True,
+    description = "X11 Composite extension library",
+    license = "HPND-sell-variant AND MIT",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxcomposite",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXcomposite-0.4.7.tar.xz",
+        hash = "sha256:8bdf310967f484503fa51714cf97bff0723d9b673e0eecbf92b3f97c060c8ccb",
+        strip_prefix = "libXcomposite-0.4.7",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxfixes",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxfixes",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--without-xmlto",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxcomposite-*/libXcomposite*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxcomposite-*/libXcomposite.so* 2>/dev/null)"',
+)

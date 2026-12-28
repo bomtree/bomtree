@@ -1,7 +1,7 @@
 load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "autotools_package")
 
-def _python(version, alias, hash, default = False):
+def _python(version, alias, hash, patches = None, ignored_cves = None, default = False):
     autotools_package(
         name = "python",
         version = version,
@@ -10,6 +10,8 @@ def _python(version, alias, hash, default = False):
         license = "PSF-2.0",
         homepage = "https://www.python.org/",
         description = "High-level general-purpose programming language",
+        ignored_cves = ignored_cves,
+        patches = patches,
         src = https_tarball(
             url = "https://www.python.org/ftp/python/{v}/Python-{v}.tar.xz".format(v = version),
             hash = hash,
@@ -20,7 +22,51 @@ def _python(version, alias, hash, default = False):
         outputs = ["out", "dev", "doc", "debug"],
         env = {"PYTHONHASHSEED": "0"},
         configure_flags = ["--prefix=/usr", "--libdir=/usr/lib", "--with-ensurepip=no", "--disable-test-modules"],
+        test_cmd = "python3 --version && python3 -c 'import http.client, imaplib, poplib, socket, ssl, tarfile, zlib'",
     )
 
-_python("3.12.7", "3.12", "sha256:0000000000000000000000000000000000000000000000000000000000000012", default = False)
-_python("3.13.0", "3.13", "sha256:086de5882e3cb310d4dca48457522e2e48018ecd43da9cdf827f6a0759efb07d", default = True)
+_python(
+    "3.12.16",
+    "3.12",
+    "sha256:b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c",
+    patches = [
+        patch("3.12-cve-2026-103995.patch", fixes = ["CVE-2026-103995"]),
+        patch("3.12-cve-2026-107784.patch", fixes = ["CVE-2026-107784"]),
+        patch("3.12-cve-2026-115559.patch", fixes = ["CVE-2026-115559"]),
+        patch("3.12-cve-2026-115791.patch", fixes = ["CVE-2026-115791"]),
+        patch("3.12-cve-2026-116566.patch", fixes = ["CVE-2026-116566"]),
+        patch("3.12-cve-2026-124249.patch", fixes = ["CVE-2026-124249"]),
+        patch("3.12-cve-2026-16052.patch", fixes = ["CVE-2026-16052"]),
+        patch("cve-2025-15367.patch", fixes = ["CVE-2025-15367"]),
+        patch("cve-2026-147483.patch", fixes = ["CVE-2026-147483"]),
+    ],
+    ignored_cves = {
+        "CVE-2024-12254": "Already fixed upstream in 3.12.16 via commit 9aa0deb2ee (gh-127655); the CVE record only lists < 3.14.0a1 without the 3.12 backport range.",
+        "CVE-2024-6923": "Already fixed upstream in 3.12.16 via commit 4766d1200f (gh-121650); the CVE record only lists <= 3.13.0rc2 without the 3.12 backport range.",
+        "CVE-2024-8088": "Already fixed upstream in 3.12.16 via commits dcc5182f27 (gh-122905) and 95b073bdde (gh-123270); the CVE record only lists <= 3.13.0 without the 3.12 backport range.",
+        "CVE-2026-3479": "Not affected: disputed upstream; pkgutil.get_data() documentation clarification only (no code vulnerability, checks reverted in gh-148197).",
+        "CVE-2026-5713": "Not affected: affects profiling.sampling (Python 3.15+) and asyncio remote debug introspection (Python 3.14+), neither of which exists in Python 3.12.",
+    },
+    default = False,
+)
+_python(
+    "3.13.18",
+    "3.13",
+    "sha256:abb0102e6d4ae027509bcb82327d9dd85515b44a3ba8ad538cfc5e9847029f68",
+    patches = [
+        patch("3.13-cve-2026-103995.patch", fixes = ["CVE-2026-103995"]),
+        patch("3.13-cve-2026-107784.patch", fixes = ["CVE-2026-107784"]),
+        patch("3.13-cve-2026-115559.patch", fixes = ["CVE-2026-115559"]),
+        patch("3.13-cve-2026-115791.patch", fixes = ["CVE-2026-115791"]),
+        patch("3.13-cve-2026-116566.patch", fixes = ["CVE-2026-116566"]),
+        patch("3.13-cve-2026-124249.patch", fixes = ["CVE-2026-124249"]),
+        patch("3.13-cve-2026-16052.patch", fixes = ["CVE-2026-16052"]),
+        patch("cve-2025-15367.patch", fixes = ["CVE-2025-15367"]),
+        patch("cve-2026-147483.patch", fixes = ["CVE-2026-147483"]),
+    ],
+    ignored_cves = {
+        "CVE-2024-12254": "Already fixed upstream in 3.13.18 via commit 71e8429ac8 (gh-127655); the CVE record only lists < 3.14.0a1 without the 3.13 backport range.",
+        "CVE-2026-5713": "Not affected: affects profiling.sampling (Python 3.15+) and asyncio remote debug introspection (Python 3.14+), neither of which exists in Python 3.13.",
+    },
+    default = True,
+)

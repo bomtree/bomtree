@@ -1,0 +1,33 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "intltool",
+    version = "0.51.0",
+    default = True,
+    description = "Internationalization tool collection for extracting translatable strings",
+    license = "GPL-2.0-or-later",
+    homepage = "https://launchpad.net/intltool",
+    src = https_tarball(
+        url = "https://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz",
+        hash = "sha256:67c74d94196b153b774ab9f89b2fa6c6ba79352407037c8c14d5aeb334e959cd",
+        strip_prefix = "intltool-0.51.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-xml-parser",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-xml-parser",
+    ],
+    runtime_deps = [
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-xml-parser",
+    ],
+    outputs = ["out"],
+    configure_flags = [
+        "--prefix=/usr",
+    ],
+    test_cmd = "intltool-update --version",
+)

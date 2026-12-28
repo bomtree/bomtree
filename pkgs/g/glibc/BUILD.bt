@@ -35,7 +35,7 @@ c_package(
     homepage = "https://www.gnu.org/software/libc/",
     description = "GNU C Library",
     src = https_tarball(
-        url = "https://ftp.gnu.org/gnu/glibc/glibc-2.44.tar.xz",
+        url = "https://mirrors.kernel.org/gnu/glibc/glibc-2.44.tar.xz",
         hash = "sha256:37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667",
         strip_prefix = "glibc-2.44",
     ),

@@ -1,0 +1,26 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-file-listing",
+    version = "6.16",
+    description = "Parse directory listings in Perl",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/File-Listing",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/P/PL/PLICEASE/File-Listing-6.16.tar.gz",
+        hash = "sha256:189b3a13fc0a1ba412b9d9ec5901e9e5e444cc746b9f0156d4399370d33655c6",
+        strip_prefix = "File-Listing-6.16",
+    ),
+    build_deps = ["//pkgs/m/make", "//pkgs/p/perl"],
+    runtime_deps = ["//pkgs/p/perl", "//pkgs/p/perl-http-date"],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+    ]),
+    test_cmd = 'perl -MFile::Listing -e \'my @l = parse_dir("-rw-r--r-- 1 user group 10 Jan  1 00:00 foo.txt\\n"); die unless $l[0][0] eq "foo.txt"; print "$File::Listing::VERSION\\n"\'',
+)

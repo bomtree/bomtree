@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xauth",
+    version = "1.1.5",
+    default = True,
+    description = "X11 authority file utility",
+    license = "MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/app/xauth",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/app/xauth-1.1.5.tar.xz",
+        hash = "sha256:a4000e2f441facebf569026bedecc23ba262cc6927be52070abe0002625cfbe0",
+        strip_prefix = "xauth-1.1.5",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxau",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxmu",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxau",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxmu",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--without-lint",
+    ],
+    test_cmd = 'test -x /usr/bin/xauth && xauth --version | grep -q "1.1.5"',
+)

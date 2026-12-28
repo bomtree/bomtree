@@ -1,0 +1,139 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gstreamer_good_build_cmd(ctx):
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "-Dwrap_mode=nodownload",
+            "-Db_lto=false",
+            "-Ddoc=disabled",
+            "-Dtests=disabled",
+            "-Dexamples=disabled",
+            "-Dnls=disabled",
+            "-Dorc=disabled",
+            "-Dorc-compiler=disabled",
+            "-Dasm=disabled",
+            "-Dbz2=enabled",
+            "-Dflac=enabled",
+            "-Dpng=enabled",
+            "-Djpeg=enabled",
+            "-Dlame=enabled",
+            "-Dmpg123=enabled",
+            "-Dcairo=disabled",
+            "-Daalib=disabled",
+            "-Dadaptivedemux2=disabled",
+            "-Damrnb=disabled",
+            "-Damrwbdec=disabled",
+            "-Ddirectsound=disabled",
+            "-Ddv=disabled",
+            "-Ddv1394=disabled",
+            "-Dgdk-pixbuf=disabled",
+            "-Dgtk3=disabled",
+            "-Djack=disabled",
+            "-Dlibcaca=disabled",
+            "-Doss=disabled",
+            "-Doss4=disabled",
+            "-Dosxaudio=disabled",
+            "-Dosxvideo=disabled",
+            "-Dpulse=disabled",
+            "-Dqt5=disabled",
+            "-Dqt6=disabled",
+            "-Dqt-egl=disabled",
+            "-Dqt-wayland=disabled",
+            "-Dqt-x11=disabled",
+            "-Drpicamsrc=disabled",
+            "-Dshout2=disabled",
+            "-Dsoup=disabled",
+            "-Dspeex=disabled",
+            "-Dtaglib=disabled",
+            "-Dtwolame=disabled",
+            "-Dv4l2=disabled",
+            "-Dv4l2-libv4l2=disabled",
+            "-Dv4l2-gudev=disabled",
+            "-Dvpx=disabled",
+            "-Dwaveform=disabled",
+            "-Dwavpack=disabled",
+            "-Dximagesrc=disabled",
+            "-Dximagesrc-xshm=disabled",
+            "-Dximagesrc-xfixes=disabled",
+            "-Dximagesrc-xdamage=disabled",
+            "-Dximagesrc-navigation=disabled",
+        ]),
+        'meson compile -C build -j"$JOBS"',
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+
+def _gstreamer_good_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/gstreamer-good-*/gstreamer-1.0/libgstisomp4.* /usr/lib/gstreamer-1.0/libgstisomp4.* 2>/dev/null)"'
+    return (
+        'test -n "$(ls /usr/lib/bomtree/gstreamer-good-*/gstreamer-1.0/libgstisomp4.so* /usr/lib/gstreamer-1.0/libgstisomp4.so* 2>/dev/null)" && ' +
+        'test -n "$(ls /usr/lib/bomtree/gstreamer-good-*/gstreamer-1.0/libgstflac.so* /usr/lib/gstreamer-1.0/libgstflac.so* 2>/dev/null)"'
+    )
+
+c_package(
+    name = "gstreamer-good",
+    version = "1.28.10",
+    default = True,
+    description = "GStreamer good-quality plug-ins",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://gstreamer.freedesktop.org/",
+    src = https_tarball(
+        url = "https://gstreamer.freedesktop.org/src/gst-plugins-good/gst-plugins-good-1.28.10.tar.xz",
+        hash = "sha256:1d5b4eadb355abebc73007431040802697331f50800b301369dcdbe1435ecd80",
+        strip_prefix = "gst-plugins-good-1.28.10",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/gstreamer",
+        "//pkgs/g/gstreamer-base",
+        "//pkgs/g/glib",
+        "//pkgs/z/zlib",
+        "//pkgs/b/bzip2",
+        "//pkgs/f/flac",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/lame",
+        "//pkgs/m/mpg123",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gstreamer",
+        "//pkgs/g/gstreamer-base",
+        "//pkgs/g/glib",
+        "//pkgs/z/zlib",
+        "//pkgs/b/bzip2",
+        "//pkgs/f/flac",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/lame",
+        "//pkgs/m/mpg123",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _gstreamer_good_build_cmd,
+    test_cmd = _gstreamer_good_test_cmd,
+)

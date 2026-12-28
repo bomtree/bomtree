@@ -1,0 +1,58 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "redland",
+    version = "1.0.17",
+    default = True,
+    description = "RDF library providing high-level interface to RDF graphs and storage",
+    license = "LGPL-2.1-or-later OR GPL-2.0-or-later OR Apache-2.0",
+    homepage = "https://librdf.org/",
+    src = https_tarball(
+        url = "https://download.librdf.org/source/redland-1.0.17.tar.gz",
+        hash = "sha256:de1847f7b59021c16bdc72abb4d8e2d9187cd6124d69156f3326dd34ee043681",
+        strip_prefix = "redland-1.0.17",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/l/libtool",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/l/libtool",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/r/raptor2",
+        "//pkgs/r/rasqal",
+        "//pkgs/s/sqlite",
+        "//pkgs/d/db",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/r/raptor2",
+        "//pkgs/r/rasqal",
+        "//pkgs/s/sqlite",
+        "//pkgs/d/db",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-modular",
+        "--with-bdb=/usr",
+        "--with-bdb-lib=/usr/lib",
+        "--with-bdb-include=/usr/include",
+        "--with-bdb-dbname=db",
+        "--with-sqlite=yes",
+        "--with-threestore=no",
+        "--without-mysql",
+        "--without-postgresql",
+        "--without-virtuoso",
+        "--disable-gtk-doc",
+        "--disable-gtk-doc-html",
+        "--disable-gtk-doc-pdf",
+    ],
+    test_cmd = "rdfproc --version",
+)

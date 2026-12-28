@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/org.threeten/threetenbp",
+    version = "1.7.0",
+    kind = "source",
+    license = "BSD-3-Clause",
+    purl = "pkg:maven/org.threeten/threetenbp@1.7.0",
+    homepage = "https://www.threeten.org/threetenbp",
+    description = "Maven artifact org.threeten:threetenbp",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/org/threeten/threetenbp/1.7.0/threetenbp-1.7.0.jar",
+        hash = "sha256:857917d2319a4e92dc1c5e3aeb75a0dac84445ed315e7ac3d82bb8d2b298977f",
+    ),
+)

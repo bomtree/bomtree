@@ -1,0 +1,42 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libsm",
+    version = "1.2.6",
+    default = True,
+    description = "X11 Session Management library",
+    license = "MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libsm",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libSM-1.2.6.tar.xz",
+        hash = "sha256:be7c0abdb15cbfd29ac62573c1c82e877f9d4047ad15321e7ea97d1e43d835be",
+        strip_prefix = "libSM-1.2.6",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/x/xorgproto",
+        "//pkgs/x/xtrans",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+        "//pkgs/x/xtrans",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libice",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libice",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--without-libuuid",
+        "--disable-docs",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libsm-*/libSM*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libsm-*/libSM.so* 2>/dev/null)"',
+)

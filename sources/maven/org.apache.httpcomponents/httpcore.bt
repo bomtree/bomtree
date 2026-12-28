@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/org.apache.httpcomponents/httpcore",
+    version = "4.4.16",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/org.apache.httpcomponents/httpcore@4.4.16",
+    homepage = "https://hc.apache.org/httpcomponents-core-ga",
+    description = "Maven artifact org.apache.httpcomponents:httpcore",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar",
+        hash = "sha256:6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f",
+    ),
+)

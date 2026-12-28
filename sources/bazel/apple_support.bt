@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "bazel/apple_support",
+    version = "2.5.2",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/apple_support@2.5.2",
+    homepage = "https://github.com/bazelbuild/apple_support",
+    description = "Apple platform support rules for Bazel",
+    src = https_tarball(
+        url = "https://github.com/bazelbuild/apple_support/releases/download/2.5.2/apple_support.2.5.2.tar.gz",
+        hash = "sha256:ce4fc3e360c151af7c142da190abd4cfb49ca90aa833291d136afa05e94ba4ea",
+    ),
+)

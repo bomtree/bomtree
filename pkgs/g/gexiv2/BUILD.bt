@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "gexiv2",
+    version = "0.14.7",
+    description = "GObject wrapper around the Exiv2 photo metadata library",
+    license = "GPL-2.0-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/gexiv2",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/gexiv2/0.14/gexiv2-0.14.7.tar.xz",
+        hash = "sha256:373b67b24f1a7b5c0606aaf0ea00b352f9511751e21deba0bac650bd5159c93d",
+        strip_prefix = "gexiv2-0.14.7",
+    ),
+    build_deps = [
+        "//pkgs/e/exiv2",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glib",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = [
+        "//pkgs/e/exiv2",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glib",
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        "meson setup build --prefix=/usr --libdir=/usr/lib --buildtype=release -Dintrospection=false -Dvapi=false -Dgtk_doc=false -Dtests=false -Dpython3=false",
+        "meson compile -C build",
+        'python3 -c \'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))\'',
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+    ]),
+)

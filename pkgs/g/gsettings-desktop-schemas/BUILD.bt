@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gsettings_desktop_schemas_build_cmd(ctx):
+    return "\n".join([
+        "meson setup build \\",
+        "  --prefix=/usr \\",
+        "  --libdir=lib \\",
+        "  -Dintrospection=false \\",
+        "  -Dwrap_mode=nodownload",
+        "meson compile -C build",
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+    ])
+
+def _gsettings_desktop_schemas_test_cmd(ctx):
+    return 'test -d /usr/share/glib-2.0/schemas && ls /usr/share/glib-2.0/schemas/org.gnome.desktop.*.gschema.xml >/dev/null'
+
+c_package(
+    name = "gsettings-desktop-schemas",
+    version = "51.0",
+    default = True,
+    description = "Collection of GSettings schemas for settings shared by GNOME desktop components",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/gsettings-desktop-schemas",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/gsettings-desktop-schemas/51/gsettings-desktop-schemas-51.0.tar.xz",
+        hash = "sha256:1e2419a5f21d26c324b28ae1c00e29e9175e8b596fff385a04c2172b36652226",
+        strip_prefix = "gsettings-desktop-schemas-51.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _gsettings_desktop_schemas_build_cmd,
+    test_cmd = _gsettings_desktop_schemas_test_cmd,
+)

@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 import hashlib
 import heapq
@@ -39,6 +41,8 @@ from presubmit_changed import (  # noqa: E402
 
 EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 HTTP_USER_AGENT = "bomtree-postsubmit-cache/1"
+MAX_ERROR_TAIL_LINES = 40
+MAX_ERROR_TAIL_CHARS = 4096
 _DURATION_TOKEN_RE = re.compile(r"(\d+)([smhd])")
 _DURATION_UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
 
@@ -111,21 +115,71 @@ def _aws_encode_path(p: str) -> str:
     return "/".join(out)
 
 
-def _http_head(url: str, headers: dict[str, str], timeout: int = 15) -> tuple[bool, str | None]:
-    req = urllib.request.Request(url, method="HEAD", headers=headers)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            if 200 <= resp.status < 300:
-                return True, None
-            if resp.status == 404:
+def _http_head(
+    url: str,
+    headers: dict[str, str],
+    timeout: int = 15,
+    retries: int = 2,
+) -> tuple[bool, str | None]:
+    last_err: str | None = None
+    for attempt in range(retries + 1):
+        req = urllib.request.Request(url, method="HEAD", headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                if 200 <= resp.status < 300:
+                    return True, None
+                if resp.status == 404:
+                    return False, None
+                last_err = f"HEAD {url}: HTTP {resp.status}"
+                if resp.status not in (429, 500, 502, 503, 504):
+                    return False, last_err
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
                 return False, None
-            return False, f"HEAD {url}: HTTP {resp.status}"
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return False, None
-        return False, f"HEAD {url}: HTTP {exc.code}"
-    except Exception as exc:  # noqa: BLE001
-        return False, f"HEAD {url}: {exc}"
+            last_err = f"HEAD {url}: HTTP {exc.code}"
+            if exc.code not in (429, 500, 502, 503, 504):
+                return False, last_err
+        except Exception as exc:  # noqa: BLE001
+            last_err = f"HEAD {url}: {exc}"
+        if attempt < retries:
+            time.sleep(0.5 * (3 ** attempt))
+    return False, last_err
+
+
+def probe_cache_hashes(
+    cache_url: str,
+    hashes: list[str] | set[str],
+    workers: int = 24,
+) -> tuple[set[str], list[tuple[str, str]]]:
+    """Check a collection of input hashes against the cache concurrently.
+
+    Returns ``(cached_hashes, errors)`` where ``errors`` contains ``(input_hash, error_msg)`` pairs.
+    """
+    unique_hashes = sorted(set(hashes))
+    if not cache_url or not unique_hashes:
+        return set(), []
+    max_workers = max(1, min(workers, len(unique_hashes)))
+    cached: set[str] = set()
+    errors: list[tuple[str, str]] = []
+    if max_workers == 1:
+        for h in unique_hashes:
+            exists, err = cache_has_realisation(cache_url, h)
+            if err:
+                errors.append((h, err))
+            if exists:
+                cached.add(h)
+        return cached, errors
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futs = {pool.submit(cache_has_realisation, cache_url, h): h for h in unique_hashes}
+        for fut in as_completed(futs):
+            h = futs[fut]
+            exists, err = fut.result()
+            if err:
+                errors.append((h, err))
+            if exists:
+                cached.add(h)
+    errors.sort(key=lambda pair: pair[0])
+    return cached, errors
 
 
 def cache_has_realisation(cache_url: str, input_hash: str) -> tuple[bool, str | None]:
@@ -977,8 +1031,8 @@ def emit_warning(title: str, message: str) -> None:
         sys.stderr.flush()
 
 
-def run_build_streaming(cmd: list[str]) -> tuple[int, str, str]:
-    """Run bomtree build while streaming stderr live and capturing stdout JSON and the last stderr line."""
+def run_build_streaming(cmd: list[str]) -> tuple[int, str, str, str]:
+    """Run bomtree build while streaming stderr live and capturing stdout JSON, last stderr line, and stderr tail."""
     proc = subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,
@@ -997,17 +1051,22 @@ def run_build_streaming(cmd: list[str]) -> tuple[int, str, str]:
     reader.start()
 
     last_err_line = ""
+    tail_lines: deque[str] = deque(maxlen=MAX_ERROR_TAIL_LINES)
     assert proc.stderr is not None
     for line in proc.stderr:
         sys.stderr.write(line)
         sys.stderr.flush()
-        stripped = line.strip()
-        if stripped:
-            last_err_line = stripped
+        cleaned = line.rstrip("\r\n")
+        if cleaned.strip():
+            last_err_line = cleaned.strip()
+            tail_lines.append(cleaned)
 
     reader.join()
     rc = proc.wait()
-    return rc, "".join(stdout_chunks), last_err_line
+    error_tail = "\n".join(tail_lines)
+    if len(error_tail) > MAX_ERROR_TAIL_CHARS:
+        error_tail = "... (truncated)\n" + error_tail[-MAX_ERROR_TAIL_CHARS:]
+    return rc, "".join(stdout_chunks), last_err_line, error_tail
 
 
 def cmd_build_and_push(args: argparse.Namespace) -> int:
@@ -1062,6 +1121,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
             encoding="utf-8",
         )
 
+        total_targets = len(allowed_targets)
         for idx, target in enumerate(allowed_targets):
             if max_minutes > 0 and (time.monotonic() - start_monotonic) >= max_minutes * 60:
                 deferred_time_items = allowed_targets[idx:]
@@ -1084,6 +1144,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                         "package": target["package"],
                         "version": target["version"],
                         "ref": target_ref,
+                        "input_hash": target_hash,
                         "stage": "allowlist",
                         "error": err_msg,
                     }
@@ -1091,7 +1152,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                 emit_warning(f"Package skipped ({args.arch})", f"{target_ref}: {err_msg}")
                 continue
 
-            print(f"=== Building {target_ref} ({target_lic}) ===", flush=True)
+            print(f"=== Building [{idx + 1}/{total_targets}] {target_ref} ({target_lic}) ===", flush=True)
             build_cmd = [
                 bomtree_bin,
                 "build",
@@ -1109,7 +1170,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                 target_ref,
             ]
             # Stream stderr live to the GitHub Actions log while capturing BuildResult JSON on stdout.
-            rc, build_stdout, last_err = run_build_streaming(build_cmd)
+            rc, build_stdout, last_err, error_tail = run_build_streaming(build_cmd)
             if rc != 0:
                 err_msg = f"bomtree build exited with status {rc}"
                 if last_err:
@@ -1119,8 +1180,10 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                         "package": target["package"],
                         "version": target["version"],
                         "ref": target_ref,
+                        "input_hash": target_hash,
                         "stage": "build",
                         "error": err_msg,
+                        "error_tail": error_tail,
                     }
                 )
                 emit_warning(f"Package build failed ({args.arch})", f"{target_ref}: {err_msg}")
@@ -1135,8 +1198,10 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                         "package": target["package"],
                         "version": target["version"],
                         "ref": target_ref,
+                        "input_hash": target_hash,
                         "stage": "build",
                         "error": err_msg,
+                        "error_tail": error_tail,
                     }
                 )
                 emit_warning(f"Package build failed ({args.arch})", f"{target_ref}: {err_msg}")
@@ -1247,6 +1312,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                             "package": pkg,
                             "version": ver,
                             "ref": item_ref,
+                            "input_hash": in_hash,
                             "stage": "push",
                             "error": msg,
                         }
@@ -1358,6 +1424,29 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
 
     append_summary(args.summary, lines)
 
+    out_json = getattr(args, "out_json", "") or ""
+    if out_json:
+        out_payload = {
+            "arch": args.arch,
+            "head_sha": head_sha,
+            "pushed": pushed_items,
+            "already_cached": already_cached_items,
+            "failed": failed_items,
+            "deferred_time": [
+                {
+                    "package": item["package"],
+                    "version": item["version"],
+                    "ref": item["ref"],
+                    "license": item["license"],
+                    "input_hash": item["new_input_hash"],
+                }
+                for item in deferred_time_items
+            ],
+            "skipped": all_skipped,
+        }
+        Path(out_json).parent.mkdir(parents=True, exist_ok=True)
+        Path(out_json).write_text(json.dumps(out_payload, indent=2) + "\n", encoding="utf-8")
+
     print(
         f"[{args.arch}] done: pushed={len(pushed_items)} already_cached={len(already_cached_items)} "
         f"deferred_cap={deferred_cap} deferred_time={len(deferred_time_items)} "
@@ -1375,6 +1464,523 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
         )
         return 0
     return 1 if failed_items else 0
+
+
+def normalize_input_hash(raw: str) -> str:
+    h = (raw or "").strip()
+    if not h:
+        return ""
+    if ":" in h:
+        return h
+    return f"sha256:{h}"
+
+
+def load_hash_set(path: str | None) -> set[str]:
+    if not path:
+        return set()
+    p = Path(path)
+    if not p.is_file():
+        return set()
+    result: set[str] = set()
+    for raw in p.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        result.add(normalize_input_hash(line))
+    return result
+
+
+def compute_wave(
+    head_nodes: dict[str, dict],
+    allowset: set[str] | frozenset[str],
+    cached_hashes: set[str],
+    excluded_failed_hashes: set[str],
+) -> dict:
+    """Compute ready, blocked, cached, and failed-excluded allowlisted binary targets.
+
+    Walks ``build_deps | runtime_deps`` through non-allowlisted binary nodes (ignoring
+    ``kind == "source"`` nodes and guarding cycles) so a package waits for any reachable
+    uncached allowlisted binary dependency before being scheduled.
+    """
+    license_by_input_hash: dict[str, dict] = {}
+    deps_by_hash: dict[str, set[str]] = {}
+    item_by_hash: dict[str, dict] = {}
+
+    # Index binary nodes by input_hash.
+    node_hash_by_id: dict[str, str] = {}
+    for nid, n in head_nodes.items():
+        if n.get("kind") != "binary":
+            continue
+        in_hash = normalize_input_hash(n.get("input_hash", ""))
+        if not in_hash:
+            continue
+        node_hash_by_id[nid] = in_hash
+        lic = (n.get("license") or "").strip()
+        ref = format_ref(n)
+        if in_hash not in license_by_input_hash:
+            license_by_input_hash[in_hash] = {
+                "license": lic,
+                "package": n.get("package", ""),
+                "version": n.get("version", ""),
+                "ref": ref,
+            }
+        deps_by_hash.setdefault(in_hash, set())
+        candidate_item = {
+            "node_id": nid,
+            "ref": ref,
+            "package": n.get("package", ""),
+            "version": n.get("version", ""),
+            "license": lic,
+            "features": node_enabled_features(n),
+            "old_input_hash": "",
+            "new_input_hash": in_hash,
+        }
+        prev = item_by_hash.get(in_hash)
+        if prev is None or (
+            candidate_item["package"],
+            candidate_item["version"],
+            candidate_item["ref"],
+        ) < (prev["package"], prev["version"], prev["ref"]):
+            item_by_hash[in_hash] = candidate_item
+
+    for nid, n in head_nodes.items():
+        in_hash = node_hash_by_id.get(nid)
+        if not in_hash:
+            continue
+        for dep_id in set(n.get("build_deps") or []) | set(n.get("runtime_deps") or []):
+            dep_hash = node_hash_by_id.get(dep_id)
+            if dep_hash and dep_hash != in_hash:
+                deps_by_hash[in_hash].add(dep_hash)
+
+    allowed_hashes = {
+        h
+        for h, meta in license_by_input_hash.items()
+        if is_license_allowed(meta.get("license") or "", allowset)
+    }
+    norm_cached = {normalize_input_hash(h) for h in cached_hashes} & allowed_hashes
+    norm_failed = {normalize_input_hash(h) for h in excluded_failed_hashes} & allowed_hashes
+
+    def reachable_blockers(start_hash: str) -> tuple[set[str], set[str]]:
+        """Return (uncached_allowlisted_blockers, unallowlisted_deps_seen)."""
+        blockers: set[str] = set()
+        unallowlisted_seen: set[str] = set()
+        visited: set[str] = {start_hash}
+        stack = list(deps_by_hash.get(start_hash, ()))
+        while stack:
+            dep_hash = stack.pop()
+            if dep_hash in visited:
+                continue
+            visited.add(dep_hash)
+            if dep_hash in allowed_hashes:
+                if dep_hash not in norm_cached:
+                    blockers.add(dep_hash)
+                # Cached allowlisted deps are satisfied and do not need deeper traversal.
+                continue
+            # Non-allowlisted binary dep: traverse through it so allowlisted deps behind it wait.
+            unallowlisted_seen.add(dep_hash)
+            stack.extend(deps_by_hash.get(dep_hash, ()))
+        return blockers, unallowlisted_seen
+
+    ready_items: list[dict] = []
+    ready_unallowlisted: dict[str, list[str]] = {}
+    blocked_items: list[dict] = []
+    blocked_by_failed_items: list[dict] = []
+    cached_items: list[dict] = []
+    failed_items: list[dict] = []
+    skipped_items: list[dict] = []
+
+    for h in sorted(license_by_input_hash):
+        item = item_by_hash[h]
+        if h not in allowed_hashes:
+            skipped_items.append(item)
+            continue
+        if h in norm_cached:
+            cached_items.append(item)
+            continue
+        if h in norm_failed:
+            failed_items.append(item)
+            continue
+        blockers, unallowlisted_seen = reachable_blockers(h)
+        if not blockers:
+            ready_items.append(item)
+            ready_unallowlisted[h] = sorted(unallowlisted_seen)
+        else:
+            blocked_entry = dict(item)
+            blocked_entry["blocked_by"] = sorted(blockers)
+            blocked_entry["blocked_by_failed"] = bool(blockers & norm_failed)
+            blocked_items.append(blocked_entry)
+            if blocked_entry["blocked_by_failed"]:
+                blocked_by_failed_items.append(blocked_entry)
+
+    key_fn = lambda x: (x["package"], x["version"], x["ref"])
+    ready_items.sort(key=key_fn)
+    blocked_items.sort(key=key_fn)
+    blocked_by_failed_items.sort(key=key_fn)
+    cached_items.sort(key=key_fn)
+    failed_items.sort(key=key_fn)
+    skipped_items.sort(key=key_fn)
+
+    return {
+        "total_allowed": len(allowed_hashes),
+        "cached": cached_items,
+        "failed": failed_items,
+        "ready": ready_items,
+        "ready_unallowlisted": ready_unallowlisted,
+        "blocked": blocked_items,
+        "blocked_by_failed": blocked_by_failed_items,
+        "skipped": skipped_items,
+        "remaining_count": len(allowed_hashes) - len(cached_items),
+        "license_by_input_hash": license_by_input_hash,
+    }
+
+
+def pack_shards(
+    ready_items: list[dict],
+    max_shards: int,
+    unallowlisted_by_hash: dict[str, list[str]] | None = None,
+) -> list[list[dict]]:
+    """Deterministically pack ready items into at most max_shards balanced shards.
+
+    When ``max_shards <= 0`` or ``len(ready_items) <= max_shards``, emits 1 item per shard.
+    Otherwise sorts by shared unallowlisted dependency signature before balanced chunking
+    so packages sharing an unallowlisted dep tend to compile it once per shard.
+    """
+    if not ready_items:
+        return []
+    dep_map = unallowlisted_by_hash or {}
+    if max_shards <= 0 or len(ready_items) <= max_shards:
+        ordered = sorted(ready_items, key=lambda x: (x["package"], x["version"], x["ref"]))
+        return [[item] for item in ordered]
+
+    ordered = sorted(
+        ready_items,
+        key=lambda x: (
+            tuple(dep_map.get(x["new_input_hash"], ())),
+            x["package"],
+            x["version"],
+            x["ref"],
+        ),
+    )
+    shard_count = max_shards
+    base_size, rem = divmod(len(ordered), shard_count)
+    shards: list[list[dict]] = []
+    idx = 0
+    for s in range(shard_count):
+        size = base_size + (1 if s < rem else 0)
+        shards.append(ordered[idx : idx + size])
+        idx += size
+    return shards
+
+
+def cmd_plan_wave(args: argparse.Namespace) -> int:
+    repo = os.path.abspath(args.repo)
+    bomtree_bin = os.path.abspath(args.bomtree)
+    store_dir = os.path.abspath(args.store)
+    allowlist = load_allowlist(Path(args.allowlist))
+    allowset = set(allowlist)
+
+    if args.max_shards < 0:
+        sys.stderr.write("error: --max-shards must be >= 0\n")
+        return 1
+
+    head_sha = resolve_commit(repo, args.head)
+    excluded_failed = load_hash_set(args.exclude_hashes)
+
+    with tempfile.TemporaryDirectory(prefix="bomtree-wave-eval-") as tmp:
+        tmp_path = Path(tmp)
+        mirror_dir = tmp_path / "mirror.git"
+        resolved = populate_mirror(repo, mirror_dir, [(head_sha, "wave-head")])
+        mirror_url = "file://" + mirror_dir.as_posix()
+        head_refs = discover_refs(repo, head_sha)
+        _, head_nodes = eval_graph(
+            bomtree_bin,
+            store_dir,
+            args.arch,
+            mirror_url,
+            resolved[head_sha],
+            tmp_path / "head.bt",
+            head_refs,
+            f"wave-r{args.round}",
+        )
+
+    allowed_probe_hashes: set[str] = set()
+    for n in head_nodes.values():
+        if n.get("kind") != "binary":
+            continue
+        in_hash = normalize_input_hash(n.get("input_hash", ""))
+        if in_hash and is_license_allowed((n.get("license") or "").strip(), allowset):
+            allowed_probe_hashes.add(in_hash)
+
+    check_cache_url = (args.check_cache or "").strip()
+    cached_hashes: set[str] = set()
+    probe_errors: list[tuple[str, str]] = []
+    if check_cache_url:
+        cached_hashes, probe_errors = probe_cache_hashes(
+            check_cache_url,
+            allowed_probe_hashes,
+            workers=int(args.cache_workers or 24),
+        )
+        for h, err in probe_errors[:20]:
+            sys.stderr.write(
+                f"warning: cache HEAD probe failed for {short_hash(h)}: {err}; treating as uncached\n"
+            )
+        if len(probe_errors) > 20:
+            sys.stderr.write(
+                f"warning: {len(probe_errors) - 20} additional cache HEAD probe failures omitted\n"
+            )
+
+    wave = compute_wave(head_nodes, allowset, cached_hashes, excluded_failed)
+    shards = pack_shards(wave["ready"], int(args.max_shards), wave["ready_unallowlisted"])
+
+    shard_dir = Path(args.shard_dir) if args.shard_dir else None
+    matrix_entries: list[dict] = []
+    if shard_dir is not None:
+        shard_dir.mkdir(parents=True, exist_ok=True)
+    for idx, items in enumerate(shards):
+        shard_id = f"{idx:02d}"
+        matrix_entries.append({"shard": shard_id, "count": len(items)})
+        if shard_dir is not None:
+            shard_plan = {
+                "mode": "wave",
+                "round": int(args.round),
+                "shard": shard_id,
+                "arch": args.arch,
+                "base_sha": "",
+                "head_sha": head_sha,
+                "max_packages": 0,
+                "head_requests": 0,
+                "already_cached_count": 0,
+                "already_cached": [],
+                "deferred_count": 0,
+                "allowlist": allowlist,
+                "allowed_count": len(items),
+                "skipped_count": 0,
+                "allowed": items,
+                "skipped": [],
+                "license_by_input_hash": wave["license_by_input_hash"],
+            }
+            (shard_dir / f"shard-{shard_id}.json").write_text(
+                json.dumps(shard_plan, indent=2) + "\n", encoding="utf-8"
+            )
+
+    report = {
+        "round": int(args.round),
+        "arch": args.arch,
+        "head_sha": head_sha,
+        "allowlist": allowlist,
+        "head_requests": len(allowed_probe_hashes) if check_cache_url else 0,
+        "probe_error_count": len(probe_errors),
+        "total_allowed": wave["total_allowed"],
+        "cached_count": len(wave["cached"]),
+        "failed_excluded_count": len(wave["failed"]),
+        "ready_count": len(wave["ready"]),
+        "blocked_count": len(wave["blocked"]),
+        "blocked_by_failed_count": len(wave["blocked_by_failed"]),
+        "skipped_count": len(wave["skipped"]),
+        "remaining_count": wave["remaining_count"],
+        "shard_count": len(shards),
+        "shards": matrix_entries,
+        "ready": wave["ready"],
+        "blocked": wave["blocked"],
+        "failed_excluded": wave["failed"],
+        "license_by_input_hash": wave["license_by_input_hash"],
+    }
+
+    Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out_json).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    if args.out_matrix:
+        Path(args.out_matrix).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out_matrix).write_text(json.dumps(matrix_entries) + "\n", encoding="utf-8")
+
+    lines = [
+        f"#### Wave Plan — Round {args.round} (`{args.arch}`)",
+        "",
+        f"- **Head:** `{head_sha[:12]}`",
+        f"- **Allowlisted binaries:** {wave['total_allowed']}",
+        f"- **Already cached:** {len(wave['cached'])}",
+        f"- **Ready this round:** {len(wave['ready'])} across **{len(shards)}** shard(s)",
+        f"- **Blocked by uncached deps:** {len(wave['blocked'])} (of which {len(wave['blocked_by_failed'])} blocked by previously failed)",
+        f"- **Previously failed (skipped):** {len(wave['failed'])}",
+        f"- **Non-allowlisted skipped:** {len(wave['skipped'])}",
+        f"- **Remaining uncached allowlisted:** {wave['remaining_count']}",
+        f"- **Cache HEAD requests:** {report['head_requests']} (errors: {len(probe_errors)})",
+        "",
+    ]
+    append_summary(args.summary, lines)
+
+    print(
+        f"[{args.arch}] wave round={args.round} head={head_sha[:12]} "
+        f"allowed={wave['total_allowed']} cached={len(wave['cached'])} "
+        f"ready={len(wave['ready'])} shards={len(shards)} "
+        f"blocked={len(wave['blocked'])} failed_excl={len(wave['failed'])} "
+        f"remaining={wave['remaining_count']} head_requests={report['head_requests']} "
+        f"probe_errors={len(probe_errors)}"
+    )
+    return 0
+
+
+def cmd_merge_round_state(args: argparse.Namespace) -> int:
+    """Merge round wave plans, shard results, and sign-and-push outputs into next-round state."""
+    if args.prev_state and Path(args.prev_state).is_file():
+        state = json.loads(Path(args.prev_state).read_text(encoding="utf-8"))
+    else:
+        state = {"failed_hashes": {}, "failed_details": {}, "history": []}
+
+    failed_by_arch: dict[str, set[str]] = {
+        arch: {normalize_input_hash(h) for h in hashes}
+        for arch, hashes in (state.get("failed_hashes") or {}).items()
+    }
+    failed_details_by_arch: dict[str, dict[str, dict]] = {}
+    for arch, details in (state.get("failed_details") or {}).items():
+        if not isinstance(details, dict):
+            continue
+        arch_map: dict[str, dict] = {}
+        for raw_hash, entry in details.items():
+            norm_hash = normalize_input_hash(raw_hash)
+            if norm_hash and isinstance(entry, dict):
+                arch_map[norm_hash] = dict(entry)
+        failed_details_by_arch[arch] = arch_map
+
+    arches = [a.strip() for a in args.arches.split(",") if a.strip()]
+    plan_dir = Path(args.plan_dir)
+    results_dir = Path(args.results_dir) if args.results_dir else None
+    sign_dir = Path(args.sign_dir) if args.sign_dir else None
+
+    round_num = int(args.round)
+    round_entry: dict[str, dict] = {}
+    total_newly_pushed = 0
+    total_deferred_time = 0
+    total_remaining = 0
+
+    for arch in arches:
+        failed_set = failed_by_arch.setdefault(arch, set())
+        failed_details = failed_details_by_arch.setdefault(arch, {})
+        plan_path = plan_dir / f"plan-wave-{arch}.json"
+        plan = json.loads(plan_path.read_text(encoding="utf-8")) if plan_path.is_file() else {}
+
+        shard_failed = 0
+        shard_deferred_time = 0
+        shard_re = re.compile(rf"^result-{re.escape(arch)}-(.+)\.json$")
+        if results_dir and results_dir.is_dir():
+            for res_file in sorted(results_dir.rglob(f"result-{arch}-*.json")):
+                m = shard_re.match(res_file.name)
+                shard_id = m.group(1) if m else ""
+                res = json.loads(res_file.read_text(encoding="utf-8"))
+                for item in res.get("failed") or []:
+                    ih = normalize_input_hash(item.get("input_hash", ""))
+                    if ih:
+                        failed_set.add(ih)
+                        failed_details[ih] = {
+                            "package": item.get("package", ""),
+                            "version": item.get("version", ""),
+                            "ref": item.get("ref", ""),
+                            "input_hash": ih,
+                            "stage": item.get("stage", ""),
+                            "error": item.get("error", ""),
+                            "error_tail": item.get("error_tail", ""),
+                            "round": round_num,
+                            "shard": shard_id,
+                        }
+                    shard_failed += 1
+                shard_deferred_time += len(res.get("deferred_time") or [])
+
+        pushed_hashes: set[str] = set()
+        if sign_dir and sign_dir.is_dir():
+            sp_path = sign_dir / f"sign-push-{arch}.json"
+            if sp_path.is_file():
+                items = json.loads(sp_path.read_text(encoding="utf-8")) or []
+                for it in items:
+                    ih = normalize_input_hash(it.get("input_hash", ""))
+                    if ih:
+                        pushed_hashes.add(ih)
+
+        for ih in pushed_hashes:
+            failed_set.discard(ih)
+            failed_details.pop(ih, None)
+
+        newly_pushed = len(pushed_hashes)
+        total_allowed = int(plan.get("total_allowed", 0) or 0)
+        cached_before = int(plan.get("cached_count", 0) or 0)
+        remaining_after = max(0, total_allowed - cached_before - newly_pushed)
+
+        total_newly_pushed += newly_pushed
+        total_deferred_time += shard_deferred_time
+        total_remaining += remaining_after
+
+        round_entry[arch] = {
+            "total_allowed": total_allowed,
+            "cached_before": cached_before,
+            "ready": int(plan.get("ready_count", 0) or 0),
+            "shards": int(plan.get("shard_count", 0) or 0),
+            "blocked_before": int(plan.get("blocked_count", 0) or 0),
+            "newly_pushed": newly_pushed,
+            "failed_this_round": shard_failed,
+            "failed_total": len(failed_set),
+            "deferred_time": shard_deferred_time,
+            "remaining_after": remaining_after,
+        }
+
+    made_progress = total_newly_pushed > 0 or total_deferred_time > 0
+    if args.prev_state and Path(args.prev_state).is_file():
+        history = list(state.get("history") or [])
+    else:
+        history = []
+    history.append({"round": round_num, "arches": round_entry, "made_progress": made_progress})
+
+    new_state = {
+        "failed_hashes": {arch: sorted(hs) for arch, hs in sorted(failed_by_arch.items())},
+        "failed_details": {
+            arch: {h: details[h] for h in sorted(details)}
+            for arch, details in sorted(failed_details_by_arch.items())
+        },
+        "history": history,
+    }
+    Path(args.out_state).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out_state).write_text(json.dumps(new_state, indent=2) + "\n", encoding="utf-8")
+
+    if args.out_failed_dir:
+        fdir = Path(args.out_failed_dir)
+        fdir.mkdir(parents=True, exist_ok=True)
+        for arch in arches:
+            hs = sorted(failed_by_arch.get(arch, set()))
+            (fdir / f"failed-{arch}.txt").write_text(
+                "\n".join(hs) + ("\n" if hs else ""), encoding="utf-8"
+            )
+
+    if args.github_output:
+        with open(args.github_output, "a", encoding="utf-8") as fh:
+            fh.write(f"newly_pushed={total_newly_pushed}\n")
+            fh.write(f"deferred_time={total_deferred_time}\n")
+            fh.write(f"remaining_count={total_remaining}\n")
+            fh.write(f"made_progress={'true' if made_progress else 'false'}\n")
+
+    lines = [
+        f"### Round {round_num} Summary",
+        "",
+        "| Arch | Allowlisted | Cached Before | Ready | Pushed | Failed (Round / Total) | Deferred (Time) | Remaining Est. |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for arch in arches:
+        r = round_entry[arch]
+        lines.append(
+            f"| `{arch}` | {r['total_allowed']} | {r['cached_before']} | {r['ready']} | "
+            f"{r['newly_pushed']} | {r['failed_this_round']} / {r['failed_total']} | "
+            f"{r['deferred_time']} | {r['remaining_after']} |"
+        )
+    lines.append("")
+    if total_remaining == 0:
+        lines.append("All allowlisted binaries are cached.")
+    elif not made_progress:
+        lines.append("No new binaries were pushed or deferred this round — stopping early.")
+    lines.append("")
+    append_summary(args.summary, lines)
+
+    print(
+        f"round={round_num} newly_pushed={total_newly_pushed} deferred_time={total_deferred_time} "
+        f"remaining={total_remaining} made_progress={made_progress}"
+    )
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1421,6 +2027,39 @@ def build_parser() -> argparse.ArgumentParser:
     p_plan.add_argument("--out-json", required=True, help="path to write plan JSON")
     p_plan.add_argument("--summary", help="optional path to append Markdown summary")
 
+    p_wave = sub.add_parser("plan-wave", help="Compute one dependency-ready wave of uncached allowlisted packages")
+    p_wave.add_argument("--repo", default=".", help="path to bomtree git repository")
+    p_wave.add_argument(
+        "--allowlist",
+        default=".github/cache-license-allowlist.txt",
+        help="path to SPDX license allowlist file",
+    )
+    p_wave.add_argument("--head", required=True, help="head git revision")
+    p_wave.add_argument("--check-cache", default="", help="cache URL to probe concurrently via HEAD")
+    p_wave.add_argument("--cache-workers", type=int, default=24, help="concurrent cache HEAD probe workers")
+    p_wave.add_argument("--exclude-hashes", default="", help="file of previously failed input hashes to skip")
+    p_wave.add_argument("--max-shards", type=int, default=10, help="maximum shards to emit (0 = 1 package per shard)")
+    p_wave.add_argument("--round", type=int, default=1, help="round number for reporting")
+    p_wave.add_argument("--bomtree", required=True, help="path to bomtree binary")
+    p_wave.add_argument("--store", required=True, help="path to bomtree store directory for eval")
+    p_wave.add_argument("--arch", required=True, help="target architecture (x86_64 or aarch64)")
+    p_wave.add_argument("--out-json", required=True, help="path to write full wave plan JSON")
+    p_wave.add_argument("--out-matrix", default="", help="optional path to write compact GitHub Actions matrix JSON")
+    p_wave.add_argument("--shard-dir", default="", help="optional directory to write shard-XX.json plan files")
+    p_wave.add_argument("--summary", help="optional path to append Markdown summary")
+
+    p_merge = sub.add_parser("merge-round-state", help="Merge round outputs into cumulative state for next round")
+    p_merge.add_argument("--round", type=int, required=True, help="round number")
+    p_merge.add_argument("--arches", default="x86_64,aarch64", help="comma-separated target architectures")
+    p_merge.add_argument("--prev-state", default="", help="optional previous state JSON path")
+    p_merge.add_argument("--plan-dir", required=True, help="directory containing plan-wave-<arch>.json files")
+    p_merge.add_argument("--results-dir", default="", help="directory containing result-<arch>-*.json shard reports")
+    p_merge.add_argument("--sign-dir", default="", help="directory containing sign-push-<arch>.json files")
+    p_merge.add_argument("--out-state", required=True, help="output state JSON path")
+    p_merge.add_argument("--out-failed-dir", default="", help="optional dir to write failed-<arch>.txt files")
+    p_merge.add_argument("--github-output", default="", help="optional GITHUB_OUTPUT file to append outputs")
+    p_merge.add_argument("--summary", help="optional path to append Markdown summary")
+
     p_push = sub.add_parser("build-and-push", help="Build planned packages and push allowlisted realisations")
     p_push.add_argument("--plan-json", required=True, help="path to plan JSON emitted by 'plan'")
     p_push.add_argument("--repo", default=".", help="path to bomtree git repository")
@@ -1453,6 +2092,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="emit warnings and exit 0 when individual package builds or pushes fail",
     )
+    p_push.add_argument("--out-json", default="", help="optional path to write structured build result JSON")
     p_push.add_argument("--summary", help="optional path to append Markdown summary")
 
     return parser
@@ -1463,6 +2103,10 @@ def main() -> int:
     args = parser.parse_args()
     if args.command == "plan":
         return cmd_plan(args)
+    if args.command == "plan-wave":
+        return cmd_plan_wave(args)
+    if args.command == "merge-round-state":
+        return cmd_merge_round_state(args)
     if args.command == "build-and-push":
         return cmd_build_and_push(args)
     parser.error(f"unknown command: {args.command}")

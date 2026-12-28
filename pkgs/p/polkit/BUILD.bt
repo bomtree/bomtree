@@ -1,0 +1,72 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "mkdir -p \"$OUT/out/usr\""
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "sed -i \"s/subdir('po')/# subdir('po')/\" meson.build",
+        "printf \"configure_file(input: 'org.freedesktop.policykit.policy.in', output: 'org.freedesktop.policykit.policy', copy: true, install: true, install_dir: pk_pkgactiondir)\\n\" > actions/meson.build",
+        " ".join([
+            "meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--sysconfdir=/etc",
+            "--localstatedir=/var",
+            "--buildtype=release",
+            "-Dsession_tracking=ConsoleKit",
+            "-Dauthfw=pam",
+            "-Dos_type=lfs",
+            "-Dpam_prefix=/usr/lib/pam.d",
+            "-Dpam_module_dir=/usr/lib/security",
+            "-Dsystemdsystemunitdir=/usr/lib/systemd/system",
+            "-Dintrospection=false",
+            "-Dgettext=false",
+            "-Dman=false",
+            "-Dgtk_doc=false",
+            "-Dtests=false",
+            "-Dexamples=false",
+            "-Db_lto=false",
+        ]),
+        'meson compile -C build -j"$JOBS"',
+        """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out/usr/lib" -name "*.la" -o -name "*.a" | xargs -r rm -f',
+    ])
+
+c_package(
+    name = "polkit",
+    version = "128",
+    default = True,
+    license = "LGPL-2.0-or-later",
+    homepage = "https://github.com/polkit-org/polkit",
+    ignored_cves = {
+        "CVE-2021-4034": "Not affected: PwnKit was fixed upstream in polkit 0.120 (commit a2bf5c9c83b6ae46cbd5c779d3055bff81ded683); this recipe packages polkit 128. The CVE record specifies wildcard affected_range '*'.",
+    },
+    description = "Application-level authorization framework for Unix-like operating systems",
+    src = https_tarball(
+        url = "https://github.com/polkit-org/polkit/archive/refs/tags/128.tar.gz",
+        hash = "sha256:6edb06bf1448e49e428f9597a97af6a05d62146dd0b58f86eeaebcee3f5ecfaa",
+        strip_prefix = "polkit-128",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+        "//pkgs/e/expat",
+        "//pkgs/d/duktape",
+        "//pkgs/p/pam",
+        "//pkgs/d/dbus",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'test -e /usr/lib/bomtree/polkit-*/libpolkit-gobject-1.so.0 || test -e "$OUT/out/usr/lib/libpolkit-gobject-1.so.0"',
+)

@@ -126,6 +126,28 @@ jobs:
             build-essential bison gawk m4 perl texinfo flex python3 patch rsync ca-certificates
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
+      - name: Free runner disk space
+        if: steps.diff.outputs.changed_count != '0'
+        run: |
+          echo "=== Disk usage before cleanup ==="
+          df -h
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost \
+            /usr/share/swift \
+            /usr/local/.ghcup \
+            /usr/local/julia* \
+            "$RUNNER_TEMP/eval-store"
+          if command -v docker >/dev/null 2>&1; then
+            sudo docker image prune -af >/dev/null 2>&1 || true
+          fi
+          sudo apt-get clean
+          echo "=== Disk usage after cleanup ==="
+          df -h
+
       - name: Bootstrap base store and build changed packages
         if: steps.diff.outputs.changed_count != '0'
         env:

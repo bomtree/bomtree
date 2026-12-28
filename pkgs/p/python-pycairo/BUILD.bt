@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "meson setup build --prefix=/usr --libdir=lib --buildtype=release -Dtests=false -Dno-x11=true",
+        'meson compile -C build -j"$JOBS"',
+        """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'find "$OUT/out" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-pycairo",
+    version = "1.29.2",
+    default = True,
+    description = "Python bindings for the cairo graphics library",
+    license = "LGPL-2.1-only OR MPL-1.1",
+    homepage = "https://pycairo.readthedocs.io",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/bb/5e/19ab2572981a996ce96b853a189d2dcced40506b67d9555a7568457abcf2/pycairo-1.29.2.tar.gz",
+        hash = "sha256:3e69fff74fe64f5ba2dfa31f67c6bdf26413342574047437d2ac520d35e9a489",
+        strip_prefix = "pycairo-1.29.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/c/cairo-graphics-library",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import cairo, importlib.metadata; assert cairo.version == '1.29.2'; assert importlib.metadata.version('pycairo') == '1.29.2'; s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 16, 16); assert s.get_width() == 16\"",
+)

@@ -1,0 +1,197 @@
+load("//lib/fetch.bt", "https_tarball")
+
+_TEMURIN_BOOTSTRAP = {
+    "25.0.5.1+2": {
+        ("linux", "x86_64"): (
+            "OpenJDK25U-jdk_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+            "sha256:760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0",
+        ),
+        ("linux", "aarch64"): (
+            "OpenJDK25U-jdk_aarch64_linux_hotspot_25.0.5.1_2.tar.gz",
+            "sha256:c37879e0d08eeb1baa69fcbb7758cd455b7b1c0ceab1e2a136ccb1713c530984",
+        ),
+        ("darwin", "x86_64"): (
+            "OpenJDK25U-jdk_x64_mac_hotspot_25.0.5.1_2.tar.gz",
+            "sha256:b4b96fb7b9babd1b4faab1238e1835d0d7dd77b0690d220643c749a9ac00db36",
+        ),
+        ("darwin", "aarch64"): (
+            "OpenJDK25U-jdk_aarch64_mac_hotspot_25.0.5.1_2.tar.gz",
+            "sha256:248353ea41be39d5d2c1c67c7ce0ae4d1668966aacd0c5308464bc1be42f677b",
+        ),
+    },
+}
+
+def _make_bootjdk_srcs(boot_version):
+    def _extra(ctx):
+        filename, digest = _TEMURIN_BOOTSTRAP[boot_version][(ctx.host.os, ctx.host.arch)]
+        tag = "jdk-" + boot_version.replace("+", "%2B")
+        return {
+            "bootjdk": https_tarball(
+                url = "https://github.com/adoptium/temurin25-binaries/releases/download/{tag}/{file}".format(
+                    tag = tag,
+                    file = filename,
+                ),
+                hash = digest,
+                strip_prefix = "jdk-" + boot_version,
+            ),
+        }
+
+    return _extra
+
+def _openjdk_build_cmd(ctx):
+    configure_flags = [
+        "--with-boot-jdk=\"$BOOT_JDK\"",
+        "--with-jvm-variants=server",
+        "--with-zlib=system",
+        "--with-freetype=system",
+        "--with-libjpeg=system",
+        "--with-giflib=system",
+        "--with-libpng=system",
+        "--with-lcms=system",
+        "--with-harfbuzz=system",
+        "--with-native-debug-symbols=none",
+        "--with-debug-level=release",
+        "--disable-warnings-as-errors",
+        "--disable-javac-server",
+        "--with-vendor-name=Bomtree",
+        "--with-version-pre=\"\"",
+        "--with-version-opt=bomtree",
+        "--with-source-date=version",
+    ]
+    if ctx.target.os != "darwin":
+        configure_flags.append("--enable-headless-only")
+    lines = [
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'BOOT_JDK="$SRC_EXTRA/bootjdk"',
+        'if [ -d "$BOOT_JDK/Contents/Home" ]; then BOOT_JDK="$BOOT_JDK/Contents/Home"; fi',
+        'for d in /usr/lib/bomtree/zlib-*; do if [ -d "$d" ]; then export LD_LIBRARY_PATH="$d${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; fi; done',
+        "bash ./configure " + " ".join(configure_flags),
+        'make JOBS="$JOBS" images',
+        'JDK_IMAGE="$(echo build/*/images/jdk)"',
+        'test -d "$JDK_IMAGE"',
+        'install -d "$OUT/out/usr/lib/jvm/openjdk-25" "$OUT/out/usr/bin"',
+        'cp -a "$JDK_IMAGE"/. "$OUT/out/usr/lib/jvm/openjdk-25/"',
+        'ln -sfn openjdk-25 "$OUT/out/usr/lib/jvm/default"',
+        'for bin in "$OUT/out/usr/lib/jvm/openjdk-25/bin"/*; do',
+        '  if [ -f "$bin" ] && [ -x "$bin" ]; then',
+        '    name="$(basename "$bin")"',
+        '    ln -sf "../lib/jvm/openjdk-25/bin/$name" "$OUT/out/usr/bin/$name"',
+        "  fi",
+        "done",
+    ]
+    return "\n".join(lines)
+
+def _openjdk(version, alias, tag, hash, default = False, boot_version = "25.0.5.1+2"):
+    package(
+        name = "openjdk",
+        version = version,
+        aliases = {alias: version},
+        default = default,
+        kind = "binary",
+        license = "GPL-2.0-only WITH Classpath-exception-2.0",
+        purl = "pkg:bomtree/openjdk@{v}".format(v = version),
+        homepage = "https://openjdk.org/",
+        description = "Open-source implementation of the Java Platform, Standard Edition",
+        src = https_tarball(
+            url = "https://github.com/openjdk/jdk25u/archive/refs/tags/{tag}.tar.gz".format(tag = tag),
+            hash = hash,
+            strip_prefix = "jdk25u-" + tag,
+        ),
+        extra_srcs = _make_bootjdk_srcs(boot_version),
+        build_deps = lambda ctx: [
+            "//pkgs/a/autoconf",
+            "//pkgs/p/pkg-config",
+            "//pkgs/z/zip",
+            "//pkgs/u/unzip",
+        ] if ctx.target.os == "darwin" else [
+            "//pkgs/g/gcc",
+            "//pkgs/m/make",
+            "//pkgs/a/autoconf",
+            "//pkgs/p/pkg-config",
+            "//pkgs/b/bash",
+            "//pkgs/g/gawk",
+            "//pkgs/c/coreutils",
+            "//pkgs/d/diffutils",
+            "//pkgs/f/findutils",
+            "//pkgs/g/grep",
+            "//pkgs/s/sed",
+            "//pkgs/f/file",
+            "//pkgs/w/which",
+            "//pkgs/z/zip",
+            "//pkgs/u/unzip",
+        ],
+        runtime_deps = lambda ctx: [
+            "//pkgs/f/freetype",
+            "//pkgs/g/giflib",
+            "//pkgs/h/harfbuzz",
+            "//pkgs/l/lcms",
+            "//pkgs/l/libjpeg-turbo",
+            "//pkgs/l/libpng",
+            "//pkgs/z/zlib",
+            "//pkgs/c/ca-certificates",
+        ] if ctx.target.os == "darwin" else [
+            "//pkgs/g/glibc",
+            "//pkgs/g/gcc",
+            "//pkgs/a/alsa-lib",
+            "//pkgs/c/cups",
+            "//pkgs/f/fontconfig",
+            "//pkgs/f/freetype",
+            "//pkgs/g/giflib",
+            "//pkgs/h/harfbuzz",
+            "//pkgs/l/lcms",
+            "//pkgs/l/libjpeg-turbo",
+            "//pkgs/l/libpng",
+            "//pkgs/z/zlib",
+            "//pkgs/c/ca-certificates",
+        ],
+        outputs = ["out"],
+        build_cmd = _openjdk_build_cmd,
+        test_cmd = "\n".join([
+            "set -eu",
+            'java -version 2>&1 | grep -q "$PKG_VERSION"',
+            'javac -version 2>&1 | grep -q "$PKG_VERSION"',
+            'cat > /tmp/SmokeTest.java <<EOF',
+            "import java.io.FileInputStream;",
+            "import java.security.KeyStore;",
+            "import java.util.zip.Deflater;",
+            "import javax.crypto.Cipher;",
+            "import javax.crypto.KeyGenerator;",
+            "public class SmokeTest {",
+            "  public static void main(String[] args) throws Exception {",
+            "    Deflater d = new Deflater();",
+            '    d.setInput("bomtree-openjdk-smoke".getBytes("UTF-8"));',
+            "    d.finish();",
+            "    byte[] out = new byte[128];",
+            "    int n = d.deflate(out);",
+            "    d.end();",
+            '    if (n <= 0) throw new AssertionError("deflate failed");',
+            '    KeyGenerator kg = KeyGenerator.getInstance("AES");',
+            "    kg.init(128);",
+            '    Cipher c = Cipher.getInstance("AES/GCM/NoPadding");',
+            "    c.init(Cipher.ENCRYPT_MODE, kg.generateKey());",
+            '    byte[] ct = c.doFinal("ok".getBytes("UTF-8"));',
+            '    if (ct.length <= 0) throw new AssertionError("cipher failed");',
+            "    KeyStore ks = KeyStore.getInstance(KeyStore.getDefaultType());",
+            '    String cacerts = System.getProperty("java.home") + "/lib/security/cacerts";',
+            "    try (FileInputStream fis = new FileInputStream(cacerts)) {",
+            '      ks.load(fis, "changeit".toCharArray());',
+            "    }",
+            '    if (ks.size() <= 0) throw new AssertionError("empty cacerts");',
+            '    System.out.println("smoke-ok:" + ks.size());',
+            "  }",
+            "}",
+            "EOF",
+            "javac /tmp/SmokeTest.java",
+            'java -cp /tmp SmokeTest | grep -q "^smoke-ok:"',
+        ]),
+    )
+
+_openjdk(
+    "25.0.5.1",
+    "25",
+    "jdk-25.0.5.1-ga",
+    "sha256:b4a28f325bc5f38f87c13489a5825613bba78a0e55ebe4202a993e982c62922e",
+    default = True,
+    boot_version = "25.0.5.1+2",
+)

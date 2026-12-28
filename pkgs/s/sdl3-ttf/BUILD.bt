@@ -1,0 +1,83 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _sdl3_ttf_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'SDL3_DIR_FLAG=""',
+        'set -- /usr/lib/bomtree/sdl3-*; SDL3_LIBDIR="$1"',
+        'set -- /usr/lib/cmake/SDL3; SDL3_CMAKE="$1"',
+        r"""if [ -d "$SDL3_CMAKE" ] && [ -d "$SDL3_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a "$SDL3_CMAKE" ../bomtree-cmake/SDL3 && python3 -c 'import glob,re,sys
+d,l=sys.argv[1],sys.argv[2]
+for f in glob.glob(d+"/*.cmake"):
+    s=open(f).read()
+    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
+    s=re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)","set(PACKAGE_PREFIX_DIR \"/usr\")",s)
+    s=s.replace("${_IMPORT_PREFIX}/lib/libSDL3",l+"/libSDL3").replace("/usr/lib/libSDL3",l+"/libSDL3").replace("//lib/libSDL3",l+"/libSDL3").replace("/lib/libSDL3",l+"/libSDL3")
+    open(f,"w").write(s)
+' ../bomtree-cmake/SDL3 "$SDL3_LIBDIR" && SDL3_DIR_FLAG="-DSDL3_DIR=$PWD/../bomtree-cmake/SDL3"; fi""",
+        'HB_FLAGS=""',
+        'set -- /usr/lib/bomtree/harfbuzz-*/libharfbuzz.so; if [ -e "$1" ]; then HB_FLAGS="-Dharfbuzz_LIBRARY=$1 -Dharfbuzz_INCLUDE_PATH=/usr/include/harfbuzz"; fi',
+        " ".join([
+            "cmake -S . -B build",
+            "$SDL3_DIR_FLAG",
+            "$HB_FLAGS",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DSDLTTF_VENDORED=OFF",
+            "-DSDLTTF_SAMPLES=OFF",
+            "-DSDLTTF_PLUTOSVG=OFF",
+            "-DSDLTTF_HARFBUZZ=ON",
+            "-DSDLTTF_INSTALL_CPACK=OFF",
+            "-DSDLTTF_INSTALL_MAN=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+    ])
+
+def _sdl3_ttf_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/sdl3-ttf-*/libSDL3_ttf*.dylib /usr/lib/libSDL3_ttf*.dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/sdl3-ttf-*/libSDL3_ttf*.so* /usr/lib/libSDL3_ttf*.so* 2>/dev/null)"'
+
+c_package(
+    name = "sdl3-ttf",
+    version = "3.2.2",
+    default = True,
+    license = "Zlib",
+    homepage = "https://github.com/libsdl-org/SDL_ttf",
+    description = "TrueType font rendering library for Simple DirectMedia Layer 3",
+    src = https_tarball(
+        url = "https://github.com/libsdl-org/SDL_ttf/releases/download/release-3.2.2/SDL3_ttf-3.2.2.tar.gz",
+        hash = "sha256:63547d58d0185c833213885b635a2c0548201cc8f301e6587c0be1a67e1e045d",
+        strip_prefix = "SDL3_ttf-3.2.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/s/sdl3:3.4.22",
+        "//pkgs/f/freetype",
+        "//pkgs/h/harfbuzz",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/s/sdl3:3.4.22",
+        "//pkgs/f/freetype",
+        "//pkgs/h/harfbuzz",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _sdl3_ttf_build_cmd,
+    test_cmd = _sdl3_ttf_test_cmd,
+)

@@ -1,0 +1,62 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _feh_build_cmd(ctx):
+    make_vars = [
+        "PREFIX=/usr",
+        "curl=1",
+        "xinerama=1",
+        "exif=0",
+        "magic=0",
+        "help=0",
+    ]
+    if ctx.target.os == "darwin":
+        make_vars.append("verscmp=0")
+    vars_str = " ".join(make_vars)
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'make -j"$JOBS" ' + vars_str,
+        'make install DESTDIR="$OUT/out" ' + vars_str,
+    ])
+
+c_package(
+    name = "feh",
+    version = "3.13.1",
+    default = True,
+    description = "Fast and light imlib2-based image viewer",
+    license = "MIT-feh",
+    homepage = "https://feh.finalrewind.org/",
+    src = https_tarball(
+        url = "https://feh.finalrewind.org/feh-3.13.1.tar.bz2",
+        hash = "sha256:785cd3bf51e05f6bb86ab0d649b7ed20e31892eb635bc5a25c963bf934088445",
+        strip_prefix = "feh-3.13.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/i/imlib2",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxinerama",
+        "//pkgs/l/libxt",
+        "//pkgs/c/curl",
+        "//pkgs/l/libpng",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/i/imlib2",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxinerama",
+        "//pkgs/l/libxt",
+        "//pkgs/c/curl",
+        "//pkgs/l/libpng",
+    ],
+    outputs = ["out"],
+    build_cmd = _feh_build_cmd,
+    test_cmd = "feh --version",
+)

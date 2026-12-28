@@ -1,0 +1,66 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _glibmm_build_cmd(ctx):
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "CXXFLAGS=\"-I/usr/lib/sigc++-3.0/include ${CXXFLAGS:-}\" meson setup build",
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "--default-library=shared",
+            "-Dmaintainer-mode=false",
+            "-Dbuild-documentation=false",
+            "-Dbuild-examples=false",
+        ]) + " >&2",
+        'ninja -C build -j"$JOBS" >&2',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append(
+            """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'"""
+        )
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "glibmm",
+    version = "2.90.0",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://www.gtkmm.org/",
+    description = "C++ interface for GLib and GIO",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/glibmm/2.90/glibmm-2.90.0.tar.xz",
+        hash = "sha256:e2efa45643f16b9fea2d6299f2f403d672eaeacddf0ff7f8094e1af9b0f5980b",
+        strip_prefix = "glibmm-2.90.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/l/libsigcxx",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glib",
+        "//pkgs/l/libsigcxx",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _glibmm_build_cmd,
+    test_cmd = (
+        'ls /usr/lib/bomtree/glibmm-*/libglibmm*.so* /usr/lib/bomtree/glibmm-*/libgiomm*.so* >/dev/null 2>&1' +
+        ' || (test -n "$(ls /usr/lib/libglibmm*.dylib 2>/dev/null)" && test -n "$(ls /usr/lib/libgiomm*.dylib 2>/dev/null)")'
+    ),
+)

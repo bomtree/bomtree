@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libgtop",
+    version = "2.41.5",
+    default = True,
+    description = "Library for obtaining system and process information",
+    license = "GPL-2.0-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/libgtop",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/libgtop/2.41/libgtop-2.41.5.tar.xz",
+        hash = "sha256:e23e58345c8cd4db99138ca4fd68ea9030f8f68f74cca9d5a88dd480e5d42482",
+        strip_prefix = "libgtop-2.41.5",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-nls",
+        "--disable-introspection",
+        "--disable-gtk-doc",
+        "--without-x",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libgtop-*/libgtop-2.0*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libgtop-*/libgtop-2.0.so* 2>/dev/null)"',
+)

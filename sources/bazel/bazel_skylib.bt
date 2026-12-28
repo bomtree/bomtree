@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https_tarball")
+
+package(
+    name = "bazel/bazel_skylib",
+    version = "1.9.2",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:generic/bazel_skylib@1.9.2",
+    homepage = "https://github.com/bazelbuild/bazel-skylib",
+    description = "Common Starlark utility library for Bazel",
+    src = https_tarball(
+        url = "https://github.com/bazelbuild/bazel-skylib/releases/download/1.9.2/bazel-skylib-1.9.2.tar.gz",
+        hash = "sha256:37cdfbc6faefea94f7b37760a305c98c08981116c2bc9e821e3b423221fad8c8",
+    ),
+)

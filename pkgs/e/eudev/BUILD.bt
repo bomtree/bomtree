@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "eudev",
+    version = "3.3.2",
+    default = True,
+    description = "Standalone fork of udev device manager and libudev library",
+    license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    homepage = "https://github.com/eudev-project/eudev",
+    src = https_tarball(
+        url = "https://github.com/eudev-project/eudev/releases/download/v3.3.2/eudev-3.3.2.tar.gz",
+        hash = "sha256:ccd413076d331ca0e59a33e6f0e1613fba117af7d8a27d34530e88825ba24579",
+        strip_prefix = "eudev-3.3.2",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/gperf",
+        "//pkgs/l/linux-headers",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/k/kmod",
+        "//pkgs/u/util-linux",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--bindir=/usr/bin",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--sysconfdir=/usr/share/factory/etc",
+        "--with-rootprefix=/usr",
+        "--with-rootlibdir=/usr/lib",
+        "--with-rootlibexecdir=/usr/lib/udev",
+        "--with-rootrundir=/run",
+        "--enable-shared",
+        "--disable-static",
+        "--enable-blkid",
+        "--enable-kmod",
+        "--disable-selinux",
+        "--disable-smack",
+        "--disable-manpages",
+        "--disable-tpm2",
+        "--with-bashcompletiondir=/usr/share/bash-completion/completions",
+        "--with-zshcompletiondir=/usr/share/zsh/site-functions",
+    ],
+    test_cmd = "udevadm --version && udevd --version && ls /usr/lib/libudev.so.*",
+)

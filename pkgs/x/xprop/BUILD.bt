@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xprop",
+    version = "1.2.8",
+    default = True,
+    description = "Property displayer for X11",
+    license = "MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/app/xprop",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/app/xprop-1.2.8.tar.xz",
+        hash = "sha256:d689e2adb7ef7b439f6469b51cda8a7daefc83243854c2a3b8f84d0f029d67ee",
+        strip_prefix = "xprop-1.2.8",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+    ],
+    outputs = ["out", "doc"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--without-lint",
+    ],
+    test_cmd = 'test -x /usr/bin/xprop && { out="$(xprop -version 2>&1 || true)"; echo "$out" | grep -qE "xprop 1\\.2\\.8|unable to open display"; }',
+)

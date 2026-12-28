@@ -1,0 +1,51 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxi",
+    version = "1.8.4",
+    default = True,
+    description = "X11 Input extension library",
+    license = "MIT-open-group AND HPND-sell-variant AND MIT",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxi",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXi-1.8.4.tar.xz",
+        hash = "sha256:ddd6057b89a91903bc2f884d55c8467440906945e482c36547260dff28661afc",
+        strip_prefix = "libXi-1.8.4",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxfixes",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxfixes",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-specs",
+        "--disable-docs",
+        "--without-xmlto",
+        "--without-fop",
+        "--without-xsltproc",
+        "--without-asciidoc",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxi-*/libXi*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxi-*/libXi.so* 2>/dev/null)"',
+)

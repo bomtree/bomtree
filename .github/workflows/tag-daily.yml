@@ -2,56 +2,172 @@ name: Tag Daily
 
 on:
   schedule:
-    # Run shortly after 00:00 UTC each day.
-    - cron: "5 0 * * *"
+    # Run daily at 19:05 UTC.
+    - cron: "5 19 * * *"
   workflow_dispatch:
     inputs:
       ref:
-        description: Git ref to point the floating 'daily' tag at
+        description: Git ref to choose the daily candidate commit from
         type: string
         default: main
+      min_commit_age:
+        description: Minimum commit age before tagging (e.g. 6h, or 0 for HEAD)
+        type: string
+        default: "6h"
+      max_shards_per_arch:
+        description: Maximum parallel shard jobs per architecture (Free plan default 10 = 20 total)
+        type: number
+        default: 10
+      max_rounds:
+        description: Maximum dependency wave rounds before tagging (1..5)
+        type: number
+        default: 5
+      max_build_minutes:
+        description: Soft build limit in minutes per shard
+        type: number
+        default: 150
+      dry_run_tag:
+        description: Run cache warm-up and export packages.json without updating the daily or daily-yyyy-mm-dd tags
+        type: boolean
+        default: false
+      file_issues:
+        description: File or update GitHub issues for packages that fail to build
+        type: boolean
+        default: true
       bomtree_system_rev:
         description: bomtree/bomtree-system Git revision to build bomtree from
         type: string
         default: main
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: tag-daily
   cancel-in-progress: false
 
 jobs:
-  tag-daily:
-    runs-on: ubuntu-latest
+  select-commit:
+    name: Select candidate commit (>6h old)
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    outputs:
+      target_sha: ${{ steps.pick.outputs.target_sha }}
+      already_tagged: ${{ steps.pick.outputs.already_tagged }}
+      max_shards_per_arch: ${{ steps.pick.outputs.max_shards_per_arch }}
+      max_rounds: ${{ steps.pick.outputs.max_rounds }}
+      max_build_minutes: ${{ steps.pick.outputs.max_build_minutes }}
+      bomtree_system_rev: ${{ steps.pick.outputs.bomtree_system_rev }}
+      dry_run_tag: ${{ steps.pick.outputs.dry_run_tag }}
+      file_issues: ${{ steps.pick.outputs.file_issues }}
     steps:
-      - name: Checkout
+      - name: Checkout full history
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref || 'main' }}
-          fetch-depth: 1
+          fetch-depth: 0
 
-      - name: Update daily tag
-        id: tag
+      - name: Pick newest commit older than min_commit_age
+        id: pick
+        env:
+          INPUT_MIN_AGE: ${{ inputs.min_commit_age || '6h' }}
+          INPUT_MAX_SHARDS: ${{ inputs.max_shards_per_arch || '10' }}
+          INPUT_MAX_ROUNDS: ${{ inputs.max_rounds || '5' }}
+          INPUT_MAX_BUILD_MINUTES: ${{ inputs.max_build_minutes || '150' }}
+          INPUT_SYSTEM_REV: ${{ inputs.bomtree_system_rev || 'main' }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run_tag || 'false' }}
+          INPUT_FILE_ISSUES: ${{ github.event_name == 'workflow_dispatch' && inputs.file_issues == false && 'false' || 'true' }}
         run: |
           set -euo pipefail
-          TARGET_SHA="$(git rev-parse HEAD)"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          TARGET_SHA="$(python3 - "$GITHUB_WORKSPACE" "$HEAD_SHA" "$INPUT_MIN_AGE" << 'PY'
+          import sys
+          from datetime import datetime, timezone
+          sys.path.insert(0, ".github/scripts")
+          from postsubmit_cache import find_commit_before, parse_duration
+
+          repo, head_sha, age_spec = sys.argv[1], sys.argv[2], sys.argv[3]
+          td = parse_duration(age_spec)
+          if td is None:
+              print(head_sha)
+          else:
+              cutoff = datetime.now(timezone.utc) - td
+              print(find_commit_before(repo, head_sha, cutoff))
+          PY
+          )"
+
+          if [ -z "$TARGET_SHA" ]; then
+            echo "::warning::No commit found older than ${INPUT_MIN_AGE}; falling back to HEAD (${HEAD_SHA})."
+            TARGET_SHA="$HEAD_SHA"
+          fi
+
           CURRENT_DAILY="$(git ls-remote --tags origin refs/tags/daily | awk '{print $1}')"
           if [ "$CURRENT_DAILY" = "$TARGET_SHA" ]; then
-            echo "Tag 'daily' already points to ${TARGET_SHA}; skipping tag push."
+            ALREADY_TAGGED="true"
+            echo "Tag 'daily' already points to ${TARGET_SHA}; will still run cache warm-up and skip tag push."
           else
-            git tag -f daily "$TARGET_SHA"
-            git push --force origin refs/tags/daily
-            echo "Updated tag 'daily': ${CURRENT_DAILY:-<none>} -> ${TARGET_SHA}"
+            ALREADY_TAGGED="false"
+            echo "Selected ${TARGET_SHA} (current daily: ${CURRENT_DAILY:-<none>})."
           fi
-          echo "sha=${TARGET_SHA}" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout bomtree-system
-        uses: actions/checkout@v4
+          MAX_SHARDS="$INPUT_MAX_SHARDS"
+          if ! [[ "$MAX_SHARDS" =~ ^[0-9]+$ ]] || [ "$MAX_SHARDS" -lt 1 ]; then
+            MAX_SHARDS="10"
+          fi
+          MAX_ROUNDS="$INPUT_MAX_ROUNDS"
+          if ! [[ "$MAX_ROUNDS" =~ ^[0-9]+$ ]] || [ "$MAX_ROUNDS" -lt 1 ]; then
+            MAX_ROUNDS="5"
+          elif [ "$MAX_ROUNDS" -gt 5 ]; then
+            MAX_ROUNDS="5"
+          fi
+          MAX_BUILD_MIN="$INPUT_MAX_BUILD_MINUTES"
+          if ! [[ "$MAX_BUILD_MIN" =~ ^[0-9]+$ ]] || [ "$MAX_BUILD_MIN" -lt 1 ]; then
+            MAX_BUILD_MIN="150"
+          fi
+
+          {
+            echo "target_sha=${TARGET_SHA}"
+            echo "already_tagged=${ALREADY_TAGGED}"
+            echo "max_shards_per_arch=${MAX_SHARDS}"
+            echo "max_rounds=${MAX_ROUNDS}"
+            echo "max_build_minutes=${MAX_BUILD_MIN}"
+            echo "bomtree_system_rev=${INPUT_SYSTEM_REV}"
+            echo "dry_run_tag=${INPUT_DRY_RUN}"
+            echo "file_issues=${INPUT_FILE_ISSUES}"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Daily Tag Candidate"
+            echo ""
+            echo "- **Target commit:** \`${TARGET_SHA}\` (min age: \`${INPUT_MIN_AGE}\`)"
+            echo "- **Current \`daily\` tag:** \`${CURRENT_DAILY:-<none>}\`"
+            echo "- **Max shards per arch:** ${MAX_SHARDS}"
+            echo "- **Max rounds:** ${MAX_ROUNDS}"
+            echo "- **Dry run tag:** \`${INPUT_DRY_RUN}\`"
+            echo "- **File issues:** \`${INPUT_FILE_ISSUES}\`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build-bomtree:
+    name: Build bomtree CLI (${{ matrix.arch }})
+    needs: select-commit
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
         with:
           repository: bomtree/bomtree-system
-          ref: ${{ inputs.bomtree_system_rev || 'main' }}
+          ref: ${{ needs.select-commit.outputs.bomtree_system_rev }}
           path: .bomtree-system
 
       - uses: actions/setup-go@v5
@@ -60,6 +176,258 @@ jobs:
 
       - name: Build bomtree
         run: (cd .bomtree-system && CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bomtree" ./cmd/bomtree)
+
+      - name: Upload bomtree binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bomtree-bin-${{ matrix.arch }}
+          path: ${{ runner.temp }}/bomtree
+          retention-days: 1
+          if-no-files-found: error
+
+  round-1:
+    name: Warm-up round 1
+    needs: [select-commit, build-bomtree]
+    if: fromJSON(needs.select-commit.outputs.max_rounds) >= 1
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_daily-cache-round.yml
+    with:
+      target_sha: ${{ needs.select-commit.outputs.target_sha }}
+      round: 1
+      max_shards_per_arch: ${{ fromJSON(needs.select-commit.outputs.max_shards_per_arch) }}
+      max_build_minutes: ${{ fromJSON(needs.select-commit.outputs.max_build_minutes) }}
+      bomtree_system_rev: ${{ needs.select-commit.outputs.bomtree_system_rev }}
+      prev_state_artifact: ""
+    secrets: inherit
+
+  round-2:
+    name: Warm-up round 2
+    needs: [select-commit, round-1]
+    if: >-
+      needs.round-1.result == 'success' &&
+      needs.round-1.outputs.remaining_count != '0' &&
+      needs.round-1.outputs.made_progress == 'true' &&
+      fromJSON(needs.select-commit.outputs.max_rounds) >= 2
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_daily-cache-round.yml
+    with:
+      target_sha: ${{ needs.select-commit.outputs.target_sha }}
+      round: 2
+      max_shards_per_arch: ${{ fromJSON(needs.select-commit.outputs.max_shards_per_arch) }}
+      max_build_minutes: ${{ fromJSON(needs.select-commit.outputs.max_build_minutes) }}
+      bomtree_system_rev: ${{ needs.select-commit.outputs.bomtree_system_rev }}
+      prev_state_artifact: ${{ needs.round-1.outputs.state_artifact }}
+    secrets: inherit
+
+  round-3:
+    name: Warm-up round 3
+    needs: [select-commit, round-2]
+    if: >-
+      needs.round-2.result == 'success' &&
+      needs.round-2.outputs.remaining_count != '0' &&
+      needs.round-2.outputs.made_progress == 'true' &&
+      fromJSON(needs.select-commit.outputs.max_rounds) >= 3
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_daily-cache-round.yml
+    with:
+      target_sha: ${{ needs.select-commit.outputs.target_sha }}
+      round: 3
+      max_shards_per_arch: ${{ fromJSON(needs.select-commit.outputs.max_shards_per_arch) }}
+      max_build_minutes: ${{ fromJSON(needs.select-commit.outputs.max_build_minutes) }}
+      bomtree_system_rev: ${{ needs.select-commit.outputs.bomtree_system_rev }}
+      prev_state_artifact: ${{ needs.round-2.outputs.state_artifact }}
+    secrets: inherit
+
+  round-4:
+    name: Warm-up round 4
+    needs: [select-commit, round-3]
+    if: >-
+      needs.round-3.result == 'success' &&
+      needs.round-3.outputs.remaining_count != '0' &&
+      needs.round-3.outputs.made_progress == 'true' &&
+      fromJSON(needs.select-commit.outputs.max_rounds) >= 4
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_daily-cache-round.yml
+    with:
+      target_sha: ${{ needs.select-commit.outputs.target_sha }}
+      round: 4
+      max_shards_per_arch: ${{ fromJSON(needs.select-commit.outputs.max_shards_per_arch) }}
+      max_build_minutes: ${{ fromJSON(needs.select-commit.outputs.max_build_minutes) }}
+      bomtree_system_rev: ${{ needs.select-commit.outputs.bomtree_system_rev }}
+      prev_state_artifact: ${{ needs.round-3.outputs.state_artifact }}
+    secrets: inherit
+
+  round-5:
+    name: Warm-up round 5
+    needs: [select-commit, round-4]
+    if: >-
+      needs.round-4.result == 'success' &&
+      needs.round-4.outputs.remaining_count != '0' &&
+      needs.round-4.outputs.made_progress == 'true' &&
+      fromJSON(needs.select-commit.outputs.max_rounds) >= 5
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_daily-cache-round.yml
+    with:
+      target_sha: ${{ needs.select-commit.outputs.target_sha }}
+      round: 5
+      max_shards_per_arch: ${{ fromJSON(needs.select-commit.outputs.max_shards_per_arch) }}
+      max_build_minutes: ${{ fromJSON(needs.select-commit.outputs.max_build_minutes) }}
+      bomtree_system_rev: ${{ needs.select-commit.outputs.bomtree_system_rev }}
+      prev_state_artifact: ${{ needs.round-4.outputs.state_artifact }}
+    secrets: inherit
+
+  tag-daily:
+    name: Tag daily & daily-yyyy-mm-dd
+    needs: [select-commit, round-1, round-2, round-3, round-4, round-5]
+    if: ${{ !cancelled() && needs.select-commit.result == 'success' }}
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout target commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.select-commit.outputs.target_sha }}
+          fetch-depth: 1
+
+      - name: Download warm-up state artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: daily-state-r*
+          path: ${{ runner.temp }}/states
+          merge-multiple: false
+
+      - name: Summarize final cache coverage
+        id: coverage
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/states" "$GITHUB_STEP_SUMMARY" "$GITHUB_OUTPUT" << 'PY'
+          import json, re, sys
+          from pathlib import Path
+
+          states_root = Path(sys.argv[1])
+          summary_path = sys.argv[2]
+          gh_out = sys.argv[3]
+
+          candidates = []
+          if states_root.is_dir():
+              for d in states_root.iterdir():
+                  m = re.match(r"daily-state-r(\d+)$", d.name)
+                  sf = d / "state.json"
+                  if m and sf.is_file():
+                      candidates.append((int(m.group(1)), sf))
+
+          note = "Cache warm-up summary unavailable."
+          if candidates:
+              candidates.sort(key=lambda pair: pair[0])
+              last_round, state_file = candidates[-1]
+              state = json.loads(state_file.read_text(encoding="utf-8"))
+              history = state.get("history") or []
+              last_arches = (history[-1].get("arches") or {}) if history else {}
+              total_pushed = {
+                  arch: sum((h.get("arches") or {}).get(arch, {}).get("newly_pushed", 0) for h in history)
+                  for arch in sorted(last_arches.keys())
+              }
+              parts = []
+              lines = [
+                  "### Final Cache Warm-Up Coverage",
+                  "",
+                  f"- **Rounds completed:** {last_round}",
+                  "",
+                  "| Arch | Allowlisted | Est. Cached After Warm-Up | Pushed (All Rounds) | Failed (Total) | Remaining Est. |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: |",
+              ]
+              for arch in sorted(last_arches.keys()):
+                  r = last_arches[arch]
+                  total = r.get("total_allowed", 0)
+                  rem = r.get("remaining_after", 0)
+                  cached_after = max(0, total - rem)
+                  failed_total = r.get("failed_total", 0)
+                  pushed_all = total_pushed.get(arch, 0)
+                  lines.append(
+                      f"| `{arch}` | {total} | {cached_after} | {pushed_all} | {failed_total} | {rem} |"
+                  )
+                  parts.append(f"{arch}: {cached_after}/{total} cached ({pushed_all} pushed, {failed_total} failed)")
+              lines.append("")
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write("\n".join(lines))
+              note = f"Warm-up rounds: {last_round}. " + "; ".join(parts) + "."
+          else:
+              with open(summary_path, "a", encoding="utf-8") as fh:
+                  fh.write(f"### Final Cache Warm-Up Coverage\n\n- {note}\n\n")
+
+          with open(gh_out, "a", encoding="utf-8") as fh:
+              fh.write(f"summary_note={note}\n")
+          print(note)
+          PY
+
+      - name: Update daily and daily-yyyy-mm-dd tags
+        id: tag
+        env:
+          TARGET_SHA: ${{ needs.select-commit.outputs.target_sha }}
+          ALREADY_TAGGED: ${{ needs.select-commit.outputs.already_tagged }}
+          DRY_RUN: ${{ needs.select-commit.outputs.dry_run_tag }}
+          CACHE_NOTE: ${{ steps.coverage.outputs.summary_note }}
+        run: |
+          set -euo pipefail
+          DATE_TAG="daily-$(date -u +%Y-%m-%d)"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "dry_run_tag=true; skipping tag pushes for 'daily' and '${DATE_TAG}' -> ${TARGET_SHA}."
+          else
+            if [ "$ALREADY_TAGGED" = "true" ]; then
+              echo "Tag 'daily' already points to ${TARGET_SHA}; skipping tag push."
+            else
+              git tag -f daily "$TARGET_SHA"
+              git push --force origin refs/tags/daily
+              echo "Updated tag 'daily' -> ${TARGET_SHA}"
+            fi
+
+            CURRENT_DATE_TAG="$(git ls-remote --tags origin "refs/tags/${DATE_TAG}" | awk '{print $1}')"
+            if [ "$CURRENT_DATE_TAG" = "$TARGET_SHA" ]; then
+              echo "Tag '${DATE_TAG}' already points to ${TARGET_SHA}; skipping tag push."
+            else
+              git tag -f "$DATE_TAG" "$TARGET_SHA"
+              git push --force origin "refs/tags/${DATE_TAG}"
+              echo "Updated tag '${DATE_TAG}' -> ${TARGET_SHA}"
+            fi
+          fi
+          {
+            echo "sha=${TARGET_SHA}"
+            echo "date_tag=${DATE_TAG}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Tags"
+            echo ""
+            echo "- \`daily\` -> \`${TARGET_SHA}\`"
+            echo "- \`${DATE_TAG}\` -> \`${TARGET_SHA}\`"
+            echo "- ${CACHE_NOTE}"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Download prebuilt bomtree binary (x86_64)
+        id: dl_bin
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: bomtree-bin-x86_64
+          path: ${{ runner.temp }}/bin
+
+      - name: Ensure bomtree binary is ready
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.dl_bin.outcome }}" = "success" ] && [ -f "$RUNNER_TEMP/bin/bomtree" ]; then
+            cp "$RUNNER_TEMP/bin/bomtree" "$RUNNER_TEMP/bomtree"
+            chmod +x "$RUNNER_TEMP/bomtree"
+          else
+            echo "Prebuilt bomtree artifact unavailable; aborting." >&2
+            exit 1
+          fi
 
       - name: Generate Repology packages.json
         env:
@@ -85,28 +453,47 @@ jobs:
             ${{ runner.temp }}/dist/packages.json.sha256
           retention-days: 30
 
-      - name: Publish packages.json to daily GitHub Release
+  report-build-failures:
+    name: Report build failure issues
+    needs: [select-commit, round-1, round-2, round-3, round-4, round-5]
+    if: ${{ !cancelled() && needs.select-commit.result == 'success' }}
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout target commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.select-commit.outputs.target_sha }}
+          fetch-depth: 1
+
+      - name: Download warm-up state artifacts
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: daily-state-r*
+          path: ${{ runner.temp }}/states
+          merge-multiple: false
+
+      - name: File or update build failure issues
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TARGET_SHA: ${{ steps.tag.outputs.sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TARGET_SHA: ${{ needs.select-commit.outputs.target_sha }}
+          DRY_RUN_TAG: ${{ needs.select-commit.outputs.dry_run_tag }}
+          FILE_ISSUES: ${{ needs.select-commit.outputs.file_issues }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          NOTES="Daily snapshot at commit ${TARGET_SHA}. Includes Repology-compatible packages.json and SHA-256 checksum."
-          if gh release view daily >/dev/null 2>&1; then
-            gh release edit daily \
-              --target "$TARGET_SHA" \
-              --title "daily" \
-              --notes "$NOTES"
-            gh release upload daily \
-              "$RUNNER_TEMP/dist/packages.json" \
-              "$RUNNER_TEMP/dist/packages.json.sha256" \
-              --clobber
-          else
-            gh release create daily \
-              "$RUNNER_TEMP/dist/packages.json" \
-              "$RUNNER_TEMP/dist/packages.json.sha256" \
-              --target "$TARGET_SHA" \
-              --title "daily" \
-              --notes "$NOTES" \
-              --latest=false
+          EXTRA_ARGS=()
+          if [ "$DRY_RUN_TAG" = "true" ] || [ "$FILE_ISSUES" != "true" ]; then
+            EXTRA_ARGS+=(--dry-run)
           fi
+          python3 .github/scripts/daily_failure_issues.py \
+            --states-dir "$RUNNER_TEMP/states" \
+            --repo "$GITHUB_REPOSITORY" \
+            --git-repo "$GITHUB_WORKSPACE" \
+            --commit "$TARGET_SHA" \
+            --run-url "$RUN_URL" \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            "${EXTRA_ARGS[@]}"

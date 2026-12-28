@@ -2,6 +2,7 @@ load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _cairo_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         " ".join([
@@ -14,9 +15,9 @@ def _cairo_build_cmd(ctx):
             "-Dpng=enabled",
             "-Dzlib=enabled",
             "-Dtee=enabled",
-            "-Dxcb=disabled",
-            "-Dxlib=disabled",
-            "-Dglib=disabled",
+            "-Dxcb=disabled" if is_darwin else "-Dxcb=enabled",
+            "-Dxlib=disabled" if is_darwin else "-Dxlib=enabled",
+            "-Dglib=disabled" if is_darwin else "-Dglib=enabled",
             "-Dlzo=disabled",
             "-Dspectre=disabled",
             "-Dtests=disabled",
@@ -60,8 +61,14 @@ c_package(
         "//pkgs/f/fontconfig",
         "//pkgs/l/libpng",
         "//pkgs/z/zlib",
+        "//pkgs/g/glib",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxrender",
+        "//pkgs/l/libxcb",
+        "//pkgs/x/xorgproto",
     ],
     outputs = ["out", "dev"],
     build_cmd = _cairo_build_cmd,
-    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'ls /usr/lib/bomtree/cairo-graphics-library-*/libcairo.so.2 >/dev/null',
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'ls /usr/lib/bomtree/cairo-graphics-library-*/libcairo.so.2 /usr/lib/bomtree/cairo-graphics-library-*/libcairo-gobject.so.2 >/dev/null',
 )

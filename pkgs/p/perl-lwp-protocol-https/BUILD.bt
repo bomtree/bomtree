@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-lwp-protocol-https",
+    version = "6.17",
+    default = True,
+    description = "Provide https support for LWP::UserAgent",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/LWP-Protocol-https",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/LWP-Protocol-https-6.17.tar.gz",
+        hash = "sha256:361c7c1eee8cf66812958f975f26ef2e2272a0c6221d2043477cb9c22b8d1c23",
+        strip_prefix = "LWP-Protocol-https-6.17",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/perl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/m/make",
+        "//pkgs/p/perl",
+    ],
+    runtime_deps = [
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-io-socket-ssl",
+        "//pkgs/p/perl-libwww-perl",
+        "//pkgs/p/perl-net-http",
+    ],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+        'find "$OUT/out" -type d -empty -delete',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+    ]),
+    test_cmd = 'perl -MLWP::Protocol::https -e \'print LWP::Protocol::https->VERSION, "\\n"\'',
+)

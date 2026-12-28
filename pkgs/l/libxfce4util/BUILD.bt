@@ -1,0 +1,52 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _libxfce4util_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "xfce4-kiosk-query --help >/dev/null 2>&1 || test -n \"$(ls /usr/lib/bomtree/libxfce4util-*/libxfce4util.*dylib 2>/dev/null)\""
+    return (
+        'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/libxfce4util-* /usr/lib/bomtree/glib-* /usr/lib/bomtree/libffi-* /usr/lib/bomtree/pcre2-* /usr/lib/bomtree/zlib-* | tr \' \' \':\')" ' +
+        'test -x "$(command -v xfce4-kiosk-query)" && ' +
+        'test -n "$(ls /usr/lib/bomtree/libxfce4util-*/libxfce4util.so* 2>/dev/null)"'
+    )
+
+autotools_package(
+    name = "libxfce4util",
+    version = "4.20.1",
+    default = True,
+    description = "Basic utility non-GUI functions for Xfce",
+    license = "LGPL-2.0-or-later",
+    homepage = "https://docs.xfce.org/xfce/libxfce4util/start",
+    src = https_tarball(
+        url = "https://archive.xfce.org/src/xfce/libxfce4util/4.20/libxfce4util-4.20.1.tar.bz2",
+        hash = "sha256:84bfc4daab9e466193540c3665eee42b2cf4d24e3f38fc3e8d1e0a2bebe3b8f1",
+        strip_prefix = "libxfce4util-4.20.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-nls",
+        "--disable-introspection",
+        "--disable-vala",
+        "--disable-gtk-doc",
+    ],
+    test_cmd = _libxfce4util_test_cmd,
+)

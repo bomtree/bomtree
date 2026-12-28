@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.crypto.tink/tink-gcpkms",
+    version = "1.12.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.crypto.tink/tink-gcpkms@1.12.0",
+    homepage = "https://github.com/tink-crypto/tink-java-gcpkms",
+    description = "Maven artifact com.google.crypto.tink:tink-gcpkms",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/crypto/tink/tink-gcpkms/1.12.0/tink-gcpkms-1.12.0.jar",
+        hash = "sha256:82d0e08bb189a9c8c5cc7e0c7535133770bf42038bcc0b3cf3047e2a6dc21590",
+    ),
+)

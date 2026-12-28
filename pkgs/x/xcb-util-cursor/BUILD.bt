@@ -1,0 +1,45 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xcb-util-cursor",
+    version = "0.1.6",
+    default = True,
+    description = "XCB cursor library",
+    license = "MIT",
+    homepage = "https://xcb.freedesktop.org/",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/xcb-util-cursor-0.1.6.tar.xz",
+        hash = "sha256:fdeb8bd127873519be5cc70dcd0d3b5d33b667877200f9925a59fdcad8f7a933",
+        strip_prefix = "xcb-util-cursor-0.1.6",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libxcb",
+        "//pkgs/x/xcb-util-image",
+        "//pkgs/x/xcb-util-renderutil",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libxcb",
+        "//pkgs/x/xcb-util-image",
+        "//pkgs/x/xcb-util-renderutil",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/xcb-util-cursor-*/libxcb-cursor*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/xcb-util-cursor-*/libxcb-cursor.so* 2>/dev/null)"',
+)

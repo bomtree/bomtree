@@ -1,0 +1,44 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/typogrify-2.1.0.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r typogrify "$SITE/typogrify"',
+        "cat <<'META' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: typogrify",
+        "Version: 2.1.0",
+        "Summary: Filters to enhance web typography, including support for Django & Jinja templates",
+        "License: BSD-3-Clause",
+        "Requires-Dist: smartypants>=1.8.3",
+        "META",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-typogrify",
+    version = "2.1.0",
+    default = True,
+    description = "Filters to enhance web typography, including Django and Jinja templates",
+    license = "BSD-3-Clause",
+    homepage = "https://github.com/justinmayer/typogrify",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/93/8c/b73fe0050bbf67c172b7c6d0c74c356939de0e891e669667f20381c099a8/typogrify-2.1.0.tar.gz",
+        hash = "sha256:f0aa004e98032a6e6be4c9da65e7eb7150e36ca3bf508adbcda82b4d003e61ee",
+        strip_prefix = "typogrify-2.1.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-smartypants",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"from typogrify.filters import typogrify; assert '&#8220;' in typogrify('\\\"hi\\\"')\"",
+)

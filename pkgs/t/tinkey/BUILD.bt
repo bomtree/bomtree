@@ -1,0 +1,466 @@
+load("//lib/fetch.bt", "https_tarball")
+
+_JAVA_TOOLS_HOST = {
+    ("linux", "x86_64"): ("//sources/bazel/java_tools_linux:21.0", "linux", "java_tools_linux-v21.0.zip"),
+    ("linux", "aarch64"): ("//sources/bazel/java_tools_linux_aarch64:21.0", "linux_aarch64", "java_tools_linux_aarch64-v21.0.zip"),
+    ("darwin", "x86_64"): ("//sources/bazel/java_tools_darwin_x86_64:21.0", "darwin_x86_64", "java_tools_darwin_x86_64-v21.0.zip"),
+    ("darwin", "aarch64"): ("//sources/bazel/java_tools_darwin_arm64:21.0", "darwin_arm64", "java_tools_darwin_arm64-v21.0.zip"),
+}
+
+_BAZEL_MODULES = [
+    ("platforms", "1.1.0", False),
+    ("bazel_skylib", "1.9.2", False),
+    ("bazel_features", "1.42.1", True),
+    ("rules_java", "9.9.0", False),
+    ("rules_shell", "0.8.0", True),
+    ("rules_cc", "0.2.17", True),
+    ("rules_license", "1.0.0", False),
+    ("package_metadata", "0.0.3", False),
+    ("apple_support", "2.5.2", False),
+]
+
+_MAVEN_REFS = [
+    "//sources/maven/args4j/args4j:2.37",
+    "//sources/maven/com.google.android/annotations:4.1.1.4",
+    "//sources/maven/com.google.api/api-common:2.64.0",
+    "//sources/maven/com.google.api/gax:2.81.0",
+    "//sources/maven/com.google.api/gax-grpc:2.81.0",
+    "//sources/maven/com.google.api/gax-httpjson:2.81.0",
+    "//sources/maven/com.google.api-client/google-api-client:2.7.2",
+    "//sources/maven/com.google.api.grpc/proto-google-cloud-kms-v1:2.96.0",
+    "//sources/maven/com.google.api.grpc/proto-google-common-protos:2.72.0",
+    "//sources/maven/com.google.api.grpc/proto-google-iam-v1:1.67.0",
+    "//sources/maven/com.google.apis/google-api-services-cloudkms:v1-rev20241111-2.0.0",
+    "//sources/maven/com.google.auth/google-auth-library-credentials:1.48.0",
+    "//sources/maven/com.google.auth/google-auth-library-oauth2-http:1.48.0",
+    "//sources/maven/com.google.auto.service/auto-service-annotations:1.1.1",
+    "//sources/maven/com.google.auto.value/auto-value-annotations:1.11.0",
+    "//sources/maven/com.google.cloud/google-cloud-kms:2.96.0",
+    "//sources/maven/com.google.code.findbugs/jsr305:3.0.2",
+    "//sources/maven/com.google.code.gson/gson:2.13.2",
+    "//sources/maven/com.google.crypto.tink/tink:1.23.0",
+    "//sources/maven/com.google.crypto.tink/tink-awskms:2.1.0",
+    "//sources/maven/com.google.crypto.tink/tink-gcpkms:1.12.0",
+    "//sources/maven/com.google.errorprone/error_prone_annotations:2.52.0",
+    "//sources/maven/com.google.guava/failureaccess:1.0.3",
+    "//sources/maven/com.google.guava/guava:33.8.0-jre",
+    "//sources/maven/com.google.guava/listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+    "//sources/maven/com.google.http-client/google-http-client:2.1.0",
+    "//sources/maven/com.google.http-client/google-http-client-apache-v2:1.45.2",
+    "//sources/maven/com.google.http-client/google-http-client-gson:2.1.0",
+    "//sources/maven/com.google.j2objc/j2objc-annotations:3.1",
+    "//sources/maven/com.google.oauth-client/google-oauth-client:1.39.0",
+    "//sources/maven/com.google.protobuf/protobuf-java:4.33.6",
+    "//sources/maven/com.google.protobuf/protobuf-java-util:4.33.2",
+    "//sources/maven/com.google.re2j/re2j:1.8",
+    "//sources/maven/commons-codec/commons-codec:1.18.0",
+    "//sources/maven/commons-logging/commons-logging:1.2",
+    "//sources/maven/io.grpc/grpc-alts:1.81.0",
+    "//sources/maven/io.grpc/grpc-api:1.81.0",
+    "//sources/maven/io.grpc/grpc-auth:1.81.0",
+    "//sources/maven/io.grpc/grpc-context:1.81.0",
+    "//sources/maven/io.grpc/grpc-core:1.81.0",
+    "//sources/maven/io.grpc/grpc-googleapis:1.81.0",
+    "//sources/maven/io.grpc/grpc-inprocess:1.81.0",
+    "//sources/maven/io.grpc/grpc-netty-shaded:1.81.0",
+    "//sources/maven/io.grpc/grpc-protobuf:1.81.0",
+    "//sources/maven/io.grpc/grpc-protobuf-lite:1.81.0",
+    "//sources/maven/io.grpc/grpc-services:1.81.0",
+    "//sources/maven/io.grpc/grpc-stub:1.81.0",
+    "//sources/maven/io.grpc/grpc-util:1.81.0",
+    "//sources/maven/io.grpc/grpc-xds:1.81.0",
+    "//sources/maven/io.netty/netty-buffer:4.1.137.Final",
+    "//sources/maven/io.netty/netty-codec:4.1.137.Final",
+    "//sources/maven/io.netty/netty-codec-http:4.1.137.Final",
+    "//sources/maven/io.netty/netty-codec-http2:4.1.137.Final",
+    "//sources/maven/io.netty/netty-common:4.1.137.Final",
+    "//sources/maven/io.netty/netty-handler:4.1.137.Final",
+    "//sources/maven/io.netty/netty-resolver:4.1.137.Final",
+    "//sources/maven/io.netty/netty-transport:4.1.137.Final",
+    "//sources/maven/io.netty/netty-transport-classes-epoll:4.1.137.Final",
+    "//sources/maven/io.netty/netty-transport-native-unix-common:4.1.137.Final",
+    "//sources/maven/io.opencensus/opencensus-api:0.31.1",
+    "//sources/maven/io.opencensus/opencensus-contrib-http-util:0.31.1",
+    "//sources/maven/io.perfmark/perfmark-api:0.27.0",
+    "//sources/maven/javax.annotation/javax.annotation-api:1.3.2",
+    "//sources/maven/org.apache.httpcomponents/httpclient:4.5.14",
+    "//sources/maven/org.apache.httpcomponents/httpcore:4.4.16",
+    "//sources/maven/org.apache.httpcomponents.client5/httpclient5:5.6.4",
+    "//sources/maven/org.apache.httpcomponents.core5/httpcore5:5.4.3",
+    "//sources/maven/org.apache.httpcomponents.core5/httpcore5-h2:5.4.3",
+    "//sources/maven/org.codehaus.mojo/animal-sniffer-annotations:1.27",
+    "//sources/maven/org.conscrypt/conscrypt-openjdk-uber:2.7.0",
+    "//sources/maven/org.jspecify/jspecify:1.0.1",
+    "//sources/maven/org.reactivestreams/reactive-streams:1.0.4",
+    "//sources/maven/org.slf4j/slf4j-api:1.7.36",
+    "//sources/maven/org.threeten/threetenbp:1.7.0",
+    "//sources/maven/software.amazon.awssdk/annotations:2.54.3",
+    "//sources/maven/software.amazon.awssdk/apache5-client:2.54.3",
+    "//sources/maven/software.amazon.awssdk/auth:2.54.3",
+    "//sources/maven/software.amazon.awssdk/aws-core:2.54.3",
+    "//sources/maven/software.amazon.awssdk/aws-json-protocol:2.54.3",
+    "//sources/maven/software.amazon.awssdk/checksums:2.54.3",
+    "//sources/maven/software.amazon.awssdk/checksums-spi:2.54.3",
+    "//sources/maven/software.amazon.awssdk/endpoints-spi:2.54.3",
+    "//sources/maven/software.amazon.awssdk/http-auth:2.54.3",
+    "//sources/maven/software.amazon.awssdk/http-auth-aws:2.54.3",
+    "//sources/maven/software.amazon.awssdk/http-auth-aws-eventstream:2.54.3",
+    "//sources/maven/software.amazon.awssdk/http-auth-spi:2.54.3",
+    "//sources/maven/software.amazon.awssdk/http-client-spi:2.54.3",
+    "//sources/maven/software.amazon.awssdk/identity-spi:2.54.3",
+    "//sources/maven/software.amazon.awssdk/json-utils:2.54.3",
+    "//sources/maven/software.amazon.awssdk/kms:2.54.3",
+    "//sources/maven/software.amazon.awssdk/metrics-spi:2.54.3",
+    "//sources/maven/software.amazon.awssdk/netty-nio-client:2.54.3",
+    "//sources/maven/software.amazon.awssdk/profiles:2.54.3",
+    "//sources/maven/software.amazon.awssdk/protocol-core:2.54.3",
+    "//sources/maven/software.amazon.awssdk/regions:2.54.3",
+    "//sources/maven/software.amazon.awssdk/retries:2.54.3",
+    "//sources/maven/software.amazon.awssdk/retries-spi:2.54.3",
+    "//sources/maven/software.amazon.awssdk/sdk-core:2.54.3",
+    "//sources/maven/software.amazon.awssdk/third-party-jackson-core:2.54.3",
+    "//sources/maven/software.amazon.awssdk/utils:2.54.3",
+    "//sources/maven/software.amazon.awssdk/utils-lite:2.54.3",
+    "//sources/maven/software.amazon.eventstream/eventstream:1.0.1",
+]
+
+_MAVEN_GRAPH = [
+    ("args4j_args4j", "maven/args4j/args4j@2.37", "args4j-2.37.jar", []),
+    ("com_google_android_annotations", "maven/com.google.android/annotations@4.1.1.4", "annotations-4.1.1.4.jar", []),
+    ("com_google_api_api_common", "maven/com.google.api/api-common@2.64.0", "api-common-2.64.0.jar", ["com_google_auto_value_auto_value_annotations", "com_google_code_findbugs_jsr305", "com_google_errorprone_error_prone_annotations", "com_google_guava_guava", "javax_annotation_javax_annotation_api"]),
+    ("com_google_api_gax", "maven/com.google.api/gax@2.81.0", "gax-2.81.0.jar", []),
+    ("com_google_api_gax_grpc", "maven/com.google.api/gax-grpc@2.81.0", "gax-grpc-2.81.0.jar", []),
+    ("com_google_api_gax_httpjson", "maven/com.google.api/gax-httpjson@2.81.0", "gax-httpjson-2.81.0.jar", []),
+    ("com_google_api_client_google_api_client", "maven/com.google.api-client/google-api-client@2.7.2", "google-api-client-2.7.2.jar", ["com_google_auth_google_auth_library_credentials", "com_google_auth_google_auth_library_oauth2_http", "com_google_guava_guava", "com_google_http_client_google_http_client", "com_google_http_client_google_http_client_apache_v2", "com_google_http_client_google_http_client_gson", "com_google_oauth_client_google_oauth_client", "commons_codec_commons_codec", "commons_logging_commons_logging", "org_apache_httpcomponents_httpclient", "org_apache_httpcomponents_httpcore"]),
+    ("com_google_api_grpc_proto_google_cloud_kms_v1", "maven/com.google.api.grpc/proto-google-cloud-kms-v1@2.96.0", "proto-google-cloud-kms-v1-2.96.0.jar", ["com_google_api_api_common", "com_google_api_grpc_proto_google_common_protos", "com_google_auto_value_auto_value_annotations", "com_google_code_findbugs_jsr305", "com_google_errorprone_error_prone_annotations", "com_google_guava_failureaccess", "com_google_guava_guava", "com_google_guava_listenablefuture", "com_google_j2objc_j2objc_annotations", "com_google_protobuf_protobuf_java", "org_jspecify_jspecify"]),
+    ("com_google_api_grpc_proto_google_common_protos", "maven/com.google.api.grpc/proto-google-common-protos@2.72.0", "proto-google-common-protos-2.72.0.jar", []),
+    ("com_google_api_grpc_proto_google_iam_v1", "maven/com.google.api.grpc/proto-google-iam-v1@1.67.0", "proto-google-iam-v1-1.67.0.jar", []),
+    ("com_google_apis_google_api_services_cloudkms", "maven/com.google.apis/google-api-services-cloudkms@v1-rev20241111-2.0.0", "google-api-services-cloudkms-v1-rev20241111-2.0.0.jar", ["com_google_api_client_google_api_client"]),
+    ("com_google_auth_google_auth_library_credentials", "maven/com.google.auth/google-auth-library-credentials@1.48.0", "google-auth-library-credentials-1.48.0.jar", []),
+    ("com_google_auth_google_auth_library_oauth2_http", "maven/com.google.auth/google-auth-library-oauth2-http@1.48.0", "google-auth-library-oauth2-http-1.48.0.jar", ["com_google_api_api_common", "com_google_auth_google_auth_library_credentials", "com_google_auto_value_auto_value_annotations", "com_google_code_findbugs_jsr305", "com_google_code_gson_gson", "com_google_errorprone_error_prone_annotations", "com_google_guava_guava", "com_google_http_client_google_http_client", "com_google_http_client_google_http_client_gson", "com_google_j2objc_j2objc_annotations", "commons_codec_commons_codec", "io_grpc_grpc_context", "io_opencensus_opencensus_api", "io_opencensus_opencensus_contrib_http_util", "javax_annotation_javax_annotation_api", "org_apache_httpcomponents_httpclient", "org_apache_httpcomponents_httpcore"]),
+    ("com_google_auto_service_auto_service_annotations", "maven/com.google.auto.service/auto-service-annotations@1.1.1", "auto-service-annotations-1.1.1.jar", []),
+    ("com_google_auto_value_auto_value_annotations", "maven/com.google.auto.value/auto-value-annotations@1.11.0", "auto-value-annotations-1.11.0.jar", []),
+    ("com_google_cloud_google_cloud_kms", "maven/com.google.cloud/google-cloud-kms@2.96.0", "google-cloud-kms-2.96.0.jar", ["com_google_android_annotations", "com_google_api_api_common", "com_google_api_gax", "com_google_api_gax_grpc", "com_google_api_gax_httpjson", "com_google_api_grpc_proto_google_cloud_kms_v1", "com_google_api_grpc_proto_google_common_protos", "com_google_api_grpc_proto_google_iam_v1", "com_google_auth_google_auth_library_credentials", "com_google_auth_google_auth_library_oauth2_http", "com_google_auto_value_auto_value_annotations", "com_google_code_findbugs_jsr305", "com_google_code_gson_gson", "com_google_errorprone_error_prone_annotations", "com_google_guava_failureaccess", "com_google_guava_guava", "com_google_guava_listenablefuture", "com_google_http_client_google_http_client", "com_google_http_client_google_http_client_gson", "com_google_j2objc_j2objc_annotations", "com_google_protobuf_protobuf_java", "com_google_protobuf_protobuf_java_util", "com_google_re2j_re2j", "commons_codec_commons_codec", "io_grpc_grpc_alts", "io_grpc_grpc_api", "io_grpc_grpc_auth", "io_grpc_grpc_context", "io_grpc_grpc_core", "io_grpc_grpc_googleapis", "io_grpc_grpc_inprocess", "io_grpc_grpc_netty_shaded", "io_grpc_grpc_protobuf", "io_grpc_grpc_protobuf_lite", "io_grpc_grpc_services", "io_grpc_grpc_stub", "io_grpc_grpc_util", "io_grpc_grpc_xds", "io_opencensus_opencensus_api", "io_opencensus_opencensus_contrib_http_util", "io_perfmark_perfmark_api", "org_apache_httpcomponents_httpclient", "org_apache_httpcomponents_httpcore", "org_codehaus_mojo_animal_sniffer_annotations", "org_conscrypt_conscrypt_openjdk_uber", "org_jspecify_jspecify", "org_threeten_threetenbp"]),
+    ("com_google_code_findbugs_jsr305", "maven/com.google.code.findbugs/jsr305@3.0.2", "jsr305-3.0.2.jar", []),
+    ("com_google_code_gson_gson", "maven/com.google.code.gson/gson@2.13.2", "gson-2.13.2.jar", ["com_google_errorprone_error_prone_annotations"]),
+    ("com_google_crypto_tink_tink", "maven/com.google.crypto.tink/tink@1.23.0", "tink-1.23.0.jar", ["com_google_code_findbugs_jsr305", "com_google_code_gson_gson", "com_google_errorprone_error_prone_annotations", "com_google_protobuf_protobuf_java"]),
+    ("com_google_crypto_tink_tink_awskms", "maven/com.google.crypto.tink/tink-awskms@2.1.0", "tink-awskms-2.1.0.jar", ["com_google_auto_service_auto_service_annotations", "com_google_code_findbugs_jsr305", "com_google_crypto_tink_tink", "com_google_errorprone_error_prone_annotations", "com_google_guava_guava", "io_netty_netty_buffer", "io_netty_netty_codec", "io_netty_netty_codec_http", "io_netty_netty_codec_http2", "io_netty_netty_common", "io_netty_netty_handler", "io_netty_netty_resolver", "io_netty_netty_transport", "io_netty_netty_transport_classes_epoll", "io_netty_netty_transport_native_unix_common", "org_apache_httpcomponents_client5_httpclient5", "org_apache_httpcomponents_core5_httpcore5", "org_apache_httpcomponents_core5_httpcore5_h2", "org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_apache5_client", "software_amazon_awssdk_auth", "software_amazon_awssdk_aws_core", "software_amazon_awssdk_aws_json_protocol", "software_amazon_awssdk_checksums", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_endpoints_spi", "software_amazon_awssdk_http_auth", "software_amazon_awssdk_http_auth_aws", "software_amazon_awssdk_http_auth_aws_eventstream", "software_amazon_awssdk_http_auth_spi", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_identity_spi", "software_amazon_awssdk_json_utils", "software_amazon_awssdk_kms", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_netty_nio_client", "software_amazon_awssdk_profiles", "software_amazon_awssdk_protocol_core", "software_amazon_awssdk_regions", "software_amazon_awssdk_retries", "software_amazon_awssdk_retries_spi", "software_amazon_awssdk_sdk_core", "software_amazon_awssdk_third_party_jackson_core", "software_amazon_awssdk_utils", "software_amazon_awssdk_utils_lite", "software_amazon_eventstream_eventstream"]),
+    ("com_google_crypto_tink_tink_gcpkms", "maven/com.google.crypto.tink/tink-gcpkms@1.12.0", "tink-gcpkms-1.12.0.jar", ["com_google_android_annotations", "com_google_api_api_common", "com_google_api_client_google_api_client", "com_google_api_gax", "com_google_api_gax_grpc", "com_google_api_gax_httpjson", "com_google_api_grpc_proto_google_cloud_kms_v1", "com_google_api_grpc_proto_google_common_protos", "com_google_api_grpc_proto_google_iam_v1", "com_google_apis_google_api_services_cloudkms", "com_google_auth_google_auth_library_credentials", "com_google_auth_google_auth_library_oauth2_http", "com_google_auto_service_auto_service_annotations", "com_google_auto_value_auto_value_annotations", "com_google_cloud_google_cloud_kms", "com_google_code_findbugs_jsr305", "com_google_code_gson_gson", "com_google_crypto_tink_tink", "com_google_errorprone_error_prone_annotations", "com_google_guava_failureaccess", "com_google_guava_guava", "com_google_guava_listenablefuture", "com_google_http_client_google_http_client", "com_google_http_client_google_http_client_apache_v2", "com_google_http_client_google_http_client_gson", "com_google_j2objc_j2objc_annotations", "com_google_oauth_client_google_oauth_client", "com_google_protobuf_protobuf_java", "com_google_protobuf_protobuf_java_util", "com_google_re2j_re2j", "commons_codec_commons_codec", "commons_logging_commons_logging", "io_grpc_grpc_alts", "io_grpc_grpc_api", "io_grpc_grpc_auth", "io_grpc_grpc_context", "io_grpc_grpc_core", "io_grpc_grpc_googleapis", "io_grpc_grpc_inprocess", "io_grpc_grpc_netty_shaded", "io_grpc_grpc_protobuf", "io_grpc_grpc_protobuf_lite", "io_grpc_grpc_services", "io_grpc_grpc_stub", "io_grpc_grpc_util", "io_grpc_grpc_xds", "io_opencensus_opencensus_api", "io_opencensus_opencensus_contrib_http_util", "io_perfmark_perfmark_api", "org_apache_httpcomponents_httpclient", "org_apache_httpcomponents_httpcore", "org_codehaus_mojo_animal_sniffer_annotations", "org_conscrypt_conscrypt_openjdk_uber", "org_jspecify_jspecify", "org_threeten_threetenbp"]),
+    ("com_google_errorprone_error_prone_annotations", "maven/com.google.errorprone/error_prone_annotations@2.52.0", "error_prone_annotations-2.52.0.jar", []),
+    ("com_google_guava_failureaccess", "maven/com.google.guava/failureaccess@1.0.3", "failureaccess-1.0.3.jar", []),
+    ("com_google_guava_guava", "maven/com.google.guava/guava@33.8.0-jre", "guava-33.8.0-jre.jar", ["com_google_errorprone_error_prone_annotations", "com_google_guava_failureaccess", "com_google_guava_listenablefuture", "com_google_j2objc_j2objc_annotations", "org_jspecify_jspecify"]),
+    ("com_google_guava_listenablefuture", "maven/com.google.guava/listenablefuture@9999.0-empty-to-avoid-conflict-with-guava", "listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar", []),
+    ("com_google_http_client_google_http_client", "maven/com.google.http-client/google-http-client@2.1.0", "google-http-client-2.1.0.jar", ["com_google_code_findbugs_jsr305", "com_google_errorprone_error_prone_annotations", "com_google_guava_guava", "com_google_j2objc_j2objc_annotations", "commons_codec_commons_codec", "io_grpc_grpc_context", "io_opencensus_opencensus_api", "io_opencensus_opencensus_contrib_http_util", "org_apache_httpcomponents_httpclient", "org_apache_httpcomponents_httpcore"]),
+    ("com_google_http_client_google_http_client_apache_v2", "maven/com.google.http-client/google-http-client-apache-v2@1.45.2", "google-http-client-apache-v2-1.45.2.jar", ["com_google_http_client_google_http_client", "commons_codec_commons_codec", "commons_logging_commons_logging", "org_apache_httpcomponents_httpclient", "org_apache_httpcomponents_httpcore"]),
+    ("com_google_http_client_google_http_client_gson", "maven/com.google.http-client/google-http-client-gson@2.1.0", "google-http-client-gson-2.1.0.jar", ["com_google_code_findbugs_jsr305", "com_google_code_gson_gson", "com_google_errorprone_error_prone_annotations", "com_google_guava_guava", "com_google_http_client_google_http_client", "com_google_j2objc_j2objc_annotations", "commons_codec_commons_codec", "io_grpc_grpc_context", "io_opencensus_opencensus_api", "io_opencensus_opencensus_contrib_http_util", "org_apache_httpcomponents_httpclient", "org_apache_httpcomponents_httpcore"]),
+    ("com_google_j2objc_j2objc_annotations", "maven/com.google.j2objc/j2objc-annotations@3.1", "j2objc-annotations-3.1.jar", []),
+    ("com_google_oauth_client_google_oauth_client", "maven/com.google.oauth-client/google-oauth-client@1.39.0", "google-oauth-client-1.39.0.jar", ["com_google_guava_guava", "com_google_http_client_google_http_client", "com_google_http_client_google_http_client_gson"]),
+    ("com_google_protobuf_protobuf_java", "maven/com.google.protobuf/protobuf-java@4.33.6", "protobuf-java-4.33.6.jar", []),
+    ("com_google_protobuf_protobuf_java_util", "maven/com.google.protobuf/protobuf-java-util@4.33.2", "protobuf-java-util-4.33.2.jar", []),
+    ("com_google_re2j_re2j", "maven/com.google.re2j/re2j@1.8", "re2j-1.8.jar", []),
+    ("commons_codec_commons_codec", "maven/commons-codec/commons-codec@1.18.0", "commons-codec-1.18.0.jar", []),
+    ("commons_logging_commons_logging", "maven/commons-logging/commons-logging@1.2", "commons-logging-1.2.jar", []),
+    ("io_grpc_grpc_alts", "maven/io.grpc/grpc-alts@1.81.0", "grpc-alts-1.81.0.jar", []),
+    ("io_grpc_grpc_api", "maven/io.grpc/grpc-api@1.81.0", "grpc-api-1.81.0.jar", []),
+    ("io_grpc_grpc_auth", "maven/io.grpc/grpc-auth@1.81.0", "grpc-auth-1.81.0.jar", []),
+    ("io_grpc_grpc_context", "maven/io.grpc/grpc-context@1.81.0", "grpc-context-1.81.0.jar", ["io_grpc_grpc_api"]),
+    ("io_grpc_grpc_core", "maven/io.grpc/grpc-core@1.81.0", "grpc-core-1.81.0.jar", []),
+    ("io_grpc_grpc_googleapis", "maven/io.grpc/grpc-googleapis@1.81.0", "grpc-googleapis-1.81.0.jar", []),
+    ("io_grpc_grpc_inprocess", "maven/io.grpc/grpc-inprocess@1.81.0", "grpc-inprocess-1.81.0.jar", []),
+    ("io_grpc_grpc_netty_shaded", "maven/io.grpc/grpc-netty-shaded@1.81.0", "grpc-netty-shaded-1.81.0.jar", []),
+    ("io_grpc_grpc_protobuf", "maven/io.grpc/grpc-protobuf@1.81.0", "grpc-protobuf-1.81.0.jar", []),
+    ("io_grpc_grpc_protobuf_lite", "maven/io.grpc/grpc-protobuf-lite@1.81.0", "grpc-protobuf-lite-1.81.0.jar", []),
+    ("io_grpc_grpc_services", "maven/io.grpc/grpc-services@1.81.0", "grpc-services-1.81.0.jar", []),
+    ("io_grpc_grpc_stub", "maven/io.grpc/grpc-stub@1.81.0", "grpc-stub-1.81.0.jar", []),
+    ("io_grpc_grpc_util", "maven/io.grpc/grpc-util@1.81.0", "grpc-util-1.81.0.jar", []),
+    ("io_grpc_grpc_xds", "maven/io.grpc/grpc-xds@1.81.0", "grpc-xds-1.81.0.jar", []),
+    ("io_netty_netty_buffer", "maven/io.netty/netty-buffer@4.1.137.Final", "netty-buffer-4.1.137.Final.jar", ["io_netty_netty_common"]),
+    ("io_netty_netty_codec", "maven/io.netty/netty-codec@4.1.137.Final", "netty-codec-4.1.137.Final.jar", ["io_netty_netty_buffer", "io_netty_netty_common", "io_netty_netty_resolver", "io_netty_netty_transport"]),
+    ("io_netty_netty_codec_http", "maven/io.netty/netty-codec-http@4.1.137.Final", "netty-codec-http-4.1.137.Final.jar", ["io_netty_netty_buffer", "io_netty_netty_codec", "io_netty_netty_common", "io_netty_netty_handler", "io_netty_netty_resolver", "io_netty_netty_transport", "io_netty_netty_transport_native_unix_common"]),
+    ("io_netty_netty_codec_http2", "maven/io.netty/netty-codec-http2@4.1.137.Final", "netty-codec-http2-4.1.137.Final.jar", ["io_netty_netty_buffer", "io_netty_netty_codec", "io_netty_netty_codec_http", "io_netty_netty_common", "io_netty_netty_handler", "io_netty_netty_resolver", "io_netty_netty_transport", "io_netty_netty_transport_native_unix_common"]),
+    ("io_netty_netty_common", "maven/io.netty/netty-common@4.1.137.Final", "netty-common-4.1.137.Final.jar", []),
+    ("io_netty_netty_handler", "maven/io.netty/netty-handler@4.1.137.Final", "netty-handler-4.1.137.Final.jar", ["io_netty_netty_buffer", "io_netty_netty_codec", "io_netty_netty_common", "io_netty_netty_resolver", "io_netty_netty_transport", "io_netty_netty_transport_native_unix_common"]),
+    ("io_netty_netty_resolver", "maven/io.netty/netty-resolver@4.1.137.Final", "netty-resolver-4.1.137.Final.jar", ["io_netty_netty_common"]),
+    ("io_netty_netty_transport", "maven/io.netty/netty-transport@4.1.137.Final", "netty-transport-4.1.137.Final.jar", ["io_netty_netty_buffer", "io_netty_netty_common", "io_netty_netty_resolver"]),
+    ("io_netty_netty_transport_classes_epoll", "maven/io.netty/netty-transport-classes-epoll@4.1.137.Final", "netty-transport-classes-epoll-4.1.137.Final.jar", ["io_netty_netty_buffer", "io_netty_netty_common", "io_netty_netty_resolver", "io_netty_netty_transport", "io_netty_netty_transport_native_unix_common"]),
+    ("io_netty_netty_transport_native_unix_common", "maven/io.netty/netty-transport-native-unix-common@4.1.137.Final", "netty-transport-native-unix-common-4.1.137.Final.jar", ["io_netty_netty_buffer", "io_netty_netty_common", "io_netty_netty_resolver", "io_netty_netty_transport"]),
+    ("io_opencensus_opencensus_api", "maven/io.opencensus/opencensus-api@0.31.1", "opencensus-api-0.31.1.jar", ["io_grpc_grpc_context"]),
+    ("io_opencensus_opencensus_contrib_http_util", "maven/io.opencensus/opencensus-contrib-http-util@0.31.1", "opencensus-contrib-http-util-0.31.1.jar", ["com_google_guava_guava", "io_grpc_grpc_context", "io_opencensus_opencensus_api"]),
+    ("io_perfmark_perfmark_api", "maven/io.perfmark/perfmark-api@0.27.0", "perfmark-api-0.27.0.jar", []),
+    ("javax_annotation_javax_annotation_api", "maven/javax.annotation/javax.annotation-api@1.3.2", "javax.annotation-api-1.3.2.jar", []),
+    ("org_apache_httpcomponents_httpclient", "maven/org.apache.httpcomponents/httpclient@4.5.14", "httpclient-4.5.14.jar", ["commons_codec_commons_codec", "commons_logging_commons_logging", "org_apache_httpcomponents_httpcore"]),
+    ("org_apache_httpcomponents_httpcore", "maven/org.apache.httpcomponents/httpcore@4.4.16", "httpcore-4.4.16.jar", []),
+    ("org_apache_httpcomponents_client5_httpclient5", "maven/org.apache.httpcomponents.client5/httpclient5@5.6.4", "httpclient5-5.6.4.jar", ["org_apache_httpcomponents_core5_httpcore5", "org_apache_httpcomponents_core5_httpcore5_h2", "org_slf4j_slf4j_api"]),
+    ("org_apache_httpcomponents_core5_httpcore5", "maven/org.apache.httpcomponents.core5/httpcore5@5.4.3", "httpcore5-5.4.3.jar", []),
+    ("org_apache_httpcomponents_core5_httpcore5_h2", "maven/org.apache.httpcomponents.core5/httpcore5-h2@5.4.3", "httpcore5-h2-5.4.3.jar", ["org_apache_httpcomponents_core5_httpcore5"]),
+    ("org_codehaus_mojo_animal_sniffer_annotations", "maven/org.codehaus.mojo/animal-sniffer-annotations@1.27", "animal-sniffer-annotations-1.27.jar", []),
+    ("org_conscrypt_conscrypt_openjdk_uber", "maven/org.conscrypt/conscrypt-openjdk-uber@2.7.0", "conscrypt-openjdk-uber-2.7.0.jar", []),
+    ("org_jspecify_jspecify", "maven/org.jspecify/jspecify@1.0.1", "jspecify-1.0.1.jar", []),
+    ("org_reactivestreams_reactive_streams", "maven/org.reactivestreams/reactive-streams@1.0.4", "reactive-streams-1.0.4.jar", []),
+    ("org_slf4j_slf4j_api", "maven/org.slf4j/slf4j-api@1.7.36", "slf4j-api-1.7.36.jar", []),
+    ("org_threeten_threetenbp", "maven/org.threeten/threetenbp@1.7.0", "threetenbp-1.7.0.jar", []),
+    ("software_amazon_awssdk_annotations", "maven/software.amazon.awssdk/annotations@2.54.3", "annotations-2.54.3.jar", []),
+    ("software_amazon_awssdk_apache5_client", "maven/software.amazon.awssdk/apache5-client@2.54.3", "apache5-client-2.54.3.jar", ["org_apache_httpcomponents_client5_httpclient5", "org_apache_httpcomponents_core5_httpcore5", "org_apache_httpcomponents_core5_httpcore5_h2", "org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_auth", "maven/software.amazon.awssdk/auth@2.54.3", "auth-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_checksums", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_endpoints_spi", "software_amazon_awssdk_http_auth", "software_amazon_awssdk_http_auth_aws", "software_amazon_awssdk_http_auth_aws_eventstream", "software_amazon_awssdk_http_auth_spi", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_identity_spi", "software_amazon_awssdk_json_utils", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_profiles", "software_amazon_awssdk_regions", "software_amazon_awssdk_retries", "software_amazon_awssdk_retries_spi", "software_amazon_awssdk_sdk_core", "software_amazon_awssdk_third_party_jackson_core", "software_amazon_awssdk_utils", "software_amazon_eventstream_eventstream"]),
+    ("software_amazon_awssdk_aws_core", "maven/software.amazon.awssdk/aws-core@2.54.3", "aws-core-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_auth", "software_amazon_awssdk_checksums", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_endpoints_spi", "software_amazon_awssdk_http_auth", "software_amazon_awssdk_http_auth_aws", "software_amazon_awssdk_http_auth_aws_eventstream", "software_amazon_awssdk_http_auth_spi", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_identity_spi", "software_amazon_awssdk_json_utils", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_profiles", "software_amazon_awssdk_regions", "software_amazon_awssdk_retries", "software_amazon_awssdk_retries_spi", "software_amazon_awssdk_sdk_core", "software_amazon_awssdk_third_party_jackson_core", "software_amazon_awssdk_utils", "software_amazon_awssdk_utils_lite", "software_amazon_eventstream_eventstream"]),
+    ("software_amazon_awssdk_aws_json_protocol", "maven/software.amazon.awssdk/aws-json-protocol@2.54.3", "aws-json-protocol-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_auth", "software_amazon_awssdk_aws_core", "software_amazon_awssdk_checksums", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_endpoints_spi", "software_amazon_awssdk_http_auth", "software_amazon_awssdk_http_auth_aws", "software_amazon_awssdk_http_auth_aws_eventstream", "software_amazon_awssdk_http_auth_spi", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_identity_spi", "software_amazon_awssdk_json_utils", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_profiles", "software_amazon_awssdk_protocol_core", "software_amazon_awssdk_regions", "software_amazon_awssdk_retries", "software_amazon_awssdk_retries_spi", "software_amazon_awssdk_sdk_core", "software_amazon_awssdk_third_party_jackson_core", "software_amazon_awssdk_utils", "software_amazon_awssdk_utils_lite", "software_amazon_eventstream_eventstream"]),
+    ("software_amazon_awssdk_checksums", "maven/software.amazon.awssdk/checksums@2.54.3", "checksums-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_checksums_spi", "maven/software.amazon.awssdk/checksums-spi@2.54.3", "checksums-spi-2.54.3.jar", ["software_amazon_awssdk_annotations"]),
+    ("software_amazon_awssdk_endpoints_spi", "maven/software.amazon.awssdk/endpoints-spi@2.54.3", "endpoints-spi-2.54.3.jar", ["software_amazon_awssdk_annotations"]),
+    ("software_amazon_awssdk_http_auth", "maven/software.amazon.awssdk/http-auth@2.54.3", "http-auth-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_http_auth_spi", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_identity_spi", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_http_auth_aws", "maven/software.amazon.awssdk/http-auth-aws@2.54.3", "http-auth-aws-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_checksums", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_http_auth_spi", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_identity_spi", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_http_auth_aws_eventstream", "maven/software.amazon.awssdk/http-auth-aws-eventstream@2.54.3", "http-auth-aws-eventstream-2.54.3.jar", ["software_amazon_awssdk_annotations", "software_amazon_eventstream_eventstream"]),
+    ("software_amazon_awssdk_http_auth_spi", "maven/software.amazon.awssdk/http-auth-spi@2.54.3", "http-auth-spi-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_identity_spi", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_http_client_spi", "maven/software.amazon.awssdk/http-client-spi@2.54.3", "http-client-spi-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_identity_spi", "maven/software.amazon.awssdk/identity-spi@2.54.3", "identity-spi-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_json_utils", "maven/software.amazon.awssdk/json-utils@2.54.3", "json-utils-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_third_party_jackson_core", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_kms", "maven/software.amazon.awssdk/kms@2.54.3", "kms-2.54.3.jar", ["io_netty_netty_buffer", "io_netty_netty_codec", "io_netty_netty_codec_http", "io_netty_netty_codec_http2", "io_netty_netty_common", "io_netty_netty_handler", "io_netty_netty_resolver", "io_netty_netty_transport", "io_netty_netty_transport_classes_epoll", "io_netty_netty_transport_native_unix_common", "org_apache_httpcomponents_client5_httpclient5", "org_apache_httpcomponents_core5_httpcore5", "org_apache_httpcomponents_core5_httpcore5_h2", "org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_apache5_client", "software_amazon_awssdk_auth", "software_amazon_awssdk_aws_core", "software_amazon_awssdk_aws_json_protocol", "software_amazon_awssdk_checksums", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_endpoints_spi", "software_amazon_awssdk_http_auth", "software_amazon_awssdk_http_auth_aws", "software_amazon_awssdk_http_auth_aws_eventstream", "software_amazon_awssdk_http_auth_spi", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_identity_spi", "software_amazon_awssdk_json_utils", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_netty_nio_client", "software_amazon_awssdk_profiles", "software_amazon_awssdk_protocol_core", "software_amazon_awssdk_regions", "software_amazon_awssdk_retries", "software_amazon_awssdk_retries_spi", "software_amazon_awssdk_sdk_core", "software_amazon_awssdk_third_party_jackson_core", "software_amazon_awssdk_utils", "software_amazon_awssdk_utils_lite", "software_amazon_eventstream_eventstream"]),
+    ("software_amazon_awssdk_metrics_spi", "maven/software.amazon.awssdk/metrics-spi@2.54.3", "metrics-spi-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_netty_nio_client", "maven/software.amazon.awssdk/netty-nio-client@2.54.3", "netty-nio-client-2.54.3.jar", ["io_netty_netty_buffer", "io_netty_netty_codec", "io_netty_netty_codec_http", "io_netty_netty_codec_http2", "io_netty_netty_common", "io_netty_netty_handler", "io_netty_netty_resolver", "io_netty_netty_transport", "io_netty_netty_transport_classes_epoll", "io_netty_netty_transport_native_unix_common", "org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_profiles", "maven/software.amazon.awssdk/profiles@2.54.3", "profiles-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_protocol_core", "maven/software.amazon.awssdk/protocol-core@2.54.3", "protocol-core-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_checksums", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_endpoints_spi", "software_amazon_awssdk_http_auth_aws", "software_amazon_awssdk_http_auth_spi", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_identity_spi", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_profiles", "software_amazon_awssdk_retries", "software_amazon_awssdk_retries_spi", "software_amazon_awssdk_sdk_core", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_regions", "maven/software.amazon.awssdk/regions@2.54.3", "regions-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_checksums", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_endpoints_spi", "software_amazon_awssdk_http_auth_aws", "software_amazon_awssdk_http_auth_spi", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_identity_spi", "software_amazon_awssdk_json_utils", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_profiles", "software_amazon_awssdk_retries", "software_amazon_awssdk_retries_spi", "software_amazon_awssdk_sdk_core", "software_amazon_awssdk_third_party_jackson_core", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_retries", "maven/software.amazon.awssdk/retries@2.54.3", "retries-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_retries_spi", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_retries_spi", "maven/software.amazon.awssdk/retries-spi@2.54.3", "retries-spi-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_sdk_core", "maven/software.amazon.awssdk/sdk-core@2.54.3", "sdk-core-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations", "software_amazon_awssdk_checksums", "software_amazon_awssdk_checksums_spi", "software_amazon_awssdk_endpoints_spi", "software_amazon_awssdk_http_auth_aws", "software_amazon_awssdk_http_auth_spi", "software_amazon_awssdk_http_client_spi", "software_amazon_awssdk_identity_spi", "software_amazon_awssdk_metrics_spi", "software_amazon_awssdk_profiles", "software_amazon_awssdk_retries", "software_amazon_awssdk_retries_spi", "software_amazon_awssdk_utils"]),
+    ("software_amazon_awssdk_third_party_jackson_core", "maven/software.amazon.awssdk/third-party-jackson-core@2.54.3", "third-party-jackson-core-2.54.3.jar", []),
+    ("software_amazon_awssdk_utils", "maven/software.amazon.awssdk/utils@2.54.3", "utils-2.54.3.jar", ["org_reactivestreams_reactive_streams", "org_slf4j_slf4j_api", "software_amazon_awssdk_annotations"]),
+    ("software_amazon_awssdk_utils_lite", "maven/software.amazon.awssdk/utils-lite@2.54.3", "utils-lite-2.54.3.jar", ["software_amazon_awssdk_annotations"]),
+    ("software_amazon_eventstream_eventstream", "maven/software.amazon.eventstream/eventstream@1.0.1", "eventstream-1.0.1.jar", []),
+]
+
+def _tinkey_source_deps(ctx):
+    jt_ref, _, _ = _JAVA_TOOLS_HOST[(ctx.host.os, ctx.host.arch)]
+    mods = ["//sources/bazel/{name}:{ver}".format(name = name, ver = ver) for name, ver, _ in _BAZEL_MODULES]
+    return mods + ["//sources/bazel/java_tools:21.0", jt_ref] + _MAVEN_REFS
+
+_STUBS_SCRIPT = """import os
+
+stubs = {
+    "buildozer": "8.5.1",
+    "protobuf": "33.4",
+    "zlib": "1.3.1.bcr.5",
+    "abseil-cpp": "20250814.1",
+    "re2": "2025-11-05.bcr.1",
+    "rules_python": "1.7.0",
+}
+for name, ver in stubs.items():
+    sd = "/build/_stubs/" + name
+    os.makedirs(sd, exist_ok=True)
+    open(sd + "/MODULE.bazel", "w", encoding="utf-8").write(
+        'module(name = "%s", version = "%s")\\n' % (name, ver)
+    )
+    open(sd + "/BUILD.bazel", "w", encoding="utf-8").write("")
+
+open("/build/_stubs/buildozer/buildozer_binary.bzl", "w", encoding="utf-8").write(
+    "def _impl(ctx):\\n    pass\\nbuildozer_binary = module_extension(implementation = _impl)\\n"
+)
+
+os.makedirs("/build/_stubs/protobuf/bazel/common", exist_ok=True)
+open("/build/_stubs/protobuf/bazel/BUILD.bazel", "w", encoding="utf-8").write(
+    'exports_files(["java_lite_proto_library.bzl", "java_proto_library.bzl", "proto_library.bzl", "cc_proto_library.bzl", "py_proto_library.bzl"])\\n'
+)
+for fn in ("java_lite_proto_library", "java_proto_library", "proto_library", "cc_proto_library", "py_proto_library"):
+    open("/build/_stubs/protobuf/bazel/%s.bzl" % fn, "w", encoding="utf-8").write(
+        "def %s(**kwargs):\\n    pass\\n" % fn
+    )
+open("/build/_stubs/protobuf/bazel/common/BUILD.bazel", "w", encoding="utf-8").write(
+    'exports_files(["proto_info.bzl", "proto_common.bzl"])\\n'
+)
+open("/build/_stubs/protobuf/bazel/common/proto_info.bzl", "w", encoding="utf-8").write(
+    "ProtoInfo = provider()\\n"
+)
+open("/build/_stubs/protobuf/bazel/common/proto_common.bzl", "w", encoding="utf-8").write(
+    "proto_common_do_not_use = struct()\\n"
+)
+
+os.makedirs("/build/_stubs/rules_python/python", exist_ok=True)
+open("/build/_stubs/rules_python/python/BUILD.bazel", "w", encoding="utf-8").write(
+    'exports_files(["defs.bzl"])\\n'
+)
+open("/build/_stubs/rules_python/python/defs.bzl", "w", encoding="utf-8").write(
+    "def py_binary(**kwargs): pass\\ndef py_library(**kwargs): pass\\ndef py_test(**kwargs): pass\\ndef py_runtime(**kwargs): pass\\ndef py_runtime_pair(**kwargs): pass\\n"
+)
+"""
+
+_RJE_EXTENSIONS = """def _maven_repo_impl(rctx):
+    rctx.symlink("/build/_jars", "jars")
+    rctx.symlink("/build/_rje/maven_BUILD.bazel", "BUILD.bazel")
+
+_maven_repo = repository_rule(implementation = _maven_repo_impl)
+
+_install = tag_class(
+    attrs = {
+        "artifacts": attr.string_list(),
+        "known_contributing_modules": attr.string_list(),
+        "repositories": attr.string_list(),
+    },
+)
+
+def _maven_impl(mctx):
+    _maven_repo(name = "maven")
+
+maven = module_extension(
+    implementation = _maven_impl,
+    tag_classes = {"install": _install},
+)
+"""
+
+def _tinkey_build_cmd(ctx):
+    _, jt_suffix, jt_zip = _JAVA_TOOLS_HOST[(ctx.host.os, ctx.host.arch)]
+    lines = [
+        "set -eu",
+        'export JAVA_HOME="/usr/lib/jvm/openjdk-25"',
+        'if [ ! -d "$JAVA_HOME" ]; then JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")"; fi',
+        'export PATH="$JAVA_HOME/bin:$PATH"',
+        # Deterministic post-1980 timestamp (Tinkey 1.14.1 release date).
+        "export SOURCE_DATE_EPOCH=1764082682",
+        'export HOME="/build/_home"',
+        'export TMPDIR="/build/_tmp"',
+        'mkdir -p "$HOME" "$TMPDIR" /build/_mods /build/_stubs /build/_rje /build/_jars /build/_jt_common /build/_jt_host',
+    ]
+    override_flags = ["--override_module=rules_jvm_external=/build/_rje"]
+    for name, ver, patch_ver in _BAZEL_MODULES:
+        src_dir = "/src/deps/bazel/{name}@{ver}".format(name = name, ver = ver)
+        dst_dir = "/build/_mods/{name}".format(name = name)
+        if patch_ver or name == "rules_java":
+            lines.append('cp -rL "{src}" "{dst}" && chmod -R u+w "{dst}"'.format(src = src_dir, dst = dst_dir))
+            if patch_ver:
+                lines.append("sed -i 's/version = \"0\\.0\\.0\"/version = \"{ver}\"/' \"{dst}/MODULE.bazel\"".format(ver = ver, dst = dst_dir))
+                lines.append('grep -q \'version = "{ver}"\' "{dst}/MODULE.bazel"'.format(ver = ver, dst = dst_dir))
+            if name == "rules_java":
+                lines.append("sed -i 's|java_runtime = Label(\"//toolchains:remotejdk_25\"),|java_runtime = Label(\"@local_jdk//:jdk\"),|' \"{dst}/toolchains/default_java_toolchain.bzl\"".format(dst = dst_dir))
+                lines.append('grep -q \'Label("@local_jdk//:jdk")\' "{dst}/toolchains/default_java_toolchain.bzl"'.format(dst = dst_dir))
+            override_flags.append("--override_module={name}={dst}".format(name = name, dst = dst_dir))
+        else:
+            override_flags.append("--override_module={name}={src}".format(name = name, src = src_dir))
+
+    lines.extend([
+        "unzip -q /src/deps/bazel/java_tools@21.0/java_tools-v21.0.zip -d /build/_jt_common",
+        "touch /build/_jt_common/REPO.bazel",
+        'unzip -q "/src/deps/bazel/java_tools_{suffix}@21.0/{zip}" -d /build/_jt_host'.format(suffix = jt_suffix, zip = jt_zip),
+        "touch /build/_jt_host/REPO.bazel",
+        "python3 - <<'PY'",
+        _STUBS_SCRIPT.rstrip(),
+        "PY",
+        "cat > /build/_rje/MODULE.bazel <<'EOF'",
+        'module(name = "rules_jvm_external", version = "7.1")',
+        'bazel_dep(name = "rules_java", version = "9.9.0")',
+        "EOF",
+        ": > /build/_rje/BUILD.bazel",
+        "cat > /build/_rje/extensions.bzl <<'EOF'",
+        _RJE_EXTENSIONS.rstrip(),
+        "EOF",
+    ])
+
+    maven_build = ['load("@rules_java//java:java_import.bzl", "java_import")', ""]
+    link_lines = []
+    for lbl, dep_dir, jar_name, deps in _MAVEN_GRAPH:
+        link_lines.append('ln -sf "/src/deps/{dd}/{jn}" "/build/_jars/{lbl}.jar"'.format(dd = dep_dir, jn = jar_name, lbl = lbl))
+        maven_build.append("java_import(")
+        maven_build.append('    name = "{lbl}",'.format(lbl = lbl))
+        maven_build.append('    jars = ["jars/{lbl}.jar"],'.format(lbl = lbl))
+        if deps:
+            maven_build.append("    exports = [")
+            for d in deps:
+                maven_build.append('        ":{d}",'.format(d = d))
+            maven_build.append("    ],")
+            maven_build.append("    runtime_deps = [")
+            for d in deps:
+                maven_build.append('        ":{d}",'.format(d = d))
+            maven_build.append("    ],")
+        maven_build.append('    visibility = ["//visibility:public"],')
+        maven_build.append(")")
+        maven_build.append("")
+
+    lines.append("cat > /build/_rje/maven_BUILD.bazel <<'EOF'")
+    lines.extend(maven_build)
+    lines.append("EOF")
+    lines.extend(link_lines)
+
+    for s in ["buildozer", "protobuf", "zlib", "abseil-cpp", "re2", "rules_python"]:
+        override_flags.append("--override_module={s}=/build/_stubs/{s}".format(s = s))
+
+    bazel_cmd = " ".join([
+        "bazel --batch --output_user_root=/build/_bazel_root build",
+        "--spawn_strategy=standalone",
+        "--noexperimental_collect_system_network_usage",
+        "--repo_contents_cache=",
+        "--java_runtime_version=local_jdk",
+        "--tool_java_runtime_version=local_jdk",
+        "--java_language_version=21",
+        "--tool_java_language_version=21",
+        "--override_repository=rules_java++toolchains+remote_java_tools=/build/_jt_common",
+        "--override_repository=rules_java++toolchains+remote_java_tools_{suffix}=/build/_jt_host".format(suffix = jt_suffix),
+        " ".join(override_flags),
+        "//:tinkey_deploy.jar",
+    ])
+    lines.extend([
+        bazel_cmd,
+        'install -Dm644 bazel-bin/tinkey_deploy.jar "$OUT/out/usr/lib/tinkey/tinkey_deploy.jar"',
+        'install -d "$OUT/out/usr/bin"',
+        "cat > \"$OUT/out/usr/bin/tinkey\" <<'EOF'",
+        "#!/bin/sh" if ctx.target.os == "darwin" else "#!/usr/bin/bash",
+        'exec /usr/bin/java --enable-native-access=ALL-UNNAMED -jar /usr/lib/tinkey/tinkey_deploy.jar "$@"',
+        "EOF",
+        'chmod 755 "$OUT/out/usr/bin/tinkey"',
+    ])
+    return "\n".join(lines)
+
+package(
+    name = "tinkey",
+    version = "1.14.1",
+    default = True,
+    kind = "binary",
+    license = "Apache-2.0",
+    purl = "pkg:bomtree/tinkey@1.14.1",
+    homepage = "https://github.com/tink-crypto/tink-tinkey",
+    description = "Command-line utility for generating and manipulating Tink keysets",
+    src = https_tarball(
+        url = "https://github.com/tink-crypto/tink-tinkey/archive/refs/tags/v1.14.1.tar.gz",
+        hash = "sha256:d5e28efe88f0b5722b98d68baf49e0d514fa261114efbfb7ab47c7559bcf9a6c",
+        strip_prefix = "tink-tinkey-1.14.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/b/bazel",
+        "//pkgs/o/openjdk",
+        "//pkgs/p/python",
+        "//pkgs/b/bash",
+        "//pkgs/z/zip",
+        "//pkgs/u/unzip",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/b/bazel",
+        "//pkgs/o/openjdk",
+        "//pkgs/p/python",
+        "//pkgs/b/bash",
+        "//pkgs/z/zip",
+        "//pkgs/u/unzip",
+        "//pkgs/g/gcc",
+        "//pkgs/c/coreutils",
+        "//pkgs/f/findutils",
+        "//pkgs/g/grep",
+        "//pkgs/s/sed",
+        "//pkgs/w/which",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/o/openjdk",
+        "//pkgs/c/ca-certificates",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/b/bash",
+        "//pkgs/o/openjdk",
+        "//pkgs/c/ca-certificates",
+    ],
+    source_deps = _tinkey_source_deps,
+    outputs = ["out"],
+    build_cmd = _tinkey_build_cmd,
+    test_cmd = "\n".join([
+        "set -eu",
+        "tinkey list-key-templates | grep -q AES128_GCM",
+        "tinkey create-keyset --key-template AES128_GCM --out-format json --out /tmp/keyset.json",
+        "tinkey list-keyset --in /tmp/keyset.json --in-format json | grep -q primary_key_id",
+        "tinkey create-keyset --key-template ED25519 --out-format json --out /tmp/ed25519.json",
+        "tinkey create-public-keyset --in /tmp/ed25519.json --in-format json --out /tmp/ed25519_pub.json --out-format json",
+        "tinkey create-keyset --key-template ML_DSA_65 --out-format json --out /tmp/mldsa.json",
+    ]),
+)

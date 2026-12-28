@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xcb-util-wm",
+    version = "0.4.2",
+    default = True,
+    description = "Client and window-manager helpers for ICCCM and EWMH in XCB",
+    license = "MIT-open-group",
+    homepage = "https://xcb.freedesktop.org/",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/xcb-util-wm-0.4.2.tar.xz",
+        hash = "sha256:62c34e21d06264687faea7edbf63632c9f04d55e72114aa4a57bb95e4f888a0b",
+        strip_prefix = "xcb-util-wm-0.4.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libxcb",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libxcb",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/xcb-util-wm-*/libxcb-icccm*.dylib 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/xcb-util-wm-*/libxcb-ewmh*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/xcb-util-wm-*/libxcb-icccm.so* 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/xcb-util-wm-*/libxcb-ewmh.so* 2>/dev/null)"',
+)

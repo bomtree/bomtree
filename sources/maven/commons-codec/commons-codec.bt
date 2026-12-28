@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/commons-codec/commons-codec",
+    version = "1.18.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/commons-codec/commons-codec@1.18.0",
+    homepage = "https://commons.apache.org/proper/commons-codec/",
+    description = "Maven artifact commons-codec:commons-codec",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/commons-codec/commons-codec/1.18.0/commons-codec-1.18.0.jar",
+        hash = "sha256:ba005f304cef92a3dede24a38ad5ac9b8afccf0d8f75839d6c1338634cf7f6e4",
+    ),
+)

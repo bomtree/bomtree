@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/protocol-core",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/protocol-core@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:protocol-core",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/protocol-core/2.54.3/protocol-core-2.54.3.jar",
+        hash = "sha256:4ddcfd3dde4ce1d591849657f58fedb61eda6b6e40053609b3ddfebd1c40373a",
+    ),
+)

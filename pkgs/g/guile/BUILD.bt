@@ -8,7 +8,7 @@ autotools_package(
     license = "LGPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/guile/",
     src = https_tarball(
-        url = "https://ftp.gnu.org/gnu/guile/guile-3.0.12.tar.xz",
+        url = "https://mirrors.kernel.org/gnu/guile/guile-3.0.12.tar.xz",
         hash = "sha256:3054cf7d383eb94c3e197e0cfb1389c3da07d2259a918a4166eb257badba5359",
         strip_prefix = "guile-3.0.12",
     ),

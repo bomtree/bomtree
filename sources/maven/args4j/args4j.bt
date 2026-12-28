@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/args4j/args4j",
+    version = "2.37",
+    kind = "source",
+    license = "MIT",
+    purl = "pkg:maven/args4j/args4j@2.37",
+    homepage = "https://args4j.kohsuke.org/",
+    description = "Maven artifact args4j:args4j",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/args4j/args4j/2.37/args4j-2.37.jar",
+        hash = "sha256:5a13b0f7ff519183e55b8f453b8faaa23b92ccf0443f1fac515fedf2246bdc18",
+    ),
+)

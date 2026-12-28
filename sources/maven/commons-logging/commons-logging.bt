@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/commons-logging/commons-logging",
+    version = "1.2",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/commons-logging/commons-logging@1.2",
+    homepage = "https://commons.apache.org/proper/commons-logging/",
+    description = "Maven artifact commons-logging:commons-logging",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/commons-logging/commons-logging/1.2/commons-logging-1.2.jar",
+        hash = "sha256:daddea1ea0be0f56978ab3006b8ac92834afeefbd9b7e4e6316fca57df0fa636",
+    ),
+)

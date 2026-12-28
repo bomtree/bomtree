@@ -1,0 +1,47 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxext",
+    version = "1.3.7",
+    default = True,
+    description = "X11 miscellaneous extensions library",
+    license = "MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxext",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXext-1.3.7.tar.xz",
+        hash = "sha256:6c643c7035cdacf67afd68f25d01b90ef889d546c9fcd7c0adf7c2cf91e3a32d",
+        strip_prefix = "libXext-1.3.7",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-specs",
+        "--without-xmlto",
+        "--without-fop",
+        "--without-xsltproc",
+        "--without-lint",
+        "--disable-lint-library",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxext-*/libXext*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxext-*/libXext.so* 2>/dev/null)"',
+)

@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "mkfontscale",
+    version = "1.2.4",
+    default = True,
+    description = "Create an index of scalable font files for X",
+    license = "MIT-open-group",
+    homepage = "https://gitlab.freedesktop.org/xorg/app/mkfontscale",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/app/mkfontscale-1.2.4.tar.xz",
+        hash = "sha256:a01492a17a9b6c0ee3f92ee578850e305315b9f298da5f006a1cd4b51db01a5e",
+        strip_prefix = "mkfontscale-1.2.4",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/f/freetype",
+        "//pkgs/l/libfontenc",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/f/freetype",
+        "//pkgs/l/libfontenc",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--without-bzip2",
+    ],
+    test_cmd = "test -x /usr/bin/mkfontscale && test -x /usr/bin/mkfontdir",
+)

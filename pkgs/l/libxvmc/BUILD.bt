@@ -1,0 +1,46 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxvmc",
+    version = "1.0.15",
+    default = True,
+    description = "X11 Video Motion Compensation extension library",
+    license = "MIT",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxvmc",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXvMC-1.0.15.tar.xz",
+        hash = "sha256:4f518afde3d7fd435346af7b368d2f73517f3d5f82647c962caf3f7bb8ff7078",
+        strip_prefix = "libXvMC-1.0.15",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxv",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxv",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--without-lint",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxvmc-*/libXvMC*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxvmc-*/libXvMC.so* 2>/dev/null)"',
+)

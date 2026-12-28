@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/org.apache.httpcomponents.core5/httpcore5-h2",
+    version = "5.4.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/org.apache.httpcomponents.core5/httpcore5-h2@5.4.3",
+    homepage = "https://hc.apache.org/",
+    description = "Maven artifact org.apache.httpcomponents.core5:httpcore5-h2",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/org/apache/httpcomponents/core5/httpcore5-h2/5.4.3/httpcore5-h2-5.4.3.jar",
+        hash = "sha256:c7db7026b8e2dea39132b04a6069f6671e2858309b20a146ec5c7dd6ed73a0b6",
+    ),
+)

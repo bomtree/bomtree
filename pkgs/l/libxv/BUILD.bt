@@ -1,0 +1,45 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxv",
+    version = "1.0.13",
+    default = True,
+    description = "X11 Video extension library",
+    license = "HPND",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxv",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXv-1.0.13.tar.xz",
+        hash = "sha256:7d34910958e1c1f8d193d828fea1b7da192297280a35437af0692f003ba03755",
+        strip_prefix = "libXv-1.0.13",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxext",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--without-lint",
+        "--disable-lint-library",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxv-*/libXv*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxv-*/libXv.so* 2>/dev/null)"',
+)

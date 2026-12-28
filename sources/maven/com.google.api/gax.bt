@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.api/gax",
+    version = "2.81.0",
+    kind = "source",
+    license = "BSD-3-Clause",
+    purl = "pkg:maven/com.google.api/gax@2.81.0",
+    homepage = "https://github.com/googleapis/sdk-platform-java",
+    description = "Maven artifact com.google.api:gax",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/api/gax/2.81.0/gax-2.81.0.jar",
+        hash = "sha256:0fdb2dde59a8d614a624f0c7cc84652fe0837915a036ba147651d921cf6a8aff",
+    ),
+)

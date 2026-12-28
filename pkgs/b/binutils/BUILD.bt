@@ -8,7 +8,7 @@ autotools_package(
     homepage = "https://www.gnu.org/software/binutils/",
     description = "GNU collection of binary tools including linker and assembler",
     src = https_tarball(
-        url = "https://ftp.gnu.org/gnu/binutils/binutils-2.47.tar.xz",
+        url = "https://mirrors.kernel.org/gnu/binutils/binutils-2.47.tar.xz",
         hash = "sha256:154ab23b60070e8f27013c22977f1129425d67d1e8acd6e13010e617811e4cff",
         strip_prefix = "binutils-2.47",
     ),

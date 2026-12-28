@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/com.google.crypto.tink/tink",
+    version = "1.23.0",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/com.google.crypto.tink/tink@1.23.0",
+    homepage = "https://github.com/tink-crypto/tink-java",
+    description = "Maven artifact com.google.crypto.tink:tink",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/com/google/crypto/tink/tink/1.23.0/tink-1.23.0.jar",
+        hash = "sha256:5bcdc8798ce106f5145acb4a0e993c5e5861337b1e75ca88ceb6ab9da10fa512",
+    ),
+)

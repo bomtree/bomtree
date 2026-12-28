@@ -1,0 +1,15 @@
+load("//lib/fetch.bt", "https")
+
+package(
+    name = "maven/software.amazon.awssdk/http-client-spi",
+    version = "2.54.3",
+    kind = "source",
+    license = "Apache-2.0",
+    purl = "pkg:maven/software.amazon.awssdk/http-client-spi@2.54.3",
+    homepage = "https://aws.amazon.com/sdkforjava",
+    description = "Maven artifact software.amazon.awssdk:http-client-spi",
+    src = https(
+        url = "https://maven-central.storage-download.googleapis.com/maven2/software/amazon/awssdk/http-client-spi/2.54.3/http-client-spi-2.54.3.jar",
+        hash = "sha256:017fd65d2be33410ee01a7032d8983a4b7b1daec83811f57904502ed7f716d92",
+    ),
+)

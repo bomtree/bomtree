@@ -27,5 +27,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _python_tomli_build_cmd,
-    test_cmd = "PYTHONPATH=\"$OUT/out/usr/lib/python3.13/site-packages\" python3 -c \"import tomli; assert tomli.loads('[a]\\nb = 1') == {'a': {'b': 1}}\"",
+    test_cmd = "python3 -c \"import tomli; assert tomli.loads('[a]\\nb = 1') == {'a': {'b': 1}}\"",
 )

@@ -1,0 +1,67 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/cffi-2.1.1.dist-info"',
+        'mkdir -p "$SITE" "$DIST" "$OUT/out/usr/bin"',
+        'cp -r src/cffi "$SITE/cffi"',
+        'python3 setup.py build_ext --build-lib "$SITE"',
+        "cat <<'META' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: cffi",
+        "Version: 2.1.1",
+        "Summary: Foreign Function Interface for Python calling C code.",
+        "License: MIT-0",
+        "Requires-Dist: pycparser; implementation_name != 'PyPy'",
+        "META",
+        "cat <<'EP' > \"$DIST/entry_points.txt\"",
+        "[console_scripts]",
+        "cffi-gen-src = cffi._cffi_gen_src:run",
+        "",
+        "[distutils.setup_keywords]",
+        "cffi_modules = cffi.setuptools_ext:cffi_modules",
+        "EP",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/cffi-gen-src\"",
+        shebang,
+        "import sys",
+        "from cffi._cffi_gen_src import run",
+        "if __name__ == '__main__':",
+        "    sys.exit(run())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/cffi-gen-src"',
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-cffi",
+    version = "2.1.1",
+    default = True,
+    description = "Foreign Function Interface for Python calling C code",
+    license = "MIT-0",
+    homepage = "https://cffi.readthedocs.io/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz",
+        hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be",
+        strip_prefix = "cffi-2.1.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/l/libffi",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-setuptools",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libffi",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-pycparser",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import cffi; ffi = cffi.FFI(); assert ffi.sizeof('int') == 4\"",
+)

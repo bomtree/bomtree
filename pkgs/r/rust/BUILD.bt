@@ -1,0 +1,190 @@
+load("//lib/fetch.bt", "https_tarball")
+
+_RUST_STAGE0 = {
+    "1.100.0": {
+        "date": "2026-11-12",
+        "targets": {
+            "x86_64-unknown-linux-gnu": (
+                "sha256:f1d0b1dec81dab6f523cd098507763487b0d4bd7fd2c87582f154128719be03b",
+                "sha256:7e29ce07d7c6e92d1826870575ba27d57fff6cb3e754aa57d99099cb88fab35d",
+                "sha256:4591b6486594ded52ecd6135db95bf9355bbd3ca7a380888b141528bbcf9a5d4",
+            ),
+            "aarch64-unknown-linux-gnu": (
+                "sha256:fcbfa5b8a0cb28f0c4edfb6dda6910ee910993db31f05258613f5cd5b851263a",
+                "sha256:d07ee80eb6ba3c5845c554ac88086e1ff5d63f83d99c3c09cb32504cbedd6844",
+                "sha256:c73f62fbe5d837f9807ed9e0076575dd8d3475c79af2b30e3570d328e6713f8f",
+            ),
+            "x86_64-apple-darwin": (
+                "sha256:d788934c1fdca7f59217bc4de90641b80cc20e4764b449aaa2dda96392378c63",
+                "sha256:b597b59d15b19469b8ee19d2800217d8946511e4a8d930ff839bf7688b15a7c6",
+                "sha256:1cc179e8e58af18b6fcfc095065a75fb6ed9afb9e33dc7fd596551cf755efe9f",
+            ),
+            "aarch64-apple-darwin": (
+                "sha256:3fcd7f1709f62dda58bf4db2dcfd630a451e750aadaaa551a21cc4a627a37b4c",
+                "sha256:7e18265d2d2cda8dec6cac4d0faa3bbafe927b401e5185350abc7d669f9adafb",
+                "sha256:9345645b6f56eea28bf8cc2c0f628a61d507a688f91c1bec5ae6bfad216a16c7",
+            ),
+        },
+    },
+}
+
+def _rust_triple(os_name, arch):
+    if os_name == "darwin":
+        return "{a}-apple-darwin".format(a = arch)
+    return "{a}-unknown-linux-gnu".format(a = arch)
+
+def _make_stage0_srcs(stage0_version):
+    def _extra(ctx):
+        spec = _RUST_STAGE0[stage0_version]
+        triple = _rust_triple(ctx.host.os, ctx.host.arch)
+        rustc_hash, cargo_hash, std_hash = spec["targets"][triple]
+        base = "https://static.rust-lang.org/dist/{d}".format(d = spec["date"])
+        return {
+            "stage0-rustc": https_tarball(
+                url = "{base}/rustc-{v}-{t}.tar.xz".format(base = base, v = stage0_version, t = triple),
+                hash = rustc_hash,
+                strip_prefix = "rustc-{v}-{t}".format(v = stage0_version, t = triple),
+            ),
+            "stage0-cargo": https_tarball(
+                url = "{base}/cargo-{v}-{t}.tar.xz".format(base = base, v = stage0_version, t = triple),
+                hash = cargo_hash,
+                strip_prefix = "cargo-{v}-{t}".format(v = stage0_version, t = triple),
+            ),
+            "stage0-std": https_tarball(
+                url = "{base}/rust-std-{v}-{t}.tar.xz".format(base = base, v = stage0_version, t = triple),
+                hash = std_hash,
+                strip_prefix = "rust-std-{v}-{t}".format(v = stage0_version, t = triple),
+            ),
+        }
+
+    return _extra
+
+def _rust_build_cmd(ctx):
+    host_triple = _rust_triple(ctx.host.os, ctx.host.arch)
+    target_triple = _rust_triple(ctx.target.os, ctx.target.arch)
+    return "\n".join([
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'PYTHON="$(command -v python3)"',
+        'LLVM_CONFIG="$(command -v llvm-config)"',
+        'STAGE0="$PWD/_stage0"',
+        'mkdir -p "$STAGE0"',
+        'cp -a "$SRC_EXTRA/stage0-rustc/rustc/." "$STAGE0/"',
+        'cp -a "$SRC_EXTRA/stage0-cargo/cargo/." "$STAGE0/"',
+        'cp -a "$SRC_EXTRA/stage0-std/rust-std-' + host_triple + '/." "$STAGE0/"',
+        'export HOME="/tmp"',
+        'export CARGO_HOME="/tmp/cargo-home"',
+        'export CARGO_NET_OFFLINE=true',
+        'export OPENSSL_NO_VENDOR=1',
+        'export LIBZ_SYS_STATIC=0',
+        'for d in /usr/lib/bomtree/zlib-*; do if [ -d "$d" ]; then export LD_LIBRARY_PATH="$d${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; fi; done',
+        'cat > bootstrap.toml <<EOF',
+        'change-id = 165034',
+        '',
+        '[llvm]',
+        'download-ci-llvm = false',
+        'link-shared = true',
+        'static-libstdcpp = false',
+        '',
+        '[build]',
+        'build = "' + host_triple + '"',
+        'host = ["' + target_triple + '"]',
+        'target = ["' + target_triple + '"]',
+        'rustc = "$STAGE0/bin/rustc"',
+        'cargo = "$STAGE0/bin/cargo"',
+        'python = "$PYTHON"',
+        'vendor = true',
+        'locked-deps = true',
+        'submodules = false',
+        'docs = false',
+        'extended = true',
+        'tools = ["cargo", "rustdoc"]',
+        'profiler = false',
+        'sanitizers = false',
+        'jobs = $JOBS',
+        '',
+        '[install]',
+        'prefix = "/usr/lib/rust"',
+        'libdir = "lib"',
+        'sysconfdir = "etc"',
+        '',
+        '[rust]',
+        'channel = "stable"',
+        'debug = false',
+        'optimize = true',
+        'debuginfo-level = 0',
+        'incremental = false',
+        'rpath = true',
+        'lld = false',
+        'bootstrap-override-lld = false',
+        'codegen-units-std = 1',
+        '',
+        '[target.' + target_triple + ']',
+        'llvm-config = "$LLVM_CONFIG"',
+        'default-linker-linux-override = "off"',
+        'EOF',
+        'if [ "' + host_triple + '" != "' + target_triple + '" ]; then',
+        '  cat >> bootstrap.toml <<EOF',
+        '',
+        '[target.' + host_triple + ']',
+        'llvm-config = "$LLVM_CONFIG"',
+        'default-linker-linux-override = "off"',
+        'EOF',
+        'fi',
+        'DESTDIR="$OUT/out" "$PYTHON" x.py install --config bootstrap.toml -j "$JOBS"',
+        'install -d "$OUT/out/usr/bin"',
+        'for bin in rustc rustdoc cargo; do',
+        '  ln -sf "../lib/rust/bin/$bin" "$OUT/out/usr/bin/$bin"',
+        'done',
+    ])
+
+def _rust(version, alias, hash, default = False, stage0_version = "1.100.0"):
+    package(
+        name = "rust",
+        version = version,
+        aliases = {alias: version},
+        default = default,
+        kind = "binary",
+        license = "MIT OR Apache-2.0",
+        purl = "pkg:bomtree/rust@{v}".format(v = version),
+        homepage = "https://www.rust-lang.org/",
+        description = "Systems programming language compiler and Cargo toolchain",
+        ignored_cves = {
+            "CVE-2024-24576": "Not affected: Windows-only batch-file argument escaping issue in std::process::Command fixed upstream in Rust 1.77.2; the CNA record lists only '< 1.77.2' with defaultStatus=affected, so Rust 1.101.0 is misflagged.",
+        },
+        src = https_tarball(
+            url = "https://static.rust-lang.org/dist/rustc-{v}-src.tar.xz".format(v = version),
+            hash = hash,
+            strip_prefix = "rustc-{v}-src".format(v = version),
+        ),
+        extra_srcs = _make_stage0_srcs(stage0_version),
+        build_deps = lambda ctx: [
+            "//pkgs/c/cmake",
+            "//pkgs/n/ninja",
+            "//pkgs/p/python",
+            "//pkgs/p/pkg-config",
+        ] if ctx.target.os == "darwin" else [
+            "//pkgs/g/gcc",
+            "//pkgs/m/make",
+            "//pkgs/c/cmake",
+            "//pkgs/n/ninja",
+            "//pkgs/p/python",
+            "//pkgs/p/pkg-config",
+        ],
+        runtime_deps = lambda ctx: [
+            "//pkgs/l/llvm",
+            "//pkgs/o/openssl:3",
+            "//pkgs/z/zlib",
+        ] if ctx.target.os == "darwin" else [
+            "//pkgs/g/glibc",
+            "//pkgs/g/gcc",
+            "//pkgs/l/llvm",
+            "//pkgs/o/openssl:3",
+            "//pkgs/z/zlib",
+        ],
+        outputs = ["out"],
+        build_cmd = _rust_build_cmd,
+        test_cmd = 'rustc --version && cargo --version && rustdoc --version && printf \'fn main() { println!("ok"); }\\n\' > /tmp/bt_rust_test.rs && rustc /tmp/bt_rust_test.rs -o /tmp/bt_rust_test && test "$(/tmp/bt_rust_test)" = "ok"',
+    )
+
+_rust("1.101.0", "1.101", "sha256:cbf1722005834f9a35d2154c8030a20a948da03c5299d6aa33dbca82ea43a04a", default = True, stage0_version = "1.100.0")

@@ -1,0 +1,53 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxt",
+    version = "1.3.1",
+    default = True,
+    description = "X11 toolkit intrinsics library",
+    license = "MIT AND HPND-sell-variant",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxt",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXt-1.3.1.tar.xz",
+        hash = "sha256:e0a774b33324f4d4c05b199ea45050f87206586d81655f8bef4dba434d931288",
+        strip_prefix = "libXt-1.3.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libice",
+        "//pkgs/l/libsm",
+        "//pkgs/l/libx11",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libice",
+        "//pkgs/l/libsm",
+        "//pkgs/l/libx11",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-specs",
+        "--without-xmlto",
+        "--without-fop",
+        "--without-xsltproc",
+        "--without-perl",
+        "--disable-unit-tests",
+        "--without-glib",
+        "--with-appdefaultdir=/usr/share/X11/app-defaults",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxt-*/libXt*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxt-*/libXt.so* 2>/dev/null)"',
+)

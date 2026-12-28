@@ -1,0 +1,61 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _libgee_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--enable-introspection=no",
+        "--disable-doc",
+        "--disable-benchmark",
+        "--disable-coverage",
+    ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+    ])
+
+def _libgee_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "ls /usr/lib/libgee-0.8*.dylib >/dev/null 2>&1"
+    return "ls /usr/lib/bomtree/libgee-*/libgee-0.8.so* >/dev/null 2>&1 || test -f /usr/lib/libgee-0.8.so"
+
+autotools_package(
+    name = "libgee",
+    version = "0.20.8",
+    default = True,
+    description = "GObject collection library providing interfaces and classes for common data structures",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/libgee",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/libgee/0.20/libgee-0.20.8.tar.xz",
+        hash = "sha256:189815ac143d89867193b0c52b7dc31f3aa108a15f04d6b5dca2b6adfad0b0ee",
+        strip_prefix = "libgee-0.20.8",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
+        "//pkgs/p/pkg-config",
+        "//pkgs/v/vala",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/v/vala",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libgee_build_cmd,
+    test_cmd = _libgee_test_cmd,
+)

@@ -1,0 +1,43 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        "SITE=\"$OUT/out/usr/lib/python3.13/site-packages\"",
+        "DISTINFO=\"$SITE/sqlalchemy-2.1.10.dist-info\"",
+        "mkdir -p \"$DISTINFO\"",
+        "cp -r lib/sqlalchemy \"$SITE/sqlalchemy\"",
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: SQLAlchemy",
+        "Version: 2.1.10",
+        "Summary: Database abstraction library and ORM for Python",
+        "License: MIT",
+        "EOF",
+        "find \"$SITE\" -type d -name __pycache__ -exec rm -rf {} +",
+    ])
+
+c_package(
+    name = "python-sqlalchemy",
+    version = "2.1.10",
+    default = True,
+    description = "Database abstraction library and ORM for Python",
+    license = "MIT",
+    homepage = "https://www.sqlalchemy.org",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/a2/bb/5779a9a9a8557567a51728bcc402c14adbc5fff9d5fdfef4e47224a1d214/sqlalchemy-2.1.10.tar.gz",
+        hash = "sha256:fea5643722303be9cd9a9bb18924fb451046522d3a83d9b1dea118411575b182",
+        strip_prefix = "sqlalchemy-2.1.10",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-typing-extensions",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import sqlalchemy, importlib.metadata; assert sqlalchemy.__version__ == '2.1.10'; assert importlib.metadata.version('SQLAlchemy') == '2.1.10'; stmt = sqlalchemy.select(sqlalchemy.literal(1).label('one')); assert 'SELECT' in str(stmt)\"",
+)
