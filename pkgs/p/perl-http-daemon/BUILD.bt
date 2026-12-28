@@ -1,0 +1,39 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "perl-http-daemon",
+    version = "6.17",
+    description = "Simple HTTP server class for Perl",
+    license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
+    homepage = "https://metacpan.org/dist/HTTP-Daemon",
+    src = https_tarball(
+        url = "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/HTTP-Daemon-6.17.tar.gz",
+        hash = "sha256:16281580c40e23108d028434698b5d7d53637bf904c9df822481e253cbec920c",
+        strip_prefix = "HTTP-Daemon-6.17",
+    ),
+    build_deps = ["//pkgs/m/make", "//pkgs/p/perl"],
+    runtime_deps = [
+        "//pkgs/p/perl",
+        "//pkgs/p/perl-http-date",
+        "//pkgs/p/perl-http-message",
+        "//pkgs/p/perl-lwp-mediatypes",
+    ],
+    outputs = ["out"],
+    env = {"LC_ALL": "C"},
+    # Upstream 6.17 (which fixes CVE-2026-8450 and CVE-2022-31081) only ships
+    # Build.PL using Module::Build::Tiny (not packaged yet). Use core
+    # ExtUtils::MakeMaker to install the single pure-Perl module cleanly.
+    build_cmd = "\n".join([
+        "cat > Makefile.PL <<'EOF'",
+        "use ExtUtils::MakeMaker;",
+        "WriteMakefile(NAME => 'HTTP::Daemon', VERSION_FROM => 'lib/HTTP/Daemon.pm');",
+        "EOF",
+        'perl Makefile.PL INSTALLDIRS=vendor PREFIX=/usr NO_PACKLIST=1 NO_PERLLOCAL=1',
+        'make -j"$(nproc)"',
+        'make install DESTDIR="$OUT/out"',
+        'find "$OUT/out" \\( -name perllocal.pod -o -name .packlist \\) -delete',
+        'find "$OUT/out" -type d -empty -delete',
+    ]),
+    test_cmd = 'perl -MHTTP::Daemon -e \'die unless $HTTP::Daemon::VERSION eq "6.17"; print "$HTTP::Daemon::VERSION\\n"\'',
+)
