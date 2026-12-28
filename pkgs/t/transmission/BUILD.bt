@@ -68,5 +68,5 @@ c_package(
         'DESTDIR="$OUT/out" cmake --install build',
         'find "$OUT/out" -name "*.la" -delete',
     ]),
-    test_cmd = 'transmission-cli --version',
+    test_cmd = lambda ctx: "transmission-cli --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" transmission-cli --version',
 )
