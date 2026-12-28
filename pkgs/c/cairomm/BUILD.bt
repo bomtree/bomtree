@@ -14,7 +14,7 @@ def _cairomm_build_cmd(ctx):
             "-Dbuild-documentation=false",
             "-Dbuild-examples=false",
             "-Dbuild-tests=false",
-        ]),
+        ]) + " >&2",
         'ninja -C build -j"$JOBS"',
     ]
     if ctx.target.os != "darwin":
@@ -60,5 +60,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _cairomm_build_cmd,
-    test_cmd = 'test -f "$OUT/out/usr/lib/pkgconfig/cairomm-1.16.pc"',
+    test_cmd = "ls /usr/lib/bomtree/cairomm-*/libcairomm*.so* >/dev/null 2>&1 || test -n \"$(ls /usr/lib/libcairomm*.dylib 2>/dev/null)\"",
 )
