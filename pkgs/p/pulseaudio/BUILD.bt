@@ -5,7 +5,7 @@ def _pulseaudio_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         " ".join([
-            "CFLAGS=\"-I/usr/lib/dbus-1.0/include ${CFLAGS:-}\" meson setup build",
+            "CFLAGS=\"-I/usr/lib/dbus-1.0/include ${CFLAGS:-}\" LDFLAGS=\"-Wl,-rpath,/usr/lib/pulseaudio ${LDFLAGS:-}\" meson setup build",
             "--prefix=/usr",
             "--libdir=lib",
             "--buildtype=release",
