@@ -100,5 +100,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _vips_build_cmd,
-    test_cmd = lambda ctx: "vips --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/vips-* | tr \' \' \':\')" vips --version',
+    test_cmd = lambda ctx: "vips --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" vips --version',
 )
