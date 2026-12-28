@@ -11,6 +11,9 @@ autotools_package(
         patch("cve-2025-71484.patch", fixes = ["CVE-2025-71484"]),
         patch("cve-2025-71493.patch", fixes = ["CVE-2025-71493"]),
     ],
+    ignored_cves = {
+        "CVE-2025-71501": "Not affected: upstream fix commit 3c01aaeb4240e20207752edbbd8aa0059e6f898a in lib/ortho/trapezoid.c is already present in the Graphviz 16.1.2 tarball.",
+    },
     description = "Open-source graph visualization software",
     src = https_tarball(
         url = "https://gitlab.com/api/v4/projects/4207231/packages/generic/graphviz-releases/16.1.2/graphviz-16.1.2.tar.xz",
