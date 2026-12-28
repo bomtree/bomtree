@@ -1,0 +1,65 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _qscintilla_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    lines = [
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'cd src',
+    ]
+    if is_darwin:
+        lines.extend([
+            'qmake6 qscintilla.pro CONFIG+=release CONFIG+=c++17',
+            'make -j"$JOBS"',
+            'make INSTALL_ROOT="$OUT/out" install',
+        ])
+    else:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            'set -- /usr/lib/bomtree/qt-*; QT_LIBDIR="$1"',
+            'set -- /usr/lib/bomtree/mesa-*; MESA_LIBDIR="$1"',
+            'qmake6 qscintilla.pro CONFIG+=release CONFIG+=c++17 "QMAKE_RPATHDIR+=$QT_LIBDIR $MESA_LIBDIR" "QMAKE_LFLAGS+=-L$QT_LIBDIR -Wl,-rpath,$QT_LIBDIR -Wl,-rpath,$MESA_LIBDIR $RPATH_LINK"',
+            'make -j"$JOBS"',
+            'make INSTALL_ROOT="$OUT/out" install',
+            'test -n "$(ls "$OUT/out/usr/lib/libqscintilla2_qt6.so"* 2>/dev/null)"',
+            'test -d "$OUT/out/usr/include/qt6/Qsci"',
+        ])
+    lines.append('find "$OUT/out" -name "*.la" -delete')
+    return "\n".join(lines)
+
+def _qscintilla_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/qscintilla-*/libqscintilla2_qt6.*dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/qscintilla-*/libqscintilla2_qt6.so* 2>/dev/null)"'
+
+c_package(
+    name = "qscintilla",
+    version = "2.14.1",
+    default = True,
+    description = "Qt port of the Scintilla source code editing widget",
+    license = "GPL-3.0-only",
+    homepage = "https://www.riverbankcomputing.com/software/qscintilla/",
+    src = https_tarball(
+        url = "https://www.riverbankcomputing.com/static/Downloads/QScintilla/2.14.1/QScintilla_src-2.14.1.tar.gz",
+        hash = "sha256:dfe13c6acc9d85dfcba76ccc8061e71a223957a6c02f3c343b30a9d43a4cdd4d",
+        strip_prefix = "QScintilla_src-2.14.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/make",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/q/qt",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/q/qt",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _qscintilla_build_cmd,
+    test_cmd = _qscintilla_test_cmd,
+)
