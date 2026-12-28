@@ -1,0 +1,47 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/PyYAML-6.0.5.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r lib/yaml lib/_yaml "$SITE/"',
+        'PYYAML_FORCE_CYTHON=1 PYYAML_FORCE_LIBYAML=1 python3 setup.py --with-libyaml build_ext --build-lib "$SITE"',
+        "cat <<'META' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: PyYAML",
+        "Version: 6.0.5",
+        "Summary: YAML parser and emitter for Python",
+        "License: MIT",
+        "META",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-pyyaml",
+    version = "6.0.5",
+    default = True,
+    description = "YAML parser and emitter for Python",
+    license = "MIT",
+    homepage = "https://pyyaml.org/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/e8/84/61687654a726c5a28b92f74c70745ee9bf769167e0222135399fe183abbe/pyyaml-6.0.5.tar.gz",
+        hash = "sha256:0a4ff1cc504d5eb9d6b29df2b701379809d9a98a6d30c09a0ae135feb9b3b5f4",
+        strip_prefix = "pyyaml-6.0.5",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-cython",
+        "//pkgs/p/python-setuptools",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/l/libyaml",
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import yaml; from yaml import CSafeLoader; assert yaml.__with_libyaml__; assert yaml.safe_load('a: 1') == {'a': 1}; assert yaml.load('a: 1', Loader=CSafeLoader) == {'a': 1}\"",
+)
