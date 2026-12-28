@@ -85,5 +85,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _mlt_build_cmd,
-    test_cmd = "melt --version",
+    test_cmd = lambda ctx: "melt --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/mlt-* | tr \' \' \':\')" melt --version',
 )
