@@ -9,6 +9,7 @@ def _lensfun_build_cmd(ctx):
             "cmake -S . -B build",
             "-DCMAKE_BUILD_TYPE=Release",
             "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
             "-DCMAKE_INSTALL_LIBDIR=lib",
             "-DCMAKE_SKIP_RPATH=ON",
             "-DBUILD_STATIC=OFF",
