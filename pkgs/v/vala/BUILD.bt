@@ -32,12 +32,14 @@ autotools_package(
     ),
     build_deps = lambda ctx: [
         "//pkgs/b/bison",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/f/flex",
         "//pkgs/p/pkg-config",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
         "//pkgs/m/make",
         "//pkgs/b/bison",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/f/flex",
         "//pkgs/p/pkg-config",
     ],
