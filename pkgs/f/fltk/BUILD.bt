@@ -1,0 +1,83 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _fltk_build_cmd(ctx):
+    common = [
+        "cmake -B build -G Ninja \\",
+        "  -DCMAKE_INSTALL_PREFIX=/usr \\",
+        "  -DCMAKE_INSTALL_LIBDIR=lib \\",
+        "  -DCMAKE_BUILD_TYPE=Release \\",
+        "  -DFLTK_BUILD_SHARED_LIBS=ON \\",
+        "  -DFLTK_BUILD_GL=OFF \\",
+        "  -DFLTK_BUILD_TEST=OFF \\",
+        "  -DFLTK_BUILD_EXAMPLES=OFF \\",
+        "  -DFLTK_BUILD_HTML_DOCS=OFF \\",
+        "  -DFLTK_BUILD_PDF_DOCS=OFF \\",
+        "  -DFLTK_BUILD_FLUID=OFF \\",
+        "  -DFLTK_BUILD_FLTK_OPTIONS=OFF \\",
+        "  -DFLTK_USE_SYSTEM_LIBJPEG=ON \\",
+        "  -DFLTK_USE_SYSTEM_LIBPNG=ON \\",
+        "  -DFLTK_USE_SYSTEM_ZLIB=ON \\",
+    ]
+    if ctx.target.os != "darwin":
+        common.extend([
+            "  -DFLTK_BACKEND_X11=OFF \\",
+            "  -DFLTK_BACKEND_WAYLAND=ON \\",
+            "  -DFLTK_USE_SYSTEM_LIBDECOR=OFF \\",
+            "  -DFLTK_USE_DBUS=OFF \\",
+        ])
+    common.extend([
+        "  -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=OFF",
+        "cmake --build build -j\"${NPROC:-$(nproc 2>/dev/null || sysctl -n hw.ncpu)}\"",
+        'DESTDIR="$OUT/out" cmake --install build',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+    return "\n".join(common)
+
+def _fltk_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "test -x /usr/bin/fltk-config && ls /usr/lib/bomtree/fltk-*/libfltk*.dylib >/dev/null"
+    return "test -x /usr/bin/fltk-config && ls /usr/lib/bomtree/fltk-*/libfltk.so* >/dev/null"
+
+c_package(
+    name = "fltk",
+    version = "1.4.5",
+    default = True,
+    description = "Cross-platform C++ GUI toolkit (Fast Light Toolkit)",
+    license = "LGPL-2.0-only",
+    homepage = "https://www.fltk.org/",
+    src = https_tarball(
+        url = "https://github.com/fltk/fltk/releases/download/release-1.4.5/fltk-1.4.5-source.tar.bz2",
+        hash = "sha256:b5a52489b7ffae196db2076adb4c1b18170db0d047f5e93539a382603461564b",
+        strip_prefix = "fltk-1.4.5",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/c/cmake",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/w/wayland-protocols",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libpng",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/p/pango",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/w/wayland",
+        "//pkgs/l/libxkbcommon",
+        "//pkgs/l/libpng",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _fltk_build_cmd,
+    test_cmd = _fltk_test_cmd,
+)
