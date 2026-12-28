@@ -64,5 +64,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _libnotify_build_cmd,
-    test_cmd = _libnotify_test_cmd,
+    test_cmd = lambda ctx: "notify-send --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" notify-send --version',
 )
