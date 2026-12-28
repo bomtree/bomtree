@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/normpath",
+    license = "NOASSERTION",
+    versions = {
+        "1.5.2": https_tarball(
+            url = "https://static.crates.io/crates/normpath/normpath-1.5.2.crate",
+            hash = "sha256:b11ce00d2594068e8a27c9146fdc5cf9f3ac38eb42c7cd34d05fea618873ac9f",
+            strip_prefix = "normpath-1.5.2",
+        ),
+    },
+)

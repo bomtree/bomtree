@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/lscolors",
+    license = "NOASSERTION",
+    versions = {
+        "0.21.0": https_tarball(
+            url = "https://static.crates.io/crates/lscolors/lscolors-0.21.0.crate",
+            hash = "sha256:d60e266dfb1426eb2d24792602e041131fdc0236bb7007abc0e589acafd60929",
+            strip_prefix = "lscolors-0.21.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/objc2",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.5": https_tarball(
+            url = "https://static.crates.io/crates/objc2/objc2-0.6.5.crate",
+            hash = "sha256:08849bbd4767dfae9457696856ae1c84fe4e0281bbe4a7abff2d0e06fb7981f8",
+            strip_prefix = "objc2-0.6.5",
+        ),
+    },
+)

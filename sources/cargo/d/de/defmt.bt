@@ -15,5 +15,10 @@ crate_versions(
             hash = "sha256:a6e524506490a1953d237cb87b1cfc1e46f88c18f10a22dfe0f507dc6bfc7f7f",
             strip_prefix = "defmt-1.1.0",
         ),
+        "1.2.0": https_tarball(
+            url = "https://static.crates.io/crates/defmt/defmt-1.2.0.crate",
+            hash = "sha256:e4a0795ac740cb54d7b3775c9c17345f6aaecf884c01733b39d6017738e0e3e1",
+            strip_prefix = "defmt-1.2.0",
+        ),
     },
 )

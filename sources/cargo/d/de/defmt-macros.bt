@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:f0a27770e9c8f719a79d8b638281f4d828f77d8fd61e0bd94451b9b85e576a0b",
             strip_prefix = "defmt-macros-1.1.0",
         ),
+        "1.2.0": https_tarball(
+            url = "https://static.crates.io/crates/defmt-macros/defmt-macros-1.2.0.crate",
+            hash = "sha256:840bb056bd99c495c9188198a258ab787c79f306d864db3e6e8451442d6d8366",
+            strip_prefix = "defmt-macros-1.2.0",
+        ),
     },
 )

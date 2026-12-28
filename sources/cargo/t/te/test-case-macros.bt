@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/test-case-macros",
+    license = "NOASSERTION",
+    versions = {
+        "3.4.0": https_tarball(
+            url = "https://static.crates.io/crates/test-case-macros/test-case-macros-3.4.0.crate",
+            hash = "sha256:f4ce35ece947bccac166e1ded639133827a953f69a48ba134d17f91108333082",
+            strip_prefix = "test-case-macros-3.4.0",
+        ),
+    },
+)

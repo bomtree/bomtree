@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/faccess",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.4": https_tarball(
+            url = "https://static.crates.io/crates/faccess/faccess-0.2.4.crate",
+            hash = "sha256:59ae66425802d6a903e268ae1a08b8c38ba143520f227a205edf4e9c7e3e26d5",
+            strip_prefix = "faccess-0.2.4",
+        ),
+    },
+)

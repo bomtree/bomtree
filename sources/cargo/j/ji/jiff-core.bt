@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/jiff-core",
     license = "NOASSERTION",
     versions = {
+        "0.1.1": https_tarball(
+            url = "https://static.crates.io/crates/jiff-core/jiff-core-0.1.1.crate",
+            hash = "sha256:5e52fe76043ccecc9005d2305ebaadf7d7fc0cc89ca6baa10a94d6bc68c7128c",
+            strip_prefix = "jiff-core-0.1.1",
+        ),
         "0.1.8": https_tarball(
             url = "https://static.crates.io/crates/jiff-core/jiff-core-0.1.8.crate",
             hash = "sha256:e599b80292e597019b8b3e392de3f4bea2959ddfb8c7dff60e035e9e311a2c1b",
