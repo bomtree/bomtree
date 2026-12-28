@@ -1,0 +1,41 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "libxfixes",
+    version = "6.0.2",
+    default = True,
+    description = "X11 miscellaneous 'fixes' extension library",
+    license = "HPND-sell-variant AND MIT",
+    homepage = "https://gitlab.freedesktop.org/xorg/lib/libxfixes",
+    src = https_tarball(
+        url = "https://xorg.freedesktop.org/archive/individual/lib/libXfixes-6.0.2.tar.xz",
+        hash = "sha256:39f115d72d9c5f8111e4684164d3d68cc1fd21f9b27ff2401b08fddfc0f409ba",
+        strip_prefix = "libXfixes-6.0.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/u/util-macros",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+    ],
+    outputs = ["out", "dev"],
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+    ],
+    test_cmd = lambda ctx: 'test -n "$(ls /usr/lib/bomtree/libxfixes-*/libXfixes*.dylib 2>/dev/null)"' if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/libxfixes-*/libXfixes.so* 2>/dev/null)"',
+)
