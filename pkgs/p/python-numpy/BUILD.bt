@@ -7,7 +7,7 @@ def _build_cmd(ctx):
         'MESON="python3 vendored-meson/meson/meson.py"',
         "$MESON setup build --prefix=/usr --libdir=lib --buildtype=release -Dallow-noblas=true",
         '$MESON compile -C build -j"$JOBS"',
-        """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
+        """PYTHONPATH=vendored-meson/meson python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
         'DESTDIR="$OUT/out" $MESON install -C build --no-rebuild',
         'find "$OUT/out" -type d -name __pycache__ -exec rm -rf {} +',
     ])
