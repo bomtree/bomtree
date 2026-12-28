@@ -1,0 +1,50 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+autotools_package(
+    name = "xclip",
+    version = "0.13",
+    default = True,
+    description = "Command line interface to the X11 clipboard",
+    license = "GPL-2.0-or-later",
+    homepage = "https://github.com/astrand/xclip",
+    src = https_tarball(
+        url = "https://github.com/astrand/xclip/archive/refs/tags/0.13.tar.gz",
+        hash = "sha256:ca5b8804e3c910a66423a882d79bf3c9450b875ac8528791fb60ec9de667f758",
+        strip_prefix = "xclip-0.13",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/a/autoconf",
+        "//pkgs/a/automake",
+        "//pkgs/l/libtool",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/a/autoconf",
+        "//pkgs/a/automake",
+        "//pkgs/l/libtool",
+        "//pkgs/p/pkg-config",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxmu",
+        "//pkgs/l/libxt",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxmu",
+        "//pkgs/l/libxt",
+    ],
+    outputs = ["out", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "autoreconf -i",
+        "./configure --prefix=/usr --mandir=/usr/share/man",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
+    test_cmd = "xclip -version 2>&1 | grep -q '0\\.13'",
+)
