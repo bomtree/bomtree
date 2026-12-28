@@ -1,0 +1,105 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _qemu_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "./configure",
+            "--prefix=/usr",
+            "--libdir=/usr/lib",
+            "--target-list=x86_64-softmmu",
+            "--disable-docs",
+            # x86 needs no device tree; without this meson tries to fetch the dtc subproject.
+            "--disable-fdt",
+            "--disable-tests",
+            "--disable-werror",
+            "--disable-gtk",
+            "--disable-sdl",
+            "--disable-vnc",
+            "--disable-slirp",
+            "--enable-bzip2",
+            "--enable-curl",
+            "--enable-curses",
+            "--enable-gnutls",
+            "--enable-pixman",
+            "--enable-zstd",
+        ]),
+        # The build runs bzip2 -dc on bundled firmware (pc-bios/*.fd.bz2); in the sandbox
+        # bzip2's libbz2 lives in a per-package lib dir, so make it visible to the loader.
+        'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/bzip2-* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+    ])
+
+c_package(
+    name = "qemu",
+    version = "11.2.0",
+    default = True,
+    ignored_cves = {
+        "CVE-2023-2680": "Not affected: Red Hat-specific packaging issue (incomplete fix for CVE-2021-3750 in RHEL 9.1 RHSA-2022:7967); Red Hat states this CVE is not applicable to any upstream QEMU version.",
+        "CVE-2024-6519": "Not affected: fixed upstream in QEMU 11.0.0-rc2; this recipe packages QEMU 11.2.0. The CVE record lists defaultStatus=affected without an upper bound.",
+        "CVE-2023-3354": "Not affected: fixed upstream in QEMU 8.1 (https://wiki.qemu.org/ChangeLog/8.1), and this recipe also explicitly passes --disable-vnc.",
+    },
+    description = "Generic and open-source machine emulator and virtualizer",
+    license = "GPL-2.0-only",
+    homepage = "https://www.qemu.org/",
+    src = https_tarball(
+        url = "https://download.qemu.org/qemu-11.2.0.tar.xz",
+        hash = "sha256:baae6eac4a6dbeffaff194e23f0fe7f72514480071bb2d0f0e9b70c3b4aaded5",
+        strip_prefix = "qemu-11.2.0",
+        # The upstream tarball ships vendored ROM sources (roms/hexagon-hypervisor,
+        # roms/edk2) containing dangling absolute symlinks to vendor-internal or
+        # host paths (e.g. /prj/qct/..., /opt/X11/include). Skip those instead of
+        # failing the fetch; they are doc images / macOS-only helpers unused by this build.
+        skip_unsafe_symlinks = True,
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/b/bison",
+        "//pkgs/f/flex",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/pip",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-setuptools",
+        "//pkgs/p/python-wheel",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/b/bison",
+        "//pkgs/f/flex",
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/pip",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-setuptools",
+        "//pkgs/p/python-wheel",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/b/bzip2",
+        "//pkgs/c/curl",
+        "//pkgs/g/glib",
+        "//pkgs/g/gnutls",
+        "//pkgs/n/ncurses",
+        "//pkgs/p/pixman",
+        "//pkgs/z/zlib",
+        "//pkgs/z/zstd",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/b/bzip2",
+        "//pkgs/c/curl",
+        "//pkgs/g/glib",
+        "//pkgs/g/gnutls",
+        "//pkgs/n/ncurses",
+        "//pkgs/p/pixman",
+        "//pkgs/z/zlib",
+        "//pkgs/z/zstd",
+    ],
+    outputs = ["out"],
+    build_cmd = _qemu_build_cmd,
+    test_cmd = "qemu-system-x86_64 --version",
+)
