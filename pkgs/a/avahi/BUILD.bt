@@ -36,7 +36,7 @@ def _avahi_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
-        "./configure " + " ".join(flags),
+        "CPPFLAGS=\"-I/usr/lib/dbus-1.0/include ${CPPFLAGS:-}\" ./configure " + " ".join(flags),
         'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
         'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
         'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
