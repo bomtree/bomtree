@@ -43,7 +43,7 @@ for f in glob.glob(d+"/*.cmake"):
         '  -DBUILD_QT6_TESTS=OFF \\',
         '  -DBUILD_CPP_TESTS=OFF \\',
         '  -DBUILD_MANUAL_TESTS=OFF',
-        'cmake --build build',
+        'cmake --build build >&2',
         'DESTDIR="$OUT/out" cmake --install build',
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
         'rm -f "$OUT/out/usr/lib/"*.a "$OUT/out/usr/lib/"*.la',
