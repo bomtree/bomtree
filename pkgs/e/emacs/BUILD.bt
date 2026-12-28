@@ -1,6 +1,38 @@
 load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "autotools_package")
 
+def _emacs_build_cmd(ctx):
+    flags = [
+        "--prefix=/usr",
+        "--without-x",
+        "--with-gnutls",
+        "--with-xml2",
+        "--with-zlib",
+        "--without-makeinfo",
+        "--without-tree-sitter",
+        "--without-native-compilation",
+        "--without-gpm",
+        "--without-dbus",
+        "--without-selinux",
+        "--without-sound",
+        "--without-libsystemd",
+        "--without-compress-install",
+        "--disable-build-details",
+    ]
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if ctx.target.os != "darwin":
+        lines.append('export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"')
+    lines.extend([
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+    return "\n".join(lines)
+
 autotools_package(
     name = "emacs",
     version = "31.1",
@@ -50,5 +82,6 @@ autotools_package(
         "//pkgs/z/zlib",
     ],
     outputs = ["out"],
-    test_cmd = '"$OUT/out/usr/bin/emacs" --version',
+    build_cmd = _emacs_build_cmd,
+    test_cmd = lambda ctx: "emacs --version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')" emacs --version',
 )
