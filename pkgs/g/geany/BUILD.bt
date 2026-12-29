@@ -40,6 +40,9 @@ autotools_package(
     description = "Fast and lightweight integrated development environment using GTK 3",
     license = "GPL-2.0-or-later",
     homepage = "https://www.geany.org/",
+    patches = [
+        patch("cve-2026-132756.patch", fixes = ["CVE-2026-132756"]),
+    ],
     src = https_tarball(
         url = "https://download.geany.org/geany-2.1.tar.bz2",
         hash = "sha256:6b96a8844463300c10b9692a0a5edad8236eec9e84342f575f83d4fc89331228",
