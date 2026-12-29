@@ -241,7 +241,7 @@ def format_ref(node: dict) -> str:
     enabled = node_enabled_features(node)
     suffix = ""
     if enabled:
-        suffix = "[" + ",".join(f"+{f}" for f in enabled) + "]"
+        suffix = "[" + ",".join(enabled) + "]"
     return f"bomtree#{node['package']}:{node['version']}{suffix}"
 
 
