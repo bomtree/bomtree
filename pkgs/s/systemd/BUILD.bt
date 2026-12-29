@@ -2,6 +2,22 @@ load("//lib/fetch.bt", "https_tarball")
 
 _SYSTEMD_VERSION = "263"
 
+_SYSTEMD_OUT_DEPS = [
+    "//pkgs/g/glibc",
+    "//pkgs/l/libcap",
+    "//pkgs/u/util-linux",
+    "//pkgs/l/libxcrypt",
+    "//pkgs/k/kmod",
+    "//pkgs/a/acl",
+    "//pkgs/l/libseccomp",
+    "//pkgs/p/pam",
+    "//pkgs/o/openssl:3",
+    "//pkgs/z/zstd",
+    "//pkgs/x/xz",
+    "//pkgs/l/lz4",
+    "//pkgs/l/libidn2",
+]
+
 def _systemd_build_cmd(ctx):
     deps_root = ".src_deps" if ctx.target.os == "darwin" else "/src/deps"
     py_path = "{r}/python/jinja2@3.1.6/src:/usr/lib/python3.13/site-packages".format(r = deps_root)
@@ -89,6 +105,12 @@ PY'''
         'ninja -C build -j"$JOBS"',
         patch_rpath_py,
         'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        # Split standalone client libraries (libudev, libsystemd) and their pkg-config files into $OUT/libs
+        # so RelocateSharedLibs rewrites libdir= in libudev.pc/libsystemd.pc to /usr/lib/bomtree/systemd-libs-<hash>.
+        'mkdir -p "$OUT/libs/usr/lib/pkgconfig"',
+        'mv "$OUT/out/usr/lib"/libudev.so* "$OUT/out/usr/lib"/libsystemd.so* "$OUT/libs/usr/lib/"',
+        'mv "$OUT/out/usr/lib/pkgconfig/libudev.pc" "$OUT/out/usr/lib/pkgconfig/libsystemd.pc" "$OUT/libs/usr/lib/pkgconfig/"',
+        'rmdir "$OUT/out/usr/lib/pkgconfig" 2>/dev/null || true',
         # Relocate installed /etc into /usr/share/factory/etc so compiled paths still read mutable /etc.
         'if [ -d "$OUT/out/etc" ]; then mkdir -p "$OUT/out/usr/share/factory/etc" && cp -a "$OUT/out/etc/." "$OUT/out/usr/share/factory/etc/" && rm -rf "$OUT/out/etc"; fi',
         'rm -rf "$OUT/out/var" "$OUT/out/run"',
@@ -108,7 +130,9 @@ def _systemd_test_cmd(ctx):
         "systemd-tmpfiles --version",
         "test -x /usr/lib/systemd/systemd",
         "test -L /usr/sbin/init",
-        "for b in /usr/bin/systemctl /usr/bin/udevadm /usr/bin/systemd-analyze /usr/bin/systemd-tmpfiles /usr/lib/systemd/systemd; do",
+        "test -e /usr/lib/bomtree/systemd-libs-*/libudev.so.1",
+        "test -e /usr/lib/bomtree/systemd-libs-*/libsystemd.so.0",
+        "for b in /usr/bin/systemctl /usr/bin/udevadm /usr/bin/systemd-analyze /usr/bin/systemd-tmpfiles /usr/lib/systemd/systemd /usr/lib/bomtree/systemd-libs-*/libudev.so.1 /usr/lib/bomtree/systemd-libs-*/libsystemd.so.0; do",
         '  if command -v ldd >/dev/null 2>&1; then ! ldd "$b" 2>&1 | grep -q "not found"; fi',
         "done",
     ])
@@ -143,22 +167,16 @@ package(
     source_deps = [
         "//sources/python/jinja2:3.1.6",
     ],
-    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
-        "//pkgs/g/glibc",
-        "//pkgs/l/libcap",
-        "//pkgs/u/util-linux",
-        "//pkgs/l/libxcrypt",
-        "//pkgs/k/kmod",
-        "//pkgs/a/acl",
-        "//pkgs/l/libseccomp",
-        "//pkgs/p/pam",
-        "//pkgs/o/openssl:3",
-        "//pkgs/z/zstd",
-        "//pkgs/x/xz",
-        "//pkgs/l/lz4",
-        "//pkgs/l/libidn2",
-    ],
-    outputs = ["out", "dev"],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else _SYSTEMD_OUT_DEPS,
+    output_deps = lambda ctx: {} if ctx.target.os == "darwin" else {
+        "libs": [
+            "//pkgs/g/glibc",
+        ],
+        "out": [
+            "^libs",
+        ] + _SYSTEMD_OUT_DEPS,
+    },
+    outputs = ["out", "libs", "dev"],
     build_cmd = _systemd_build_cmd,
     test_cmd = _systemd_test_cmd,
 )
