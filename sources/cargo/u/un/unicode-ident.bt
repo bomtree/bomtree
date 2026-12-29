@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/unicode-ident",
     license = "NOASSERTION",
     versions = {
+        "1.0.12": https_tarball(
+            url = "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.12.crate",
+            hash = "sha256:3354b9ac3fae1ff6755cb6db53683adb661634f67557942dea4facebec0fee4b",
+            strip_prefix = "unicode-ident-1.0.12",
+        ),
         "1.0.18": https_tarball(
             url = "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.18.crate",
             hash = "sha256:5a5f39404a5da50712a4c1eecf25e90dd62b613502b7e925fd4e4d19b5c96512",

@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/signal-hook-registry",
     license = "NOASSERTION",
     versions = {
+        "1.4.1": https_tarball(
+            url = "https://static.crates.io/crates/signal-hook-registry/signal-hook-registry-1.4.1.crate",
+            hash = "sha256:d8229b473baa5980ac72ef434c4415e70c4b5e71b423043adb4ba059f89c99a1",
+            strip_prefix = "signal-hook-registry-1.4.1",
+        ),
         "1.4.6": https_tarball(
             url = "https://static.crates.io/crates/signal-hook-registry/signal-hook-registry-1.4.6.crate",
             hash = "sha256:b2a4719bff48cee6b39d12c020eeb490953ad2443b7055bd0b21fca26bd8c28b",

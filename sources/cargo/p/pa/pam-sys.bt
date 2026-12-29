@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pam-sys",
+    license = "MIT OR Apache-2.0",
+    versions = {
+        "0.5.6": https_tarball(
+            url = "https://static.crates.io/crates/pam-sys/pam-sys-0.5.6.crate",
+            hash = "sha256:cd4858311a097f01a0006ef7d0cd50bca81ec430c949d7bf95cbefd202282434",
+            strip_prefix = "pam-sys-0.5.6",
+        ),
+    },
+)

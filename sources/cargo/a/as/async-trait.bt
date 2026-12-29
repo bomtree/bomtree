@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/async-trait",
     license = "NOASSERTION",
     versions = {
+        "0.1.80": https_tarball(
+            url = "https://static.crates.io/crates/async-trait/async-trait-0.1.80.crate",
+            hash = "sha256:c6fa2087f2753a7da8cc1c0dbfcf89579dd57458e36769de5ac750b4671737ca",
+            strip_prefix = "async-trait-0.1.80",
+        ),
         "0.1.92": https_tarball(
             url = "https://static.crates.io/crates/async-trait/async-trait-0.1.92.crate",
             hash = "sha256:82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667",

@@ -10,6 +10,16 @@ crate_versions(
             hash = "sha256:26d41b46a36d453748aedef1486d5c7a85db22e56aff34643984ea85514e94a3",
             strip_prefix = "windows_x86_64_gnullvm-0.42.2",
         ),
+        "0.48.5": https_tarball(
+            url = "https://static.crates.io/crates/windows_x86_64_gnullvm/windows_x86_64_gnullvm-0.48.5.crate",
+            hash = "sha256:0b7b52767868a23d5bab768e390dc5f5c55825b6d30b86c844ff2dc7414044cc",
+            strip_prefix = "windows_x86_64_gnullvm-0.48.5",
+        ),
+        "0.52.5": https_tarball(
+            url = "https://static.crates.io/crates/windows_x86_64_gnullvm/windows_x86_64_gnullvm-0.52.5.crate",
+            hash = "sha256:852298e482cd67c356ddd9570386e2862b5673c85bd5f88df9ab6802b334c596",
+            strip_prefix = "windows_x86_64_gnullvm-0.52.5",
+        ),
         "0.52.6": https_tarball(
             url = "https://static.crates.io/crates/windows_x86_64_gnullvm/windows_x86_64_gnullvm-0.52.6.crate",
             hash = "sha256:24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d",

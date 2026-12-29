@@ -1,0 +1,155 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "cargo_binary")
+load("//lib/systemd.bt", "factory_config", "sysusers_config", "tmpfiles_config")
+
+_GREETD_SERVICE = """[Unit]
+Description=Greeter daemon
+After=systemd-user-sessions.service plymouth-quit-wait.service getty@tty1.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/greetd
+IgnoreSIGPIPE=no
+SendSIGHUP=yes
+TimeoutStopSec=30s
+KeyringMode=shared
+Restart=always
+RestartSec=1
+StartLimitBurst=5
+StartLimitInterval=30
+
+[Install]
+Alias=display-manager.service
+"""
+
+_GREETD_CONFIG = """[terminal]
+vt = 1
+
+[default_session]
+command = "/usr/bin/agreety --cmd /usr/bin/sh"
+user = "greeter"
+"""
+
+_PAM_GREETD = """auth      include   system-auth
+account   include   system-auth
+password  include   system-auth
+session   include   system-auth
+-session  optional  pam_systemd.so
+"""
+
+_PAM_GREETD_GREETER = """auth      sufficient pam_permit.so
+account   include    system-auth
+session   include    system-auth
+-session  optional   pam_systemd.so
+"""
+
+def _greetd_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    return "\n".join([
+        "set -eu",
+        "export HOME=/tmp",
+        "export CARGO_NET_OFFLINE=true",
+        "export CARGO_TARGET_DIR=$PWD/target",
+        'PAM_RFLAGS=""',
+        'for d in /usr/lib/bomtree/pam-*; do [ -d "$d" ] && PAM_RFLAGS="${PAM_RFLAGS:+$PAM_RFLAGS }-L native=$d -C link-arg=-Wl,-rpath,$d"; done',
+        'export RUSTFLAGS="${RUSTFLAGS:+$RUSTFLAGS }${PAM_RFLAGS}"',
+        "cargo build --release --locked --offline --bin greetd --bin agreety",
+        'mkdir -p "$OUT/out/usr/bin" "$OUT/out/usr/lib/systemd/system"',
+        'install -m 755 target/release/greetd "$OUT/out/usr/bin/greetd"',
+        'install -m 755 target/release/agreety "$OUT/out/usr/bin/agreety"',
+        "cat > \"$OUT/out/usr/lib/systemd/system/greetd.service\" <<'BOMTREE_EOF'",
+        _GREETD_SERVICE.rstrip("\n"),
+        "BOMTREE_EOF",
+        'chmod 0644 "$OUT/out/usr/lib/systemd/system/greetd.service"',
+        sysusers_config("greetd", 'u greeter - "greetd greeter user" /var/lib/greeter /usr/bin/nologin\nm greeter video'),
+        tmpfiles_config("greetd", "d /var/lib/greeter 0750 greeter greeter -"),
+        factory_config("greetd/config.toml", _GREETD_CONFIG),
+        factory_config("pam.d/greetd", _PAM_GREETD),
+        factory_config("pam.d/greetd-greeter", _PAM_GREETD_GREETER),
+    ])
+
+cargo_binary(
+    name = "greetd",
+    version = "0.10.3",
+    default = True,
+    description = "Minimal and flexible login manager daemon",
+    license = "GPL-3.0-only",
+    homepage = "https://kl.wtf/projects/greetd",
+    src = https_tarball(
+        url = "https://git.sr.ht/~kennylevinsen/greetd/archive/0.10.3.tar.gz",
+        hash = "sha256:ee5cb70e0add4ca9c9fe57e47581ab0002d44c07743fb5492469f3b570db640b",
+        strip_prefix = "greetd-0.10.3",
+    ),
+    rustc = "//pkgs/r/rust",
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+        "//pkgs/p/pam",
+    ],
+    crate_deps = [
+        "//sources/cargo/addr2line:0.21.0",
+        "//sources/cargo/adler:1.0.2",
+        "//sources/cargo/async-trait:0.1.80",
+        "//sources/cargo/backtrace:0.3.71",
+        "//sources/cargo/bitflags:2.5.0",
+        "//sources/cargo/bytes:1.6.0",
+        "//sources/cargo/cc:1.0.95",
+        "//sources/cargo/cfg-if:1.0.0",
+        "//sources/cargo/enquote:1.1.0",
+        "//sources/cargo/getopts:0.2.21",
+        "//sources/cargo/gimli:0.28.1",
+        "//sources/cargo/itoa:1.0.11",
+        "//sources/cargo/libc:0.2.153",
+        "//sources/cargo/memchr:2.7.2",
+        "//sources/cargo/miniz_oxide:0.7.2",
+        "//sources/cargo/mio:0.8.11",
+        "//sources/cargo/nix:0.27.1",
+        "//sources/cargo/object:0.32.2",
+        "//sources/cargo/pam-sys:0.5.6",
+        "//sources/cargo/pin-project-lite:0.2.14",
+        "//sources/cargo/proc-macro2:1.0.81",
+        "//sources/cargo/quote:1.0.36",
+        "//sources/cargo/rpassword:5.0.1",
+        "//sources/cargo/rustc-demangle:0.1.23",
+        "//sources/cargo/ryu:1.0.17",
+        "//sources/cargo/serde:1.0.198",
+        "//sources/cargo/serde_derive:1.0.198",
+        "//sources/cargo/serde_json:1.0.116",
+        "//sources/cargo/signal-hook-registry:1.4.1",
+        "//sources/cargo/socket2:0.5.6",
+        "//sources/cargo/syn:2.0.60",
+        "//sources/cargo/thiserror:1.0.58",
+        "//sources/cargo/thiserror-impl:1.0.58",
+        "//sources/cargo/tokio:1.37.0",
+        "//sources/cargo/tokio-macros:2.2.0",
+        "//sources/cargo/unicode-ident:1.0.12",
+        "//sources/cargo/unicode-width:0.1.11",
+        "//sources/cargo/wasi:0.11.0+wasi-snapshot-preview1",
+        "//sources/cargo/winapi:0.3.9",
+        "//sources/cargo/winapi-i686-pc-windows-gnu:0.4.0",
+        "//sources/cargo/winapi-x86_64-pc-windows-gnu:0.4.0",
+        "//sources/cargo/windows-sys:0.48.0",
+        "//sources/cargo/windows-sys:0.52.0",
+        "//sources/cargo/windows-targets:0.48.5",
+        "//sources/cargo/windows-targets:0.52.5",
+        "//sources/cargo/windows_aarch64_gnullvm:0.48.5",
+        "//sources/cargo/windows_aarch64_gnullvm:0.52.5",
+        "//sources/cargo/windows_aarch64_msvc:0.48.5",
+        "//sources/cargo/windows_aarch64_msvc:0.52.5",
+        "//sources/cargo/windows_i686_gnu:0.48.5",
+        "//sources/cargo/windows_i686_gnu:0.52.5",
+        "//sources/cargo/windows_i686_gnullvm:0.52.5",
+        "//sources/cargo/windows_i686_msvc:0.48.5",
+        "//sources/cargo/windows_i686_msvc:0.52.5",
+        "//sources/cargo/windows_x86_64_gnu:0.48.5",
+        "//sources/cargo/windows_x86_64_gnu:0.52.5",
+        "//sources/cargo/windows_x86_64_gnullvm:0.48.5",
+        "//sources/cargo/windows_x86_64_gnullvm:0.52.5",
+        "//sources/cargo/windows_x86_64_msvc:0.48.5",
+        "//sources/cargo/windows_x86_64_msvc:0.52.5",
+    ],
+    build_cmd = _greetd_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else "greetd --help >/dev/null && agreety --help >/dev/null && test -f /usr/lib/systemd/system/greetd.service && test -f /usr/share/factory/etc/greetd/config.toml && test -f /usr/share/factory/etc/pam.d/greetd && test -f /usr/share/factory/etc/pam.d/greetd-greeter",
+)

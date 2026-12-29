@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/rustc-demangle",
     license = "NOASSERTION",
     versions = {
+        "0.1.23": https_tarball(
+            url = "https://static.crates.io/crates/rustc-demangle/rustc-demangle-0.1.23.crate",
+            hash = "sha256:d626bb9dae77e28219937af045c257c28bfd3f69333c512553507f5f9798cb76",
+            strip_prefix = "rustc-demangle-0.1.23",
+        ),
         "0.1.27": https_tarball(
             url = "https://static.crates.io/crates/rustc-demangle/rustc-demangle-0.1.27.crate",
             hash = "sha256:b50b8869d9fc858ce7266cce0194bd74df58b9d0e3f6df3a9fc8eb470d95c09d",

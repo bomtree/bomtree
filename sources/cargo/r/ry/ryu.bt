@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/ryu",
     license = "NOASSERTION",
     versions = {
+        "1.0.17": https_tarball(
+            url = "https://static.crates.io/crates/ryu/ryu-1.0.17.crate",
+            hash = "sha256:e86697c916019a8588c99b5fac3cead74ec0b4b819707a682fd4d23fa0ce1ba1",
+            strip_prefix = "ryu-1.0.17",
+        ),
         "1.0.20": https_tarball(
             url = "https://static.crates.io/crates/ryu/ryu-1.0.20.crate",
             hash = "sha256:28d3b2b1366ec20994f1fd18c3c594f05c5dd4bc44d8bb0c1c632c8d6829481f",

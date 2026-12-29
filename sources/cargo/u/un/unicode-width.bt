@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/unicode-width",
     license = "NOASSERTION",
     versions = {
+        "0.1.11": https_tarball(
+            url = "https://static.crates.io/crates/unicode-width/unicode-width-0.1.11.crate",
+            hash = "sha256:e51733f11c9c4f72aa0c160008246859e340b00807569a0da0e7a1079b27ba85",
+            strip_prefix = "unicode-width-0.1.11",
+        ),
         "0.1.14": https_tarball(
             url = "https://static.crates.io/crates/unicode-width/unicode-width-0.1.14.crate",
             hash = "sha256:7dd6e30e90baa6f72411720665d41d89b9a3d039dc45b8faea1ddd07f617f6af",

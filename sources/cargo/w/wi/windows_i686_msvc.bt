@@ -10,6 +10,16 @@ crate_versions(
             hash = "sha256:44d840b6ec649f480a41c8d80f9c65108b92d89345dd94027bfe06ac444d1060",
             strip_prefix = "windows_i686_msvc-0.42.2",
         ),
+        "0.48.5": https_tarball(
+            url = "https://static.crates.io/crates/windows_i686_msvc/windows_i686_msvc-0.48.5.crate",
+            hash = "sha256:8f55c233f70c4b27f66c523580f78f1004e8b5a8b659e05a4eb49d4166cca406",
+            strip_prefix = "windows_i686_msvc-0.48.5",
+        ),
+        "0.52.5": https_tarball(
+            url = "https://static.crates.io/crates/windows_i686_msvc/windows_i686_msvc-0.52.5.crate",
+            hash = "sha256:db3c2bf3d13d5b658be73463284eaf12830ac9a26a90c717b7f771dfe97487bf",
+            strip_prefix = "windows_i686_msvc-0.52.5",
+        ),
         "0.52.6": https_tarball(
             url = "https://static.crates.io/crates/windows_i686_msvc/windows_i686_msvc-0.52.6.crate",
             hash = "sha256:240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66",

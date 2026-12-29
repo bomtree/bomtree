@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/tokio-macros",
     license = "NOASSERTION",
     versions = {
+        "2.2.0": https_tarball(
+            url = "https://static.crates.io/crates/tokio-macros/tokio-macros-2.2.0.crate",
+            hash = "sha256:5b8a1e28f2deaa14e508979454cb3a223b10b938b45af148bc0986de36f1923b",
+            strip_prefix = "tokio-macros-2.2.0",
+        ),
         "2.7.0": https_tarball(
             url = "https://static.crates.io/crates/tokio-macros/tokio-macros-2.7.0.crate",
             hash = "sha256:385a6cb71ab9ab790c5fe8d67f1645e6c450a7ce006a33de03daa956cf70a496",
