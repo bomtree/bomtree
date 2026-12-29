@@ -47,7 +47,7 @@ c_package(
     ],
     runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
-        "//pkgs/e/eudev",
+        "//pkgs/s/systemd^libs",
         "//pkgs/l/libusb",
         "//pkgs/h/hwdata",
     ],
