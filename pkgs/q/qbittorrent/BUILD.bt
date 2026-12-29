@@ -1,0 +1,135 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _qbittorrent_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    setup_lines = [
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    cmake_flags = [
+        "cmake -S . -B build -G Ninja",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DGUI=ON",
+        "-DWEBUI=ON",
+        "-DTESTING=OFF",
+    ]
+    if not is_darwin:
+        cmake_flags.extend([
+            "-DDBUS=ON",
+            "-DSYSTEMD=OFF",
+            "-DCMAKE_C_COMPILER=/usr/lib/bomtree-wrappers/bin/cc",
+            "-DCMAKE_CXX_COMPILER=/usr/lib/bomtree-wrappers/bin/c++",
+            "-DCMAKE_SKIP_RPATH=ON",
+            '-DCMAKE_PREFIX_PATH="$PWD/../bomtree-cmake;/usr"',
+            '-DQt6_DIR="$PWD/../bomtree-cmake/lib/cmake/Qt6"',
+        ])
+        setup_lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            r"""mkdir -p ../bomtree-cmake/lib/cmake
+python3 - ../bomtree-cmake/lib/cmake <<'PYEOF'
+import pathlib, re, shutil, sys
+
+dst_root = pathlib.Path(sys.argv[1]).resolve()
+cmake_root = pathlib.Path("/usr/lib/cmake")
+bomtree_root = pathlib.Path("/usr/lib/bomtree")
+
+lib_map = {}
+for d in sorted(bomtree_root.glob("*")):
+    if not d.is_dir():
+        continue
+    for f in d.glob("lib*.so*"):
+        if not f.is_dir():
+            lib_map.setdefault(f.name, str(d / f.name))
+
+def relocate_lib_path(match):
+    prefix, name = match.group(1), match.group(2)
+    if name.endswith(".a"):
+        return match.group(0)
+    return lib_map.get(name, match.group(0))
+
+patterns = ("Qt6*", "LibtorrentRasterbar*", "Boost*")
+for pat in patterns:
+    for src_dir in sorted(cmake_root.glob(pat)):
+        if not src_dir.is_dir():
+            continue
+        dst_dir = dst_root / src_dir.name
+        shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
+        for f in dst_dir.rglob("*.cmake"):
+            s = f.read_text()
+            s2 = re.sub(r'get_filename_component\(_IMPORT_PREFIX "[^"]+" PATH\)', 'set(_IMPORT_PREFIX "/usr")', s)
+            s2 = re.sub(r'if\(_IMPORT_PREFIX STREQUAL "/"\)\s*set\(_IMPORT_PREFIX ""\)\s*endif\(\)', 'set(_IMPORT_PREFIX "/usr")', s2)
+            s2 = re.sub(r'get_filename_component\(PACKAGE_PREFIX_DIR "[^"]+" ABSOLUTE\)', 'set(PACKAGE_PREFIX_DIR "/usr")', s2)
+            s2 = re.sub(r'get_filename_component\(QT6_INSTALL_PREFIX "?\$\{CMAKE_CURRENT_LIST_DIR\}(?:/\.\.){3}/?"? ABSOLUTE\)', 'set(QT6_INSTALL_PREFIX "/usr")', s2)
+            s2 = re.sub(r'get_filename_component\(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX\s+[^\)]+\)', 'set(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX "/usr")', s2)
+            s2 = re.sub(r'set\(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX\s+"[^"]*"\s+CACHE[^\)]*\)', 'set(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX "/usr" CACHE PATH "" FORCE)', s2)
+            s2 = re.sub(r'(?<!libexec/)(\$\{_IMPORT_PREFIX\}/lib/)(lib[^";\s\)/]+)', relocate_lib_path, s2)
+            s2 = re.sub(r'(?<!libexec/)(/usr/lib/)(lib[^";\s\)/]+)', relocate_lib_path, s2)
+            if s2 != s:
+                f.write_text(s2)
+PYEOF
+""",
+        ])
+        configure_cmd = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" ' + " ".join(cmake_flags)
+    else:
+        configure_cmd = " ".join(cmake_flags)
+
+    return "\n".join(setup_lines + [
+        configure_cmd,
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+c_package(
+    name = "qbittorrent",
+    version = "5.3.2",
+    default = True,
+    description = "Free and open-source BitTorrent client with Qt 6 GUI and web UI",
+    license = "GPL-2.0-or-later WITH OpenSSL-exception",
+    homepage = "https://www.qbittorrent.org/",
+    src = https_tarball(
+        url = "https://github.com/qbittorrent/qBittorrent/archive/refs/tags/release-5.3.2.tar.gz",
+        hash = "sha256:11ea87efc3fb11d462a02310e0d950450ea7c461989a445b27b357b3b1dceaa5",
+        strip_prefix = "qBittorrent-release-5.3.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/b/boost",
+        "//pkgs/l/libtorrent-rasterbar",
+        "//pkgs/o/openssl:3",
+        "//pkgs/q/qt",
+        "//pkgs/q/qtsvg",
+        "//pkgs/q/qttools",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/b/boost",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+        "//pkgs/l/libtorrent-rasterbar",
+        "//pkgs/m/mesa",
+        "//pkgs/o/openssl:3",
+        "//pkgs/q/qt",
+        "//pkgs/q/qtsvg",
+        "//pkgs/q/qttools",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out"],
+    build_cmd = _qbittorrent_build_cmd,
+    test_cmd = "qbittorrent --version",
+)
