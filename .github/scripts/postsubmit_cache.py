@@ -1495,12 +1495,13 @@ def compute_wave(
     allowset: set[str] | frozenset[str],
     cached_hashes: set[str],
     excluded_failed_hashes: set[str],
+    candidate_hashes: set[str] | None = None,
 ) -> dict:
     """Compute ready, blocked, cached, and failed-excluded allowlisted binary targets.
 
-    Walks ``build_deps | runtime_deps`` through non-allowlisted binary nodes (ignoring
-    ``kind == "source"`` nodes and guarding cycles) so a package waits for any reachable
-    uncached allowlisted binary dependency before being scheduled.
+    Walks ``build_deps | runtime_deps`` through non-allowlisted (or out-of-scope) binary
+    nodes (ignoring ``kind == "source"`` nodes and guarding cycles) so a package waits
+    for any reachable uncached in-scope allowlisted binary dependency before being scheduled.
     """
     license_by_input_hash: dict[str, dict] = {}
     deps_by_hash: dict[str, set[str]] = {}
@@ -1552,16 +1553,23 @@ def compute_wave(
             if dep_hash and dep_hash != in_hash:
                 deps_by_hash[in_hash].add(dep_hash)
 
-    allowed_hashes = {
+    all_allowed_hashes = {
         h
         for h, meta in license_by_input_hash.items()
         if is_license_allowed(meta.get("license") or "", allowset)
     }
-    norm_cached = {normalize_input_hash(h) for h in cached_hashes} & allowed_hashes
-    norm_failed = {normalize_input_hash(h) for h in excluded_failed_hashes} & allowed_hashes
+    if candidate_hashes is None:
+        universe = set(license_by_input_hash.keys())
+    else:
+        universe = {
+            normalize_input_hash(h) for h in candidate_hashes if h
+        } & set(license_by_input_hash.keys())
+    scoped_hashes = universe & all_allowed_hashes
+    norm_cached = {normalize_input_hash(h) for h in cached_hashes} & scoped_hashes
+    norm_failed = {normalize_input_hash(h) for h in excluded_failed_hashes} & scoped_hashes
 
     def reachable_blockers(start_hash: str) -> tuple[set[str], set[str]]:
-        """Return (uncached_allowlisted_blockers, unallowlisted_deps_seen)."""
+        """Return (uncached_scoped_blockers, unallowlisted_deps_seen)."""
         blockers: set[str] = set()
         unallowlisted_seen: set[str] = set()
         visited: set[str] = {start_hash}
@@ -1571,13 +1579,15 @@ def compute_wave(
             if dep_hash in visited:
                 continue
             visited.add(dep_hash)
-            if dep_hash in allowed_hashes:
+            if dep_hash in scoped_hashes:
                 if dep_hash not in norm_cached:
                     blockers.add(dep_hash)
-                # Cached allowlisted deps are satisfied and do not need deeper traversal.
+                # Cached in-scope deps are satisfied and do not need deeper traversal.
                 continue
-            # Non-allowlisted binary dep: traverse through it so allowlisted deps behind it wait.
-            unallowlisted_seen.add(dep_hash)
+            # Non-allowlisted or out-of-scope binary dep: traverse through it so
+            # reachable in-scope allowlisted deps behind it still wait.
+            if dep_hash not in all_allowed_hashes:
+                unallowlisted_seen.add(dep_hash)
             stack.extend(deps_by_hash.get(dep_hash, ()))
         return blockers, unallowlisted_seen
 
@@ -1589,9 +1599,9 @@ def compute_wave(
     failed_items: list[dict] = []
     skipped_items: list[dict] = []
 
-    for h in sorted(license_by_input_hash):
+    for h in sorted(universe):
         item = item_by_hash[h]
-        if h not in allowed_hashes:
+        if h not in all_allowed_hashes:
             skipped_items.append(item)
             continue
         if h in norm_cached:
@@ -1621,7 +1631,7 @@ def compute_wave(
     skipped_items.sort(key=key_fn)
 
     return {
-        "total_allowed": len(allowed_hashes),
+        "total_allowed": len(scoped_hashes),
         "cached": cached_items,
         "failed": failed_items,
         "ready": ready_items,
@@ -1629,7 +1639,7 @@ def compute_wave(
         "blocked": blocked_items,
         "blocked_by_failed": blocked_by_failed_items,
         "skipped": skipped_items,
-        "remaining_count": len(allowed_hashes) - len(cached_items),
+        "remaining_count": len(scoped_hashes) - len(cached_items),
         "license_by_input_hash": license_by_input_hash,
     }
 
@@ -1672,6 +1682,90 @@ def pack_shards(
     return shards
 
 
+def _emit_empty_wave_plan(
+    args: argparse.Namespace,
+    mode: str,
+    head_sha: str,
+    allowlist: list[str],
+    base_sha: str = "",
+    min_sha: str = "",
+    max_sha: str = "",
+    min_age_raw: str = "",
+    max_age_raw: str = "",
+    reason: str = "",
+) -> int:
+    report = {
+        "mode": mode,
+        "round": int(args.round),
+        "arch": args.arch,
+        "base_sha": base_sha,
+        "head_sha": head_sha,
+        "allowlist": allowlist,
+        "head_requests": 0,
+        "probe_error_count": 0,
+        "total_allowed": 0,
+        "cached_count": 0,
+        "failed_excluded_count": 0,
+        "ready_count": 0,
+        "blocked_count": 0,
+        "blocked_by_failed_count": 0,
+        "skipped_count": 0,
+        "deferred_cap_count": 0,
+        "remaining_count": 0,
+        "shard_count": 0,
+        "shards": [],
+        "ready": [],
+        "blocked": [],
+        "failed_excluded": [],
+        "target_hashes": [],
+        "license_by_input_hash": {},
+    }
+    if mode == "backfill":
+        report["min_sha"] = min_sha
+        report["max_sha"] = max_sha
+        report["min_age"] = min_age_raw
+        report["max_age"] = max_age_raw
+    Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.out_json).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    if args.out_matrix:
+        Path(args.out_matrix).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out_matrix).write_text("[]\n", encoding="utf-8")
+    if args.shard_dir:
+        Path(args.shard_dir).mkdir(parents=True, exist_ok=True)
+    lines = [
+        f"#### Wave Plan — Round {args.round} (`{args.arch}`)",
+        "",
+        f"- **Mode:** `{mode}`",
+        f"- **Head:** `{head_sha[:12]}`",
+    ]
+    if base_sha:
+        lines.append(f"- **Base:** `{base_sha[:12]}`")
+    if mode == "backfill":
+        lines.append(
+            f"- **Age window:** min_age=`{min_age_raw or 'none'}` "
+            f"(commit `{min_sha[:12] if min_sha else 'none'}`), "
+            f"max_age=`{max_age_raw or 'none'}` "
+            f"(commit `{max_sha[:12] if max_sha else 'none'}`)"
+        )
+    lines.extend(
+        [
+            "- **Allowlisted binaries:** 0",
+            "- **Ready this round:** 0 across **0** shard(s)",
+            "- **Remaining uncached allowlisted:** 0",
+        ]
+    )
+    if reason:
+        lines.append(f"- **Note:** {reason}")
+    lines.append("")
+    append_summary(args.summary, lines)
+    print(
+        f"[{args.arch}] wave round={args.round} mode={mode} head={head_sha[:12]} "
+        f"allowed=0 cached=0 ready=0 shards=0 blocked=0 failed_excl=0 remaining=0 "
+        f"head_requests=0 probe_errors=0"
+    )
+    return 0
+
+
 def cmd_plan_wave(args: argparse.Namespace) -> int:
     repo = os.path.abspath(args.repo)
     bomtree_bin = os.path.abspath(args.bomtree)
@@ -1682,33 +1776,256 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
     if args.max_shards < 0:
         sys.stderr.write("error: --max-shards must be >= 0\n")
         return 1
+    max_packages = int(getattr(args, "max_packages", 0) or 0)
+    if max_packages < 0:
+        sys.stderr.write("error: --max-packages must be >= 0\n")
+        return 1
 
     head_sha = resolve_commit(repo, args.head)
     excluded_failed = load_hash_set(args.exclude_hashes)
 
+    mode = getattr(args, "mode", "all") or "all"
+    packages_raw = (getattr(args, "packages", "") or "").strip()
+    if mode == "explicit" and packages_raw.lower() == "all":
+        mode = "all"
+
+    target_hashes_path = (getattr(args, "target_hashes", "") or "").strip()
+    use_pinned_targets = bool(target_hashes_path) and Path(target_hashes_path).is_file()
+
+    base_sha = ""
+    min_sha = ""
+    max_sha = ""
+    min_age_raw = (getattr(args, "min_age", "") or "").strip()
+    max_age_raw = (getattr(args, "max_age", "") or "").strip()
+    min_age_td = None
+    max_age_td = None
+    explicit_refs: list[str] = []
+
+    if use_pinned_targets:
+        pinned_targets = load_hash_set(target_hashes_path)
+        if not pinned_targets:
+            return _emit_empty_wave_plan(
+                args,
+                mode=mode,
+                head_sha=head_sha,
+                allowlist=allowlist,
+                reason="Pinned target set is empty; skipping eval and HEAD probes.",
+            )
+    else:
+        if mode == "diff":
+            if not getattr(args, "base", ""):
+                sys.stderr.write("error: --base is required in diff mode\n")
+                return 1
+            base_sha = resolve_commit(repo, args.base)
+        elif mode == "backfill":
+            min_age_td = parse_duration(min_age_raw)
+            max_age_td = parse_duration(max_age_raw)
+            now_utc = parse_now_utc(getattr(args, "now", ""))
+            if min_age_td is not None:
+                min_sha = find_commit_before(repo, head_sha, now_utc - min_age_td)
+                if not min_sha:
+                    return _emit_empty_wave_plan(
+                        args,
+                        mode=mode,
+                        head_sha=head_sha,
+                        allowlist=allowlist,
+                        min_sha=min_sha,
+                        max_sha=max_sha,
+                        min_age_raw=min_age_raw if min_age_td is not None else "",
+                        max_age_raw=max_age_raw if max_age_td is not None else "",
+                        reason=f"No commit older than min_age={min_age_raw}; skipping eval and HEAD probes.",
+                    )
+            else:
+                min_sha = head_sha
+            if max_age_td is not None:
+                max_sha = find_commit_before(repo, head_sha, now_utc - max_age_td)
+                if max_sha and max_sha == min_sha:
+                    return _emit_empty_wave_plan(
+                        args,
+                        mode=mode,
+                        head_sha=head_sha,
+                        allowlist=allowlist,
+                        min_sha=min_sha,
+                        max_sha=max_sha,
+                        min_age_raw=min_age_raw if min_age_td is not None else "",
+                        max_age_raw=max_age_raw if max_age_td is not None else "",
+                        reason="Empty backfill age window; skipping eval and HEAD probes.",
+                    )
+        elif mode == "explicit":
+            explicit_refs = parse_package_list(packages_raw)
+            if not explicit_refs:
+                sys.stderr.write("error: --packages must be non-empty in explicit mode\n")
+                return 1
+
+    candidate_hashes: set[str] | None = None
     with tempfile.TemporaryDirectory(prefix="bomtree-wave-eval-") as tmp:
         tmp_path = Path(tmp)
         mirror_dir = tmp_path / "mirror.git"
-        resolved = populate_mirror(repo, mirror_dir, [(head_sha, "wave-head")])
+        commits: list[tuple[str, str]] = [(head_sha, "wave-head")]
+        seen_shas = {head_sha}
+        if not use_pinned_targets:
+            if mode == "diff" and base_sha not in seen_shas:
+                commits.append((base_sha, "wave-base"))
+                seen_shas.add(base_sha)
+            if mode == "backfill":
+                if min_sha and min_sha not in seen_shas:
+                    commits.append((min_sha, "wave-min"))
+                    seen_shas.add(min_sha)
+                if max_sha and max_sha not in seen_shas:
+                    commits.append((max_sha, "wave-max"))
+                    seen_shas.add(max_sha)
+
+        resolved = populate_mirror(repo, mirror_dir, commits)
         mirror_url = "file://" + mirror_dir.as_posix()
-        head_refs = discover_refs(repo, head_sha)
-        _, head_nodes = eval_graph(
-            bomtree_bin,
-            store_dir,
-            args.arch,
-            mirror_url,
-            resolved[head_sha],
-            tmp_path / "head.bt",
-            head_refs,
-            f"wave-r{args.round}",
-        )
+
+        if use_pinned_targets:
+            if mode == "explicit" and packages_raw:
+                eval_refs = parse_package_list(packages_raw)
+            else:
+                eval_refs = discover_refs(repo, head_sha)
+            _, head_nodes = eval_graph(
+                bomtree_bin,
+                store_dir,
+                args.arch,
+                mirror_url,
+                resolved[head_sha],
+                tmp_path / "head.bt",
+                eval_refs,
+                f"wave-r{args.round}",
+            )
+            candidate_hashes = set(pinned_targets)
+        elif mode == "diff":
+            base_refs = discover_refs(repo, base_sha)
+            head_refs = discover_refs(repo, head_sha)
+            _, base_nodes = eval_graph(
+                bomtree_bin,
+                store_dir,
+                args.arch,
+                mirror_url,
+                resolved[base_sha],
+                tmp_path / "base.bt",
+                base_refs,
+                f"wave-r{args.round}-base",
+            )
+            _, head_nodes = eval_graph(
+                bomtree_bin,
+                store_dir,
+                args.arch,
+                mirror_url,
+                resolved[head_sha],
+                tmp_path / "head.bt",
+                head_refs,
+                f"wave-r{args.round}-head",
+            )
+            base_hashes = {
+                normalize_input_hash(n.get("input_hash", ""))
+                for n in base_nodes.values()
+                if n.get("kind") == "binary" and n.get("input_hash")
+            }
+            candidate_hashes = {
+                normalize_input_hash(n.get("input_hash", ""))
+                for n in head_nodes.values()
+                if n.get("kind") == "binary"
+                and n.get("input_hash")
+                and normalize_input_hash(n["input_hash"]) not in base_hashes
+            }
+        elif mode == "backfill":
+            head_refs = discover_refs(repo, head_sha)
+            _, head_nodes = eval_graph(
+                bomtree_bin,
+                store_dir,
+                args.arch,
+                mirror_url,
+                resolved[head_sha],
+                tmp_path / "head.bt",
+                head_refs,
+                f"wave-r{args.round}-head",
+            )
+            if min_sha == head_sha:
+                min_nodes = head_nodes
+            else:
+                min_refs = discover_refs(repo, min_sha)
+                _, min_nodes = eval_graph(
+                    bomtree_bin,
+                    store_dir,
+                    args.arch,
+                    mirror_url,
+                    resolved[min_sha],
+                    tmp_path / "min.bt",
+                    min_refs,
+                    f"wave-r{args.round}-min",
+                )
+            min_hashes = {
+                normalize_input_hash(n.get("input_hash", ""))
+                for n in min_nodes.values()
+                if n.get("kind") == "binary" and n.get("input_hash")
+            }
+            max_hashes: set[str] = set()
+            if max_sha:
+                max_refs = discover_refs(repo, max_sha)
+                _, max_nodes = eval_graph(
+                    bomtree_bin,
+                    store_dir,
+                    args.arch,
+                    mirror_url,
+                    resolved[max_sha],
+                    tmp_path / "max.bt",
+                    max_refs,
+                    f"wave-r{args.round}-max",
+                )
+                max_hashes = {
+                    normalize_input_hash(n.get("input_hash", ""))
+                    for n in max_nodes.values()
+                    if n.get("kind") == "binary" and n.get("input_hash")
+                }
+            candidate_hashes = {
+                normalize_input_hash(n.get("input_hash", ""))
+                for n in head_nodes.values()
+                if n.get("kind") == "binary"
+                and n.get("input_hash")
+                and normalize_input_hash(n["input_hash"]) in min_hashes
+                and normalize_input_hash(n["input_hash"]) not in max_hashes
+            }
+        elif mode == "explicit":
+            roots, head_nodes = eval_graph(
+                bomtree_bin,
+                store_dir,
+                args.arch,
+                mirror_url,
+                resolved[head_sha],
+                tmp_path / "head.bt",
+                explicit_refs,
+                f"wave-r{args.round}",
+            )
+            candidate_hashes = set()
+            for nid in roots:
+                n = head_nodes.get(nid)
+                if n and n.get("kind") == "binary" and n.get("input_hash"):
+                    candidate_hashes.add(normalize_input_hash(n["input_hash"]))
+        else:
+            head_refs = discover_refs(repo, head_sha)
+            _, head_nodes = eval_graph(
+                bomtree_bin,
+                store_dir,
+                args.arch,
+                mirror_url,
+                resolved[head_sha],
+                tmp_path / "head.bt",
+                head_refs,
+                f"wave-r{args.round}",
+            )
+            candidate_hashes = None
 
     allowed_probe_hashes: set[str] = set()
     for n in head_nodes.values():
         if n.get("kind") != "binary":
             continue
         in_hash = normalize_input_hash(n.get("input_hash", ""))
-        if in_hash and is_license_allowed((n.get("license") or "").strip(), allowset):
+        if not in_hash:
+            continue
+        if candidate_hashes is not None and in_hash not in candidate_hashes:
+            continue
+        if is_license_allowed((n.get("license") or "").strip(), allowset):
             allowed_probe_hashes.add(in_hash)
 
     check_cache_url = (args.check_cache or "").strip()
@@ -1729,8 +2046,68 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
                 f"warning: {len(probe_errors) - 20} additional cache HEAD probe failures omitted\n"
             )
 
-    wave = compute_wave(head_nodes, allowset, cached_hashes, excluded_failed)
+    deferred_cap_count = 0
+    if not use_pinned_targets and max_packages > 0:
+        uncached_allowed = allowed_probe_hashes - cached_hashes
+        if len(uncached_allowed) > max_packages:
+            item_by_hash: dict[str, dict] = {}
+            for nid, n in head_nodes.items():
+                if n.get("kind") != "binary":
+                    continue
+                in_hash = normalize_input_hash(n.get("input_hash", ""))
+                if in_hash not in uncached_allowed:
+                    continue
+                ref = format_ref(n)
+                cand = {
+                    "node_id": nid,
+                    "ref": ref,
+                    "package": n.get("package", ""),
+                    "version": n.get("version", ""),
+                    "license": (n.get("license") or "").strip(),
+                    "features": node_enabled_features(n),
+                    "old_input_hash": "",
+                    "new_input_hash": in_hash,
+                }
+                prev = item_by_hash.get(in_hash)
+                if prev is None or (cand["package"], cand["version"], cand["ref"]) < (
+                    prev["package"],
+                    prev["version"],
+                    prev["ref"],
+                ):
+                    item_by_hash[in_hash] = cand
+            ordered_uncached = topo_sort_allowed(head_nodes, list(item_by_hash.values()))
+            selected_uncached = {
+                it["new_input_hash"] for it in ordered_uncached[:max_packages]
+            }
+            deferred_cap_count = len(uncached_allowed) - len(selected_uncached)
+            non_allowlisted_candidates = (
+                candidate_hashes - allowed_probe_hashes
+                if candidate_hashes is not None
+                else set()
+            )
+            candidate_hashes = (
+                (allowed_probe_hashes & cached_hashes)
+                | selected_uncached
+                | non_allowlisted_candidates
+            )
+
+    wave = compute_wave(
+        head_nodes,
+        allowset,
+        cached_hashes,
+        excluded_failed,
+        candidate_hashes=candidate_hashes,
+    )
     shards = pack_shards(wave["ready"], int(args.max_shards), wave["ready_unallowlisted"])
+
+    persisted_target_hashes: list[str] | None = None
+    if use_pinned_targets or mode != "all" or max_packages > 0:
+        persisted_target_hashes = sorted(
+            {
+                item["new_input_hash"]
+                for item in (wave["cached"] + wave["ready"] + wave["blocked"] + wave["failed"])
+            }
+        )
 
     shard_dir = Path(args.shard_dir) if args.shard_dir else None
     matrix_entries: list[dict] = []
@@ -1745,7 +2122,7 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
                 "round": int(args.round),
                 "shard": shard_id,
                 "arch": args.arch,
-                "base_sha": "",
+                "base_sha": base_sha,
                 "head_sha": head_sha,
                 "max_packages": 0,
                 "head_requests": 0,
@@ -1764,8 +2141,10 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
             )
 
     report = {
+        "mode": mode,
         "round": int(args.round),
         "arch": args.arch,
+        "base_sha": base_sha,
         "head_sha": head_sha,
         "allowlist": allowlist,
         "head_requests": len(allowed_probe_hashes) if check_cache_url else 0,
@@ -1777,6 +2156,7 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
         "blocked_count": len(wave["blocked"]),
         "blocked_by_failed_count": len(wave["blocked_by_failed"]),
         "skipped_count": len(wave["skipped"]),
+        "deferred_cap_count": deferred_cap_count,
         "remaining_count": wave["remaining_count"],
         "shard_count": len(shards),
         "shards": matrix_entries,
@@ -1785,6 +2165,13 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
         "failed_excluded": wave["failed"],
         "license_by_input_hash": wave["license_by_input_hash"],
     }
+    if persisted_target_hashes is not None:
+        report["target_hashes"] = persisted_target_hashes
+    if mode == "backfill":
+        report["min_sha"] = min_sha
+        report["max_sha"] = max_sha
+        report["min_age"] = min_age_raw if min_age_td is not None else ""
+        report["max_age"] = max_age_raw if max_age_td is not None else ""
 
     Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out_json).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -1796,26 +2183,40 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
     lines = [
         f"#### Wave Plan — Round {args.round} (`{args.arch}`)",
         "",
-        f"- **Head:** `{head_sha[:12]}`",
-        f"- **Allowlisted binaries:** {wave['total_allowed']}",
-        f"- **Already cached:** {len(wave['cached'])}",
-        f"- **Ready this round:** {len(wave['ready'])} across **{len(shards)}** shard(s)",
-        f"- **Blocked by uncached deps:** {len(wave['blocked'])} (of which {len(wave['blocked_by_failed'])} blocked by previously failed)",
-        f"- **Previously failed (skipped):** {len(wave['failed'])}",
-        f"- **Non-allowlisted skipped:** {len(wave['skipped'])}",
-        f"- **Remaining uncached allowlisted:** {wave['remaining_count']}",
-        f"- **Cache HEAD requests:** {report['head_requests']} (errors: {len(probe_errors)})",
-        "",
     ]
+    if mode != "all":
+        lines.append(f"- **Mode:** `{mode}`")
+    lines.append(f"- **Head:** `{head_sha[:12]}`")
+    if base_sha:
+        lines.append(f"- **Base:** `{base_sha[:12]}`")
+    lines.extend(
+        [
+            f"- **Allowlisted binaries:** {wave['total_allowed']}",
+            f"- **Already cached:** {len(wave['cached'])}",
+            f"- **Ready this round:** {len(wave['ready'])} across **{len(shards)}** shard(s)",
+            f"- **Blocked by uncached deps:** {len(wave['blocked'])} (of which {len(wave['blocked_by_failed'])} blocked by previously failed)",
+            f"- **Previously failed (skipped):** {len(wave['failed'])}",
+            f"- **Non-allowlisted skipped:** {len(wave['skipped'])}",
+        ]
+    )
+    if deferred_cap_count > 0:
+        lines.append(f"- **Deferred (cap):** {deferred_cap_count}")
+    lines.extend(
+        [
+            f"- **Remaining uncached allowlisted:** {wave['remaining_count']}",
+            f"- **Cache HEAD requests:** {report['head_requests']} (errors: {len(probe_errors)})",
+            "",
+        ]
+    )
     append_summary(args.summary, lines)
 
     print(
-        f"[{args.arch}] wave round={args.round} head={head_sha[:12]} "
+        f"[{args.arch}] wave round={args.round} mode={mode} head={head_sha[:12]} "
         f"allowed={wave['total_allowed']} cached={len(wave['cached'])} "
         f"ready={len(wave['ready'])} shards={len(shards)} "
         f"blocked={len(wave['blocked'])} failed_excl={len(wave['failed'])} "
-        f"remaining={wave['remaining_count']} head_requests={report['head_requests']} "
-        f"probe_errors={len(probe_errors)}"
+        f"deferred_cap={deferred_cap_count} remaining={wave['remaining_count']} "
+        f"head_requests={report['head_requests']} probe_errors={len(probe_errors)}"
     )
     return 0
 
@@ -1842,6 +2243,13 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
                 arch_map[norm_hash] = dict(entry)
         failed_details_by_arch[arch] = arch_map
 
+    target_hashes_by_arch: dict[str, list[str]] = {}
+    for arch, hashes in (state.get("target_hashes") or {}).items():
+        if isinstance(hashes, list):
+            target_hashes_by_arch[arch] = sorted(
+                {normalize_input_hash(h) for h in hashes if h}
+            )
+
     arches = [a.strip() for a in args.arches.split(",") if a.strip()]
     plan_dir = Path(args.plan_dir)
     results_dir = Path(args.results_dir) if args.results_dir else None
@@ -1858,6 +2266,11 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
         failed_details = failed_details_by_arch.setdefault(arch, {})
         plan_path = plan_dir / f"plan-wave-{arch}.json"
         plan = json.loads(plan_path.read_text(encoding="utf-8")) if plan_path.is_file() else {}
+
+        if "target_hashes" in plan and plan["target_hashes"] is not None:
+            target_hashes_by_arch[arch] = sorted(
+                {normalize_input_hash(h) for h in plan["target_hashes"] if h}
+            )
 
         shard_failed = 0
         shard_deferred_time = 0
@@ -1902,7 +2315,16 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
         newly_pushed = len(pushed_hashes)
         total_allowed = int(plan.get("total_allowed", 0) or 0)
         cached_before = int(plan.get("cached_count", 0) or 0)
-        remaining_after = max(0, total_allowed - cached_before - newly_pushed)
+        if any(k in plan for k in ("ready", "blocked", "failed_excluded")):
+            uncached_target_hashes: set[str] = set()
+            for key in ("ready", "blocked", "failed_excluded"):
+                for item in plan.get(key) or []:
+                    ih = normalize_input_hash(item.get("new_input_hash", ""))
+                    if ih:
+                        uncached_target_hashes.add(ih)
+            remaining_after = len(uncached_target_hashes - (pushed_hashes & uncached_target_hashes))
+        else:
+            remaining_after = max(0, total_allowed - cached_before - newly_pushed)
 
         total_newly_pushed += newly_pushed
         total_deferred_time += shard_deferred_time
@@ -1928,7 +2350,7 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
         history = []
     history.append({"round": round_num, "arches": round_entry, "made_progress": made_progress})
 
-    new_state = {
+    new_state: dict = {
         "failed_hashes": {arch: sorted(hs) for arch, hs in sorted(failed_by_arch.items())},
         "failed_details": {
             arch: {h: details[h] for h in sorted(details)}
@@ -1936,6 +2358,10 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
         },
         "history": history,
     }
+    if target_hashes_by_arch:
+        new_state["target_hashes"] = {
+            arch: sorted(hs) for arch, hs in sorted(target_hashes_by_arch.items())
+        }
     Path(args.out_state).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out_state).write_text(json.dumps(new_state, indent=2) + "\n", encoding="utf-8")
 
@@ -1945,6 +2371,15 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
         for arch in arches:
             hs = sorted(failed_by_arch.get(arch, set()))
             (fdir / f"failed-{arch}.txt").write_text(
+                "\n".join(hs) + ("\n" if hs else ""), encoding="utf-8"
+            )
+
+    out_targets_dir = getattr(args, "out_targets_dir", "") or ""
+    if out_targets_dir and target_hashes_by_arch:
+        tdir = Path(out_targets_dir)
+        tdir.mkdir(parents=True, exist_ok=True)
+        for arch, hs in sorted(target_hashes_by_arch.items()):
+            (tdir / f"targets-{arch}.txt").write_text(
                 "\n".join(hs) + ("\n" if hs else ""), encoding="utf-8"
             )
 
@@ -2034,7 +2469,33 @@ def build_parser() -> argparse.ArgumentParser:
         default=".github/cache-license-allowlist.txt",
         help="path to SPDX license allowlist file",
     )
+    p_wave.add_argument(
+        "--mode",
+        choices=["all", "diff", "backfill", "explicit"],
+        default="all",
+        help="wave scoping mode (default: all)",
+    )
+    p_wave.add_argument("--base", default="", help="base git revision (required in diff mode)")
     p_wave.add_argument("--head", required=True, help="head git revision")
+    p_wave.add_argument(
+        "--packages",
+        default="",
+        help="optional 'all' or space/comma-separated refs (explicit mode)",
+    )
+    p_wave.add_argument("--min-age", default="", help="minimum commit age for backfill mode (e.g. '8h')")
+    p_wave.add_argument("--max-age", default="", help="maximum commit age for backfill mode (e.g. '2d', or '0' for unlimited)")
+    p_wave.add_argument("--now", default="", help="optional ISO-8601 UTC timestamp override for backfill age window")
+    p_wave.add_argument(
+        "--max-packages",
+        type=int,
+        default=0,
+        help="maximum number of uncached allowlisted packages to select in Round 1 (0 = unlimited)",
+    )
+    p_wave.add_argument(
+        "--target-hashes",
+        default="",
+        help="optional file of pinned target input hashes carried from Round 1",
+    )
     p_wave.add_argument("--check-cache", default="", help="cache URL to probe concurrently via HEAD")
     p_wave.add_argument("--cache-workers", type=int, default=24, help="concurrent cache HEAD probe workers")
     p_wave.add_argument("--exclude-hashes", default="", help="file of previously failed input hashes to skip")
@@ -2057,6 +2518,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_merge.add_argument("--sign-dir", default="", help="directory containing sign-push-<arch>.json files")
     p_merge.add_argument("--out-state", required=True, help="output state JSON path")
     p_merge.add_argument("--out-failed-dir", default="", help="optional dir to write failed-<arch>.txt files")
+    p_merge.add_argument("--out-targets-dir", default="", help="optional dir to write targets-<arch>.txt files")
     p_merge.add_argument("--github-output", default="", help="optional GITHUB_OUTPUT file to append outputs")
     p_merge.add_argument("--summary", help="optional path to append Markdown summary")
 

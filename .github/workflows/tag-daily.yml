@@ -191,7 +191,7 @@ jobs:
     if: fromJSON(needs.select-commit.outputs.max_rounds) >= 1
     permissions:
       contents: read
-    uses: ./.github/workflows/_daily-cache-round.yml
+    uses: ./.github/workflows/_cache-wave-round.yml
     with:
       target_sha: ${{ needs.select-commit.outputs.target_sha }}
       round: 1
@@ -211,7 +211,7 @@ jobs:
       fromJSON(needs.select-commit.outputs.max_rounds) >= 2
     permissions:
       contents: read
-    uses: ./.github/workflows/_daily-cache-round.yml
+    uses: ./.github/workflows/_cache-wave-round.yml
     with:
       target_sha: ${{ needs.select-commit.outputs.target_sha }}
       round: 2
@@ -231,7 +231,7 @@ jobs:
       fromJSON(needs.select-commit.outputs.max_rounds) >= 3
     permissions:
       contents: read
-    uses: ./.github/workflows/_daily-cache-round.yml
+    uses: ./.github/workflows/_cache-wave-round.yml
     with:
       target_sha: ${{ needs.select-commit.outputs.target_sha }}
       round: 3
@@ -251,7 +251,7 @@ jobs:
       fromJSON(needs.select-commit.outputs.max_rounds) >= 4
     permissions:
       contents: read
-    uses: ./.github/workflows/_daily-cache-round.yml
+    uses: ./.github/workflows/_cache-wave-round.yml
     with:
       target_sha: ${{ needs.select-commit.outputs.target_sha }}
       round: 4
@@ -271,7 +271,7 @@ jobs:
       fromJSON(needs.select-commit.outputs.max_rounds) >= 5
     permissions:
       contents: read
-    uses: ./.github/workflows/_daily-cache-round.yml
+    uses: ./.github/workflows/_cache-wave-round.yml
     with:
       target_sha: ${{ needs.select-commit.outputs.target_sha }}
       round: 5
