@@ -19,6 +19,7 @@ BSL-1.0
 Beerware
 CC0-1.0
 CFITSIO
+HPND-sell-variant
 IJG
 ISC
 Info-ZIP
@@ -30,6 +31,7 @@ OLDAP-2.8
 OML
 PSF-2.0
 Qhull
+SGI-B-2.0
 SSH-OpenSSH
 TU-Berlin-1.0
 Unicode-3.0
@@ -37,6 +39,7 @@ Zlib
 blessing
 bzip2-1.0.6
 curl
+libpng-2.0
 libtiff
 
 # Copyleft and weak-copyleft licenses
