@@ -1,0 +1,104 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libwnck_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_cmd = " ".join([
+        'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if not is_darwin else "meson setup build",
+        "--prefix=/usr",
+        "--libdir=lib",
+        "--buildtype=release",
+        "--default-library=shared",
+        "-Dwrap_mode=nodownload",
+        "-Dintrospection=disabled",
+        "-Dgtk_doc=false",
+        "-Dinstall_tools=true",
+    ])
+    lines.extend([
+        setup_cmd,
+        'meson compile -C build -j"$JOBS"',
+    ])
+    if not is_darwin:
+        lines.append(rpath_filter)
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+def _libwnck_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/libwnck-*/libwnck-3*.dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/libwnck-*/libwnck-3.so* 2>/dev/null)"'
+
+c_package(
+    name = "libwnck",
+    version = "43.3",
+    default = True,
+    description = "Window Navigator Construction Kit library for X11/GTK 3",
+    license = "LGPL-2.0-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/libwnck",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/libwnck/43/libwnck-43.3.tar.xz",
+        hash = "sha256:6af8ac41a8f067ade1d3caaed254a83423b5f61ad3f7a460fcacbac2e192bdf7",
+        strip_prefix = "libwnck-43.3",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/g/gettext",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/gettext",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/a/at-spi2-core",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/g/glib",
+        "//pkgs/g/gtk:3",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxi",
+        "//pkgs/l/libxres",
+        "//pkgs/p/pango",
+        "//pkgs/s/startup-notification",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/a/at-spi2-core",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/g/glib",
+        "//pkgs/g/glibc",
+        "//pkgs/g/gtk:3",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxi",
+        "//pkgs/l/libxres",
+        "//pkgs/p/pango",
+        "//pkgs/s/startup-notification",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libwnck_build_cmd,
+    test_cmd = _libwnck_test_cmd,
+)
