@@ -102,7 +102,7 @@ c_package(
         "//pkgs/q/qt",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/d/dbus",
-        "//pkgs/e/eudev",
+        "//pkgs/s/systemd^libs",
         "//pkgs/g/glibc",
         "//pkgs/q/qt",
         "//pkgs/u/util-linux",
