@@ -12,6 +12,9 @@ autotools_package(
         hash = "sha256:c4631c6b5a11527cdc3cb7872fc23b7f2b25c2b021d596be410dadb40315f166",
         strip_prefix = "links-2.30",
     ),
+    patches = [
+        "glibc-2.43-compat.patch",
+    ],
     build_deps = lambda ctx: [
         "//pkgs/p/pkg-config",
     ] if ctx.target.os == "darwin" else [
