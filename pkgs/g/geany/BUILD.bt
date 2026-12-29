@@ -1,0 +1,82 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _geany_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            'export LDFLAGS="$RPATH_LINK ${LDFLAGS:-}"',
+        ])
+    lines.extend([
+        "./configure \\",
+        "  --prefix=/usr \\",
+        "  --libdir=/usr/lib \\",
+        "  --enable-shared \\",
+        "  --disable-static \\",
+        "  --disable-nls \\",
+        "  --disable-vte \\",
+        "  --disable-html-docs \\",
+        "  --disable-pdf-docs \\",
+        "  --disable-api-docs \\",
+        "  --disable-gtkdoc-header",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+autotools_package(
+    name = "geany",
+    version = "2.1.0",
+    default = True,
+    description = "Fast and lightweight integrated development environment using GTK 3",
+    license = "GPL-2.0-or-later",
+    homepage = "https://www.geany.org/",
+    patches = [
+        patch("cve-2026-132756.patch", fixes = ["CVE-2026-132756"]),
+    ],
+    src = https_tarball(
+        url = "https://download.geany.org/geany-2.1.tar.bz2",
+        hash = "sha256:6b96a8844463300c10b9692a0a5edad8236eec9e84342f575f83d4fc89331228",
+        strip_prefix = "geany-2.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/g/gettext",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/gettext",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/a/at-spi2-core",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/g/glib",
+        "//pkgs/g/gtk:3",
+        "//pkgs/h/harfbuzz",
+        "//pkgs/p/pango",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/a/at-spi2-core",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/g/gcc",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/g/glib",
+        "//pkgs/g/glibc",
+        "//pkgs/g/gtk:3",
+        "//pkgs/h/harfbuzz",
+        "//pkgs/p/pango",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _geany_build_cmd,
+    test_cmd = "geany --version",
+)
