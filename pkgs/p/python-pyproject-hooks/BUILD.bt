@@ -14,6 +14,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/pypa/pyproject-hooks",
+    description = "Low-level library for calling PEP 517 Python build backends",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/6d/5d/f2ddeef4a855a102aaae5e97826a0260007522ab504421b75addfdb1517c/pyproject_hooks-1.3.3.tar.gz",
         hash = "sha256:defda19b854fa0d3bd4f76ea4ddcba8abd7dcfcdd585a6690ade050744fc5f43",

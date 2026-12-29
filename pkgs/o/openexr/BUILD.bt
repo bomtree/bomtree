@@ -62,6 +62,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://openexr.com/",
+    description = "High dynamic-range (HDR) image file format library and tools",
     src = https_tarball(
         url = "https://github.com/AcademySoftwareFoundation/openexr/releases/download/v3.5.5/openexr-3.5.5.tar.gz",
         hash = "sha256:66699e84a31fb787461f0fdbeff7507479ae4096119d3a12670f9baedb8288eb",

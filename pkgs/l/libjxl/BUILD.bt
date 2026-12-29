@@ -43,6 +43,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://github.com/libjxl/libjxl",
+    description = "JPEG XL image format reference implementation",
     src = https_tarball(
         url = "https://github.com/libjxl/libjxl/archive/refs/tags/v0.13.0.tar.gz",
         hash = "sha256:24d18c9af2d1f5a17730b3f8d3f70a5c16e5ac303f5d9d5fe9dc00cf7ca82af2",

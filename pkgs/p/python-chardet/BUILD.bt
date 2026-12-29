@@ -34,6 +34,7 @@ c_package(
     default = True,
     license = "0BSD",
     homepage = "https://github.com/chardet/chardet",
+    description = "Universal character encoding detector for Python",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/56/25/a608572652722e09ece8dcc078b86ecb4a6d21d5b6e8cec99c76ff5c38cf/chardet-7.8.0.tar.gz",
         hash = "sha256:6151f924ce02ecd5309740338e8b20968dfdc275ddaa2aa7fc8541ef2c208935",

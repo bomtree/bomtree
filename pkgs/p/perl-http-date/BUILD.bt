@@ -8,6 +8,7 @@ package(
     license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
     purl = "pkg:bomtree/perl-http-date@6.08",
     homepage = "https://github.com/libwww-perl/HTTP-Date",
+    description = "Date conversion routines for HTTP in Perl",
     src = https_tarball(
         url = "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/HTTP-Date-6.08.tar.gz",
         hash = "sha256:b57d80ca6d821c6949ca48b27467d45aba7a9c77346562306facca781a003e44",

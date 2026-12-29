@@ -14,6 +14,7 @@ c_package(
     default = True,
     license = "OFL-1.1",
     homepage = "https://gitlab.gnome.org/GNOME/cantarell-fonts",
+    description = "Humanist sans-serif font family designed for GNOME",
     src = https_tarball(
         url = "https://gitlab.gnome.org/GNOME/cantarell-fonts/-/package_files/1276/download",
         hash = "sha256:706778e6f9468d534d7afe05e4f6e1586110395ef37d24df259746736fd6b702",

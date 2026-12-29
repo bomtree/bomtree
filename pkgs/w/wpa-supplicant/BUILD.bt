@@ -20,6 +20,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://w1.fi/wpa_supplicant/",
+    description = "IEEE 802.1X/WPA supplicant for wireless network authentication",
     ignored_cves = {
         "CVE-2024-5290": "Not affected: Ubuntu-specific D-Bus policy issue (2.4-0ubuntu10 to < 2:2.6-15ubuntu2.8+esm1) allowing netdev users to load arbitrary shared objects via D-Bus. Upstream wpa_supplicant only exposes D-Bus to root, and this recipe disables CONFIG_CTRL_IFACE_DBUS_NEW.",
     },

@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "BSD-2-Clause",
     homepage = "https://github.com/jarun/nnn",
+    description = "Fast and lightweight terminal file manager",
     src = https_tarball(
         url = "https://github.com/jarun/nnn/archive/refs/tags/v5.3.tar.gz",
         hash = "sha256:79ee69f3ced7c0778d207df76b4d4d680636975ccda002eeb19d0917fcba3d36",

@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "ISC",
     homepage = "https://github.com/mypaint/libmypaint",
+    description = "Brush engine library used by MyPaint and GIMP",
     src = https_tarball(
         url = "https://github.com/mypaint/libmypaint/releases/download/v1.6.1/libmypaint-1.6.1.tar.xz",
         hash = "sha256:741754f293f6b7668f941506da07cd7725629a793108bb31633fb6c3eae5315f",

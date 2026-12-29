@@ -8,6 +8,7 @@ package(
     license = "Artistic-2.0",
     purl = "pkg:bomtree/perl-html-tagset@3.24",
     homepage = "https://github.com/petdance/html-tagset",
+    description = "Data tables useful in parsing HTML for Perl",
     src = https_tarball(
         url = "https://cpan.metacpan.org/authors/id/P/PE/PETDANCE/HTML-Tagset-3.24.tar.gz",
         hash = "sha256:eb89e145a608ed1f8f141a57472ee5f69e67592a432dcd2e8b1dbb445f2b230b",

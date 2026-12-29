@@ -8,6 +8,7 @@ package(
     license = "Artistic-2.0",
     purl = "pkg:bomtree/perl-net-ssleay@2.00",
     homepage = "https://github.com/radiator-software/p5-net-ssleay",
+    description = "Perl extension for using OpenSSL",
     src = https_tarball(
         url = "https://cpan.metacpan.org/authors/id/C/CH/CHRISN/Net-SSLeay-2.00.tar.gz",
         hash = "sha256:627696f75665d85f6ad0a1b46bbe1e2aec0d4e6a194d9b7168c81f477df8923f",

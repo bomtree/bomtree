@@ -14,6 +14,7 @@ c_package(
     default = True,
     license = "LGPL-2.1-or-later",
     homepage = "https://salsa.debian.org/iso-codes-team/iso-codes",
+    description = "Lists of ISO language, country, script, and currency names with translations",
     src = https_tarball(
         url = "https://salsa.debian.org/iso-codes-team/iso-codes/-/archive/v4.20.1/iso-codes-v4.20.1.tar.gz",
         hash = "sha256:2d7d9f6084ab9ce6c534ce71a3dd5144b6e474f3c97616459a88f73f44a64bff",

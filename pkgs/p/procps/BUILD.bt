@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
     homepage = "https://gitlab.com/procps-ng/procps",
+    description = "Utilities for monitoring processes and system status via /proc",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/procps-ng/Production/procps-ng-4.0.8.tar.xz",
         hash = "sha256:a809a371a568a35d7d827ab585061e0cea344b2967c3af864cfd3d3ba3c2d0b3",

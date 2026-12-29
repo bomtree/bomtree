@@ -31,6 +31,7 @@ c_package(
     default = True,
     license = "LGPL-2.0-or-later",
     homepage = "https://github.com/containers/bubblewrap",
+    description = "Unprivileged sandboxing tool for Linux user namespaces",
     src = https_tarball(
         url = "https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz",
         hash = "sha256:0e85c8702248b8dd64144f594147553650cdd0e4c951690345faace79c217c4d",

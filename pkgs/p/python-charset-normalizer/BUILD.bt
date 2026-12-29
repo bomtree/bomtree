@@ -34,6 +34,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://charset-normalizer.readthedocs.io/",
+    description = "Universal character encoding detector written in pure Python",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/c2/c3/cae6d3bdefd96a941ffc247c714ac4babc488a69012e11c058f6c17c6c47/charset_normalizer-3.5.3.tar.gz",
         hash = "sha256:a250888753faa289e2997962fbb17c4960cbdb58575533ca6fceee68c224bdff",

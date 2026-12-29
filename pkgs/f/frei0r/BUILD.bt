@@ -28,6 +28,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://frei0r.dyne.org/",
+    description = "Minimalistic plugin API and collection of video effects",
     src = https_tarball(
         url = "https://github.com/dyne/frei0r/archive/refs/tags/v3.9.2.tar.gz",
         hash = "sha256:92291e7b2147a0208cf72a4b9c8a82b23a29b4c86b3ea39a57832195c5dc3cca",

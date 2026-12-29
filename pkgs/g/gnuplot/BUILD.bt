@@ -39,6 +39,7 @@ autotools_package(
     default = True,
     license = "gnuplot",
     homepage = "http://www.gnuplot.info/",
+    description = "Portable command-line driven graphing utility",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/gnuplot/gnuplot/6.0.6/gnuplot-6.0.6.tar.gz",
         hash = "sha256:9d39d8499c9533550144092375aac45ba8bf0c18c9cee50897fe411b6d93004e",

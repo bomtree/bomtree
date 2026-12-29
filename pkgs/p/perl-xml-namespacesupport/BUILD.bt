@@ -8,6 +8,7 @@ package(
     license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
     purl = "pkg:bomtree/perl-xml-namespacesupport@1.12",
     homepage = "https://github.com/perigrin/xml-namespacesupport",
+    description = "Simple generic namespace processor for Perl",
     src = https_tarball(
         url = "https://cpan.metacpan.org/authors/id/P/PE/PERIGRIN/XML-NamespaceSupport-1.12.tar.gz",
         hash = "sha256:47e995859f8dd0413aa3f22d350c4a62da652e854267aa0586ae544ae2bae5ef",

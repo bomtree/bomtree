@@ -15,6 +15,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/jquast/wcwidth",
+    description = "Measures display width of Unicode strings in a terminal for Python",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/26/a7/47de4acf6d05145685a9c8ac9de666af935a1cf491197e8add76d4c4f21d/wcwidth-0.9.6.tar.gz",
         hash = "sha256:17ed780897b9dcc95eb71324425b2bc0500a6f4d4f2461db6ac4fd212daa3f3c",

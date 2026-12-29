@@ -34,6 +34,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://babel.pocoo.org/",
+    description = "Internationalization and localization utilities for Python",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/32/44/744169ce3677a541439bc9506ef08bd85674e9d6e3895ebe5a87ff65fb7a/babel-2.19.0.tar.gz",
         hash = "sha256:fddd2cbbbac7c299af3c2880be23609c331bd94f0912baca6cb0abfe054dfc27",
