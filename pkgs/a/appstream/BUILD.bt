@@ -2,13 +2,24 @@ load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _appstream_build_cmd(ctx):
-    return "\n".join([
+    is_darwin = ctx.target.os == "darwin"
+    lines = [
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_cmd = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if not is_darwin else "meson setup build"
+    lines.extend([
         " ".join([
-            "meson setup build",
+            setup_cmd,
             "--prefix=/usr",
             "--libdir=lib",
             "--buildtype=release",
+            "-Dwrap_mode=nodownload",
             "-Db_lto=false",
             "-Dstemming=false",
             "-Dsystemd=false",
@@ -23,13 +34,19 @@ def _appstream_build_cmd(ctx):
             "-Dqt=false",
             "-Dzstd-support=true",
             "-Dbash-completion=false",
-        ]) + " >&2",
+        ]),
         'meson compile -C build -j"$JOBS"',
-        """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
+    ])
+    if not is_darwin:
+        lines.append(
+            """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'"""
+        )
+    lines.extend([
         'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
         'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
     ])
+    return "\n".join(lines)
 
 c_package(
     name = "appstream",
@@ -44,6 +61,9 @@ c_package(
         strip_prefix = "AppStream-1.2.4",
         skip_unsafe_symlinks = True,
     ),
+    patches = [
+        "no-gettext-itstool.patch",
+    ],
     build_deps = lambda ctx: [
         "//pkgs/g/gperf",
         "//pkgs/m/meson",
@@ -63,7 +83,6 @@ c_package(
         "//pkgs/l/libxml2",
         "//pkgs/l/libxmlb",
         "//pkgs/l/libfyaml",
-        "//pkgs/l/libyaml",
         "//pkgs/c/curl",
         "//pkgs/z/zstd",
     ] if ctx.target.os == "darwin" else [
@@ -73,7 +92,6 @@ c_package(
         "//pkgs/l/libxml2",
         "//pkgs/l/libxmlb",
         "//pkgs/l/libfyaml",
-        "//pkgs/l/libyaml",
         "//pkgs/c/curl",
         "//pkgs/z/zstd",
     ],
