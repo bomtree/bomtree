@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/reqsign-command-execute-tokio",
+    license = "NOASSERTION",
+    versions = {
+        "3.0.7": https_tarball(
+            url = "https://static.crates.io/crates/reqsign-command-execute-tokio/reqsign-command-execute-tokio-3.0.7.crate",
+            hash = "sha256:9065e9307989d8ce054660a63f66c33e01e8441dca92ba737d27b07581976048",
+            strip_prefix = "reqsign-command-execute-tokio-3.0.7",
+        ),
+    },
+)

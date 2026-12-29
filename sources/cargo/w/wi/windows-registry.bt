@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/windows-registry",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.3": https_tarball(
+            url = "https://static.crates.io/crates/windows-registry/windows-registry-0.5.3.crate",
+            hash = "sha256:5b8a9ed28765efc97bbc954883f4e6796c33a06546ebafacbabee9696967499e",
+            strip_prefix = "windows-registry-0.5.3",
+        ),
+    },
+)

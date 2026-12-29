@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ambient-authority",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.2": https_tarball(
+            url = "https://static.crates.io/crates/ambient-authority/ambient-authority-0.0.2.crate",
+            hash = "sha256:e9d4ee0d472d1cd2e28c97dfa124b3d8d992e10eb0a035f33f5d12e3a177ba3b",
+            strip_prefix = "ambient-authority-0.0.2",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rmp",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.15": https_tarball(
+            url = "https://static.crates.io/crates/rmp/rmp-0.8.15.crate",
+            hash = "sha256:4ba8be72d372b2c9b35542551678538b562e7cf86c3315773cae48dfbfe7790c",
+            strip_prefix = "rmp-0.8.15",
+        ),
+    },
+)

@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:c3743ddbf47738d929cd1ae2e199d40d0162979dfe31aef8ae646d2bf00bf97a",
             strip_prefix = "zerovec-derive-0.11.7",
         ),
+        "0.11.2": https_tarball(
+            url = "https://static.crates.io/crates/zerovec-derive/zerovec-derive-0.11.2.crate",
+            hash = "sha256:eadce39539ca5cb3985590102671f2567e659fca9666581ad3411d59207951f3",
+            strip_prefix = "zerovec-derive-0.11.2",
+        ),
     },
 )

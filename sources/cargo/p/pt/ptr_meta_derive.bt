@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ptr_meta_derive",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.1": https_tarball(
+            url = "https://static.crates.io/crates/ptr_meta_derive/ptr_meta_derive-0.3.1.crate",
+            hash = "sha256:7347867d0a7e1208d93b46767be83e2b8f978c3dad35f775ac8d8847551d6fe1",
+            strip_prefix = "ptr_meta_derive-0.3.1",
+        ),
+    },
+)

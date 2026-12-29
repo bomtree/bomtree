@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/event-listener-strategy",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.4": https_tarball(
+            url = "https://static.crates.io/crates/event-listener-strategy/event-listener-strategy-0.5.4.crate",
+            hash = "sha256:8be9f3dfaaffdae2972880079a491a1a8bb7cbed0b8dd7a347f668b4150a3b93",
+            strip_prefix = "event-listener-strategy-0.5.4",
+        ),
+    },
+)

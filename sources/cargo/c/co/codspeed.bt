@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/codspeed",
+    license = "NOASSERTION",
+    versions = {
+        "6.0.0": https_tarball(
+            url = "https://static.crates.io/crates/codspeed/codspeed-6.0.0.crate",
+            hash = "sha256:7e7c21807b937b8e535f2745cd83c525fc250524021cd662b9ba4d3e399bb504",
+            strip_prefix = "codspeed-6.0.0",
+        ),
+    },
+)

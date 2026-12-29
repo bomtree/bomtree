@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/io-extras",
+    license = "NOASSERTION",
+    versions = {
+        "0.19.0": https_tarball(
+            url = "https://static.crates.io/crates/io-extras/io-extras-0.19.0.crate",
+            hash = "sha256:20fd6de4ccfcc187e38bc21cfa543cb5a302cb86a8b114eb7f0bf0dc9f8ac00f",
+            strip_prefix = "io-extras-0.19.0",
+        ),
+    },
+)

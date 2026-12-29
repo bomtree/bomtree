@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tar-framing",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.21": https_tarball(
+            url = "https://static.crates.io/crates/tar-framing/tar-framing-0.0.21.crate",
+            hash = "sha256:757e71f3fdfec8b8e40d4ee7c179b22dbfacc6eb1a5b5b2f618613457e105dac",
+            strip_prefix = "tar-framing-0.0.21",
+        ),
+    },
+)

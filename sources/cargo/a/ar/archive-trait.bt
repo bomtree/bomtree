@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/archive-trait",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.21": https_tarball(
+            url = "https://static.crates.io/crates/archive-trait/archive-trait-0.0.21.crate",
+            hash = "sha256:b4d684a3ccde726fc7ae74f6a0fcfdc832b6e51d17e250dae1ec2898ea17153c",
+            strip_prefix = "archive-trait-0.0.21",
+        ),
+    },
+)

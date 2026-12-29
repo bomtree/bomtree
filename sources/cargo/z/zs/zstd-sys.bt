@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:c3f4089cda6dda4dc43c43dd9f8964140064fd2f752f3da46c3a483c3c175160",
             strip_prefix = "zstd-sys-2.2.0+zstd.1.6.0",
         ),
+        "2.1.0+zstd.1.5.7": https_tarball(
+            url = "https://static.crates.io/crates/zstd-sys/zstd-sys-2.1.0+zstd.1.5.7.crate",
+            hash = "sha256:0ef0a8027ec3ee71300ab3bcbcd0393f434aa72b91ca6d635a39941deae8eea0",
+            strip_prefix = "zstd-sys-2.1.0+zstd.1.5.7",
+        ),
     },
 )

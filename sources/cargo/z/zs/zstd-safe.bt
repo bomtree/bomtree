@@ -10,5 +10,15 @@ crate_versions(
             hash = "sha256:9b09bddd92c53b91833f4df03e0ea07e02d8367cfcd15a3b9acda94fc273f793",
             strip_prefix = "zstd-safe-8.4.0",
         ),
+        "7.2.4": https_tarball(
+            url = "https://static.crates.io/crates/zstd-safe/zstd-safe-7.2.4.crate",
+            hash = "sha256:8f49c4d5f0abb602a93fb8736af2a4f4dd9512e36f7f570d66e65ff867ed3b9d",
+            strip_prefix = "zstd-safe-7.2.4",
+        ),
+        "8.0.0": https_tarball(
+            url = "https://static.crates.io/crates/zstd-safe/zstd-safe-8.0.0.crate",
+            hash = "sha256:ae42c0555055784c70058d19ba8e275528e8a99a706684868ace5da4e716a4ab",
+            strip_prefix = "zstd-safe-8.0.0",
+        ),
     },
 )

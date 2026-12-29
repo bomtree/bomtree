@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/temp-env",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.6": https_tarball(
+            url = "https://static.crates.io/crates/temp-env/temp-env-0.3.6.crate",
+            hash = "sha256:96374855068f47402c3121c6eed88d29cb1de8f3ab27090e273e420bdabcf050",
+            strip_prefix = "temp-env-0.3.6",
+        ),
+    },
+)

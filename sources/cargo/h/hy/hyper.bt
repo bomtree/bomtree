@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/hyper",
+    license = "NOASSERTION",
+    versions = {
+        "1.12.0": https_tarball(
+            url = "https://static.crates.io/crates/hyper/hyper-1.12.0.crate",
+            hash = "sha256:2c3e324da4c95177d6291d4c8730197c0d1822f8a9766814a4a44fa5ab797c9c",
+            strip_prefix = "hyper-1.12.0",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2024-23741": "Not Rust crate hyper; affects Vercel Hyper terminal on macOS (<= 3.4.1)",
+    },
+)

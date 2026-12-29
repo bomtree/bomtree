@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:144e7f1de087984240b7816d47f698b414979faa6f40839c5b86d6bd47db57b7",
             strip_prefix = "constant_time_eq-0.6.2",
         ),
+        "0.4.2": https_tarball(
+            url = "https://static.crates.io/crates/constant_time_eq/constant_time_eq-0.4.2.crate",
+            hash = "sha256:3d52eff69cd5e647efe296129160853a42795992097e8af39800e1060caeea9b",
+            strip_prefix = "constant_time_eq-0.4.2",
+        ),
     },
 )

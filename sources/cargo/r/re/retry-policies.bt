@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/retry-policies",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.2": https_tarball(
+            url = "https://static.crates.io/crates/retry-policies/retry-policies-0.5.2.crate",
+            hash = "sha256:dc05fbf560421a0357a750cbe78c7ca19d4923918490daabba313d5dbc871e47",
+            strip_prefix = "retry-policies-0.5.2",
+        ),
+    },
+)

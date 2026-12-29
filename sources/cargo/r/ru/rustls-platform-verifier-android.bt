@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:eec689c0bc40ff2458a5977b6619cb718087084a18e02a131c599b62d05e1a5f",
             strip_prefix = "rustls-platform-verifier-android-0.2.0",
         ),
+        "0.1.1": https_tarball(
+            url = "https://static.crates.io/crates/rustls-platform-verifier-android/rustls-platform-verifier-android-0.1.1.crate",
+            hash = "sha256:f87165f0995f63a9fbeea62b64d10b4d9d8e78ec6d7d51fb2125fda7bb36788f",
+            strip_prefix = "rustls-platform-verifier-android-0.1.1",
+        ),
     },
 )

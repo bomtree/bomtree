@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:357cc3acc6a036009fd6c973ed009037c732d60d0b4f6c673e9041497482a28f",
             strip_prefix = "unicase-2.10.0",
         ),
+        "2.9.0": https_tarball(
+            url = "https://static.crates.io/crates/unicase/unicase-2.9.0.crate",
+            hash = "sha256:dbc4bc3a9f746d862c45cb89d705aa10f187bb96c76001afab07a0d35ce60142",
+            strip_prefix = "unicase-2.9.0",
+        ),
     },
 )

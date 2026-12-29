@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/resvg",
+    license = "NOASSERTION",
+    versions = {
+        "0.50.0": https_tarball(
+            url = "https://static.crates.io/crates/resvg/resvg-0.50.0.crate",
+            hash = "sha256:77bb4b284cf8a5c8ae721594af53387fb755d2196fddb32b2acfb4fa9251fa0c",
+            strip_prefix = "resvg-0.50.0",
+        ),
+    },
+)

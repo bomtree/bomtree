@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/bytemuck_derive",
+    license = "NOASSERTION",
+    versions = {
+        "1.12.1": https_tarball(
+            url = "https://static.crates.io/crates/bytemuck_derive/bytemuck_derive-1.12.1.crate",
+            hash = "sha256:6a1f896587b6f2c069c73d2f0913e2d590c3990285cd2f0b6aa02b786b4c679c",
+            strip_prefix = "bytemuck_derive-1.12.1",
+        ),
+    },
+)

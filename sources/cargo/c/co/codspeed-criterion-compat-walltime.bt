@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/codspeed-criterion-compat-walltime",
+    license = "NOASSERTION",
+    versions = {
+        "6.0.0": https_tarball(
+            url = "https://static.crates.io/crates/codspeed-criterion-compat-walltime/codspeed-criterion-compat-walltime-6.0.0.crate",
+            hash = "sha256:af785573a72d17af663e661a45e1d617a2bab9f3a13a219ca0ae6ef9412ea1d8",
+            strip_prefix = "codspeed-criterion-compat-walltime-6.0.0",
+        ),
+    },
+)

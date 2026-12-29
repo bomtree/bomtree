@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/axoprocess",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.1": https_tarball(
+            url = "https://static.crates.io/crates/axoprocess/axoprocess-0.2.1.crate",
+            hash = "sha256:8a4b4798a6c02e91378537c63cd6e91726900b595450daa5d487bc3c11e95e1b",
+            strip_prefix = "axoprocess-0.2.1",
+        ),
+    },
+)

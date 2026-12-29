@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/zvariant_derive",
+    license = "NOASSERTION",
+    versions = {
+        "5.11.0": https_tarball(
+            url = "https://static.crates.io/crates/zvariant_derive/zvariant_derive-5.11.0.crate",
+            hash = "sha256:c7d5b780599bbde114e39d9a0799577fad1ced5105d38515745f7b3099d8ceda",
+            strip_prefix = "zvariant_derive-5.11.0",
+        ),
+    },
+)

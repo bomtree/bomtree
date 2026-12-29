@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/yasna",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.0": https_tarball(
+            url = "https://static.crates.io/crates/yasna/yasna-0.6.0.crate",
+            hash = "sha256:b5f6765e852b9b4dc8e2a76843e4d64d1cea8e79bcde0b6901aea8e7c7f08282",
+            strip_prefix = "yasna-0.6.0",
+        ),
+    },
+)

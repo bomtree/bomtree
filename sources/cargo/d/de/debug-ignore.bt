@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/debug-ignore",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.5": https_tarball(
+            url = "https://static.crates.io/crates/debug-ignore/debug-ignore-1.0.5.crate",
+            hash = "sha256:ffe7ed1d93f4553003e20b629abe9085e1e81b1429520f897f8f8860bc6dfc21",
+            strip_prefix = "debug-ignore-1.0.5",
+        ),
+    },
+)

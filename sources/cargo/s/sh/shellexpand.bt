@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/shellexpand",
+    license = "NOASSERTION",
+    versions = {
+        "3.1.2": https_tarball(
+            url = "https://static.crates.io/crates/shellexpand/shellexpand-3.1.2.crate",
+            hash = "sha256:32824fab5e16e6c4d86dc1ba84489390419a39f97699852b66480bb87d297ed8",
+            strip_prefix = "shellexpand-3.1.2",
+        ),
+    },
+)

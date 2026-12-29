@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/procfs-core",
+    license = "NOASSERTION",
+    versions = {
+        "0.18.0": https_tarball(
+            url = "https://static.crates.io/crates/procfs-core/procfs-core-0.18.0.crate",
+            hash = "sha256:e6401bf7b6af22f78b563665d15a22e9aef27775b79b149a66ca022468a4e405",
+            strip_prefix = "procfs-core-0.18.0",
+        ),
+    },
+)

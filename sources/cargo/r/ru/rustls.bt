@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f",
             strip_prefix = "rustls-0.23.49",
         ),
+        "0.23.46": https_tarball(
+            url = "https://static.crates.io/crates/rustls/rustls-0.23.46.crate",
+            hash = "sha256:48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf",
+            strip_prefix = "rustls-0.23.46",
+        ),
     },
     ignored_cves = {
         "CVE-2026-108266": "Not upstream Rust crate rustls; affects Privasys rustls fork (< privasys-v0.8.1)",

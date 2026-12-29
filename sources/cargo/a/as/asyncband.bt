@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/asyncband",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.3": https_tarball(
+            url = "https://static.crates.io/crates/asyncband/asyncband-0.7.3.crate",
+            hash = "sha256:5161fb43cb8f231f06983cb2b8f9ee9cee14be0b1356d8383398cc0f312800d1",
+            strip_prefix = "asyncband-0.7.3",
+        ),
+    },
+)

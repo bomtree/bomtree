@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ordered-multimap",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.3": https_tarball(
+            url = "https://static.crates.io/crates/ordered-multimap/ordered-multimap-0.7.3.crate",
+            hash = "sha256:49203cdcae0030493bad186b28da2fa25645fa276a51b6fec8010d281e02ef79",
+            strip_prefix = "ordered-multimap-0.7.3",
+        ),
+    },
+)

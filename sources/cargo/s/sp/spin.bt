@@ -1,0 +1,19 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/spin",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.9": https_tarball(
+            url = "https://static.crates.io/crates/spin/spin-0.9.9.crate",
+            hash = "sha256:3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e",
+            strip_prefix = "spin-0.9.9",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2024-32980": "Not Rust crate spin; affects Fermyon Spin WebAssembly tool (< 2.4.3)",
+        "CVE-2025-58707": "Not Rust crate spin; affects PHP/WordPress Spin plugin (<= 1.8)",
+        "CVE-2026-27887": "Not Rust crate spin; affects Fermyon/SpinFramework Spin WebAssembly tool (< 3.6.1)",
+    },
+)

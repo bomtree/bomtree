@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/serde_repr",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.20": https_tarball(
+            url = "https://static.crates.io/crates/serde_repr/serde_repr-0.1.20.crate",
+            hash = "sha256:175ee3e80ae9982737ca543e96133087cbd9a485eecc3bc4de9c1a37b47ea59c",
+            strip_prefix = "serde_repr-0.1.20",
+        ),
+    },
+)

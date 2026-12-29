@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/zbus",
+    license = "NOASSERTION",
+    versions = {
+        "5.15.0": https_tarball(
+            url = "https://static.crates.io/crates/zbus/zbus-5.15.0.crate",
+            hash = "sha256:c3bcbf15c8708d7fc1be0c993622e0a5cbd5e8b52bfa40afa4c3e0cd8d724ac1",
+            strip_prefix = "zbus-5.15.0",
+        ),
+    },
+)

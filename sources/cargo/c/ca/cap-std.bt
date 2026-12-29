@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cap-std",
+    license = "NOASSERTION",
+    versions = {
+        "4.0.3": https_tarball(
+            url = "https://static.crates.io/crates/cap-std/cap-std-4.0.3.crate",
+            hash = "sha256:c1ec78e242cfa2cfe276807ac2ecc00315a6c97786977414bcd1c3963b6c91b8",
+            strip_prefix = "cap-std-4.0.3",
+        ),
+    },
+)

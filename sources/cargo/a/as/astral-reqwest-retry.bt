@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/astral-reqwest-retry",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.1": https_tarball(
+            url = "https://static.crates.io/crates/astral-reqwest-retry/astral-reqwest-retry-0.9.1.crate",
+            hash = "sha256:48c76a42c052d7a95249b90b83d44e8f1bbde7c8e08dbed50d49c58321815da3",
+            strip_prefix = "astral-reqwest-retry-0.9.1",
+        ),
+    },
+)

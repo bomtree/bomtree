@@ -14,5 +14,10 @@ crate_versions(
             hash = "sha256:417ef3fcf6c300b7dbd25c85531a746931c02ad536f3cf4786ed1e88223340b3",
             strip_prefix = "yoke-0.8.4",
         ),
+        "0.8.1": https_tarball(
+            url = "https://static.crates.io/crates/yoke/yoke-0.8.1.crate",
+            hash = "sha256:72d6e5c6afb84d73944e5cedb052c4680d5657337201555f9f2a16b7406d4954",
+            strip_prefix = "yoke-0.8.1",
+        ),
     },
 )

@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:f4ce35ece947bccac166e1ded639133827a953f69a48ba134d17f91108333082",
             strip_prefix = "test-case-macros-3.4.0",
         ),
+        "3.4.1": https_tarball(
+            url = "https://static.crates.io/crates/test-case-macros/test-case-macros-3.4.1.crate",
+            hash = "sha256:802d6165a14df1598b7290a8c546df402940d3cfbe82d15c0fd35de176771693",
+            strip_prefix = "test-case-macros-3.4.1",
+        ),
     },
 )

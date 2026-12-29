@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/astral-reqwest-middleware",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.1": https_tarball(
+            url = "https://static.crates.io/crates/astral-reqwest-middleware/astral-reqwest-middleware-0.5.1.crate",
+            hash = "sha256:98e1c6be25cfbf1bb4fea1a9da51bc05d3259a9062df4e53f54e5607895e33c9",
+            strip_prefix = "astral-reqwest-middleware-0.5.1",
+        ),
+    },
+)

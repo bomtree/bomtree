@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/miette",
+    license = "NOASSERTION",
+    versions = {
+        "7.6.0": https_tarball(
+            url = "https://static.crates.io/crates/miette/miette-7.6.0.crate",
+            hash = "sha256:5f98efec8807c63c752b5bd61f862c165c115b0a35685bdcfd9238c7aeb592b7",
+            strip_prefix = "miette-7.6.0",
+        ),
+    },
+)

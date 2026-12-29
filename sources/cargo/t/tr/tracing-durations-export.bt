@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tracing-durations-export",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.5": https_tarball(
+            url = "https://static.crates.io/crates/tracing-durations-export/tracing-durations-export-0.3.5.crate",
+            hash = "sha256:32859a54da74e72caf53e314e9de54e25a7cca7af9827b20815ed088d07687fd",
+            strip_prefix = "tracing-durations-export-0.3.5",
+        ),
+    },
+)

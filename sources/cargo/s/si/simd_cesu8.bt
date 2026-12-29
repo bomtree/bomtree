@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:51d61a816cde498a2e06c57cadc42c3f2f149eadcaf9e18ab388d4190d683873",
             strip_prefix = "simd_cesu8-1.2.1",
         ),
+        "1.1.1": https_tarball(
+            url = "https://static.crates.io/crates/simd_cesu8/simd_cesu8-1.1.1.crate",
+            hash = "sha256:94f90157bb87cddf702797c5dadfa0be7d266cdf49e22da2fcaa32eff75b2c33",
+            strip_prefix = "simd_cesu8-1.1.1",
+        ),
     },
 )

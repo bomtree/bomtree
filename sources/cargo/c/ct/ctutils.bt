@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ctutils",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.2": https_tarball(
+            url = "https://static.crates.io/crates/ctutils/ctutils-0.4.2.crate",
+            hash = "sha256:7d5515a3834141de9eafb9717ad39eea8247b5674e6066c404e8c4b365d2a29e",
+            strip_prefix = "ctutils-0.4.2",
+        ),
+    },
+)

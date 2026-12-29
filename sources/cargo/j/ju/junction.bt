@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/junction",
+    license = "NOASSERTION",
+    versions = {
+        "2.1.0": https_tarball(
+            url = "https://static.crates.io/crates/junction/junction-2.1.0.crate",
+            hash = "sha256:cde48f36530cbd91b65f050101e6c056d6eb743cea2a8f0f19beef69c6742ff8",
+            strip_prefix = "junction-2.1.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rancor",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.1": https_tarball(
+            url = "https://static.crates.io/crates/rancor/rancor-0.1.1.crate",
+            hash = "sha256:a063ea72381527c2a0561da9c80000ef822bdd7c3241b1cc1b12100e3df081ee",
+            strip_prefix = "rancor-0.1.1",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tiny-keccak",
+    license = "NOASSERTION",
+    versions = {
+        "2.0.2": https_tarball(
+            url = "https://static.crates.io/crates/tiny-keccak/tiny-keccak-2.0.2.crate",
+            hash = "sha256:2c9d3793400a45f954c52e73d068316d76b6f4e36977e3fcebb13a2721e80237",
+            strip_prefix = "tiny-keccak-2.0.2",
+        ),
+    },
+)

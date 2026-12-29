@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/usvg",
+    license = "NOASSERTION",
+    versions = {
+        "0.50.0": https_tarball(
+            url = "https://static.crates.io/crates/usvg/usvg-0.50.0.crate",
+            hash = "sha256:bdb896f04730b97805bbc3191fc57e4bf03face0f14577dd42e783c4d8c98802",
+            strip_prefix = "usvg-0.50.0",
+        ),
+    },
+)

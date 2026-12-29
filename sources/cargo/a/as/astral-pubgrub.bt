@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/astral-pubgrub",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.1": https_tarball(
+            url = "https://static.crates.io/crates/astral-pubgrub/astral-pubgrub-0.7.1.crate",
+            hash = "sha256:73b349cbc6c24307c261a3cedb2ac126b247cc04e122090981e04daadd2d9295",
+            strip_prefix = "astral-pubgrub-0.7.1",
+        ),
+    },
+)

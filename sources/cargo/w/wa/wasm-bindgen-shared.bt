@@ -20,5 +20,10 @@ crate_versions(
             hash = "sha256:3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e",
             strip_prefix = "wasm-bindgen-shared-0.2.130",
         ),
+        "0.2.114": https_tarball(
+            url = "https://static.crates.io/crates/wasm-bindgen-shared/wasm-bindgen-shared-0.2.114.crate",
+            hash = "sha256:75a326b8c223ee17883a4251907455a2431acc2791c98c26279376490c378c16",
+            strip_prefix = "wasm-bindgen-shared-0.2.114",
+        ),
     },
 )

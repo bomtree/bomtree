@@ -1,0 +1,19 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/quinn-proto",
+    license = "NOASSERTION",
+    versions = {
+        "0.11.18": https_tarball(
+            url = "https://static.crates.io/crates/quinn-proto/quinn-proto-0.11.18.crate",
+            hash = "sha256:a9746dbde176634f4f2f1faf2404e30a31b2bc1e9cafb5329c95d8177a18c9fc",
+            strip_prefix = "quinn-proto-0.11.18",
+        ),
+    },
+    patches = {
+        "0.11.18": [
+            patch("quinn-proto-0.11.18-cve-2026-142232.patch", fixes = ["CVE-2026-142232"]),
+        ],
+    },
+)

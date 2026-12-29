@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714",
             strip_prefix = "idna_adapter-1.2.2",
         ),
+        "1.2.1": https_tarball(
+            url = "https://static.crates.io/crates/idna_adapter/idna_adapter-1.2.1.crate",
+            hash = "sha256:3acae9609540aa318d1bc588455225fb2085b9ed0c4f6bd0d9d5bcd86f1a0344",
+            strip_prefix = "idna_adapter-1.2.1",
+        ),
     },
 )

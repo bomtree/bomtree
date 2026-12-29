@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/iri-string",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.14": https_tarball(
+            url = "https://static.crates.io/crates/iri-string/iri-string-0.7.14.crate",
+            hash = "sha256:1663ee7d8cf2900cc1414b1e1eec9f348d6eaa3bcab07579f4726a4b8499f447",
+            strip_prefix = "iri-string-0.7.14",
+        ),
+    },
+)

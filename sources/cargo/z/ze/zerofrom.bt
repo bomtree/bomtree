@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:0ec05a11813ea801ff6d75110ad09cd0824ddba17dfe17128ea0d5f68e6c5272",
             strip_prefix = "zerofrom-0.1.8",
         ),
+        "0.1.6": https_tarball(
+            url = "https://static.crates.io/crates/zerofrom/zerofrom-0.1.6.crate",
+            hash = "sha256:50cc42e0333e05660c3587f3bf9d0478688e15d870fab3346451ce7f8c9fbea5",
+            strip_prefix = "zerofrom-0.1.6",
+        ),
     },
 )

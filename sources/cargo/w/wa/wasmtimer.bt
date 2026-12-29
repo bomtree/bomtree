@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wasmtimer",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.3": https_tarball(
+            url = "https://static.crates.io/crates/wasmtimer/wasmtimer-0.4.3.crate",
+            hash = "sha256:1c598d6b99ea013e35844697fc4670d08339d5cda15588f193c6beedd12f644b",
+            strip_prefix = "wasmtimer-0.4.3",
+        ),
+    },
+)

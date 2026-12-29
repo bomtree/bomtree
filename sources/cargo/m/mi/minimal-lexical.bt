@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/minimal-lexical",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.1": https_tarball(
+            url = "https://static.crates.io/crates/minimal-lexical/minimal-lexical-0.2.1.crate",
+            hash = "sha256:68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a",
+            strip_prefix = "minimal-lexical-0.2.1",
+        ),
+    },
+)

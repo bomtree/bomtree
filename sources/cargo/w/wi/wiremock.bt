@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wiremock",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.5": https_tarball(
+            url = "https://static.crates.io/crates/wiremock/wiremock-0.6.5.crate",
+            hash = "sha256:08db1edfb05d9b3c1542e521aea074442088292f00b5f28e435c714a98f85031",
+            strip_prefix = "wiremock-0.6.5",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2023-39967": "Not Rust crate wiremock; affects Java WireMock / WireMock Studio (wiremock/wiremock)",
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/bytecheck_derive",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.3": https_tarball(
+            url = "https://static.crates.io/crates/bytecheck_derive/bytecheck_derive-0.8.3.crate",
+            hash = "sha256:46d07918caa9eeaaf06b7873925c53a61daac173539b4f7715090745e44e4e69",
+            strip_prefix = "bytecheck_derive-0.8.3",
+        ),
+    },
+)

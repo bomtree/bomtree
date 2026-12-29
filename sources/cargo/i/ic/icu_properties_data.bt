@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:b98f29af82d02b163fe50161388350e743bb3107cc8e8c2f7314cb505faddfcf",
             strip_prefix = "icu_properties_data-2.4.0",
         ),
+        "2.1.2": https_tarball(
+            url = "https://static.crates.io/crates/icu_properties_data/icu_properties_data-2.1.2.crate",
+            hash = "sha256:616c294cf8d725c6afcd8f55abc17c56464ef6211f9ed59cccffe534129c77af",
+            strip_prefix = "icu_properties_data-2.1.2",
+        ),
     },
 )

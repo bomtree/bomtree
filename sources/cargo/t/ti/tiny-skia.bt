@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:83d13394d44dae3207b52a326c0c85a8bf87f1541f23b0d143811088497b09ab",
             strip_prefix = "tiny-skia-0.11.4",
         ),
+        "0.12.0": https_tarball(
+            url = "https://static.crates.io/crates/tiny-skia/tiny-skia-0.12.0.crate",
+            hash = "sha256:47ffee5eaaf5527f630fb0e356b90ebdec84d5d18d937c5e440350f88c5a91ea",
+            strip_prefix = "tiny-skia-0.12.0",
+        ),
     },
 )

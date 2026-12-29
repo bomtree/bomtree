@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/astral-version-ranges",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.3": https_tarball(
+            url = "https://static.crates.io/crates/astral-version-ranges/astral-version-ranges-0.2.3.crate",
+            hash = "sha256:b315acc4dc7f0d3ccdd557a01b6a89fa2d896e99a450b98e829fc8152f0b2f98",
+            strip_prefix = "astral-version-ranges-0.2.3",
+        ),
+    },
+)

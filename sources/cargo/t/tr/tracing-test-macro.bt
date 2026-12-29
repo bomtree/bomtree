@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tracing-test-macro",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.6": https_tarball(
+            url = "https://static.crates.io/crates/tracing-test-macro/tracing-test-macro-0.2.6.crate",
+            hash = "sha256:ad06847b7afb65c7866a36664b75c40b895e318cea4f71299f013fb22965329d",
+            strip_prefix = "tracing-test-macro-0.2.6",
+        ),
+    },
+)

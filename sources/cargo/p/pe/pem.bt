@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pem",
+    license = "NOASSERTION",
+    versions = {
+        "4.0.0": https_tarball(
+            url = "https://static.crates.io/crates/pem/pem-4.0.0.crate",
+            hash = "sha256:d354a98a3d1251555de99e8fdd8afda05573c31b82f59063a7b0a29b5527f120",
+            strip_prefix = "pem-4.0.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/xmlwriter",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.0": https_tarball(
+            url = "https://static.crates.io/crates/xmlwriter/xmlwriter-0.1.0.crate",
+            hash = "sha256:ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9",
+            strip_prefix = "xmlwriter-0.1.0",
+        ),
+    },
+)

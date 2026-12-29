@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/memoffset",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.1": https_tarball(
+            url = "https://static.crates.io/crates/memoffset/memoffset-0.9.1.crate",
+            hash = "sha256:488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a",
+            strip_prefix = "memoffset-0.9.1",
+        ),
+    },
+)

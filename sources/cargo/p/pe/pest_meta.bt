@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pest_meta",
+    license = "NOASSERTION",
+    versions = {
+        "2.8.6": https_tarball(
+            url = "https://static.crates.io/crates/pest_meta/pest_meta-2.8.6.crate",
+            hash = "sha256:89815c69d36021a140146f26659a81d6c2afa33d216d736dd4be5381a7362220",
+            strip_prefix = "pest_meta-2.8.6",
+        ),
+    },
+)

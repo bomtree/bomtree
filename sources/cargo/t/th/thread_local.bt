@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:1ad99c4c6d32803332c548b1af0540b357b3f5fc0be8f6c6bfe8b2e6ae784070",
             strip_prefix = "thread_local-1.1.10",
         ),
+        "1.1.9": https_tarball(
+            url = "https://static.crates.io/crates/thread_local/thread_local-1.1.9.crate",
+            hash = "sha256:f60246a4944f24f6e018aa17cdeffb7818b76356965d03b07d6a9886e8962185",
+            strip_prefix = "thread_local-1.1.9",
+        ),
     },
 )

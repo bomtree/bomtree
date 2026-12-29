@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/asn1-rs-derive",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.0": https_tarball(
+            url = "https://static.crates.io/crates/asn1-rs-derive/asn1-rs-derive-0.6.0.crate",
+            hash = "sha256:3109e49b1e4909e9db6515a30c633684d68cdeaa252f215214cb4fa1a5bfee2c",
+            strip_prefix = "asn1-rs-derive-0.6.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/reqwest",
+    license = "NOASSERTION",
+    versions = {
+        "0.13.5": https_tarball(
+            url = "https://static.crates.io/crates/reqwest/reqwest-0.13.5.crate",
+            hash = "sha256:16a1cfa75cc186dd73d5818e510e042e40927bccc9c236b061cea97e1eb08029",
+            strip_prefix = "reqwest-0.13.5",
+        ),
+    },
+)

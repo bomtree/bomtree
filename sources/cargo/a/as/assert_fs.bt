@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/assert_fs",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.4": https_tarball(
+            url = "https://static.crates.io/crates/assert_fs/assert_fs-1.1.4.crate",
+            hash = "sha256:6ecf5c70ca07b7f80220bce936f0556a960ca6fb00fc2bd4125b5e581b218137",
+            strip_prefix = "assert_fs-1.1.4",
+        ),
+    },
+)

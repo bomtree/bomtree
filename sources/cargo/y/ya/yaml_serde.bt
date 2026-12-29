@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/yaml_serde",
+    license = "NOASSERTION",
+    versions = {
+        "0.10.7": https_tarball(
+            url = "https://static.crates.io/crates/yaml_serde/yaml_serde-0.10.7.crate",
+            hash = "sha256:33b729a08a9a6be689bbad3e2bf8015926db54b6622cc89c3a5f7dc174b9e918",
+            strip_prefix = "yaml_serde-0.10.7",
+        ),
+    },
+)

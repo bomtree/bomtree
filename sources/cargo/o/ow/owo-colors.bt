@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/owo-colors",
+    license = "NOASSERTION",
+    versions = {
+        "4.4.0": https_tarball(
+            url = "https://static.crates.io/crates/owo-colors/owo-colors-4.4.0.crate",
+            hash = "sha256:13c45bb4a6ae1280ec0803b1ef9d3455eb50f01efbbe1447ab020f1d54fba9d8",
+            strip_prefix = "owo-colors-4.4.0",
+        ),
+    },
+)

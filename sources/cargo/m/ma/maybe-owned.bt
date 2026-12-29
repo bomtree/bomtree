@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/maybe-owned",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.4": https_tarball(
+            url = "https://static.crates.io/crates/maybe-owned/maybe-owned-0.3.4.crate",
+            hash = "sha256:4facc753ae494aeb6e3c22f839b158aebd4f9270f55cd3c79906c45476c47ab4",
+            strip_prefix = "maybe-owned-0.3.4",
+        ),
+    },
+)

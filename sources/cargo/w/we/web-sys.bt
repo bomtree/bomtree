@@ -20,5 +20,10 @@ crate_versions(
             hash = "sha256:312e32e551d92129218ea9a2452120f4aabc03529ef03e4d0d82fb2780608598",
             strip_prefix = "web-sys-0.3.85",
         ),
+        "0.3.91": https_tarball(
+            url = "https://static.crates.io/crates/web-sys/web-sys-0.3.91.crate",
+            hash = "sha256:854ba17bb104abfb26ba36da9729addc7ce7f06f5c0f90f3c391f8461cca21f9",
+            strip_prefix = "web-sys-0.3.91",
+        ),
     },
 )

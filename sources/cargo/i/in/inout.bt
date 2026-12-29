@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:3a580c13f0ffc335ef42dd3f6b1a41b726051c5e1656d9a3aa6fddb3c5dfbbf9",
             strip_prefix = "inout-0.2.6",
         ),
+        "0.1.4": https_tarball(
+            url = "https://static.crates.io/crates/inout/inout-0.1.4.crate",
+            hash = "sha256:879f10e63c20629ecabbb64a8010319738c66a5cd0c29b02d63d272b03751d01",
+            strip_prefix = "inout-0.1.4",
+        ),
     },
 )

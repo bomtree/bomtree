@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/libyaml-rs",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.0": https_tarball(
+            url = "https://static.crates.io/crates/libyaml-rs/libyaml-rs-0.3.0.crate",
+            hash = "sha256:2e126dda6f34391ab7b444f9922055facc83c07a910da3eb16f1e4d9c45dc777",
+            strip_prefix = "libyaml-rs-0.3.0",
+        ),
+    },
+)

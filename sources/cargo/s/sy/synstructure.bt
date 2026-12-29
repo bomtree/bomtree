@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02",
             strip_prefix = "synstructure-0.14.0",
         ),
+        "0.13.2": https_tarball(
+            url = "https://static.crates.io/crates/synstructure/synstructure-0.13.2.crate",
+            hash = "sha256:728a70f3dbaf5bab7f0c4b1ac8d7ae5ea60a4b5549c8a5914361c99147a709d2",
+            strip_prefix = "synstructure-0.13.2",
+        ),
     },
 )

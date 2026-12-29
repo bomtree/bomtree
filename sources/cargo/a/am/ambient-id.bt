@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ambient-id",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.11": https_tarball(
+            url = "https://static.crates.io/crates/ambient-id/ambient-id-0.0.11.crate",
+            hash = "sha256:c1daa54020e05aa0b163ee10434fff35a0f18d28a1cafa142bd1290e1abe630e",
+            strip_prefix = "ambient-id-0.0.11",
+        ),
+    },
+)

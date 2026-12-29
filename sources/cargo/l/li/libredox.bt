@@ -20,5 +20,10 @@ crate_versions(
             hash = "sha256:61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d",
             strip_prefix = "libredox-0.1.25",
         ),
+        "0.1.14": https_tarball(
+            url = "https://static.crates.io/crates/libredox/libredox-0.1.14.crate",
+            hash = "sha256:1744e39d1d6a9948f4f388969627434e31128196de472883b39f148769bfe30a",
+            strip_prefix = "libredox-0.1.14",
+        ),
     },
 )

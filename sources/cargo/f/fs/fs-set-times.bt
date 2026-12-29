@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/fs-set-times",
+    license = "NOASSERTION",
+    versions = {
+        "0.20.3": https_tarball(
+            url = "https://static.crates.io/crates/fs-set-times/fs-set-times-0.20.3.crate",
+            hash = "sha256:94e7099f6313ecacbe1256e8ff9d617b75d1bcb16a6fddef94866d225a01a14a",
+            strip_prefix = "fs-set-times-0.20.3",
+        ),
+    },
+)

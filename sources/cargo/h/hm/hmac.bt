@@ -1,0 +1,19 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/hmac",
+    license = "NOASSERTION",
+    versions = {
+        "0.12.1": https_tarball(
+            url = "https://static.crates.io/crates/hmac/hmac-0.12.1.crate",
+            hash = "sha256:6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e",
+            strip_prefix = "hmac-0.12.1",
+        ),
+        "0.13.0": https_tarball(
+            url = "https://static.crates.io/crates/hmac/hmac-0.13.0.crate",
+            hash = "sha256:6303bc9732ae41b04cb554b844a762b4115a61bfaa81e3e83050991eeb56863f",
+            strip_prefix = "hmac-0.13.0",
+        ),
+    },
+)
