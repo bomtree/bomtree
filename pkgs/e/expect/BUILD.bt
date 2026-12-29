@@ -18,6 +18,7 @@ c_package(
     ],
     build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/l/libtool",
         "//pkgs/m/make",
     ],
     runtime_deps = lambda ctx: [
@@ -29,6 +30,7 @@ c_package(
     outputs = ["out", "dev", "doc"],
     build_cmd = "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'if [ -f /usr/share/libtool/build-aux/config.guess ]; then cp -f /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub tclconfig/; fi',
         'mkdir -p "$OUT/out/usr/lib"',
         "./configure --prefix=/usr --libdir=/usr/lib --with-tcl=/usr/lib --with-tclinclude=/usr/include --enable-64bit --enable-shared",
         'make -j"$JOBS"',
