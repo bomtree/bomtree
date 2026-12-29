@@ -1,0 +1,102 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gspell_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_cmd = " ".join([
+        'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if not is_darwin else "meson setup build",
+        "--prefix=/usr",
+        "--libdir=lib",
+        "--buildtype=release",
+        "--default-library=shared",
+        "-Dwrap_mode=nodownload",
+        "-Dgtk_doc=false",
+        "-Dtests=false",
+        "-Dinstall_tests=false",
+        "-Dgobject_introspection=false",
+        "-Dvapi=false",
+    ])
+    lines.extend([
+        setup_cmd,
+        'meson compile -C build -j"$JOBS"',
+    ])
+    if not is_darwin:
+        lines.append(rpath_filter)
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+def _gspell_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/gspell-*/libgspell-1*.dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/gspell-*/libgspell-1.so* 2>/dev/null)"'
+
+c_package(
+    name = "gspell",
+    version = "1.14.6",
+    default = True,
+    description = "Spell-checking library for GTK 3 applications",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/gspell",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/gspell/1.14/gspell-1.14.6.tar.xz",
+        hash = "sha256:d02a6f1ff3cf324798f184062a6777302ef4b325deab277d8469d3816c69282d",
+        strip_prefix = "gspell-1.14.6",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/g/gettext",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/gettext",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/a/at-spi2-core",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/e/enchant",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/g/glib",
+        "//pkgs/g/gtk:3",
+        "//pkgs/i/icu",
+        "//pkgs/p/pango",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/a/at-spi2-core",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/e/enchant",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/g/glib",
+        "//pkgs/g/glibc",
+        "//pkgs/g/gtk:3",
+        "//pkgs/i/icu",
+        "//pkgs/p/pango",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _gspell_build_cmd,
+    test_cmd = _gspell_test_cmd,
+)
