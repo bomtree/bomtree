@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ansi_colours",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.3": https_tarball(
+            url = "https://static.crates.io/crates/ansi_colours/ansi_colours-1.2.3.crate",
+            hash = "sha256:14eec43e0298190790f41679fe69ef7a829d2a2ddd78c8c00339e84710e435fe",
+            strip_prefix = "ansi_colours-1.2.3",
+        ),
+    },
+)

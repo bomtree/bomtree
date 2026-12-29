@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/time-macros",
     license = "NOASSERTION",
     versions = {
+        "0.2.27": https_tarball(
+            url = "https://static.crates.io/crates/time-macros/time-macros-0.2.27.crate",
+            hash = "sha256:2e70e4c5a0e0a8a4823ad65dfe1a6930e4f4d756dcd9dd7939022b5e8c501215",
+            strip_prefix = "time-macros-0.2.27",
+        ),
         "0.2.32": https_tarball(
             url = "https://static.crates.io/crates/time-macros/time-macros-0.2.32.crate",
             hash = "sha256:7e689342a48d2ea927c87ea50cabf8594854bf940e9310208848d680d668ed85",

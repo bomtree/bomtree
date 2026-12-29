@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/execute-command-tokens",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.0": https_tarball(
+            url = "https://static.crates.io/crates/execute-command-tokens/execute-command-tokens-0.3.0.crate",
+            hash = "sha256:9ef469ea74199a1c75f76f5176e18e4a8864caa6b7ca528c97a5f5fe67c94902",
+            strip_prefix = "execute-command-tokens-0.3.0",
+        ),
+    },
+)

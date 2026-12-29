@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/unicode-segmentation",
+    license = "NOASSERTION",
+    versions = {
+        "1.13.3": https_tarball(
+            url = "https://static.crates.io/crates/unicode-segmentation/unicode-segmentation-1.13.3.crate",
+            hash = "sha256:c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8",
+            strip_prefix = "unicode-segmentation-1.13.3",
+        ),
+    },
+)

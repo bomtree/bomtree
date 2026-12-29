@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/block-buffer",
     license = "NOASSERTION",
     versions = {
+        "0.12.1": https_tarball(
+            url = "https://static.crates.io/crates/block-buffer/block-buffer-0.12.1.crate",
+            hash = "sha256:d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa",
+            strip_prefix = "block-buffer-0.12.1",
+        ),
         "0.12.2": https_tarball(
             url = "https://static.crates.io/crates/block-buffer/block-buffer-0.12.2.crate",
             hash = "sha256:b0f73270c90b44a606fe795a9343b4dcdde2ba004e100a2657480afc6c70dfd7",

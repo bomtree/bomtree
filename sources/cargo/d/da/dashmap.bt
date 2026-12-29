@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:978747c1d849a7d2ee5e8adc0159961c48fb7e5db2f06af6723b80123bb53856",
             strip_prefix = "dashmap-5.5.3",
         ),
+        "6.2.1": https_tarball(
+            url = "https://static.crates.io/crates/dashmap/dashmap-6.2.1.crate",
+            hash = "sha256:e6361d5c062261c78a176addb82d4c821ae42bed6089de0e12603cd25de2059c",
+            strip_prefix = "dashmap-6.2.1",
+        ),
     },
 )

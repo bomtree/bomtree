@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/signal-hook-mio",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.5": https_tarball(
+            url = "https://static.crates.io/crates/signal-hook-mio/signal-hook-mio-0.2.5.crate",
+            hash = "sha256:b75a19a7a740b25bc7944bdee6172368f988763b744e3d4dfe753f6b4ece40cc",
+            strip_prefix = "signal-hook-mio-0.2.5",
+        ),
+    },
+)

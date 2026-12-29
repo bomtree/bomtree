@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/fancy-regex",
+    license = "NOASSERTION",
+    versions = {
+        "0.16.2": https_tarball(
+            url = "https://static.crates.io/crates/fancy-regex/fancy-regex-0.16.2.crate",
+            hash = "sha256:998b056554fbe42e03ae0e152895cd1a7e1002aec800fdc6635d20270260c46f",
+            strip_prefix = "fancy-regex-0.16.2",
+        ),
+    },
+)

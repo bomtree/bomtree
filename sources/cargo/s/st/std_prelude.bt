@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/std_prelude",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.12": https_tarball(
+            url = "https://static.crates.io/crates/std_prelude/std_prelude-0.2.12.crate",
+            hash = "sha256:8207e78455ffdf55661170876f88daf85356e4edd54e0a3dbc79586ca1e50cbe",
+            strip_prefix = "std_prelude-0.2.12",
+        ),
+    },
+)

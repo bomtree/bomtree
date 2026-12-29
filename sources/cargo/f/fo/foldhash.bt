@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/foldhash",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.0": https_tarball(
+            url = "https://static.crates.io/crates/foldhash/foldhash-0.2.0.crate",
+            hash = "sha256:77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb",
+            strip_prefix = "foldhash-0.2.0",
+        ),
+    },
+)

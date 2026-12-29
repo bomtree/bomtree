@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/prodash",
+    license = "NOASSERTION",
+    versions = {
+        "31.0.1": https_tarball(
+            url = "https://static.crates.io/crates/prodash/prodash-31.0.1.crate",
+            hash = "sha256:cf52d87428247c5aa3760ac8e7d8b13ec7b3579b955a8c3f311668b6860acba5",
+            strip_prefix = "prodash-31.0.1",
+        ),
+    },
+)

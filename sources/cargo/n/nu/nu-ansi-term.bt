@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/nu-ansi-term",
+    license = "NOASSERTION",
+    versions = {
+        "0.50.3": https_tarball(
+            url = "https://static.crates.io/crates/nu-ansi-term/nu-ansi-term-0.50.3.crate",
+            hash = "sha256:7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5",
+            strip_prefix = "nu-ansi-term-0.50.3",
+        ),
+    },
+)

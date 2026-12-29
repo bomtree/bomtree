@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/crossbeam-deque",
     license = "NOASSERTION",
     versions = {
+        "0.8.6": https_tarball(
+            url = "https://static.crates.io/crates/crossbeam-deque/crossbeam-deque-0.8.6.crate",
+            hash = "sha256:9dd111b7b7f7d55b72c0a6ae361660ee5853c9af73f70c3c2ef6858b950e2e51",
+            strip_prefix = "crossbeam-deque-0.8.6",
+        ),
         "0.8.8": https_tarball(
             url = "https://static.crates.io/crates/crossbeam-deque/crossbeam-deque-0.8.8.crate",
             hash = "sha256:622f3fc73690be383c7214310406f28a90e6edeadc3cea882f9d71e495b9711a",

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/terminal-trx",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.6": https_tarball(
+            url = "https://static.crates.io/crates/terminal-trx/terminal-trx-0.2.6.crate",
+            hash = "sha256:3b3f27d9a8a177e57545481faec87acb45c6e854ed1e5a3658ad186c106f38ed",
+            strip_prefix = "terminal-trx-0.2.6",
+        ),
+    },
+)

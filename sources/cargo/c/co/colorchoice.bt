@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:b05b61dc5112cbb17e4b6cd61790d9845d13888356391624cbe7e41efeac1e75",
             strip_prefix = "colorchoice-1.0.4",
         ),
+        "1.0.5": https_tarball(
+            url = "https://static.crates.io/crates/colorchoice/colorchoice-1.0.5.crate",
+            hash = "sha256:1d07550c9036bf2ae0c684c4297d503f838287c83c53686d05370d0e139ae570",
+            strip_prefix = "colorchoice-1.0.5",
+        ),
         "1.0.6": https_tarball(
             url = "https://static.crates.io/crates/colorchoice/colorchoice-1.0.6.crate",
             hash = "sha256:8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e",

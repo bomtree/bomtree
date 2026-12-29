@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/git-version-macro",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.9": https_tarball(
+            url = "https://static.crates.io/crates/git-version-macro/git-version-macro-0.3.9.crate",
+            hash = "sha256:53010ccb100b96a67bc32c0175f0ed1426b31b655d562898e57325f81c023ac0",
+            strip_prefix = "git-version-macro-0.3.9",
+        ),
+    },
+)

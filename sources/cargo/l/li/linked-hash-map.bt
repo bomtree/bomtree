@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/linked-hash-map",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.6": https_tarball(
+            url = "https://static.crates.io/crates/linked-hash-map/linked-hash-map-0.5.6.crate",
+            hash = "sha256:0717cef1bc8b636c6e1c1bbdefc09e6322da8a9321966e8928ef80d20f7f770f",
+            strip_prefix = "linked-hash-map-0.5.6",
+        ),
+    },
+)

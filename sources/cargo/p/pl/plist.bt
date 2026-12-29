@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/plist",
+    license = "NOASSERTION",
+    versions = {
+        "1.10.0": https_tarball(
+            url = "https://static.crates.io/crates/plist/plist-1.10.0.crate",
+            hash = "sha256:7da1d65da6dd5d1e44199ac0f58712d241c0f439f80adea8924d832384087f85",
+            strip_prefix = "plist-1.10.0",
+        ),
+    },
+)

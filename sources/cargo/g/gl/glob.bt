@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/glob",
     license = "NOASSERTION",
     versions = {
+        "0.3.3": https_tarball(
+            url = "https://static.crates.io/crates/glob/glob-0.3.3.crate",
+            hash = "sha256:0cc23270f6e1808e30a928bdc84dea0b9b4136a8bc82338574f23baf47bbd280",
+            strip_prefix = "glob-0.3.3",
+        ),
         "0.3.4": https_tarball(
             url = "https://static.crates.io/crates/glob/glob-0.3.4.crate",
             hash = "sha256:e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b",

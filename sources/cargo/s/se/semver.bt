@@ -11,4 +11,7 @@ crate_versions(
             strip_prefix = "semver-1.0.28",
         ),
     },
+    ignored_cves = {
+        "CVE-2022-25883": "Not Rust crate semver; affects npm semver package (< 7.5.2)",
+    },
 )

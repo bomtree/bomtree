@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/xterm-color",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.2": https_tarball(
+            url = "https://static.crates.io/crates/xterm-color/xterm-color-1.0.2.crate",
+            hash = "sha256:7008a9d8ba97a7e47d9b2df63fcdb8dade303010c5a7cd5bf2469d4da6eba673",
+            strip_prefix = "xterm-color-1.0.2",
+        ),
+    },
+)

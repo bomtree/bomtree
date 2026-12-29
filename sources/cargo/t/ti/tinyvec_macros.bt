@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tinyvec_macros",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.1": https_tarball(
+            url = "https://static.crates.io/crates/tinyvec_macros/tinyvec_macros-0.1.1.crate",
+            hash = "sha256:1f3ccbac311fea05f86f61904b462b55fb3df8837a366dfc601a0161d0532f20",
+            strip_prefix = "tinyvec_macros-0.1.1",
+        ),
+    },
+)

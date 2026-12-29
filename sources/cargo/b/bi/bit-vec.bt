@@ -10,5 +10,15 @@ crate_versions(
             hash = "sha256:72503af1e72be411d74ca45cd6b309878fcb35354e252fc2a3a8bda3a97082a0",
             strip_prefix = "bit-vec-0.10.2",
         ),
+        "0.8.0": https_tarball(
+            url = "https://static.crates.io/crates/bit-vec/bit-vec-0.8.0.crate",
+            hash = "sha256:5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7",
+            strip_prefix = "bit-vec-0.8.0",
+        ),
+    },
+    patches = {
+        "0.8.0": [
+            patch("bit-vec-cve-2026-68510.patch", fixes = ["CVE-2026-68510"]),
+        ],
     },
 )

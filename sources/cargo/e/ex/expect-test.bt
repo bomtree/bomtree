@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/expect-test",
+    license = "NOASSERTION",
+    versions = {
+        "1.5.1": https_tarball(
+            url = "https://static.crates.io/crates/expect-test/expect-test-1.5.1.crate",
+            hash = "sha256:63af43ff4431e848fb47472a920f14fa71c24de13255a5692e93d4e90302acb0",
+            strip_prefix = "expect-test-1.5.1",
+        ),
+    },
+)

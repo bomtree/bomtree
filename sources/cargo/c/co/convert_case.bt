@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/convert_case",
+    license = "NOASSERTION",
+    versions = {
+        "0.10.0": https_tarball(
+            url = "https://static.crates.io/crates/convert_case/convert_case-0.10.0.crate",
+            hash = "sha256:633458d4ef8c78b72454de2d54fd6ab2e60f9e02be22f3c6104cdc8a4e0fceb9",
+            strip_prefix = "convert_case-0.10.0",
+        ),
+    },
+)

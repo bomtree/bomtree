@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/crossterm",
+    license = "NOASSERTION",
+    versions = {
+        "0.29.0": https_tarball(
+            url = "https://static.crates.io/crates/crossterm/crossterm-0.29.0.crate",
+            hash = "sha256:d8b9f2e4c67f833b660cdb0a3523065869fb35570177239812ed4c905aeff87b",
+            strip_prefix = "crossterm-0.29.0",
+        ),
+    },
+)

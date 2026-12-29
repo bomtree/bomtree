@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/execute-command-macro-impl",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.0": https_tarball(
+            url = "https://static.crates.io/crates/execute-command-macro-impl/execute-command-macro-impl-0.3.0.crate",
+            hash = "sha256:581bbece7790a10aa1c40586be3be5b6f466f0a608386885a81924df372fd530",
+            strip_prefix = "execute-command-macro-impl-0.3.0",
+        ),
+    },
+)
