@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/termtree",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.1": https_tarball(
+            url = "https://static.crates.io/crates/termtree/termtree-0.5.1.crate",
+            hash = "sha256:8f50febec83f5ee1df3015341d8bd429f2d1cc62bcba7ea2076759d315084683",
+            strip_prefix = "termtree-0.5.1",
+        ),
+    },
+)

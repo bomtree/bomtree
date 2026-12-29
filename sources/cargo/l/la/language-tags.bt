@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/language-tags",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.2": https_tarball(
+            url = "https://static.crates.io/crates/language-tags/language-tags-0.3.2.crate",
+            hash = "sha256:d4345964bb142484797b161f473a503a434de77149dd8c7427788c6e13379388",
+            strip_prefix = "language-tags-0.3.2",
+        ),
+    },
+)

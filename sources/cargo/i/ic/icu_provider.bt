@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/icu_provider",
+    license = "NOASSERTION",
+    versions = {
+        "2.4.0": https_tarball(
+            url = "https://static.crates.io/crates/icu_provider/icu_provider-2.4.0.crate",
+            hash = "sha256:413099315636c588ee8f011190b329b971a09a8fae9d157e01dcae8379468514",
+            strip_prefix = "icu_provider-2.4.0",
+        ),
+    },
+)

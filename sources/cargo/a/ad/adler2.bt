@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/adler2",
+    license = "NOASSERTION",
+    versions = {
+        "2.0.1": https_tarball(
+            url = "https://static.crates.io/crates/adler2/adler2-2.0.1.crate",
+            hash = "sha256:320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa",
+            strip_prefix = "adler2-2.0.1",
+        ),
+    },
+)

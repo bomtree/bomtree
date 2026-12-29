@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:c08606f8c3cbf4ce6ec8e28fb0014a2c086708fe954eaa885384a6165172e7e8",
             strip_prefix = "autocfg-1.5.0",
         ),
+        "1.5.2": https_tarball(
+            url = "https://static.crates.io/crates/autocfg/autocfg-1.5.2.crate",
+            hash = "sha256:107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c",
+            strip_prefix = "autocfg-1.5.2",
+        ),
     },
 )

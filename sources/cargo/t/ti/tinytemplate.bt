@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tinytemplate",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.1": https_tarball(
+            url = "https://static.crates.io/crates/tinytemplate/tinytemplate-1.2.1.crate",
+            hash = "sha256:be4d6b5f19ff7664e8c98d03e2139cb510db9b0a60b55f8e8709b689d939b6bc",
+            strip_prefix = "tinytemplate-1.2.1",
+        ),
+    },
+)

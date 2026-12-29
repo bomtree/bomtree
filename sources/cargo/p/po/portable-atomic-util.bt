@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/portable-atomic-util",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.8": https_tarball(
+            url = "https://static.crates.io/crates/portable-atomic-util/portable-atomic-util-0.2.8.crate",
+            hash = "sha256:10ab3eb7f3becc3a1cbc4f2c6f20267996cfc1a6467a873763411b136a122715",
+            strip_prefix = "portable-atomic-util-0.2.8",
+        ),
+    },
+)

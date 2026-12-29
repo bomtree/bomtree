@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/percent-encoding",
+    license = "NOASSERTION",
+    versions = {
+        "2.3.2": https_tarball(
+            url = "https://static.crates.io/crates/percent-encoding/percent-encoding-2.3.2.crate",
+            hash = "sha256:9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220",
+            strip_prefix = "percent-encoding-2.3.2",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/anes",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.6": https_tarball(
+            url = "https://static.crates.io/crates/anes/anes-0.1.6.crate",
+            hash = "sha256:4b46cbb362ab8752921c97e041f5e366ee6297bd428a31275b9fcf1e380f7299",
+            strip_prefix = "anes-0.1.6",
+        ),
+    },
+)

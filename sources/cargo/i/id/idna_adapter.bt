@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/idna_adapter",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.2": https_tarball(
+            url = "https://static.crates.io/crates/idna_adapter/idna_adapter-1.2.2.crate",
+            hash = "sha256:cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714",
+            strip_prefix = "idna_adapter-1.2.2",
+        ),
+    },
+)

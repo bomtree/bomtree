@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/num-derive",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.2": https_tarball(
+            url = "https://static.crates.io/crates/num-derive/num-derive-0.4.2.crate",
+            hash = "sha256:ed3955f1a9c7c0c15e092f9c887db08b1fc683305fdf6eb6684f22555355e202",
+            strip_prefix = "num-derive-0.4.2",
+        ),
+    },
+)

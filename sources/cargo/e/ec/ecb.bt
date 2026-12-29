@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ecb",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.1": https_tarball(
+            url = "https://static.crates.io/crates/ecb/ecb-0.2.1.crate",
+            hash = "sha256:26f2a8b3e564eba0877223dc343703ad0385794e882e6d13f3a4dd5c6b1f41ac",
+            strip_prefix = "ecb-0.2.1",
+        ),
+    },
+)

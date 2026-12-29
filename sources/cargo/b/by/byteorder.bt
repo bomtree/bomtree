@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/byteorder",
+    license = "NOASSERTION",
+    versions = {
+        "1.5.1": https_tarball(
+            url = "https://static.crates.io/crates/byteorder/byteorder-1.5.1.crate",
+            hash = "sha256:34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816",
+            strip_prefix = "byteorder-1.5.1",
+        ),
+    },
+)

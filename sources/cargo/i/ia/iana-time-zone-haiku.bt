@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/iana-time-zone-haiku",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.2": https_tarball(
+            url = "https://static.crates.io/crates/iana-time-zone-haiku/iana-time-zone-haiku-0.1.2.crate",
+            hash = "sha256:f31827a206f56af32e590ba56d5d2d085f558508192593743f16b2306495269f",
+            strip_prefix = "iana-time-zone-haiku-0.1.2",
+        ),
+    },
+)

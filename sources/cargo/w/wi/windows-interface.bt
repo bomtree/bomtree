@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/windows-interface",
+    license = "NOASSERTION",
+    versions = {
+        "0.59.3": https_tarball(
+            url = "https://static.crates.io/crates/windows-interface/windows-interface-0.59.3.crate",
+            hash = "sha256:3f316c4a2570ba26bbec722032c4099d8c8bc095efccdc15688708623367e358",
+            strip_prefix = "windows-interface-0.59.3",
+        ),
+    },
+)

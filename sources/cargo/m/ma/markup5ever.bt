@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/markup5ever",
+    license = "NOASSERTION",
+    versions = {
+        "0.39.0": https_tarball(
+            url = "https://static.crates.io/crates/markup5ever/markup5ever-0.39.0.crate",
+            hash = "sha256:7122d987ec5f704ee56f6e5b41a7d93722e9aae27ae07cafa4036c4d3f9757de",
+            strip_prefix = "markup5ever-0.39.0",
+        ),
+    },
+)

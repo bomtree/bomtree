@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/web-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.107": https_tarball(
+            url = "https://static.crates.io/crates/web-sys/web-sys-0.3.107.crate",
+            hash = "sha256:d7d179596ff5ec0f6de4db64d54011bde6289cc49603d3a6e4ce3f329207ab88",
+            strip_prefix = "web-sys-0.3.107",
+        ),
+    },
+)

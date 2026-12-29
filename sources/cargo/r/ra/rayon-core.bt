@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rayon-core",
+    license = "NOASSERTION",
+    versions = {
+        "1.13.0": https_tarball(
+            url = "https://static.crates.io/crates/rayon-core/rayon-core-1.13.0.crate",
+            hash = "sha256:22e18b0f0062d30d4230b2e85ff77fdfe4326feb054b9783a3460d8435c8ab91",
+            strip_prefix = "rayon-core-1.13.0",
+        ),
+    },
+)

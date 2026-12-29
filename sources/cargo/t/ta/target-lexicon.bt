@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/target-lexicon",
+    license = "NOASSERTION",
+    versions = {
+        "0.13.5": https_tarball(
+            url = "https://static.crates.io/crates/target-lexicon/target-lexicon-0.13.5.crate",
+            hash = "sha256:adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca",
+            strip_prefix = "target-lexicon-0.13.5",
+        ),
+    },
+)

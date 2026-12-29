@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cairo-sys-rs",
+    license = "NOASSERTION",
+    versions = {
+        "0.22.9": https_tarball(
+            url = "https://static.crates.io/crates/cairo-sys-rs/cairo-sys-rs-0.22.9.crate",
+            hash = "sha256:ee548131103ad8f698c6725669647b9c757b3b66992dd6a026037596417bee21",
+            strip_prefix = "cairo-sys-rs-0.22.9",
+        ),
+    },
+)

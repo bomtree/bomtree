@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/proc-macro-crate",
+    license = "NOASSERTION",
+    versions = {
+        "3.5.0": https_tarball(
+            url = "https://static.crates.io/crates/proc-macro-crate/proc-macro-crate-3.5.0.crate",
+            hash = "sha256:e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f",
+            strip_prefix = "proc-macro-crate-3.5.0",
+        ),
+    },
+)

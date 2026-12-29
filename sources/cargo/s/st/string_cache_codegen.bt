@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/string_cache_codegen",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.1": https_tarball(
+            url = "https://static.crates.io/crates/string_cache_codegen/string_cache_codegen-0.6.1.crate",
+            hash = "sha256:585635e46db231059f76c5849798146164652513eb9e8ab2685939dd90f29b69",
+            strip_prefix = "string_cache_codegen-0.6.1",
+        ),
+    },
+)

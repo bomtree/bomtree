@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/assert_cmd",
+    license = "NOASSERTION",
+    versions = {
+        "2.2.2": https_tarball(
+            url = "https://static.crates.io/crates/assert_cmd/assert_cmd-2.2.2.crate",
+            hash = "sha256:2aa3a22042e45de04255c7bf3626e239f450200fd0493c1e382263544b20aea6",
+            strip_prefix = "assert_cmd-2.2.2",
+        ),
+    },
+)

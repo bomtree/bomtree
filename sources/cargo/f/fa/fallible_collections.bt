@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/fallible_collections",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.9": https_tarball(
+            url = "https://static.crates.io/crates/fallible_collections/fallible_collections-0.4.9.crate",
+            hash = "sha256:a88c69768c0a15262df21899142bc6df9b9b823546d4b4b9a7bc2d6c448ec6fd",
+            strip_prefix = "fallible_collections-0.4.9",
+        ),
+    },
+)

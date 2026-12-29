@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/hybrid-array",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.16": https_tarball(
+            url = "https://static.crates.io/crates/hybrid-array/hybrid-array-0.4.16.crate",
+            hash = "sha256:bddab54b28b8a2c2c8b5c976a5a325b3f166910cf5b0f64f0a415e9317072a89",
+            strip_prefix = "hybrid-array-0.4.16",
+        ),
+    },
+)

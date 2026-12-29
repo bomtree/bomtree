@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gdk-pixbuf-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.22.9": https_tarball(
+            url = "https://static.crates.io/crates/gdk-pixbuf-sys/gdk-pixbuf-sys-0.22.9.crate",
+            hash = "sha256:9d5209294ba3775f9b650bf78bfadeba4332089f2329b3e2f6ce0a4957a45bff",
+            strip_prefix = "gdk-pixbuf-sys-0.22.9",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/float-cmp",
+    license = "NOASSERTION",
+    versions = {
+        "0.10.0": https_tarball(
+            url = "https://static.crates.io/crates/float-cmp/float-cmp-0.10.0.crate",
+            hash = "sha256:b09cf3155332e944990140d967ff5eceb70df778b34f77d8075db46e4704e6d8",
+            strip_prefix = "float-cmp-0.10.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/criterion-plot",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.2": https_tarball(
+            url = "https://static.crates.io/crates/criterion-plot/criterion-plot-0.8.2.crate",
+            hash = "sha256:d8d80a2f4f5b554395e47b5d8305bc3d27813bacb73493eb1001e8f76dae29ea",
+            strip_prefix = "criterion-plot-0.8.2",
+        ),
+    },
+)

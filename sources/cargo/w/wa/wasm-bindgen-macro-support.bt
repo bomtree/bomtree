@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wasm-bindgen-macro-support",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.130": https_tarball(
+            url = "https://static.crates.io/crates/wasm-bindgen-macro-support/wasm-bindgen-macro-support-0.2.130.crate",
+            hash = "sha256:2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a",
+            strip_prefix = "wasm-bindgen-macro-support-0.2.130",
+        ),
+    },
+)

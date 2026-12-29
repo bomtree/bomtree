@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/siphasher",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.5": https_tarball(
+            url = "https://static.crates.io/crates/siphasher/siphasher-1.0.5.crate",
+            hash = "sha256:54b968a05db2b6e4775083dace666558c5ebb5fce602385006c48dfe8d68454e",
+            strip_prefix = "siphasher-1.0.5",
+        ),
+    },
+)

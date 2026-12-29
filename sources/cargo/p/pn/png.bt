@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/png",
+    license = "NOASSERTION",
+    versions = {
+        "0.18.1": https_tarball(
+            url = "https://static.crates.io/crates/png/png-0.18.1.crate",
+            hash = "sha256:60769b8b31b2a9f263dae2776c37b1b28ae246943cf719eb6946a1db05128a61",
+            strip_prefix = "png-0.18.1",
+        ),
+    },
+)

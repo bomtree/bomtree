@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/iana-time-zone",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.65": https_tarball(
+            url = "https://static.crates.io/crates/iana-time-zone/iana-time-zone-0.1.65.crate",
+            hash = "sha256:e31bc9ad994ba00e440a8aa5c9ef0ec67d5cb5e5cb0cc7f8b744a35b389cc470",
+            strip_prefix = "iana-time-zone-0.1.65",
+        ),
+    },
+)

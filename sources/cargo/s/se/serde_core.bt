@@ -15,5 +15,10 @@ crate_versions(
             hash = "sha256:67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
             strip_prefix = "serde_core-1.0.229",
         ),
+        "1.0.230": https_tarball(
+            url = "https://static.crates.io/crates/serde_core/serde_core-1.0.230.crate",
+            hash = "sha256:10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28",
+            strip_prefix = "serde_core-1.0.230",
+        ),
     },
 )

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/deranged",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.9": https_tarball(
+            url = "https://static.crates.io/crates/deranged/deranged-0.5.9.crate",
+            hash = "sha256:9e9de72ce2ad1f90dc62fa25f0f430ef85eb4b0d8fa0be4f30373bc40a21d28e",
+            strip_prefix = "deranged-0.5.9",
+        ),
+    },
+)

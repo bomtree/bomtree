@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/form_urlencoded",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.3": https_tarball(
+            url = "https://static.crates.io/crates/form_urlencoded/form_urlencoded-1.2.3.crate",
+            hash = "sha256:afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e",
+            strip_prefix = "form_urlencoded-1.2.3",
+        ),
+    },
+)

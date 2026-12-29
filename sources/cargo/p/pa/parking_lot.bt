@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:70d58bf43669b5795d1576d0641cfb6fbb2057bf629506267a92807158584a13",
             strip_prefix = "parking_lot-0.12.4",
         ),
+        "0.12.5": https_tarball(
+            url = "https://static.crates.io/crates/parking_lot/parking_lot-0.12.5.crate",
+            hash = "sha256:93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a",
+            strip_prefix = "parking_lot-0.12.5",
+        ),
     },
 )

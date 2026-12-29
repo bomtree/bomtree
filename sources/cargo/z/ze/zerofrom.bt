@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/zerofrom",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.8": https_tarball(
+            url = "https://static.crates.io/crates/zerofrom/zerofrom-0.1.8.crate",
+            hash = "sha256:0ec05a11813ea801ff6d75110ad09cd0824ddba17dfe17128ea0d5f68e6c5272",
+            strip_prefix = "zerofrom-0.1.8",
+        ),
+    },
+)

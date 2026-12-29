@@ -15,5 +15,10 @@ crate_versions(
             hash = "sha256:f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf",
             strip_prefix = "r-efi-6.0.0",
         ),
+        "7.2.0": https_tarball(
+            url = "https://static.crates.io/crates/r-efi/r-efi-7.2.0.crate",
+            hash = "sha256:985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4",
+            strip_prefix = "r-efi-7.2.0",
+        ),
     },
 )

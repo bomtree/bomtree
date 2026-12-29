@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cpubits",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.1": https_tarball(
+            url = "https://static.crates.io/crates/cpubits/cpubits-0.1.1.crate",
+            hash = "sha256:15b85f9c39137c3a891689859392b1bd49812121d0d61c9caf00d46ed5ce06ae",
+            strip_prefix = "cpubits-0.1.1",
+        ),
+    },
+)

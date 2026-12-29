@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/num-complex",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.6": https_tarball(
+            url = "https://static.crates.io/crates/num-complex/num-complex-0.4.6.crate",
+            hash = "sha256:73f88a1307638156682bada9d7604135552957b7818057dcef22705b4d509495",
+            strip_prefix = "num-complex-0.4.6",
+        ),
+    },
+)

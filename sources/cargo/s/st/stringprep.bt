@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/stringprep",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.5": https_tarball(
+            url = "https://static.crates.io/crates/stringprep/stringprep-0.1.5.crate",
+            hash = "sha256:7b4df3d392d81bd458a8a621b8bffbd2302a12ffe288a9d931670948749463b1",
+            strip_prefix = "stringprep-0.1.5",
+        ),
+    },
+)

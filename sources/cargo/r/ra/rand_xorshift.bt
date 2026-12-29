@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rand_xorshift",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.0": https_tarball(
+            url = "https://static.crates.io/crates/rand_xorshift/rand_xorshift-0.5.0.crate",
+            hash = "sha256:60aa6af80be32871323012e02e6e65f8a7cc7890931ae421d217ad8fe0df2ccf",
+            strip_prefix = "rand_xorshift-0.5.0",
+        ),
+    },
+)

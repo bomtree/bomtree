@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/block-padding",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.2": https_tarball(
+            url = "https://static.crates.io/crates/block-padding/block-padding-0.4.2.crate",
+            hash = "sha256:710f1dd022ef4e93f8a438b4ba958de7f64308434fa6a87104481645cc30068b",
+            strip_prefix = "block-padding-0.4.2",
+        ),
+    },
+)

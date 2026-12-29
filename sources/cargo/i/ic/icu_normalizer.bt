@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/icu_normalizer",
+    license = "NOASSERTION",
+    versions = {
+        "2.4.0": https_tarball(
+            url = "https://static.crates.io/crates/icu_normalizer/icu_normalizer-2.4.0.crate",
+            hash = "sha256:404a3b8c486f205c87fe7f23ab6894d84a4ad76d6e4671ae1981ba7def87c599",
+            strip_prefix = "icu_normalizer-2.4.0",
+        ),
+    },
+)

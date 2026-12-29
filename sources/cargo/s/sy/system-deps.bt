@@ -1,0 +1,19 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/system-deps",
+    license = "NOASSERTION",
+    versions = {
+        "7.0.8": https_tarball(
+            url = "https://static.crates.io/crates/system-deps/system-deps-7.0.8.crate",
+            hash = "sha256:396a35feb67335377e0251fcbc1092fc85c484bd4e3a7a54319399da127796e7",
+            strip_prefix = "system-deps-7.0.8",
+        ),
+        "9.0.1": https_tarball(
+            url = "https://static.crates.io/crates/system-deps/system-deps-9.0.1.crate",
+            hash = "sha256:db551ad38aac61d5e0343e0eeeb0163be3115c4e23b6a025959570ee0c03c67d",
+            strip_prefix = "system-deps-9.0.1",
+        ),
+    },
+)

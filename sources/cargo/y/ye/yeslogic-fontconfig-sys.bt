@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/yeslogic-fontconfig-sys",
+    license = "NOASSERTION",
+    versions = {
+        "6.0.2": https_tarball(
+            url = "https://static.crates.io/crates/yeslogic-fontconfig-sys/yeslogic-fontconfig-sys-6.0.2.crate",
+            hash = "sha256:b2232035104db97d8ded0e24a20d6ba61a0f904e5830d437f411d9a499336224",
+            strip_prefix = "yeslogic-fontconfig-sys-6.0.2",
+        ),
+    },
+)

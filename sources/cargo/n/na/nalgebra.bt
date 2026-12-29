@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/nalgebra",
+    license = "NOASSERTION",
+    versions = {
+        "0.35.0": https_tarball(
+            url = "https://static.crates.io/crates/nalgebra/nalgebra-0.35.0.crate",
+            hash = "sha256:adc43a60c217b0c6ff46e47f26911015ad8d2e5a8be1af668c67e370d99a4346",
+            strip_prefix = "nalgebra-0.35.0",
+        ),
+    },
+)

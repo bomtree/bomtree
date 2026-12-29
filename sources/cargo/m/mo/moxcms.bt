@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/moxcms",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.2": https_tarball(
+            url = "https://static.crates.io/crates/moxcms/moxcms-0.8.2.crate",
+            hash = "sha256:c43bc72de2af4ccf9054523f29f90a5d5358c7fa55b10cbed92de2208ba71191",
+            strip_prefix = "moxcms-0.8.2",
+        ),
+    },
+)
