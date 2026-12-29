@@ -63,7 +63,7 @@ jobs:
       file_issues: ${{ steps.pick.outputs.file_issues }}
     steps:
       - name: Checkout full history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || 'main' }}
           fetch-depth: 0
@@ -164,7 +164,7 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: bomtree/bomtree-system
           ref: ${{ needs.select-commit.outputs.bomtree_system_rev }}
@@ -290,7 +290,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout target commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.select-commit.outputs.target_sha }}
           fetch-depth: 1
@@ -463,7 +463,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout target commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.select-commit.outputs.target_sha }}
           fetch-depth: 1

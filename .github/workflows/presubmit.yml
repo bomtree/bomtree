@@ -44,11 +44,11 @@ jobs:
       - name: Record job start time
         run: date +%s > "$RUNNER_TEMP/job-start-epoch"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: bomtree/bomtree-system
           ref: ${{ inputs.bomtree_system_rev || 'main' }}
