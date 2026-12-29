@@ -1,0 +1,133 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+_RELOCATE_CMAKE = r"""python3 -c '
+import glob, os, pathlib, re, shutil, sys
+qt_libdir = sys.argv[1]
+zxing_libdir = sys.argv[2]
+dst_root = pathlib.Path("../bomtree-cmake/lib/cmake")
+dst_root.mkdir(parents=True, exist_ok=True)
+for src in sorted(glob.glob("/usr/lib/cmake/Qt6*")):
+    name = os.path.basename(src)
+    dst = dst_root / name
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst, symlinks=True)
+for p in dst_root.rglob("*.cmake"):
+    s = p.read_text()
+    s = re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)", "set(_IMPORT_PREFIX \"/usr\")", s)
+    s = re.sub(r"if\(_IMPORT_PREFIX STREQUAL \"/\"\)\s*set\(_IMPORT_PREFIX \"\"\)\s*endif\(\)", "set(_IMPORT_PREFIX \"/usr\")", s)
+    s = re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)", "set(PACKAGE_PREFIX_DIR \"/usr\")", s)
+    s = re.sub(r"get_filename_component\(QT6_INSTALL_PREFIX \$\{CMAKE_CURRENT_LIST_DIR\}/\.\./\.\./\.\./ ABSOLUTE\)", "set(QT6_INSTALL_PREFIX \"/usr\")", s)
+    s = re.sub(r"(?<!libexec/)\$\{_IMPORT_PREFIX\}/lib/(libQt6[^\";\s\)]*)", qt_libdir + r"/\1", s)
+    s = re.sub(r"(?<!libexec/)/usr/lib/(libQt6[^\";\s\)]*)", qt_libdir + r"/\1", s)
+    p.write_text(s)
+if zxing_libdir and os.path.isdir("/usr/lib/cmake/ZXing"):
+    dst = dst_root / "ZXing"
+    if dst.exists():
+        shutil.rmtree(dst)
+    shutil.copytree("/usr/lib/cmake/ZXing", dst, symlinks=True)
+    for p in dst.rglob("*.cmake"):
+        s = p.read_text()
+        s = re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)", "set(_IMPORT_PREFIX \"/usr\")", s)
+        s = re.sub(r"if\(_IMPORT_PREFIX STREQUAL \"/\"\)\s*set\(_IMPORT_PREFIX \"\"\)\s*endif\(\)", "set(_IMPORT_PREFIX \"/usr\")", s)
+        s = re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)", "set(PACKAGE_PREFIX_DIR \"/usr\")", s)
+        s = re.sub(r"\$\{_IMPORT_PREFIX\}/lib/(libZXing[^\";\s\)]*)", zxing_libdir + r"/\1", s)
+        s = re.sub(r"/usr/lib/(libZXing[^\";\s\)]*)", zxing_libdir + r"/\1", s)
+        p.write_text(s)
+' "$QT_LIBDIR" "$ZXING_LIBDIR" """
+
+def _prison_build_cmd(ctx):
+    flags = [
+        "cmake -S . -B build -G Ninja",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=OFF",
+        "-DBUILD_QCH=OFF",
+        "-DWITH_QUICK=OFF",
+        "-DWITH_MULTIMEDIA=OFF",
+    ]
+    if ctx.target.os == "darwin":
+        setup = []
+        prefix = ""
+    else:
+        setup = [
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            'set -- /usr/lib/bomtree/qt-*; QT_LIBDIR="$1"',
+            'set -- /usr/lib/bomtree/zxing-cpp-*; ZXING_LIBDIR="${1:-}"',
+            _RELOCATE_CMAKE,
+            'EXTRA_CMAKE=""',
+            '[ -d "$PWD/../bomtree-cmake/lib/cmake/ZXing" ] && EXTRA_CMAKE="-DZXing_DIR=$PWD/../bomtree-cmake/lib/cmake/ZXing"',
+        ]
+        prefix = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" '
+        flags = flags + [
+            "-DCMAKE_C_COMPILER=/usr/lib/bomtree-wrappers/bin/cc",
+            "-DCMAKE_CXX_COMPILER=/usr/lib/bomtree-wrappers/bin/c++",
+            "-DCMAKE_SKIP_RPATH=ON",
+            '-DCMAKE_PREFIX_PATH="$PWD/../bomtree-cmake;/usr"',
+            '-DQt6_DIR="$PWD/../bomtree-cmake/lib/cmake/Qt6"',
+            "$EXTRA_CMAKE",
+        ]
+    return "\n".join([
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "rm -rf po poqm",
+    ] + setup + [
+        prefix + " ".join(flags),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+def _prison_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/libKF6Prison*.dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/prison-*/libKF6Prison.so* 2>/dev/null)"'
+
+c_package(
+    name = "prison",
+    version = "6.33.0",
+    default = True,
+    description = "KDE Frameworks 6 barcode API",
+    license = "MIT",
+    homepage = "https://invent.kde.org/frameworks/prison",
+    src = https_tarball(
+        url = "https://github.com/KDE/prison/archive/refs/tags/v6.33.0.tar.gz",
+        hash = "sha256:72401a3dc6bd976e7d28042c1376b0684ed2143d535a97bb3505f0aaaa68afbd",
+        strip_prefix = "prison-6.33.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/e/extra-cmake-modules",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/e/extra-cmake-modules",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libdmtx",
+        "//pkgs/q/qrencode",
+        "//pkgs/q/qt",
+        "//pkgs/z/zxing-cpp",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+        "//pkgs/l/libdmtx",
+        "//pkgs/m/mesa",
+        "//pkgs/q/qrencode",
+        "//pkgs/q/qt",
+        "//pkgs/z/zxing-cpp",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _prison_build_cmd,
+    test_cmd = _prison_test_cmd,
+)
