@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/matchers",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.0": https_tarball(
+            url = "https://static.crates.io/crates/matchers/matchers-0.2.0.crate",
+            hash = "sha256:d1525a2a28c7f4fa0fc98bb91ae755d1e2d1505079e05539e35bc876b5d65ae9",
+            strip_prefix = "matchers-0.2.0",
+        ),
+    },
+)

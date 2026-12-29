@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/zstd-sys",
+    license = "NOASSERTION",
+    versions = {
+        "2.2.0+zstd.1.6.0": https_tarball(
+            url = "https://static.crates.io/crates/zstd-sys/zstd-sys-2.2.0+zstd.1.6.0.crate",
+            hash = "sha256:c3f4089cda6dda4dc43c43dd9f8964140064fd2f752f3da46c3a483c3c175160",
+            strip_prefix = "zstd-sys-2.2.0+zstd.1.6.0",
+        ),
+    },
+)

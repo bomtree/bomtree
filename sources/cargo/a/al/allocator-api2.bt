@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923",
             strip_prefix = "allocator-api2-0.2.21",
         ),
+        "0.2.22": https_tarball(
+            url = "https://static.crates.io/crates/allocator-api2/allocator-api2-0.2.22.crate",
+            hash = "sha256:57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014",
+            strip_prefix = "allocator-api2-0.2.22",
+        ),
     },
 )

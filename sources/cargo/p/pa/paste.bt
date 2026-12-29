@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/paste",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.15": https_tarball(
+            url = "https://static.crates.io/crates/paste/paste-1.0.15.crate",
+            hash = "sha256:57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a",
+            strip_prefix = "paste-1.0.15",
+        ),
+    },
+)

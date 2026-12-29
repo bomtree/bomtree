@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rustls-platform-verifier",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.1": https_tarball(
+            url = "https://static.crates.io/crates/rustls-platform-verifier/rustls-platform-verifier-0.7.1.crate",
+            hash = "sha256:1167586491e2b18b8bfbb293e8180ec17c201c4f076d7cb3070ca964e7598f98",
+            strip_prefix = "rustls-platform-verifier-0.7.1",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/foreign-types-shared",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.1": https_tarball(
+            url = "https://static.crates.io/crates/foreign-types-shared/foreign-types-shared-0.1.1.crate",
+            hash = "sha256:00b0228411908ca8685dba7fc2cdd70ec9990a6e753e89b6ac91a84c40fbaf4b",
+            strip_prefix = "foreign-types-shared-0.1.1",
+        ),
+    },
+)

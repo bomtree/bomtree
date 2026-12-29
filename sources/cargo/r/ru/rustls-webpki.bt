@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rustls-webpki",
+    license = "NOASSERTION",
+    versions = {
+        "0.103.17": https_tarball(
+            url = "https://static.crates.io/crates/rustls-webpki/rustls-webpki-0.103.17.crate",
+            hash = "sha256:e3a0760a887c14823fca5a1c970b01d47c328c696c0c64829d1df50e8f853fd5",
+            strip_prefix = "rustls-webpki-0.103.17",
+        ),
+    },
+)

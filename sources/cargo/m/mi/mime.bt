@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/mime",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.18": https_tarball(
+            url = "https://static.crates.io/crates/mime/mime-0.3.18.crate",
+            hash = "sha256:d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1",
+            strip_prefix = "mime-0.3.18",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2026-45070": "Not Rust crate mime; affects PHP Symfony Mime component (< 5.4.52)",
+    },
+)

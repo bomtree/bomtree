@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/fs-err",
+    license = "NOASSERTION",
+    versions = {
+        "3.3.2": https_tarball(
+            url = "https://static.crates.io/crates/fs-err/fs-err-3.3.2.crate",
+            hash = "sha256:b5c95b673b8f6f7235229ae11c5642d81b04c2e64c1e2fb417bc0cf73ca45f29",
+            strip_prefix = "fs-err-3.3.2",
+        ),
+    },
+)

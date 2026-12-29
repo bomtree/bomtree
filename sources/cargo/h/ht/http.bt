@@ -1,0 +1,21 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/http",
+    license = "NOASSERTION",
+    versions = {
+        "1.6.0": https_tarball(
+            url = "https://static.crates.io/crates/http/http-1.6.0.crate",
+            hash = "sha256:a07dc2d082802d1782faa5b3c8ac252f3a4fc89f51e76c3f37dc2d1a5b857c05",
+            strip_prefix = "http-1.6.0",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2024-2653": "Not Rust crate http; affects PHP amphp/http library",
+        "CVE-2026-104827": "Not Rust crate http; affects ReactPHP react/http (< 1.11.1)",
+        "CVE-2026-84997": "Not Rust crate http; affects ReactPHP react/http (< 1.11.1)",
+        "CVE-2022-36032": "Not Rust crate http; affects ReactPHP react/http (< 1.7.0)",
+        "CVE-2023-26044": "Not Rust crate http; affects ReactPHP react/http (< 1.9.0)",
+    },
+)

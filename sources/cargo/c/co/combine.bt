@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/combine",
+    license = "NOASSERTION",
+    versions = {
+        "4.6.10": https_tarball(
+            url = "https://static.crates.io/crates/combine/combine-4.6.10.crate",
+            hash = "sha256:4975c25ba6a0c525b83d1595ce81a38c8fdfe494c9d54a16d4b5509c57f8dc22",
+            strip_prefix = "combine-4.6.10",
+        ),
+    },
+)

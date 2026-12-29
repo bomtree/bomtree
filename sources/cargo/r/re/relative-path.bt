@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/relative-path",
+    license = "NOASSERTION",
+    versions = {
+        "1.9.3": https_tarball(
+            url = "https://static.crates.io/crates/relative-path/relative-path-1.9.3.crate",
+            hash = "sha256:ba39f3699c378cd8970968dcbff9c43159ea4cfbd88d43c00b22f2ef10a435d2",
+            strip_prefix = "relative-path-1.9.3",
+        ),
+    },
+)

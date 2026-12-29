@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/os_pipe",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.4": https_tarball(
+            url = "https://static.crates.io/crates/os_pipe/os_pipe-1.2.4.crate",
+            hash = "sha256:54a351c59c9045dfd196da7bc84279dbe6d891c2fc0bb19b988de169dd60f1c9",
+            strip_prefix = "os_pipe-1.2.4",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/schemars_derive",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.3": https_tarball(
+            url = "https://static.crates.io/crates/schemars_derive/schemars_derive-1.2.3.crate",
+            hash = "sha256:e1c3a92094fa7d61aa124645844facb6b554dfc797136d0f5fd1f890e2bffc69",
+            strip_prefix = "schemars_derive-1.2.3",
+        ),
+    },
+)

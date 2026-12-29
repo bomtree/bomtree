@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/insta",
+    license = "NOASSERTION",
+    versions = {
+        "1.49.0": https_tarball(
+            url = "https://static.crates.io/crates/insta/insta-1.49.0.crate",
+            hash = "sha256:b67d3d2e287e4b86c10b3f3b641033d1f89b74bdb39d05f34952e2b9a6fe21cd",
+            strip_prefix = "insta-1.49.0",
+        ),
+    },
+)

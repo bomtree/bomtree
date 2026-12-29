@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/fluent-uri",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.1": https_tarball(
+            url = "https://static.crates.io/crates/fluent-uri/fluent-uri-0.4.1.crate",
+            hash = "sha256:bc74ac4d8359ae70623506d512209619e5cf8f347124910440dbc221714b328e",
+            strip_prefix = "fluent-uri-0.4.1",
+        ),
+    },
+)

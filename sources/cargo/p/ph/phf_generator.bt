@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/phf_generator",
     license = "NOASSERTION",
     versions = {
+        "0.11.3": https_tarball(
+            url = "https://static.crates.io/crates/phf_generator/phf_generator-0.11.3.crate",
+            hash = "sha256:3c80231409c20246a13fddb31776fb942c38553c51e871f8cbd687a4cfb5843d",
+            strip_prefix = "phf_generator-0.11.3",
+        ),
         "0.13.1": https_tarball(
             url = "https://static.crates.io/crates/phf_generator/phf_generator-0.13.1.crate",
             hash = "sha256:135ace3a761e564ec88c03a77317a7c6b80bb7f7135ef2544dbe054243b89737",

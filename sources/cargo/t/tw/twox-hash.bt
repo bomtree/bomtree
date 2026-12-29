@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/twox-hash",
+    license = "NOASSERTION",
+    versions = {
+        "2.1.5": https_tarball(
+            url = "https://static.crates.io/crates/twox-hash/twox-hash-2.1.5.crate",
+            hash = "sha256:86a801b3cea342a06d468c8710662aa29e5e05e4f5c0d62f00bbb7f2ad7941c2",
+            strip_prefix = "twox-hash-2.1.5",
+        ),
+    },
+)

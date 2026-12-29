@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/snapbox",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.2": https_tarball(
+            url = "https://static.crates.io/crates/snapbox/snapbox-1.2.2.crate",
+            hash = "sha256:8de56eb4784a2c5c1efede55a0f06fbf481bc12b42b355b9525c15db1e3581a8",
+            strip_prefix = "snapbox-1.2.2",
+        ),
+    },
+)

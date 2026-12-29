@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/indicatif",
+    license = "NOASSERTION",
+    versions = {
+        "0.18.6": https_tarball(
+            url = "https://static.crates.io/crates/indicatif/indicatif-0.18.6.crate",
+            hash = "sha256:9433806cd6b4ec1aba79c021c7e4c58fb4c3b9977c085062e611ac929998fb0c",
+            strip_prefix = "indicatif-0.18.6",
+        ),
+    },
+)

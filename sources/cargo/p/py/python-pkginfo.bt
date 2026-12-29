@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/python-pkginfo",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.0": https_tarball(
+            url = "https://static.crates.io/crates/python-pkginfo/python-pkginfo-0.7.0.crate",
+            hash = "sha256:ad0f01c29e3af9f28f5cfee9bcd599d8031b8cba40eced8a9ae7aa2d2e5b735c",
+            strip_prefix = "python-pkginfo-0.7.0",
+        ),
+    },
+)

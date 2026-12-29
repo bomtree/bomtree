@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/mime_guess",
+    license = "NOASSERTION",
+    versions = {
+        "2.0.5": https_tarball(
+            url = "https://static.crates.io/crates/mime_guess/mime_guess-2.0.5.crate",
+            hash = "sha256:f7c44f8e672c00fe5308fa235f821cb4198414e1c77935c1ab6948d3fd78550e",
+            strip_prefix = "mime_guess-2.0.5",
+        ),
+    },
+)

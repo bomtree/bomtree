@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ref-cast",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.27": https_tarball(
+            url = "https://static.crates.io/crates/ref-cast/ref-cast-1.0.27.crate",
+            hash = "sha256:7e440fb4e4b4147295338efb76001ab9e4efc0e5839df2c47fc5ac2381d365c3",
+            strip_prefix = "ref-cast-1.0.27",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/jni-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.1": https_tarball(
+            url = "https://static.crates.io/crates/jni-sys/jni-sys-0.4.1.crate",
+            hash = "sha256:c6377a88cb3910bee9b0fa88d4f42e1d2da8e79915598f65fb0c7ee14c878af2",
+            strip_prefix = "jni-sys-0.4.1",
+        ),
+    },
+)

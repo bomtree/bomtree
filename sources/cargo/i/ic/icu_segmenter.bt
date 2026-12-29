@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/icu_segmenter",
+    license = "NOASSERTION",
+    versions = {
+        "2.4.0": https_tarball(
+            url = "https://static.crates.io/crates/icu_segmenter/icu_segmenter-2.4.0.crate",
+            hash = "sha256:61b195dc605f81aa181bec9b3bd14e26cc71b903e4644f6af578ca9772c7a710",
+            strip_prefix = "icu_segmenter-2.4.0",
+        ),
+    },
+)

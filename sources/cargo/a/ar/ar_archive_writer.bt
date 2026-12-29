@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ar_archive_writer",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.5": https_tarball(
+            url = "https://static.crates.io/crates/ar_archive_writer/ar_archive_writer-0.5.5.crate",
+            hash = "sha256:523e5e187fff36fcb8d1d19ccf0ca4ca43ec3d158316057f66dc6f72716bc5ec",
+            strip_prefix = "ar_archive_writer-0.5.5",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/zeroize",
+    license = "NOASSERTION",
+    versions = {
+        "1.9.2": https_tarball(
+            url = "https://static.crates.io/crates/zeroize/zeroize-1.9.2.crate",
+            hash = "sha256:85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa",
+            strip_prefix = "zeroize-1.9.2",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/apple-native-keyring-store",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.3": https_tarball(
+            url = "https://static.crates.io/crates/apple-native-keyring-store/apple-native-keyring-store-1.0.3.crate",
+            hash = "sha256:02e465454e78fda6f7cd9dab7eb47518ca28c59b1bc392ca865af61452741dd3",
+            strip_prefix = "apple-native-keyring-store-1.0.3",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/linux-keyutils",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.6": https_tarball(
+            url = "https://static.crates.io/crates/linux-keyutils/linux-keyutils-0.2.6.crate",
+            hash = "sha256:c4d249d0a1e4ca042bc7e1689de82ce7b9756cbea5e75a079e5b3093932816d7",
+            strip_prefix = "linux-keyutils-0.2.6",
+        ),
+    },
+)

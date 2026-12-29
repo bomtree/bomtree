@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cookie_store",
+    license = "NOASSERTION",
+    versions = {
+        "0.22.1": https_tarball(
+            url = "https://static.crates.io/crates/cookie_store/cookie_store-0.22.1.crate",
+            hash = "sha256:15b2c103cf610ec6cae3da84a766285b42fd16aad564758459e6ecf128c75206",
+            strip_prefix = "cookie_store-0.22.1",
+        ),
+    },
+)

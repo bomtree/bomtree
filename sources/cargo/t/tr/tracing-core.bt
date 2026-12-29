@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tracing-core",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.37": https_tarball(
+            url = "https://static.crates.io/crates/tracing-core/tracing-core-0.1.37.crate",
+            hash = "sha256:35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f",
+            strip_prefix = "tracing-core-0.1.37",
+        ),
+    },
+)

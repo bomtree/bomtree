@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/zopfli",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.4": https_tarball(
+            url = "https://static.crates.io/crates/zopfli/zopfli-0.8.4.crate",
+            hash = "sha256:aaf7fc5d30c28483d93805c4a5e12b05bbb52407fa67c5f8bd552374cd01fb11",
+            strip_prefix = "zopfli-0.8.4",
+        ),
+    },
+)

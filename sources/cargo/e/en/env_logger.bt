@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/env_logger",
+    license = "NOASSERTION",
+    versions = {
+        "0.11.13": https_tarball(
+            url = "https://static.crates.io/crates/env_logger/env_logger-0.11.13.crate",
+            hash = "sha256:75847ee931171ade8f5ed56a733d210d192a925283b9f32a7cff9d50cd82fe47",
+            strip_prefix = "env_logger-0.11.13",
+        ),
+    },
+)

@@ -1,0 +1,18 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/validator",
+    license = "NOASSERTION",
+    versions = {
+        "0.20.0": https_tarball(
+            url = "https://static.crates.io/crates/validator/validator-0.20.0.crate",
+            hash = "sha256:43fb22e1a008ece370ce08a3e9e4447a910e92621bb49b85d6e48a45397e7cfa",
+            strip_prefix = "validator-0.20.0",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2026-161211": "Not Rust crate validator; affects W3C Nu Html Checker (nu.validator / vnu < 26.12.22)",
+        "CVE-2025-12758": "Not Rust crate validator; affects npm validator.js package (< 13.15.22)",
+    },
+)

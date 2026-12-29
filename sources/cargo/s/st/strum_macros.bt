@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/strum_macros",
+    license = "NOASSERTION",
+    versions = {
+        "0.28.0": https_tarball(
+            url = "https://static.crates.io/crates/strum_macros/strum_macros-0.28.0.crate",
+            hash = "sha256:ab85eea0270ee17587ed4156089e10b9e6880ee688791d45a905f5b1ca36f664",
+            strip_prefix = "strum_macros-0.28.0",
+        ),
+    },
+)

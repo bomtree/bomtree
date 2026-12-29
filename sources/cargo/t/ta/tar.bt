@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tar",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.46": https_tarball(
+            url = "https://static.crates.io/crates/tar/tar-0.4.46.crate",
+            hash = "sha256:3f6221d9a6003c78398e3b239969f352578258df48c8eb051caadae0015bc840",
+            strip_prefix = "tar-0.4.46",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2025-45582": "Not Rust crate tar; affects GNU Tar (<= 1.35)",
+    },
+)

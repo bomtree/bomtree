@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tracing-log",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.0": https_tarball(
+            url = "https://static.crates.io/crates/tracing-log/tracing-log-0.2.0.crate",
+            hash = "sha256:ee855f1f400bd0e5c02d150ae5de3840039a3f54b025156404e34c23c03f47c3",
+            strip_prefix = "tracing-log-0.2.0",
+        ),
+    },
+)

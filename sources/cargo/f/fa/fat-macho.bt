@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/fat-macho",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.12": https_tarball(
+            url = "https://static.crates.io/crates/fat-macho/fat-macho-0.4.12.crate",
+            hash = "sha256:b36c5bae69f304b5f448177d08dfb485dac81742d22e460ddbdfcf408fa38b97",
+            strip_prefix = "fat-macho-0.4.12",
+        ),
+    },
+)

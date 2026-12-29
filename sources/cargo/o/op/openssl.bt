@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/openssl",
+    license = "NOASSERTION",
+    versions = {
+        "0.10.82": https_tarball(
+            url = "https://static.crates.io/crates/openssl/openssl-0.10.82.crate",
+            hash = "sha256:4de8111e94a56adca7ebfe6c365b6d42f99deb69b74b6becacd4204e2f193aa2",
+            strip_prefix = "openssl-0.10.82",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2026-14355": "Not Rust openssl bindings crate; affects PHP OpenSSL extension (PHP 8.2-8.5)",
+    },
+)

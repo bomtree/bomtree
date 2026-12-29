@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/unicase",
+    license = "NOASSERTION",
+    versions = {
+        "2.10.0": https_tarball(
+            url = "https://static.crates.io/crates/unicase/unicase-2.10.0.crate",
+            hash = "sha256:357cc3acc6a036009fd6c973ed009037c732d60d0b4f6c673e9041497482a28f",
+            strip_prefix = "unicase-2.10.0",
+        ),
+    },
+)

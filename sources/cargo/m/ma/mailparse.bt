@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/mailparse",
+    license = "NOASSERTION",
+    versions = {
+        "0.18.0": https_tarball(
+            url = "https://static.crates.io/crates/mailparse/mailparse-0.18.0.crate",
+            hash = "sha256:068d4f5d1083883b9e626051dc5bdaa321f5be01093e61ade3ee3ab44dafeadd",
+            strip_prefix = "mailparse-0.18.0",
+        ),
+    },
+)

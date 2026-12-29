@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/chumsky",
+    license = "NOASSERTION",
+    versions = {
+        "0.13.0": https_tarball(
+            url = "https://static.crates.io/crates/chumsky/chumsky-0.13.0.crate",
+            hash = "sha256:e0d2bfadce76f963d776feff99db6dc33783829539258314776383b33e2a00f8",
+            strip_prefix = "chumsky-0.13.0",
+        ),
+    },
+)

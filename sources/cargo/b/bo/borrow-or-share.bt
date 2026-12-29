@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/borrow-or-share",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.4": https_tarball(
+            url = "https://static.crates.io/crates/borrow-or-share/borrow-or-share-0.2.4.crate",
+            hash = "sha256:dc0b364ead1874514c8c2855ab558056ebfeb775653e7ae45ff72f28f8f3166c",
+            strip_prefix = "borrow-or-share-0.2.4",
+        ),
+    },
+)

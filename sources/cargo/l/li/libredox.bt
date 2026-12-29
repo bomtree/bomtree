@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/libredox",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.25": https_tarball(
+            url = "https://static.crates.io/crates/libredox/libredox-0.1.25.crate",
+            hash = "sha256:61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d",
+            strip_prefix = "libredox-0.1.25",
+        ),
+    },
+)

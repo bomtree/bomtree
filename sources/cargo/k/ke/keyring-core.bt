@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/keyring-core",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.0": https_tarball(
+            url = "https://static.crates.io/crates/keyring-core/keyring-core-1.1.0.crate",
+            hash = "sha256:281c851dbae0de36d405299dd463126df4826dc32665c1314e931696b8cdee77",
+            strip_prefix = "keyring-core-1.1.0",
+        ),
+    },
+)

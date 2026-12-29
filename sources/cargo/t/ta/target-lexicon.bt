@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca",
             strip_prefix = "target-lexicon-0.13.5",
         ),
+        "0.13.6": https_tarball(
+            url = "https://static.crates.io/crates/target-lexicon/target-lexicon-0.13.6.crate",
+            hash = "sha256:8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da",
+            strip_prefix = "target-lexicon-0.13.6",
+        ),
     },
 )

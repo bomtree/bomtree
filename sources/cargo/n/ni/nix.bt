@@ -15,6 +15,11 @@ crate_versions(
             hash = "sha256:cf20d2fde8ff38632c426f1165ed7436270b44f199fc55284c38276f9db47c3d",
             strip_prefix = "nix-0.31.3",
         ),
+        "0.32.0": https_tarball(
+            url = "https://static.crates.io/crates/nix/nix-0.32.0.crate",
+            hash = "sha256:77730ed34f01f4990cb2ea67fec715ecebc6fab9a6396cf83c5529b13f581bdc",
+            strip_prefix = "nix-0.32.0",
+        ),
     },
     ignored_cves = {
         "CVE-2026-110449": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix package manager",

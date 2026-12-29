@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/arwen-codesign",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.1-alpha.1": https_tarball(
+            url = "https://static.crates.io/crates/arwen-codesign/arwen-codesign-0.0.1-alpha.1.crate",
+            hash = "sha256:35d7a19757bfe3658d5a95bf25a0492f29ebb21933549bdbfa4075c895510124",
+            strip_prefix = "arwen-codesign-0.0.1-alpha.1",
+        ),
+    },
+)

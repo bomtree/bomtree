@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/indoc",
+    license = "NOASSERTION",
+    versions = {
+        "2.0.8": https_tarball(
+            url = "https://static.crates.io/crates/indoc/indoc-2.0.8.crate",
+            hash = "sha256:a37b2691796cffeb8a8cd305ac66e65841559f147f4e63231d0eafa4db5384d1",
+            strip_prefix = "indoc-2.0.8",
+        ),
+    },
+)

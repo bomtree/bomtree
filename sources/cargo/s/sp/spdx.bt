@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/spdx",
+    license = "NOASSERTION",
+    versions = {
+        "0.13.8": https_tarball(
+            url = "https://static.crates.io/crates/spdx/spdx-0.13.8.crate",
+            hash = "sha256:25ee68a0bcb4ca2153e4ddaafe134777134e46913edbb2707e139ab5225959f6",
+            strip_prefix = "spdx-0.13.8",
+        ),
+    },
+)

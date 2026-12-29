@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/stacker",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.25": https_tarball(
+            url = "https://static.crates.io/crates/stacker/stacker-0.1.25.crate",
+            hash = "sha256:707f49d46706bacf8a2b00d51dace3f9de527c13eec3778f570c411f89e69967",
+            strip_prefix = "stacker-0.1.25",
+        ),
+    },
+)
