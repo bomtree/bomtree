@@ -8,6 +8,7 @@ def _sqlcipher_build_cmd(ctx):
         "--disable-static",
         "--disable-readline",
         "--disable-rpath",
+        "--disable-tcl",
         "--fts5",
     ]
     if ctx.target.os != "darwin":
@@ -34,12 +35,9 @@ c_package(
         hash = "sha256:da37fa00352b7f95fbea49edbe564bceb6279ba780fe011caf6c3bf4d9807089",
         strip_prefix = "sqlcipher-4.22.0",
     ),
-    build_deps = lambda ctx: [
-        "//pkgs/t/tcl-lang",
-    ] if ctx.target.os == "darwin" else [
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
         "//pkgs/m/make",
-        "//pkgs/t/tcl-lang",
     ],
     runtime_deps = lambda ctx: [
         "//pkgs/o/openssl",
