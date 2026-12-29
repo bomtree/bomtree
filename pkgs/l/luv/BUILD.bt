@@ -1,0 +1,65 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _luv_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_STATIC_LIBS=OFF",
+            "-DBUILD_MODULE=OFF",
+            "-DWITH_SHARED_LIBUV=ON",
+            "-DLUA_BUILD_TYPE=System",
+            "-DWITH_LUA_ENGINE=LuaJIT",
+            '-DLUA_COMPAT53_DIR="$PWD/deps/lua-compat-5.3"',
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'test -f "$OUT/out/usr/include/luv/luv.h"',
+        'test -f "$OUT/out/usr/lib/pkgconfig/libluv.pc"',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+def _luv_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/luv-*/libluv*.dylib /usr/lib/libluv*.dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/luv-*/libluv.so* /usr/lib/libluv.so* 2>/dev/null)"'
+
+c_package(
+    name = "luv",
+    version = "1.53.0-1",
+    default = True,
+    license = "Apache-2.0",
+    homepage = "https://github.com/luvit/luv",
+    description = "Bare and full libuv bindings for Lua/LuaJIT",
+    src = https_tarball(
+        url = "https://github.com/luvit/luv/releases/download/1.53.0-1/luv-1.53.0-1.tar.gz",
+        hash = "sha256:569b488d5d31609ea466a6c70e008a42661ec773ea1584d3d766d46280ab7cf4",
+        strip_prefix = "luv-1.53.0-1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/l/libuv",
+        "//pkgs/l/luajit",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/l/libuv",
+        "//pkgs/l/luajit",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/libuv",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/l/libuv",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _luv_build_cmd,
+    test_cmd = _luv_test_cmd,
+)
