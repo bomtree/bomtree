@@ -131,20 +131,18 @@ jobs:
         run: |
           echo "=== Disk usage before cleanup ==="
           df -h
-          sudo rm -rf \
-            /usr/share/dotnet \
+          for d in \
             /usr/local/lib/android \
-            /opt/ghc \
+            /usr/share/dotnet \
             /opt/hostedtoolcache/CodeQL \
-            /usr/local/share/boost \
-            /usr/share/swift \
-            /usr/local/.ghcup \
-            /usr/local/julia* \
-            "$RUNNER_TEMP/eval-store"
+            "$RUNNER_TEMP/eval-store"; do
+            sudo rm -rf "$d" &
+          done
           if command -v docker >/dev/null 2>&1; then
-            sudo docker image prune -af >/dev/null 2>&1 || true
+            (sudo docker image prune -af >/dev/null 2>&1 || true) &
           fi
-          sudo apt-get clean
+          sudo apt-get clean &
+          wait
           echo "=== Disk usage after cleanup ==="
           df -h
 

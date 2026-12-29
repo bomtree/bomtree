@@ -1,4 +1,4 @@
-name: Daily Cache Warm-Up Round
+name: Cache Wave Round
 
 on:
   workflow_call:
@@ -12,10 +12,10 @@ on:
         required: true
         type: number
       max_shards_per_arch:
-        description: Maximum parallel shard jobs per architecture
+        description: Maximum shard jobs per architecture per wave
         required: false
         type: number
-        default: 10
+        default: 50
       max_build_minutes:
         description: Soft build limit in minutes per shard before deferring remaining packages
         required: false
@@ -31,6 +31,46 @@ on:
         required: false
         type: string
         default: ""
+      artifact_prefix:
+        description: Prefix for intermediate artifact names (e.g. daily or postsubmit)
+        required: false
+        type: string
+        default: daily
+      mode:
+        description: Wave scoping mode (all, diff, backfill, or explicit)
+        required: false
+        type: string
+        default: all
+      base_sha:
+        description: Base Git commit SHA for diff mode
+        required: false
+        type: string
+        default: ""
+      packages:
+        description: Space/comma-separated package refs for explicit mode (or 'all')
+        required: false
+        type: string
+        default: ""
+      min_age:
+        description: Minimum commit age for backfill mode (e.g. 8h, or 0 for none)
+        required: false
+        type: string
+        default: ""
+      max_age:
+        description: Maximum commit age for backfill mode (e.g. 2d, or 0 for unlimited)
+        required: false
+        type: string
+        default: ""
+      plan_now:
+        description: Pinned ISO-8601 UTC timestamp for backfill age window across rounds
+        required: false
+        type: string
+        default: ""
+      max_packages:
+        description: Maximum number of uncached allowlisted packages to select in Round 1 (0 = unlimited)
+        required: false
+        type: number
+        default: 0
     outputs:
       remaining_count:
         description: Estimated remaining uncached allowlisted binaries across all architectures
@@ -84,11 +124,18 @@ jobs:
           TARGET_SHA: ${{ inputs.target_sha }}
           ROUND: ${{ inputs.round }}
           MAX_SHARDS: ${{ inputs.max_shards_per_arch }}
+          MODE: ${{ inputs.mode }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          PACKAGES: ${{ inputs.packages }}
+          MIN_AGE: ${{ inputs.min_age }}
+          MAX_AGE: ${{ inputs.max_age }}
+          PLAN_NOW: ${{ inputs.plan_now }}
+          MAX_PACKAGES: ${{ inputs.max_packages }}
           CACHE_URL: ${{ vars.BOMTREE_CACHE_URL || 'https://cache.bomtree.org' }}
         run: |
           set -euo pipefail
           chmod +x "$RUNNER_TEMP/bin/bomtree"
-          git branch -f daily-target "$TARGET_SHA"
+          git branch -f wave-target "$TARGET_SHA"
 
           PLAN_OUT="$RUNNER_TEMP/round-plan"
           mkdir -p "$PLAN_OUT/shards-${ARCH}"
@@ -96,6 +143,7 @@ jobs:
           ARGS=(
             --repo "$GITHUB_WORKSPACE"
             --allowlist .github/cache-license-allowlist.txt
+            --mode "$MODE"
             --head "$TARGET_SHA"
             --bomtree "$RUNNER_TEMP/bin/bomtree"
             --store "$RUNNER_TEMP/eval-store"
@@ -113,6 +161,31 @@ jobs:
             ARGS+=(--exclude-hashes "$RUNNER_TEMP/prev-state/failed-${ARCH}.txt")
           fi
 
+          if [ -f "$RUNNER_TEMP/prev-state/targets-${ARCH}.txt" ]; then
+            ARGS+=(--target-hashes "$RUNNER_TEMP/prev-state/targets-${ARCH}.txt")
+            if [ "$MODE" = "explicit" ] && [ -n "${PACKAGES// /}" ]; then
+              ARGS+=(--packages "$PACKAGES")
+            fi
+          else
+            if [ "$MODE" = "diff" ] && [ -n "$BASE_SHA" ]; then
+              if ! git rev-parse --verify "${BASE_SHA}^{commit}" >/dev/null 2>&1; then
+                git fetch --no-tags origin "$BASE_SHA"
+              fi
+              git branch -f wave-base "$BASE_SHA"
+              ARGS+=(--base "$BASE_SHA")
+            elif [ "$MODE" = "backfill" ]; then
+              ARGS+=(--min-age "${MIN_AGE:-0}" --max-age "${MAX_AGE:-0}")
+              if [ -n "$PLAN_NOW" ]; then
+                ARGS+=(--now "$PLAN_NOW")
+              fi
+            elif [ "$MODE" = "explicit" ]; then
+              ARGS+=(--packages "$PACKAGES")
+            fi
+            if [ "$MAX_PACKAGES" -gt 0 ]; then
+              ARGS+=(--max-packages "$MAX_PACKAGES")
+            fi
+          fi
+
           if [ -n "$CACHE_URL" ]; then
             HTTP_CODE="$(curl -sS -o /dev/null --connect-timeout 5 --max-time 10 -w '%{http_code}' "${CACHE_URL%/}/realisations/__probe__.json" || true)"
             if [ "$HTTP_CODE" = "200" ] || [ "$HTTP_CODE" = "404" ]; then
@@ -127,7 +200,7 @@ jobs:
       - name: Upload wave plan artifact
         uses: actions/upload-artifact@v7
         with:
-          name: daily-r${{ inputs.round }}-plan-${{ matrix.arch }}
+          name: ${{ inputs.artifact_prefix }}-r${{ inputs.round }}-plan-${{ matrix.arch }}
           path: ${{ runner.temp }}/round-plan
           retention-days: 1
           if-no-files-found: error
@@ -143,7 +216,7 @@ jobs:
       - name: Download wave plan artifacts
         uses: actions/download-artifact@v8
         with:
-          pattern: daily-r${{ inputs.round }}-plan-*
+          pattern: ${{ inputs.artifact_prefix }}-r${{ inputs.round }}-plan-*
           path: ${{ runner.temp }}/plans
           merge-multiple: true
 
@@ -186,6 +259,7 @@ jobs:
     timeout-minutes: 240
     strategy:
       fail-fast: false
+      max-parallel: 10
       matrix:
         include: ${{ fromJSON(needs.combine-matrix.outputs.matrix_json) }}
     runs-on: ${{ matrix.runner }}
@@ -210,7 +284,7 @@ jobs:
       - name: Download wave plan for shard
         uses: actions/download-artifact@v8
         with:
-          name: daily-r${{ inputs.round }}-plan-${{ matrix.arch }}
+          name: ${{ inputs.artifact_prefix }}-r${{ inputs.round }}-plan-${{ matrix.arch }}
           path: ${{ runner.temp }}/round-plan
 
       - name: Install Stage 0 host build tools and enable unprivileged userns
@@ -230,7 +304,7 @@ jobs:
         run: |
           set -euo pipefail
           chmod +x "$RUNNER_TEMP/bin/bomtree"
-          git branch -f daily-target "$TARGET_SHA"
+          git branch -f wave-target "$TARGET_SHA"
 
           EXPORT_DIR="$RUNNER_TEMP/export-cache"
           mkdir -p "$EXPORT_DIR" "$RUNNER_TEMP/results"
@@ -265,7 +339,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: daily-result-r${{ inputs.round }}-${{ matrix.arch }}-${{ matrix.shard }}
+          name: ${{ inputs.artifact_prefix }}-result-r${{ inputs.round }}-${{ matrix.arch }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/results
           retention-days: 1
           if-no-files-found: ignore
@@ -284,7 +358,7 @@ jobs:
         if: always() && steps.staged.outputs.has_artifacts == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: daily-unsigned-r${{ inputs.round }}-${{ matrix.arch }}-${{ matrix.shard }}
+          name: ${{ inputs.artifact_prefix }}-unsigned-r${{ inputs.round }}-${{ matrix.arch }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/export-cache
           retention-days: 1
           if-no-files-found: error
@@ -310,7 +384,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          pattern: daily-unsigned-r${{ inputs.round }}-${{ matrix.arch }}-*
+          pattern: ${{ inputs.artifact_prefix }}-unsigned-r${{ inputs.round }}-${{ matrix.arch }}-*
           path: ${{ runner.temp }}/shards
           merge-multiple: false
 
@@ -487,7 +561,7 @@ jobs:
         if: steps.check.outputs.has_artifacts == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: daily-r${{ inputs.round }}-sign-${{ matrix.arch }}
+          name: ${{ inputs.artifact_prefix }}-r${{ inputs.round }}-sign-${{ matrix.arch }}
           path: ${{ runner.temp }}/sign-out
           retention-days: 1
           if-no-files-found: ignore
@@ -514,7 +588,7 @@ jobs:
       - name: Download wave plans
         uses: actions/download-artifact@v8
         with:
-          pattern: daily-r${{ inputs.round }}-plan-*
+          pattern: ${{ inputs.artifact_prefix }}-r${{ inputs.round }}-plan-*
           path: ${{ runner.temp }}/plans
           merge-multiple: true
 
@@ -530,7 +604,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          pattern: daily-result-r${{ inputs.round }}-*
+          pattern: ${{ inputs.artifact_prefix }}-result-r${{ inputs.round }}-*
           path: ${{ runner.temp }}/results
           merge-multiple: true
 
@@ -538,7 +612,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@v8
         with:
-          pattern: daily-r${{ inputs.round }}-sign-*
+          pattern: ${{ inputs.artifact_prefix }}-r${{ inputs.round }}-sign-*
           path: ${{ runner.temp }}/sign
           merge-multiple: true
 
@@ -546,6 +620,7 @@ jobs:
         id: merge
         env:
           ROUND: ${{ inputs.round }}
+          ARTIFACT_PREFIX: ${{ inputs.artifact_prefix }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/next-state"
@@ -557,6 +632,7 @@ jobs:
             --sign-dir "$RUNNER_TEMP/sign"
             --out-state "$RUNNER_TEMP/next-state/state.json"
             --out-failed-dir "$RUNNER_TEMP/next-state"
+            --out-targets-dir "$RUNNER_TEMP/next-state"
             --github-output "$GITHUB_OUTPUT"
             --summary "$GITHUB_STEP_SUMMARY"
           )
@@ -564,12 +640,12 @@ jobs:
             ARGS+=(--prev-state "$RUNNER_TEMP/prev-state/state.json")
           fi
           python3 .github/scripts/postsubmit_cache.py merge-round-state "${ARGS[@]}"
-          echo "state_artifact=daily-state-r${ROUND}" >> "$GITHUB_OUTPUT"
+          echo "state_artifact=${ARTIFACT_PREFIX}-state-r${ROUND}" >> "$GITHUB_OUTPUT"
 
       - name: Upload cumulative state artifact
         uses: actions/upload-artifact@v7
         with:
-          name: daily-state-r${{ inputs.round }}
+          name: ${{ inputs.artifact_prefix }}-state-r${{ inputs.round }}
           path: ${{ runner.temp }}/next-state
           retention-days: 1
           if-no-files-found: error

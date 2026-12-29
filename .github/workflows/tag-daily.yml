@@ -15,9 +15,9 @@ on:
         type: string
         default: "6h"
       max_shards_per_arch:
-        description: Maximum parallel shard jobs per architecture (Free plan default 10 = 20 total)
+        description: Maximum shard jobs per architecture per wave (up to 10 run concurrently)
         type: number
-        default: 10
+        default: 50
       max_rounds:
         description: Maximum dependency wave rounds before tagging (1..5)
         type: number
@@ -72,7 +72,7 @@ jobs:
         id: pick
         env:
           INPUT_MIN_AGE: ${{ inputs.min_commit_age || '6h' }}
-          INPUT_MAX_SHARDS: ${{ inputs.max_shards_per_arch || '10' }}
+          INPUT_MAX_SHARDS: ${{ inputs.max_shards_per_arch || '50' }}
           INPUT_MAX_ROUNDS: ${{ inputs.max_rounds || '5' }}
           INPUT_MAX_BUILD_MINUTES: ${{ inputs.max_build_minutes || '150' }}
           INPUT_SYSTEM_REV: ${{ inputs.bomtree_system_rev || 'main' }}
@@ -113,7 +113,7 @@ jobs:
 
           MAX_SHARDS="$INPUT_MAX_SHARDS"
           if ! [[ "$MAX_SHARDS" =~ ^[0-9]+$ ]] || [ "$MAX_SHARDS" -lt 1 ]; then
-            MAX_SHARDS="10"
+            MAX_SHARDS="50"
           fi
           MAX_ROUNDS="$INPUT_MAX_ROUNDS"
           if ! [[ "$MAX_ROUNDS" =~ ^[0-9]+$ ]] || [ "$MAX_ROUNDS" -lt 1 ]; then
@@ -191,7 +191,7 @@ jobs:
     if: fromJSON(needs.select-commit.outputs.max_rounds) >= 1
     permissions:
       contents: read
-    uses: ./.github/workflows/_daily-cache-round.yml
+    uses: ./.github/workflows/_cache-wave-round.yml
     with:
       target_sha: ${{ needs.select-commit.outputs.target_sha }}
       round: 1
@@ -211,7 +211,7 @@ jobs:
       fromJSON(needs.select-commit.outputs.max_rounds) >= 2
     permissions:
       contents: read
-    uses: ./.github/workflows/_daily-cache-round.yml
+    uses: ./.github/workflows/_cache-wave-round.yml
     with:
       target_sha: ${{ needs.select-commit.outputs.target_sha }}
       round: 2
@@ -231,7 +231,7 @@ jobs:
       fromJSON(needs.select-commit.outputs.max_rounds) >= 3
     permissions:
       contents: read
-    uses: ./.github/workflows/_daily-cache-round.yml
+    uses: ./.github/workflows/_cache-wave-round.yml
     with:
       target_sha: ${{ needs.select-commit.outputs.target_sha }}
       round: 3
@@ -251,7 +251,7 @@ jobs:
       fromJSON(needs.select-commit.outputs.max_rounds) >= 4
     permissions:
       contents: read
-    uses: ./.github/workflows/_daily-cache-round.yml
+    uses: ./.github/workflows/_cache-wave-round.yml
     with:
       target_sha: ${{ needs.select-commit.outputs.target_sha }}
       round: 4
@@ -271,7 +271,7 @@ jobs:
       fromJSON(needs.select-commit.outputs.max_rounds) >= 5
     permissions:
       contents: read
-    uses: ./.github/workflows/_daily-cache-round.yml
+    uses: ./.github/workflows/_cache-wave-round.yml
     with:
       target_sha: ${{ needs.select-commit.outputs.target_sha }}
       round: 5
