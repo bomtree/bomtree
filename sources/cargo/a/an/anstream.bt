@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:301af1932e46185686725e0fad2f8f2aa7da69dd70bf6ecc44d6b703844a3933",
             strip_prefix = "anstream-0.6.19",
         ),
+        "0.6.21": https_tarball(
+            url = "https://static.crates.io/crates/anstream/anstream-0.6.21.crate",
+            hash = "sha256:43d5b281e737544384e969a5ccad3f1cdd24b48086a0fc1b2a5262a26b8f4f4a",
+            strip_prefix = "anstream-0.6.21",
+        ),
         "1.0.0": https_tarball(
             url = "https://static.crates.io/crates/anstream/anstream-1.0.0.crate",
             hash = "sha256:824a212faf96e9acacdbd09febd34438f8f711fb84e09a8916013cd7815ca28d",

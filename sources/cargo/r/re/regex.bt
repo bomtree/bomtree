@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/regex",
     license = "NOASSERTION",
     versions = {
+        "1.12.3": https_tarball(
+            url = "https://static.crates.io/crates/regex/regex-1.12.3.crate",
+            hash = "sha256:e10754a14b9137dd7b1e3e5b0493cc9171fdd105e0ab477f51b72e7f3ac0e276",
+            strip_prefix = "regex-1.12.3",
+        ),
         "1.13.1": https_tarball(
             url = "https://static.crates.io/crates/regex/regex-1.13.1.crate",
             hash = "sha256:f020237b6c8eed93db2e2cb53c00c60a8e1bc73da7d073199a1180401450218d",

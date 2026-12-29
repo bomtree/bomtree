@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/aho-corasick",
     license = "NOASSERTION",
     versions = {
+        "1.1.4": https_tarball(
+            url = "https://static.crates.io/crates/aho-corasick/aho-corasick-1.1.4.crate",
+            hash = "sha256:ddd31a130427c27518df266943a5308ed92d4b226cc639f5a8f1002816174301",
+            strip_prefix = "aho-corasick-1.1.4",
+        ),
         "1.1.5": https_tarball(
             url = "https://static.crates.io/crates/aho-corasick/aho-corasick-1.1.5.crate",
             hash = "sha256:c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba",

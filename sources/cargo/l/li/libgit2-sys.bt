@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/libgit2-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.18.5+1.9.4": https_tarball(
+            url = "https://static.crates.io/crates/libgit2-sys/libgit2-sys-0.18.5+1.9.4.crate",
+            hash = "sha256:005d6ae6eac1912906073e069f7db60b1fa98e052a68227824afe3e3a1c59ca2",
+            strip_prefix = "libgit2-sys-0.18.5+1.9.4",
+        ),
+    },
+)

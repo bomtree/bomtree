@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/automod",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.16": https_tarball(
+            url = "https://static.crates.io/crates/automod/automod-1.0.16.crate",
+            hash = "sha256:e8b5778837666541195063243828c5b6139221b47dc4ec3ba81738e532469ab1",
+            strip_prefix = "automod-1.0.16",
+        ),
+    },
+)

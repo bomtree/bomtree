@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/palette",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.5": https_tarball(
+            url = "https://static.crates.io/crates/palette/palette-0.7.5.crate",
+            hash = "sha256:ebfc23a4b76642983d57e4ad00bb4504eb30a8ce3c70f4aee1f725610e36d97a",
+            strip_prefix = "palette-0.7.5",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/libz-sys",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.23": https_tarball(
+            url = "https://static.crates.io/crates/libz-sys/libz-sys-1.1.23.crate",
+            hash = "sha256:15d118bbf3771060e7311cc7bb0545b01d08a8b4a7de949198dec1fa0ca1c0f7",
+            strip_prefix = "libz-sys-1.1.23",
+        ),
+    },
+)

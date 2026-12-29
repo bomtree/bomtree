@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gimli",
+    license = "NOASSERTION",
+    versions = {
+        "0.32.3": https_tarball(
+            url = "https://static.crates.io/crates/gimli/gimli-0.32.3.crate",
+            hash = "sha256:e629b9b98ef3dd8afe6ca2bd0f89306cec16d43d907889945bc5d6687f2f13c7",
+            strip_prefix = "gimli-0.32.3",
+        ),
+    },
+)

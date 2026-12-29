@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:e8a64e3985349f2441a1a9ef0b853f869006c3855f2cda6862a94d26ebb9d6a1",
             strip_prefix = "tempfile-3.20.0",
         ),
+        "3.25.0": https_tarball(
+            url = "https://static.crates.io/crates/tempfile/tempfile-3.25.0.crate",
+            hash = "sha256:0136791f7c95b1f6dd99f9cc786b91bb81c3800b639b3478e561ddb7be95e5f1",
+            strip_prefix = "tempfile-3.25.0",
+        ),
         "3.27.0": https_tarball(
             url = "https://static.crates.io/crates/tempfile/tempfile-3.27.0.crate",
             hash = "sha256:32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd",

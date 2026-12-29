@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973",
             strip_prefix = "windows-targets-0.52.6",
         ),
+        "0.53.5": https_tarball(
+            url = "https://static.crates.io/crates/windows-targets/windows-targets-0.53.5.crate",
+            hash = "sha256:4945f9f551b88e0d65f3db0bc25c33b8acea4d9e41163edf90dcd0b19f9069f3",
+            strip_prefix = "windows-targets-0.53.5",
+        ),
     },
 )

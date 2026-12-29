@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/snapbox-macros",
     license = "NOASSERTION",
     versions = {
+        "1.0.0": https_tarball(
+            url = "https://static.crates.io/crates/snapbox-macros/snapbox-macros-1.0.0.crate",
+            hash = "sha256:d248cef42e1456ab2f7149c0376985351b7d849ea9ad2a957bf15ddfebf1fdf9",
+            strip_prefix = "snapbox-macros-1.0.0",
+        ),
         "1.1.0": https_tarball(
             url = "https://static.crates.io/crates/snapbox-macros/snapbox-macros-1.1.0.crate",
             hash = "sha256:ed4a172e483585ebbc7c7f7d1705ca7e3f94f606ed78caa14805673189fd5455",

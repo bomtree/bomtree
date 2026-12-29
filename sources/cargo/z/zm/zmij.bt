@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/zmij",
     license = "NOASSERTION",
     versions = {
+        "1.0.21": https_tarball(
+            url = "https://static.crates.io/crates/zmij/zmij-1.0.21.crate",
+            hash = "sha256:b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa",
+            strip_prefix = "zmij-1.0.21",
+        ),
         "1.0.23": https_tarball(
             url = "https://static.crates.io/crates/zmij/zmij-1.0.23.crate",
             hash = "sha256:29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",

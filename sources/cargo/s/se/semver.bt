@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/semver",
     license = "NOASSERTION",
     versions = {
+        "1.0.27": https_tarball(
+            url = "https://static.crates.io/crates/semver/semver-1.0.27.crate",
+            hash = "sha256:d767eb0aabc880b29956c35734170f26ed551a859dbd361d140cdbeca61ab1e2",
+            strip_prefix = "semver-1.0.27",
+        ),
         "1.0.28": https_tarball(
             url = "https://static.crates.io/crates/semver/semver-1.0.28.crate",
             hash = "sha256:8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd",

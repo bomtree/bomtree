@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wasip3",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.0+wasi-0.3.0-rc-2026-01-06": https_tarball(
+            url = "https://static.crates.io/crates/wasip3/wasip3-0.4.0+wasi-0.3.0-rc-2026-01-06.crate",
+            hash = "sha256:5428f8bf88ea5ddc08faddef2ac4a67e390b88186c703ce6dbd955e1c145aca5",
+            strip_prefix = "wasip3-0.4.0+wasi-0.3.0-rc-2026-01-06",
+        ),
+    },
+)
