@@ -73,7 +73,7 @@ c_package(
         "//pkgs/x/xtrans",
     ],
     runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
-        "//pkgs/e/eudev",
+        "//pkgs/s/systemd^libs",
         "//pkgs/g/glibc",
         "//pkgs/l/libdrm",
         "//pkgs/l/libpciaccess",
