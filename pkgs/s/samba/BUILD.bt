@@ -37,10 +37,15 @@ def _samba_build_cmd(ctx):
         "--disable-avahi",
         "--disable-spotlight",
         "--without-gettext",
+        "--with-shared-modules='!vfs_snapper'",
     ]
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         'export PYTHON=python3',
+        'export PYTHONHASHSEED=1 WAF_MAKE=1',
+        # libtasn1's asn1Parser lacks its own relocated libdir in DT_RUNPATH.
+        'TASN1_DIR="$(ls -d /usr/lib/bomtree/libtasn1-* 2>/dev/null | head -n1 || true)"',
+        'if [ -n "$TASN1_DIR" ]; then export LD_LIBRARY_PATH="$TASN1_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; fi',
         "./configure " + " ".join(flags) + " >&2 || { tail -60 bin/config.log >&2; exit 1; }",
         'python3 ./buildtools/bin/waf build -j"$JOBS"',
         'python3 ./buildtools/bin/waf install --destdir="$OUT/out"',
@@ -56,7 +61,13 @@ c_package(
     homepage = "https://www.samba.org/",
     ignored_cves = {
         "CVE-2026-58221": "Not affected: vulnerability is in Samba Active Directory Domain Controller (AD DC), which is explicitly disabled via --without-ad-dc.",
+        "CVE-2026-125633": "Not affected: vulnerability is in the Samba AD DC DNS server RPC module (dcerpc_dnsserver / dnsdata.c), which is only built when AD DC is enabled and is explicitly disabled via --without-ad-dc.",
+        "CVE-2026-125634": "Not affected: vulnerability is in the Samba AD DC ACL LDB module (source4/dsdb/samdb/ldb_modules/acl.c), which is explicitly disabled via --without-ad-dc.",
     },
+    patches = [
+        "userns-uid-test.patch",
+        patch("cve-2026-135109.patch", fixes = ["CVE-2026-135109"]),
+    ],
     description = "SMB/CIFS file and print server and client suite",
     src = https_tarball(
         url = "https://download.samba.org/pub/samba/stable/samba-4.25.4.tar.gz",
@@ -79,6 +90,7 @@ c_package(
         "//pkgs/p/perl-parse-yapp",
         "//pkgs/p/python:3.13",
         "//pkgs/p/pkg-config",
+        "//pkgs/l/libtasn1",
     ],
     runtime_deps = lambda ctx: [
         "//pkgs/g/gnutls",
@@ -100,6 +112,7 @@ c_package(
         "//pkgs/r/readline",
         "//pkgs/z/zlib",
         "//pkgs/l/libtirpc",
+        "//pkgs/l/libxcrypt",
     ],
     outputs = ["out", "dev"],
     build_cmd = _samba_build_cmd,
