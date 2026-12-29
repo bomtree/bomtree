@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:677f1add503faace112b9f1373e43e9e054bfdd22ff1a63c1bc485eaec6a6a8a",
             strip_prefix = "pin-project-1.1.10",
         ),
+        "1.1.11": https_tarball(
+            url = "https://static.crates.io/crates/pin-project/pin-project-1.1.11.crate",
+            hash = "sha256:f1749c7ed4bcaf4c3d0a3efc28538844fb29bcdd7d2b67b2be7e20ba861ff517",
+            strip_prefix = "pin-project-1.1.11",
+        ),
     },
 )

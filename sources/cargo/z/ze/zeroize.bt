@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa",
             strip_prefix = "zeroize-1.9.2",
         ),
+        "1.9.1": https_tarball(
+            url = "https://static.crates.io/crates/zeroize/zeroize-1.9.1.crate",
+            hash = "sha256:e13084392c5e4bc371903e2935a5eaeed24905a7511356b883835e18a78f6879",
+            strip_prefix = "zeroize-1.9.1",
+        ),
     },
 )

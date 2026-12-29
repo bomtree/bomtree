@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/compression-core",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.33": https_tarball(
+            url = "https://static.crates.io/crates/compression-core/compression-core-0.4.33.crate",
+            hash = "sha256:6e8ccc4ea9f6acc32d102c0f6d471d11d913ad15f20c04de743374861fa1d414",
+            strip_prefix = "compression-core-0.4.33",
+        ),
+    },
+)

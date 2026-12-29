@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/svgtypes",
+    license = "NOASSERTION",
+    versions = {
+        "0.16.2": https_tarball(
+            url = "https://static.crates.io/crates/svgtypes/svgtypes-0.16.2.crate",
+            hash = "sha256:9f12b12995e3638c70618c1facb1ce65302f6a6f706b675f07c58a5d7391120e",
+            strip_prefix = "svgtypes-0.16.2",
+        ),
+    },
+)

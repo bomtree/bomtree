@@ -1,0 +1,18 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/quinn",
+    license = "NOASSERTION",
+    versions = {
+        "0.11.9": https_tarball(
+            url = "https://static.crates.io/crates/quinn/quinn-0.11.9.crate",
+            hash = "sha256:b9e20a958963c291dc322d98411f541009df2ced7b5a4f2bd52337638cfccf20",
+            strip_prefix = "quinn-0.11.9",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2026-31812": "Not affected: affects quinn-proto (< 0.11.14, GHSA-6xvm-j4wr-6v98), not the quinn wrapper crate (0.11.x); CVE record used the quinn-rs/quinn repository name",
+        "CVE-2026-25800": "Not affected: affects quinn-proto (< 0.11.15, GHSA-4w2j-m93h-cj5j), not the quinn wrapper crate (0.11.x); CVE record used the quinn-rs/quinn repository name",
+    },
+)

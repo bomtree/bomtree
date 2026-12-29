@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/astral-html",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.4": https_tarball(
+            url = "https://static.crates.io/crates/astral-html/astral-html-0.0.4.crate",
+            hash = "sha256:d050c4dc17bfd8bf50da08bda9ef724b44a1b4ec09a5811f193f978cb6fbadbb",
+            strip_prefix = "astral-html-0.0.4",
+        ),
+    },
+)

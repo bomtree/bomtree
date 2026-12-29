@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:c43bc72de2af4ccf9054523f29f90a5d5358c7fa55b10cbed92de2208ba71191",
             strip_prefix = "moxcms-0.8.2",
         ),
+        "0.8.1": https_tarball(
+            url = "https://static.crates.io/crates/moxcms/moxcms-0.8.1.crate",
+            hash = "sha256:bb85c154ba489f01b25c0d36ae69a87e4a1c73a72631fc6c0eb6dde34a73e44b",
+            strip_prefix = "moxcms-0.8.1",
+        ),
     },
 )

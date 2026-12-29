@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:25d29b57c17c6528d0dc4c2141cfa2d08200465acb537a3909c8b9b8a4a984c0",
             strip_prefix = "icu_locale_core-2.4.0",
         ),
+        "2.1.1": https_tarball(
+            url = "https://static.crates.io/crates/icu_locale_core/icu_locale_core-2.1.1.crate",
+            hash = "sha256:edba7861004dd3714265b4db54a3c390e880ab658fec5f7db895fae2046b5bb6",
+            strip_prefix = "icu_locale_core-2.1.1",
+        ),
     },
 )

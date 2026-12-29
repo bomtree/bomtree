@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/test-log-macros",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.21": https_tarball(
+            url = "https://static.crates.io/crates/test-log-macros/test-log-macros-0.2.21.crate",
+            hash = "sha256:944ad38adcbb71eaa682c56bceeb079e4ca82b4b3edc2a0fde5cb297b77dac8d",
+            strip_prefix = "test-log-macros-0.2.21",
+        ),
+    },
+)

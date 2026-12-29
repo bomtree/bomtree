@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/futures-sink",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.34": https_tarball(
+            url = "https://static.crates.io/crates/futures-sink/futures-sink-0.3.34.crate",
+            hash = "sha256:1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d",
+            strip_prefix = "futures-sink-0.3.34",
+        ),
+    },
+)

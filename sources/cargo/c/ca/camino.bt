@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:bbbad30e4b4c14a39e3cc8aed085a12a327257c316619c93581e017bc52be591",
             strip_prefix = "camino-1.2.6",
         ),
+        "1.2.2": https_tarball(
+            url = "https://static.crates.io/crates/camino/camino-1.2.2.crate",
+            hash = "sha256:e629a66d692cb9ff1a1c664e41771b3dcaf961985a9774c0eb0bd1b51cf60a48",
+            strip_prefix = "camino-1.2.2",
+        ),
     },
 )

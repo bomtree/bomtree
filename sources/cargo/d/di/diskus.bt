@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/diskus",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.0": https_tarball(
+            url = "https://static.crates.io/crates/diskus/diskus-0.9.0.crate",
+            hash = "sha256:ec07379c016f78e7ddcd953663b9ed17928ff384928d34d824ed7e463bd3d908",
+            strip_prefix = "diskus-0.9.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/homedir",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.6": https_tarball(
+            url = "https://static.crates.io/crates/homedir/homedir-0.3.6.crate",
+            hash = "sha256:68df315d2857b2d8d2898be54a85e1d001bbbe0dbb5f8ef847b48dd3a23c4527",
+            strip_prefix = "homedir-0.3.6",
+        ),
+    },
+)

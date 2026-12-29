@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rust-ini",
+    license = "NOASSERTION",
+    versions = {
+        "0.21.3": https_tarball(
+            url = "https://static.crates.io/crates/rust-ini/rust-ini-0.21.3.crate",
+            hash = "sha256:796e8d2b6696392a43bea58116b667fb4c29727dc5abd27d6acf338bb4f688c7",
+            strip_prefix = "rust-ini-0.21.3",
+        ),
+    },
+)

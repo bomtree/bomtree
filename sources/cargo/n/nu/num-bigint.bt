@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367",
             strip_prefix = "num-bigint-0.4.8",
         ),
+        "0.4.6": https_tarball(
+            url = "https://static.crates.io/crates/num-bigint/num-bigint-0.4.6.crate",
+            hash = "sha256:a5e44f723f1133c9deac646763579fdb3ac745e418f2a7af9cd0c431da1f20b9",
+            strip_prefix = "num-bigint-0.4.6",
+        ),
     },
 )

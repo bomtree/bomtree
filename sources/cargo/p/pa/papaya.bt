@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/papaya",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.5": https_tarball(
+            url = "https://static.crates.io/crates/papaya/papaya-0.2.5.crate",
+            hash = "sha256:da2442474a9404698c42509b8967f437249dbc7b50493e83020333d3943ec0ae",
+            strip_prefix = "papaya-0.2.5",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/astral_async_zip",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.24": https_tarball(
+            url = "https://static.crates.io/crates/astral_async_zip/astral_async_zip-0.0.24.crate",
+            hash = "sha256:adefb98234d90e98944c7b952ad0882ccd9009f9a8fe65d086f199fc49a3f19f",
+            strip_prefix = "astral_async_zip-0.0.24",
+        ),
+    },
+)

@@ -15,6 +15,11 @@ crate_versions(
             hash = "sha256:dd750a4de70c5061be919fd94fc5a79d6edb134ca5c1b18e0826c8de9e4f72f3",
             strip_prefix = "console-0.16.8",
         ),
+        "0.16.6": https_tarball(
+            url = "https://static.crates.io/crates/console/console-0.16.6.crate",
+            hash = "sha256:e96a4956774c13c126a8b5af4daa79384f4d826534c95a02d76afb39e2ab64e3",
+            strip_prefix = "console-0.16.6",
+        ),
     },
     ignored_cves = {
         "CVE-2026-120869": "Not Rust crate console; affects Citrix NetScaler Console",

@@ -1,0 +1,18 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/h2",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.20": https_tarball(
+            url = "https://static.crates.io/crates/h2/h2-0.4.20.crate",
+            hash = "sha256:7d29020232d6aa3fb1daca64c1127cf662cf97f254ae16c18c05b8ab635fc118",
+            strip_prefix = "h2-0.4.20",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2025-57804": "Not Rust crate h2; affects Python python-hyper/h2 HTTP/2 library (< 4.3.0)",
+        "CVE-2026-71554": "Not Rust crate h2; affects Python python-hyper/h2 HTTP/2 library (< 4.4.1)",
+    },
+)

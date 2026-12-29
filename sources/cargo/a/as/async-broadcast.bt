@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/async-broadcast",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.2": https_tarball(
+            url = "https://static.crates.io/crates/async-broadcast/async-broadcast-0.7.2.crate",
+            hash = "sha256:435a87a52755b8f27fcf321ac4f04b2802e337c8c4872923137471ec39c37532",
+            strip_prefix = "async-broadcast-0.7.2",
+        ),
+    },
+)

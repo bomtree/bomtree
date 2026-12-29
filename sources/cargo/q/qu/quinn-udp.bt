@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/quinn-udp",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.16": https_tarball(
+            url = "https://static.crates.io/crates/quinn-udp/quinn-udp-0.5.16.crate",
+            hash = "sha256:af66907df18639dcf4db56ca65490cabc4b27a97dbadd96f2926cca73298f016",
+            strip_prefix = "quinn-udp-0.5.16",
+        ),
+    },
+)

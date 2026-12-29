@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ucd-trie",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.7": https_tarball(
+            url = "https://static.crates.io/crates/ucd-trie/ucd-trie-0.1.7.crate",
+            hash = "sha256:2896d95c02a80c6d6a5d6e953d479f5ddf2dfdb6a244441010e373ac0fb88971",
+            strip_prefix = "ucd-trie-0.1.7",
+        ),
+    },
+)

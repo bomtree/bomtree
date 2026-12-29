@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/poloto",
+    license = "NOASSERTION",
+    versions = {
+        "19.1.2": https_tarball(
+            url = "https://static.crates.io/crates/poloto/poloto-19.1.2.crate",
+            hash = "sha256:164dbd541c9832e92fa34452e9c2e98b515a548a3f8549fb2402fe1cd5e46b96",
+            strip_prefix = "poloto-19.1.2",
+        ),
+    },
+)

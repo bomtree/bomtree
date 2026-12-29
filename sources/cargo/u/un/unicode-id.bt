@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/unicode-id",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.6": https_tarball(
+            url = "https://static.crates.io/crates/unicode-id/unicode-id-0.3.6.crate",
+            hash = "sha256:70ba288e709927c043cbe476718d37be306be53fb1fafecd0dbe36d072be2580",
+            strip_prefix = "unicode-id-0.3.6",
+        ),
+    },
+)

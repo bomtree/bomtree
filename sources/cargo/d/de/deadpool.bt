@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/deadpool",
+    license = "NOASSERTION",
+    versions = {
+        "0.12.3": https_tarball(
+            url = "https://static.crates.io/crates/deadpool/deadpool-0.12.3.crate",
+            hash = "sha256:0be2b1d1d6ec8d846f05e137292d0b89133caf95ef33695424c09568bdd39b1b",
+            strip_prefix = "deadpool-0.12.3",
+        ),
+    },
+)

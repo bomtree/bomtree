@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/axotag",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.0": https_tarball(
+            url = "https://static.crates.io/crates/axotag/axotag-0.3.0.crate",
+            hash = "sha256:dc923121fbc4cc72e9008436b5650b98e56f94b5799df59a1b4f572b5c6a7e6b",
+            strip_prefix = "axotag-0.3.0",
+        ),
+    },
+)

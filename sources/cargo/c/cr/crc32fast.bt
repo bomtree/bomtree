@@ -20,5 +20,10 @@ crate_versions(
             hash = "sha256:fd9ae8fcb3ea71b0b26338b4ffb13006bb175de8fd07921089a906ce7e5e6945",
             strip_prefix = "crc32fast-1.5.6",
         ),
+        "1.5.5": https_tarball(
+            url = "https://static.crates.io/crates/crc32fast/crc32fast-1.5.5.crate",
+            hash = "sha256:2b929dd2a135771f40afabd1073f85eed59c800b7c61901e5c254270497dad64",
+            strip_prefix = "crc32fast-1.5.5",
+        ),
     },
 )

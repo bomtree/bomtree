@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/winx",
+    license = "NOASSERTION",
+    versions = {
+        "0.36.4": https_tarball(
+            url = "https://static.crates.io/crates/winx/winx-0.36.4.crate",
+            hash = "sha256:3f3fd376f71958b862e7afb20cfe5a22830e1963462f3a17f49d82a6c1d1f42d",
+            strip_prefix = "winx-0.36.4",
+        ),
+    },
+)

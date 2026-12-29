@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/astral_async_http_range_reader",
+    license = "NOASSERTION",
+    versions = {
+        "0.12.0": https_tarball(
+            url = "https://static.crates.io/crates/astral_async_http_range_reader/astral_async_http_range_reader-0.12.0.crate",
+            hash = "sha256:f43a0c8763a14527a14bc40b6294565aab998a8376e4e71880287d1867823d4c",
+            strip_prefix = "astral_async_http_range_reader-0.12.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tower-http",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.8": https_tarball(
+            url = "https://static.crates.io/crates/tower-http/tower-http-0.6.8.crate",
+            hash = "sha256:d4e6559d53cc268e5031cd8429d05415bc4cb4aefc4aa5d6cc35fbf5b924a1f8",
+            strip_prefix = "tower-http-0.6.8",
+        ),
+    },
+)

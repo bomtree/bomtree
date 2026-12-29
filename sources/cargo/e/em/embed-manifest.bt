@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/embed-manifest",
+    license = "NOASSERTION",
+    versions = {
+        "1.5.1": https_tarball(
+            url = "https://static.crates.io/crates/embed-manifest/embed-manifest-1.5.1.crate",
+            hash = "sha256:ba92c8f4591bf29f89716b45e5f5f56577adbb81426e5620c6e994da7c88bb7a",
+            strip_prefix = "embed-manifest-1.5.1",
+        ),
+    },
+)

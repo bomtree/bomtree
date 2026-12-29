@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:9d5207175643fe365c695fd1305b42d6092df342c55a9e9468fed7f65b6ad54f",
             strip_prefix = "pxfm-0.2.2",
         ),
+        "0.1.28": https_tarball(
+            url = "https://static.crates.io/crates/pxfm/pxfm-0.1.28.crate",
+            hash = "sha256:b5a041e753da8b807c9255f28de81879c78c876392ff2469cde94799b2896b9d",
+            strip_prefix = "pxfm-0.1.28",
+        ),
     },
 )

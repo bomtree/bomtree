@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/globwalk",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.1": https_tarball(
+            url = "https://static.crates.io/crates/globwalk/globwalk-0.9.1.crate",
+            hash = "sha256:0bf760ebf69878d9fd8f110c89703d90ce35095324d1f1edcb595c63945ee757",
+            strip_prefix = "globwalk-0.9.1",
+        ),
+    },
+)

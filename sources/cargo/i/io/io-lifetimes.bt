@@ -1,0 +1,19 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/io-lifetimes",
+    license = "NOASSERTION",
+    versions = {
+        "2.0.4": https_tarball(
+            url = "https://static.crates.io/crates/io-lifetimes/io-lifetimes-2.0.4.crate",
+            hash = "sha256:06432fb54d3be7964ecd3649233cddf80db2832f47fec34c01f65b3d9d774983",
+            strip_prefix = "io-lifetimes-2.0.4",
+        ),
+        "3.0.1": https_tarball(
+            url = "https://static.crates.io/crates/io-lifetimes/io-lifetimes-3.0.1.crate",
+            hash = "sha256:2f0fb0570afe1fed943c5c3d4102d5358592d8625fda6a0007fdbe65a92fba96",
+            strip_prefix = "io-lifetimes-3.0.1",
+        ),
+    },
+)

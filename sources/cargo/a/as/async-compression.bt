@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/async-compression",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.50": https_tarball(
+            url = "https://static.crates.io/crates/async-compression/async-compression-0.4.50.crate",
+            hash = "sha256:ee19bd99b43e3691acbad4e840420a4881cea6c0b66a208125a824f8fd53f5a1",
+            strip_prefix = "async-compression-0.4.50",
+        ),
+    },
+)

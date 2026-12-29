@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/hyper-util",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.21": https_tarball(
+            url = "https://static.crates.io/crates/hyper-util/hyper-util-0.1.21.crate",
+            hash = "sha256:ddc03d96684f9226b8a787cdb71488417b53ab5ea8fdb1dac946cb9431cc8bff",
+            strip_prefix = "hyper-util-0.1.21",
+        ),
+    },
+)

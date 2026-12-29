@@ -20,5 +20,10 @@ crate_versions(
             hash = "sha256:792875f53bfca91efff5671af88fdc4e2522c9f2252002f23045316c3aaaba4f",
             strip_prefix = "cpufeatures-0.3.2",
         ),
+        "0.3.0": https_tarball(
+            url = "https://static.crates.io/crates/cpufeatures/cpufeatures-0.3.0.crate",
+            hash = "sha256:8b2a41393f66f16b0823bb79094d54ac5fbd34ab292ddafb9a0456ac9f87d201",
+            strip_prefix = "cpufeatures-0.3.0",
+        ),
     },
 )

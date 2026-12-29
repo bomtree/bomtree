@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:710f1dd022ef4e93f8a438b4ba958de7f64308434fa6a87104481645cc30068b",
             strip_prefix = "block-padding-0.4.2",
         ),
+        "0.3.3": https_tarball(
+            url = "https://static.crates.io/crates/block-padding/block-padding-0.3.3.crate",
+            hash = "sha256:a8894febbff9f758034a5b8e12d87918f56dfc64a8e1fe757d65e29041538d93",
+            strip_prefix = "block-padding-0.3.3",
+        ),
     },
 )

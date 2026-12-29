@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/reqsign-file-read-tokio",
+    license = "NOASSERTION",
+    versions = {
+        "3.0.7": https_tarball(
+            url = "https://static.crates.io/crates/reqsign-file-read-tokio/reqsign-file-read-tokio-3.0.7.crate",
+            hash = "sha256:586a8e198057773f9616901fd723a4bc186812b9765bc0f20368661d6169d906",
+            strip_prefix = "reqsign-file-read-tokio-3.0.7",
+        ),
+    },
+)

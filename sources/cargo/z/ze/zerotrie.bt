@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:4ea269c3bd32f0a32c321907a2ae912ba6f4649bb0fc764a15627e99a7095a3f",
             strip_prefix = "zerotrie-0.2.5",
         ),
+        "0.2.3": https_tarball(
+            url = "https://static.crates.io/crates/zerotrie/zerotrie-0.2.3.crate",
+            hash = "sha256:2a59c17a5562d507e4b54960e8569ebee33bee890c70aa3fe7b97e85a9fd7851",
+            strip_prefix = "zerotrie-0.2.3",
+        ),
     },
 )

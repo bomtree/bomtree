@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pico-args",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.0": https_tarball(
+            url = "https://static.crates.io/crates/pico-args/pico-args-0.5.0.crate",
+            hash = "sha256:5be167a7af36ee22fe3115051bc51f6e6c7054c9348e28deb4f49bd6f705a315",
+            strip_prefix = "pico-args-0.5.0",
+        ),
+    },
+)

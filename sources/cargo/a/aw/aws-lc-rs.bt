@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:2dbbdc8722ddc7f6da71858a981715a41419aec33c97fee383567cece1b67ba8",
             strip_prefix = "aws-lc-rs-1.20.0",
         ),
+        "1.19.0": https_tarball(
+            url = "https://static.crates.io/crates/aws-lc-rs/aws-lc-rs-1.19.0.crate",
+            hash = "sha256:048006790404103c488e6c5616b3e7e702a71292aadda08e8f7698a9e0d2eb53",
+            strip_prefix = "aws-lc-rs-1.19.0",
+        ),
     },
 )

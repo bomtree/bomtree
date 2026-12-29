@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/dlv-list",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.2": https_tarball(
+            url = "https://static.crates.io/crates/dlv-list/dlv-list-0.5.2.crate",
+            hash = "sha256:442039f5147480ba31067cb00ada1adae6892028e40e45fc5de7b7df6dcc1b5f",
+            strip_prefix = "dlv-list-0.5.2",
+        ),
+    },
+)

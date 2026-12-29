@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ipnet",
+    license = "NOASSERTION",
+    versions = {
+        "2.12.0": https_tarball(
+            url = "https://static.crates.io/crates/ipnet/ipnet-2.12.0.crate",
+            hash = "sha256:d98f6fed1fde3f8c21bc40a1abb88dd75e67924f9cffc3ef95607bad8017f8e2",
+            strip_prefix = "ipnet-2.12.0",
+        ),
+    },
+)

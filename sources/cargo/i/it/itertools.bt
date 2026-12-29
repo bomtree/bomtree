@@ -20,5 +20,10 @@ crate_versions(
             hash = "sha256:8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc",
             strip_prefix = "itertools-0.15.0",
         ),
+        "0.10.5": https_tarball(
+            url = "https://static.crates.io/crates/itertools/itertools-0.10.5.crate",
+            hash = "sha256:b0fd2260e829bddf4cb6ea802289de2f86d6a7a690192fbe91b3f46e0f2c8473",
+            strip_prefix = "itertools-0.10.5",
+        ),
     },
 )

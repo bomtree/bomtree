@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1",
             strip_prefix = "mime-0.3.18",
         ),
+        "0.3.17": https_tarball(
+            url = "https://static.crates.io/crates/mime/mime-0.3.17.crate",
+            hash = "sha256:6877bb514081ee2a7ff5ef9de3281f14a4dd4bceac4c09388074a6b5df8a139a",
+            strip_prefix = "mime-0.3.17",
+        ),
     },
     ignored_cves = {
         "CVE-2026-45070": "Not Rust crate mime; affects PHP Symfony Mime component (< 5.4.52)",

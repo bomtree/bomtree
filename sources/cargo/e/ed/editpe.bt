@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/editpe",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.4": https_tarball(
+            url = "https://static.crates.io/crates/editpe/editpe-0.2.4.crate",
+            hash = "sha256:de488f8727e67269a918bcb5b35b1b9ee59b2ae2859743ffdd6288de9701c5e6",
+            strip_prefix = "editpe-0.2.4",
+        ),
+    },
+)

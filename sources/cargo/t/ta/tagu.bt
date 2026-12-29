@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tagu",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.6": https_tarball(
+            url = "https://static.crates.io/crates/tagu/tagu-0.1.6.crate",
+            hash = "sha256:eddb6b06d20fba9ed21fca3d696ee1b6e870bca0bcf9fa2971f6ae2436de576a",
+            strip_prefix = "tagu-0.1.6",
+        ),
+    },
+)

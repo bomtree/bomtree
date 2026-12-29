@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/seize",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.1": https_tarball(
+            url = "https://static.crates.io/crates/seize/seize-0.5.1.crate",
+            hash = "sha256:5b55fb86dfd3a2f5f76ea78310a88f96c4ea21a3031f8d212443d56123fd0521",
+            strip_prefix = "seize-0.5.1",
+        ),
+    },
+)

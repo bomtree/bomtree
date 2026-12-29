@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/assert-json-diff",
+    license = "NOASSERTION",
+    versions = {
+        "2.0.2": https_tarball(
+            url = "https://static.crates.io/crates/assert-json-diff/assert-json-diff-2.0.2.crate",
+            hash = "sha256:47e4f2b81832e72834d7518d8487a0396a28cc408186a2e8854c0f98011faf12",
+            strip_prefix = "assert-json-diff-2.0.2",
+        ),
+    },
+)

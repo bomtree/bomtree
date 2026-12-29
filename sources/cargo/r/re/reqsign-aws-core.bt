@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/reqsign-aws-core",
+    license = "NOASSERTION",
+    versions = {
+        "3.2.0": https_tarball(
+            url = "https://static.crates.io/crates/reqsign-aws-core/reqsign-aws-core-3.2.0.crate",
+            hash = "sha256:d38c902d8ec745bd9eadd1abbcbe227f4c1fc2926b2ec8929f89234af3114500",
+            strip_prefix = "reqsign-aws-core-3.2.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/font-types",
+    license = "NOASSERTION",
+    versions = {
+        "0.12.7": https_tarball(
+            url = "https://static.crates.io/crates/font-types/font-types-0.12.7.crate",
+            hash = "sha256:835ae9d781464a79026cde387f9cbc650c9a4909d7cf7e658b127e3c35d2f35d",
+            strip_prefix = "font-types-0.12.7",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/astral-mail-headers",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.1": https_tarball(
+            url = "https://static.crates.io/crates/astral-mail-headers/astral-mail-headers-0.0.1.crate",
+            hash = "sha256:dc019ecca82cfc91ffa31ab4ffe705aaa706399840a7152926b7eee736da410a",
+            strip_prefix = "astral-mail-headers-0.0.1",
+        ),
+    },
+)

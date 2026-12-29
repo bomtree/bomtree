@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tokio",
+    license = "NOASSERTION",
+    versions = {
+        "1.54.1": https_tarball(
+            url = "https://static.crates.io/crates/tokio/tokio-1.54.1.crate",
+            hash = "sha256:b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3",
+            strip_prefix = "tokio-1.54.1",
+        ),
+    },
+)

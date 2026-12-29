@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/der-parser",
+    license = "NOASSERTION",
+    versions = {
+        "10.0.0": https_tarball(
+            url = "https://static.crates.io/crates/der-parser/der-parser-10.0.0.crate",
+            hash = "sha256:07da5016415d5a3c4dd39b11ed26f915f52fc4e0dc197d87908bc916e51bc1a6",
+            strip_prefix = "der-parser-10.0.0",
+        ),
+    },
+)

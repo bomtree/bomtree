@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/dotenvy",
+    license = "NOASSERTION",
+    versions = {
+        "0.15.7": https_tarball(
+            url = "https://static.crates.io/crates/dotenvy/dotenvy-0.15.7.crate",
+            hash = "sha256:1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b",
+            strip_prefix = "dotenvy-0.15.7",
+        ),
+    },
+)

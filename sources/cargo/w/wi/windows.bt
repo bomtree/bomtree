@@ -15,5 +15,10 @@ crate_versions(
             hash = "sha256:12342cb4d8e3b046f3d80effd474a7a02447231330ef77d71daa6fbc40681143",
             strip_prefix = "windows-0.57.0",
         ),
+        "0.61.3": https_tarball(
+            url = "https://static.crates.io/crates/windows/windows-0.61.3.crate",
+            hash = "sha256:9babd3a767a4c1aef6900409f85f5d53ce2544ccdfaa86dad48c91782c6d6893",
+            strip_prefix = "windows-0.61.3",
+        ),
     },
 )

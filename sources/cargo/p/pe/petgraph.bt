@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/petgraph",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.3": https_tarball(
+            url = "https://static.crates.io/crates/petgraph/petgraph-0.8.3.crate",
+            hash = "sha256:8701b58ea97060d5e5b155d383a69952a60943f0e6dfe30b04c287beb0b27455",
+            strip_prefix = "petgraph-0.8.3",
+        ),
+    },
+)

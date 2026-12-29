@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/kurbo",
+    license = "NOASSERTION",
+    versions = {
+        "0.13.0": https_tarball(
+            url = "https://static.crates.io/crates/kurbo/kurbo-0.13.0.crate",
+            hash = "sha256:7564e90fe3c0d5771e1f0bc95322b21baaeaa0d9213fa6a0b61c99f8b17b3bfb",
+            strip_prefix = "kurbo-0.13.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/euclid",
+    license = "NOASSERTION",
+    versions = {
+        "0.22.13": https_tarball(
+            url = "https://static.crates.io/crates/euclid/euclid-0.22.13.crate",
+            hash = "sha256:df61bf483e837f88d5c2291dcf55c67be7e676b3a51acc48db3a7b163b91ed63",
+            strip_prefix = "euclid-0.22.13",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/x509-parser",
+    license = "NOASSERTION",
+    versions = {
+        "0.18.1": https_tarball(
+            url = "https://static.crates.io/crates/x509-parser/x509-parser-0.18.1.crate",
+            hash = "sha256:d43b0f71ce057da06bc0851b23ee24f3f86190b07203dd8f567d0b706a185202",
+            strip_prefix = "x509-parser-0.18.1",
+        ),
+    },
+)

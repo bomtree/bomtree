@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/slotmap",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.1": https_tarball(
+            url = "https://static.crates.io/crates/slotmap/slotmap-1.1.1.crate",
+            hash = "sha256:bdd58c3c93c3d278ca835519292445cb4b0d4dc59ccfdf7ceadaab3f8aeb4038",
+            strip_prefix = "slotmap-1.1.1",
+        ),
+    },
+)

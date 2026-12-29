@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:e8e2fb0f499abb4d162f2bedad68f5ef91a1682b5a03596ddb67efd37768d100",
             strip_prefix = "smawk-0.3.3",
         ),
+        "0.3.2": https_tarball(
+            url = "https://static.crates.io/crates/smawk/smawk-0.3.2.crate",
+            hash = "sha256:b7c388c1b5e93756d0c740965c41e8822f866621d41acbdf6336a6a168f8840c",
+            strip_prefix = "smawk-0.3.2",
+        ),
     },
 )

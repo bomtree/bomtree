@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/reqsign-http-send-reqwest",
+    license = "NOASSERTION",
+    versions = {
+        "4.0.7": https_tarball(
+            url = "https://static.crates.io/crates/reqsign-http-send-reqwest/reqsign-http-send-reqwest-4.0.7.crate",
+            hash = "sha256:dfb073fe94094cd5ef21d34529aee627c2d21fdaff1882d5af461001f94ec695",
+            strip_prefix = "reqsign-http-send-reqwest-4.0.7",
+        ),
+    },
+)

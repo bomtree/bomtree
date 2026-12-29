@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64",
             strip_prefix = "uuid-1.29.3",
         ),
+        "1.29.2": https_tarball(
+            url = "https://static.crates.io/crates/uuid/uuid-1.29.2.crate",
+            hash = "sha256:bed99139f7dac9b5cfe5f17be4d66dc7079a34dee1d74bcc77217119240e267c",
+            strip_prefix = "uuid-1.29.2",
+        ),
     },
     ignored_cves = {
         "CVE-2026-41907": "Not Rust crate uuid; affects JavaScript uuidjs/uuid npm package (< 14.0.0)",

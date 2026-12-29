@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/num-bigint-dig",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.6": https_tarball(
+            url = "https://static.crates.io/crates/num-bigint-dig/num-bigint-dig-0.8.6.crate",
+            hash = "sha256:e661dda6640fad38e827a6d4a310ff4763082116fe217f279885c97f511bb0b7",
+            strip_prefix = "num-bigint-dig-0.8.6",
+        ),
+    },
+)

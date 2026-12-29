@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tar-codec",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.21": https_tarball(
+            url = "https://static.crates.io/crates/tar-codec/tar-codec-0.0.21.crate",
+            hash = "sha256:8395160834c17b93af7a47a40cbc078a6d16043e4649d6092f1486393c65d535",
+            strip_prefix = "tar-codec-0.0.21",
+        ),
+    },
+)

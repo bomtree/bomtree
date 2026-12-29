@@ -25,5 +25,10 @@ crate_versions(
             hash = "sha256:35985aa610addc02e24fc232012c86fd11f14111180f902b67e2d5331f8ebf2b",
             strip_prefix = "redox_syscall-0.7.1",
         ),
+        "0.5.15": https_tarball(
+            url = "https://static.crates.io/crates/redox_syscall/redox_syscall-0.5.15.crate",
+            hash = "sha256:7e8af0dde094006011e6a740d4879319439489813bd0bcdc7d821beaeeff48ec",
+            strip_prefix = "redox_syscall-0.5.15",
+        ),
     },
 )

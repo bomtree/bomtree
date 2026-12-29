@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/num_cpus",
+    license = "NOASSERTION",
+    versions = {
+        "1.17.0": https_tarball(
+            url = "https://static.crates.io/crates/num_cpus/num_cpus-1.17.0.crate",
+            hash = "sha256:91df4bbde75afed763b708b7eee1e8e7651e02d97f6d5dd763e89367e957b23b",
+            strip_prefix = "num_cpus-1.17.0",
+        ),
+    },
+)

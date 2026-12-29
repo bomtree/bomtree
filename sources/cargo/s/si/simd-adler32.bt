@@ -20,5 +20,10 @@ crate_versions(
             hash = "sha256:703d5c7ef118737c72f1af64ad2f6f8c5e1921f818cdcb97b8fe6fc69bf66214",
             strip_prefix = "simd-adler32-0.3.9",
         ),
+        "0.3.8": https_tarball(
+            url = "https://static.crates.io/crates/simd-adler32/simd-adler32-0.3.8.crate",
+            hash = "sha256:e320a6c5ad31d271ad523dcf3ad13e2767ad8b1cb8f047f75a8aeaf8da139da2",
+            strip_prefix = "simd-adler32-0.3.8",
+        ),
     },
 )

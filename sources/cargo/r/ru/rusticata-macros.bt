@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rusticata-macros",
+    license = "NOASSERTION",
+    versions = {
+        "4.1.0": https_tarball(
+            url = "https://static.crates.io/crates/rusticata-macros/rusticata-macros-4.1.0.crate",
+            hash = "sha256:faf0c4a6ece9950b9abdb62b1cfcf2a68b3b67a10ba445b3bb85be2a293d0632",
+            strip_prefix = "rusticata-macros-4.1.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/mimalloc",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.52": https_tarball(
+            url = "https://static.crates.io/crates/mimalloc/mimalloc-0.1.52.crate",
+            hash = "sha256:2d4139bb28d14ad1facf21d5eb8825051b326e172d216b39f6d31df53cc97862",
+            strip_prefix = "mimalloc-0.1.52",
+        ),
+    },
+)

@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:75847ee931171ade8f5ed56a733d210d192a925283b9f32a7cff9d50cd82fe47",
             strip_prefix = "env_logger-0.11.13",
         ),
+        "0.11.11": https_tarball(
+            url = "https://static.crates.io/crates/env_logger/env_logger-0.11.11.crate",
+            hash = "sha256:de671bd27a75a797dc9ae289ba1e77276e75e2026408aab65185384e2d5cd3f6",
+            strip_prefix = "env_logger-0.11.11",
+        ),
     },
 )

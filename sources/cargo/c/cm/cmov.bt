@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cmov",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.4": https_tarball(
+            url = "https://static.crates.io/crates/cmov/cmov-0.5.4.crate",
+            hash = "sha256:0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a",
+            strip_prefix = "cmov-0.5.4",
+        ),
+    },
+)

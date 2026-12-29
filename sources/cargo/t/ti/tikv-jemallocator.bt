@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:249f09e49ab1609436f34c776e84231bead18d6a955f119f939bdc1d847561bd",
             strip_prefix = "tikv-jemallocator-0.7.0",
         ),
+        "0.6.1": https_tarball(
+            url = "https://static.crates.io/crates/tikv-jemallocator/tikv-jemallocator-0.6.1.crate",
+            hash = "sha256:0359b4327f954e0567e69fb191cf1436617748813819c94b8cd4a431422d053a",
+            strip_prefix = "tikv-jemallocator-0.6.1",
+        ),
     },
 )

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/sync_wrapper",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.2": https_tarball(
+            url = "https://static.crates.io/crates/sync_wrapper/sync_wrapper-1.0.2.crate",
+            hash = "sha256:0bf256ce5efdfa370213c1dabab5935a12e49f2c58d15e9eac2870d3b4f27263",
+            strip_prefix = "sync_wrapper-1.0.2",
+        ),
+    },
+)

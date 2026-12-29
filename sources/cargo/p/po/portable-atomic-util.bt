@@ -15,5 +15,10 @@ crate_versions(
             hash = "sha256:10ab3eb7f3becc3a1cbc4f2c6f20267996cfc1a6467a873763411b136a122715",
             strip_prefix = "portable-atomic-util-0.2.8",
         ),
+        "0.2.6": https_tarball(
+            url = "https://static.crates.io/crates/portable-atomic-util/portable-atomic-util-0.2.6.crate",
+            hash = "sha256:091397be61a01d4be58e7841595bd4bfedb15f1cd54977d79b8271e94ed799a3",
+            strip_prefix = "portable-atomic-util-0.2.6",
+        ),
     },
 )

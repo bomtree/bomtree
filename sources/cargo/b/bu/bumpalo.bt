@@ -20,5 +20,10 @@ crate_versions(
             hash = "sha256:87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db",
             strip_prefix = "bumpalo-3.20.4",
         ),
+        "3.20.2": https_tarball(
+            url = "https://static.crates.io/crates/bumpalo/bumpalo-3.20.2.crate",
+            hash = "sha256:5d20789868f4b01b2f2caec9f5c4e0213b41e3e5702a50157d699ae31ced2fcb",
+            strip_prefix = "bumpalo-3.20.2",
+        ),
     },
 )
