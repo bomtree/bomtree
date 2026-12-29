@@ -18,16 +18,32 @@ _APPLETS = [
 
 package(
     name = "busybox",
-    version = "1.36.1",
+    version = "1.38.0",
     kind = "binary",
     license = "GPL-2.0-only",
-    purl = "pkg:bomtree/busybox@1.36.1",
+    purl = "pkg:bomtree/busybox@1.38.0",
     homepage = "https://busybox.net/",
     description = "Tiny versions of many common UNIX utilities in a single executable",
+    patches = [
+        patch("cve-2026-136411.patch", fixes = ["CVE-2026-136411"]),
+        patch("cve-2026-157324.patch", fixes = ["CVE-2026-157324"]),
+        patch("cve-2026-38752.patch", fixes = ["CVE-2026-38752"]),
+        patch("cve-2026-38753.patch", fixes = ["CVE-2026-38753"]),
+        patch("cve-2026-38754.patch", fixes = ["CVE-2026-38754"]),
+        patch("cve-2026-38755.patch", fixes = ["CVE-2026-38755"]),
+        patch("cve-2026-88830.patch", fixes = ["CVE-2026-88830"]),
+        patch("cve-2026-88832.patch", fixes = ["CVE-2026-88832"]),
+        patch("cve-2026-88839.patch", fixes = ["CVE-2026-88839"]),
+        patch("cve-2026-108119.patch", fixes = ["CVE-2026-108119"]),
+        patch("cve-2026-157325.patch", fixes = ["CVE-2026-157325"]),
+        patch("cve-2026-88831.patch", fixes = ["CVE-2026-88831"]),
+        patch("cve-2026-88840.patch", fixes = ["CVE-2026-88840"]),
+        patch("cve-2026-88834.patch", fixes = ["CVE-2026-88834"]),
+    ],
     src = https_tarball(
-        url = "https://busybox.net/downloads/busybox-1.36.1.tar.bz2",
-        hash = "sha256:b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314",
-        strip_prefix = "busybox-1.36.1",
+        url = "https://busybox.net/downloads/busybox-1.38.0.tar.bz2",
+        hash = "sha256:34f9ea6ff8636f2c9241153b9114eefa9e65674a45318ae1ef95bb5f31c53bb2",
+        strip_prefix = "busybox-1.38.0",
     ),
     build_deps = ["//pkgs/g/gcc", "//pkgs/m/make"],
     outputs = ["out"],
@@ -45,5 +61,11 @@ package(
     ] + [
         'ln -sf busybox "$OUT/out/usr/bin/' + a + '"'
         for a in _APPLETS
+    ]),
+    test_cmd = "\n".join([
+        'out="$(busybox --help)"',
+        'printf "%s\\n" "$out" | grep -q "BusyBox v1.38.0"',
+        'sh -c "echo ok" | grep -qx ok',
+        'awk "BEGIN { print 2 + 2 }" | grep -qx 4',
     ]),
 )
