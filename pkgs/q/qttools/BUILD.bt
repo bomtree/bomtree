@@ -1,0 +1,138 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _qttools_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    setup_lines = [
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    cmake_flags = [
+        "cmake -S . -B build -G Ninja",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DINSTALL_LIBDIR=lib",
+        "-DINSTALL_LIBEXECDIR=lib/qt6/libexec",
+        "-DINSTALL_PLUGINSDIR=lib/qt6/plugins",
+        "-DINSTALL_QMLDIR=lib/qt6/qml",
+        "-DINSTALL_ARCHDATADIR=lib/qt6",
+        "-DINSTALL_DATADIR=share/qt6",
+        "-DINSTALL_DOCDIR=share/doc/qt6",
+        "-DINSTALL_INCLUDEDIR=include/qt6",
+        "-DINSTALL_MKSPECSDIR=lib/qt6/mkspecs",
+        "-DQT_BUILD_EXAMPLES=OFF",
+        "-DQT_BUILD_TESTS=OFF",
+        "-DQT_FEATURE_clang=OFF",
+        "-DQT_FEATURE_qdoc=OFF",
+        "-DQT_FEATURE_assistant=OFF",
+        "-DQT_FEATURE_designer=OFF",
+        "-DQT_FEATURE_distancefieldgenerator=OFF",
+        "-DQT_FEATURE_pixeltool=OFF",
+        "-DQT_FEATURE_linguist=ON",
+        "-DCMAKE_DISABLE_FIND_PACKAGE_WrapLibClang=ON",
+        "-DCMAKE_DISABLE_FIND_PACKAGE_LLVM=ON",
+        "-DCMAKE_DISABLE_FIND_PACKAGE_Clang=ON",
+    ]
+    if not is_darwin:
+        setup_lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            'set -- /usr/lib/bomtree/qt-*; QT_LIBDIR="$1"',
+            r"""if [ -d /usr/lib/cmake/Qt6 ] && [ -d "$QT_LIBDIR" ]; then
+  python3 - "$QT_LIBDIR" ../bomtree-cmake <<'PYEOF'
+import pathlib, re, shutil, sys
+qt_lib = sys.argv[1]
+dst_root = pathlib.Path(sys.argv[2]).resolve() / "lib" / "cmake"
+if list(pathlib.Path("/usr/lib").glob("libQt6Core.so.*.*")):
+    sys.exit(0)
+dst_root.mkdir(parents=True, exist_ok=True)
+cmake_root = pathlib.Path("/usr/lib/cmake")
+for src_dir in sorted(cmake_root.glob("Qt6*")):
+    if not src_dir.is_dir():
+        continue
+    dst_dir = dst_root / src_dir.name
+    shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
+    for f in dst_dir.rglob("*.cmake"):
+        s = f.read_text()
+        s = re.sub(r'get_filename_component\(_IMPORT_PREFIX "[^"]+" PATH\)', 'set(_IMPORT_PREFIX "/usr")', s)
+        s = re.sub(r'if\(_IMPORT_PREFIX STREQUAL "/"\)\s*set\(_IMPORT_PREFIX ""\)\s*endif\(\)', 'set(_IMPORT_PREFIX "/usr")', s)
+        s = re.sub(r'get_filename_component\(PACKAGE_PREFIX_DIR "[^"]+" ABSOLUTE\)', 'set(PACKAGE_PREFIX_DIR "/usr")', s)
+        s = re.sub(r'get_filename_component\(QT6_INSTALL_PREFIX "?\$\{CMAKE_CURRENT_LIST_DIR\}(?:/\.\.){3}/?"? ABSOLUTE\)', 'set(QT6_INSTALL_PREFIX "/usr")', s)
+        s = re.sub(r'get_filename_component\(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX\s+[^\)]+\)', 'set(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX "/usr")', s)
+        s = re.sub(r'set\(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX\s+"[^"]*"\s+CACHE[^\)]*\)', 'set(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX "/usr" CACHE PATH "" FORCE)', s)
+        s = re.sub(r'(?<!libexec/)\$\{_IMPORT_PREFIX\}/lib/(libQt6[^";\s\)]*)', lambda m: (qt_lib + '/' + m.group(1)) if pathlib.Path(qt_lib, m.group(1)).exists() else m.group(0), s)
+        s = re.sub(r'(?<!libexec/)/usr/lib/(libQt6[^";\s\)]*)', lambda m: (qt_lib + '/' + m.group(1)) if pathlib.Path(qt_lib, m.group(1)).exists() else m.group(0), s)
+        f.write_text(s)
+PYEOF
+fi""",
+        ])
+        cmake_flags.extend([
+            "-DCMAKE_C_COMPILER=/usr/lib/bomtree-wrappers/bin/cc",
+            "-DCMAKE_CXX_COMPILER=/usr/lib/bomtree-wrappers/bin/c++",
+            "-DCMAKE_SKIP_RPATH=ON",
+            '-DCMAKE_PREFIX_PATH="$PWD/../bomtree-cmake;/usr"',
+            '-DQt6_DIR="$PWD/../bomtree-cmake/lib/cmake/Qt6"',
+        ])
+        configure_cmd = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" ' + " ".join(cmake_flags)
+    else:
+        configure_cmd = " ".join(cmake_flags)
+
+    return "\n".join(setup_lines + [
+        configure_cmd,
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+def _qttools_test_cmd(ctx):
+    return " && ".join([
+        'lrelease -version',
+        'lconvert -h >/dev/null',
+        'test -f /usr/lib/cmake/Qt6LinguistTools/Qt6LinguistToolsConfig.cmake',
+    ])
+
+c_package(
+    name = "qttools",
+    version = "6.12.1",
+    default = True,
+    description = "Qt 6 development and translation tools (LinguistTools, lrelease, lupdate, lconvert)",
+    license = "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+    homepage = "https://www.qt.io/",
+    src = https_tarball(
+        url = "https://download.qt.io/official_releases/qt/6.12/6.12.1/submodules/qttools-everywhere-src-6.12.1.tar.xz",
+        hash = "sha256:0d3d1a7eba32d1477f36211fb527c2c75f60cb10f3ddc41fdb804fd94147b640",
+        strip_prefix = "qttools-everywhere-src-6.12.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/n/ninja",
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ninja",
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/q/qt",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/e/eudev",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+        "//pkgs/l/libinput",
+        "//pkgs/l/libxkbcommon",
+        "//pkgs/m/mesa",
+        "//pkgs/m/mtdev",
+        "//pkgs/q/qt",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _qttools_build_cmd,
+    test_cmd = _qttools_test_cmd,
+)
