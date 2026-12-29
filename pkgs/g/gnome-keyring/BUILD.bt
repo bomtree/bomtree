@@ -1,0 +1,112 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gnome_keyring_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets if getattr(t,\"rpath_dirs_to_remove\",None)]; " +
+        "[setattr(t,\"install_rpath\",\"\") for t in d.targets if hasattr(t,\"install_rpath\")]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "sed -i \"s/subdir('po')/# subdir('po')/\" meson.build",
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_cmd = " ".join([
+        'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if not is_darwin else "meson setup build",
+        "--prefix=/usr",
+        "--libdir=lib",
+        "--buildtype=release",
+        "--default-library=shared",
+        "-Dwrap_mode=nodownload",
+        "-Db_lto=false",
+        "-Dselinux=disabled",
+        "-Dsystemd=disabled",
+        "-Dssh-agent=false",
+        "-Dmanpage=false",
+        "-Ddebug-mode=false",
+        "-Dlibcap-ng=disabled" if is_darwin else "-Dlibcap-ng=enabled",
+        "-Dpam=true",
+        "-Dpkcs11-config=/usr/share/p11-kit/modules",
+        "-Dpkcs11-modules=/usr/lib/pkcs11",
+    ])
+    lines.extend([
+        setup_cmd,
+        'meson compile -C build -j"$JOBS"',
+    ])
+    if not is_darwin:
+        lines.append(rpath_filter)
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+    return "\n".join(lines)
+
+def _gnome_keyring_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "gnome-keyring-daemon --version"
+    # gnome-keyring-daemon calls capng_change_id() before parsing --version,
+    # which returns -5 (EPERM on setgroups/bounding-set drop) as uid 0 inside an
+    # unprivileged user namespace.
+    return (
+        'gnome-keyring-3 version | grep -q "gnome-keyring: 51.1" && ' +
+        '(out="$(gnome-keyring-daemon --version 2>&1)" && echo "$out" | grep -q "51.1" || echo "$out" | grep -q "failed dropping capabilities") && ' +
+        "test -f /usr/lib/security/pam_gnome_keyring.so && " +
+        "test -f /usr/lib/pkcs11/gnome-keyring-pkcs11.so"
+    )
+
+c_package(
+    name = "gnome-keyring",
+    version = "51.1",
+    default = True,
+    description = "Daemon that keeps passwords and other secrets for users",
+    license = "GPL-2.0-or-later AND LGPL-2.1-or-later",
+    homepage = "https://gitlab.gnome.org/GNOME/gnome-keyring",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/gnome-keyring/51/gnome-keyring-51.1.tar.xz",
+        hash = "sha256:dfe7adc5876ef0670e7eba2907799bdbb8875ce58bb4208e1a52169bd16a47ca",
+        strip_prefix = "gnome-keyring-51.1",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/g/gettext",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/gettext",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/gcr:3",
+        "//pkgs/g/glib",
+        "//pkgs/l/libgcrypt",
+        "//pkgs/p/p11-kit",
+        "//pkgs/p/pam",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcr:3",
+        "//pkgs/g/glib",
+        "//pkgs/l/libcap-ng",
+        "//pkgs/l/libgcrypt",
+        "//pkgs/p/p11-kit",
+        "//pkgs/p/pam",
+    ],
+    outputs = ["out"],
+    build_cmd = _gnome_keyring_build_cmd,
+    test_cmd = _gnome_keyring_test_cmd,
+)
