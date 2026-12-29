@@ -1095,5 +1095,723 @@ class TestRunBuildStreaming(unittest.TestCase):
         self.assertEqual(len(long_tail), len("... (truncated)\n") + MAX_ERROR_TAIL_CHARS)
 
 
+class TestBuildTimeHelpers(unittest.TestCase):
+    def test_format_duration(self) -> None:
+        from postsubmit_cache import format_duration
+
+        self.assertEqual(format_duration(None), "—")
+        self.assertEqual(format_duration(-1), "—")
+        self.assertEqual(format_duration(0), "0.0s")
+        self.assertEqual(format_duration(4.25), "4.2s")
+        self.assertEqual(format_duration(42.4), "42s")
+        self.assertEqual(format_duration(42.4, precise=True), "42.4s")
+        self.assertEqual(format_duration(60), "1m00s")
+        self.assertEqual(format_duration(125.6), "2m06s")
+        self.assertEqual(format_duration(3600), "1h00m")
+        self.assertEqual(format_duration(3600, precise=True), "1h00m00s")
+        self.assertEqual(format_duration(3665), "1h01m05s")
+
+    def test_build_time_key_and_lookup_fallback(self) -> None:
+        from postsubmit_cache import build_time_key, lookup_build_time
+
+        self.assertEqual(build_time_key("jq"), "jq")
+        self.assertEqual(build_time_key("ffmpeg", ["z", "a", "a", " "]), "ffmpeg[a,z]")
+        entries = {
+            "ffmpeg": {"seconds": 120.0},
+            "ffmpeg[a,z]": {"seconds": 240.0},
+        }
+        self.assertEqual(lookup_build_time("ffmpeg", ["z", "a"], entries), (240.0, "history"))
+        self.assertEqual(lookup_build_time("ffmpeg", ["other"], entries), (120.0, "package"))
+        self.assertEqual(lookup_build_time("unknown", [], entries, default_seconds=75.0), (75.0, "default"))
+
+    def test_load_save_and_corrupt_resilience(self) -> None:
+        from postsubmit_cache import load_build_times, save_build_times
+
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "x86_64" / "build-times-x86_64.json"
+            self.assertEqual(load_build_times(str(p)), {})
+            self.assertEqual(load_build_times(None), {})
+
+            entries = {"zlib": {"seconds": 12.5, "samples": 2}}
+            save_build_times(p, "x86_64", entries, updated_at="2026-01-01T00:00:00Z")
+            self.assertEqual(load_build_times(str(p)), entries)
+
+            p.write_text("{not valid json", encoding="utf-8")
+            self.assertEqual(load_build_times(str(p)), {})
+
+            p.write_text("[]", encoding="utf-8")
+            self.assertEqual(load_build_times(str(p)), {})
+
+            p.write_text("", encoding="utf-8")
+            self.assertEqual(load_build_times(str(p)), {})
+
+    def test_merge_build_time_samples_ewma(self) -> None:
+        from postsubmit_cache import merge_build_time_samples
+
+        entries: dict[str, dict] = {}
+        merged = merge_build_time_samples(
+            entries,
+            [
+                {"package": "jq", "version": "1.7", "features": [], "build_seconds": 10.0},
+                {"package": "bad0", "version": "1.0", "build_seconds": 0},
+                {"package": "badneg", "version": "1.0", "build_seconds": -5},
+                {"package": "curl", "version": "8.0", "features": ["http3", "tls"], "duration_ms": 20000},
+                {"package": "", "version": "1.0", "build_seconds": 5.0},
+            ],
+            now_iso="2026-01-01T00:00:00Z",
+        )
+        self.assertEqual(merged, 2)
+        self.assertEqual(entries["jq"]["seconds"], 10.0)
+        self.assertEqual(entries["jq"]["samples"], 1)
+        self.assertEqual(entries["curl[http3,tls]"]["seconds"], 20.0)
+
+        merged2 = merge_build_time_samples(
+            entries,
+            [{"package": "jq", "version": "1.8", "build_seconds": 20.0}],
+            now_iso="2026-01-02T00:00:00Z",
+        )
+        self.assertEqual(merged2, 1)
+        # EWMA: 0.6 * 20.0 + 0.4 * 10.0 = 16.0
+        self.assertEqual(entries["jq"]["seconds"], 16.0)
+        self.assertEqual(entries["jq"]["last_seconds"], 20.0)
+        self.assertEqual(entries["jq"]["samples"], 2)
+        self.assertEqual(entries["jq"]["last_version"], "1.8")
+
+
+class TestTimeAwarePackShards(unittest.TestCase):
+    def _mk_items(self, specs: list[tuple[str, float]]) -> tuple[list[dict], dict[str, dict]]:
+        items = []
+        bt: dict[str, dict] = {}
+        for name, sec in specs:
+            items.append(
+                {
+                    "package": name,
+                    "version": "1.0",
+                    "ref": f"bomtree#{name}:1.0",
+                    "new_input_hash": f"sha256:{name}",
+                    "features": [],
+                }
+            )
+            bt[name] = {"seconds": sec}
+        return items, bt
+
+    def test_fast_packages_pack_into_single_shard(self) -> None:
+        items, bt = self._mk_items([(f"fast-{i:02d}", 20.0) for i in range(10)])
+        shards = pack_shards(items, max_shards=10, build_times=bt, min_shard_seconds=300.0)
+        self.assertEqual(len(shards), 1)
+        self.assertEqual(len(shards[0]), 10)
+
+    def test_twenty_30s_packages_pack_into_two_balanced_shards(self) -> None:
+        items, bt = self._mk_items([(f"pkg-{i:02d}", 30.0) for i in range(20)])
+        shards = pack_shards(items, max_shards=10, build_times=bt, min_shard_seconds=300.0)
+        self.assertEqual(len(shards), 2)
+        self.assertEqual([len(s) for s in shards], [10, 10])
+
+    def test_one_huge_plus_fast_packages_does_not_explode(self) -> None:
+        specs = [("huge", 3600.0)] + [(f"fast-{i:02d}", 20.0) for i in range(10)]
+        items, bt = self._mk_items(specs)
+        # Effective total = 300 + 10*20 = 500 -> floor(500/300) = 1 shard.
+        shards = pack_shards(items, max_shards=50, build_times=bt, min_shard_seconds=300.0)
+        self.assertEqual(len(shards), 1)
+        # Shortest-first within shard puts fast packages before huge.
+        self.assertEqual(shards[0][-1]["package"], "huge")
+        self.assertTrue(all(it["package"].startswith("fast-") for it in shards[0][:-1]))
+
+    def test_two_huge_plus_medium_balances_and_orders_heaviest_shard_first(self) -> None:
+        specs = [("huge-a", 3600.0), ("huge-b", 3000.0)] + [(f"med-{i}", 120.0) for i in range(4)]
+        items, bt = self._mk_items(specs)
+        # Effective total = 300+300+4*120 = 1080 -> floor(1080/300) = 3 shards.
+        shards = pack_shards(items, max_shards=10, build_times=bt, min_shard_seconds=300.0)
+        self.assertEqual(len(shards), 3)
+        loads = [sum(bt[it["package"]]["seconds"] for it in s) for s in shards]
+        # Heaviest shard is shard 00.
+        self.assertEqual(loads, sorted(loads, reverse=True))
+        # Huge packages placed on separate shards.
+        huge_shards = [idx for idx, s in enumerate(shards) if any(it["package"].startswith("huge") for it in s)]
+        self.assertEqual(len(huge_shards), 2)
+        # Within every shard, shortest-first ordering holds.
+        for s in shards:
+            secs = [bt[it["package"]]["seconds"] for it in s]
+            self.assertEqual(secs, sorted(secs))
+
+    def test_shared_unallowlisted_dep_colocates(self) -> None:
+        items, bt = self._mk_items([("big-1", 300.0), ("big-2", 500.0), ("a", 100.0), ("b", 100.0)])
+        dep_map = {
+            "sha256:a": ["sha256:u1"],
+            "sha256:b": ["sha256:u1"],
+        }
+        lic_map = {"sha256:u1": {"package": "unallow", "features": []}}
+        bt["unallow"] = {"seconds": 600.0}
+        # Effective total = 300 + 300 + 100 + 100 = 800 -> 2 shards.
+        # LPT: big-2 (500) -> s0, big-1 (300) -> s1, a (100+600) -> s1 (1000).
+        # For b: s1 costs 1000+100+0 = 1100 vs s0 500+100+600 = 1200 -> b co-locates with a on s1.
+        shards = pack_shards(
+            items,
+            max_shards=2,
+            unallowlisted_by_hash=dep_map,
+            build_times=bt,
+            min_shard_seconds=300.0,
+            license_by_input_hash=lic_map,
+        )
+        self.assertEqual(len(shards), 2)
+        shard_sets = [{it["package"] for it in s} for s in shards]
+        self.assertIn({"big-1", "a", "b"}, shard_sets)
+        self.assertIn({"big-2"}, shard_sets)
+
+
+class TestPlanWaveBuildTimes(unittest.TestCase):
+    def test_plan_wave_uses_build_times_and_min_shard_minutes(self) -> None:
+        from postsubmit_cache import cmd_plan_wave, save_build_times
+
+        helper = TestPlanWaveModes()
+        parser = build_parser()
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            (head_sha,) = helper._init_repo_with_commits(t, ["2026-01-01T00:00:00Z"])
+            nodes = {
+                f"n{i}": _node(f"n{i}", f"pkg{i}", f"sha256:h{i}", lic="MIT")
+                for i in range(6)
+            }
+            graphs = {head_sha: {"roots": list(nodes.keys()), "nodes": nodes}}
+            mock_bin = helper._write_mock_bomtree(t, graphs, t / "eval.log")
+            allow = helper._write_allowlist(t)
+            bt_path = t / "build-times-x86_64.json"
+            # 5 known at 20s + 1 unknown at default 60s = 160s total (< 300s -> 1 shard).
+            save_build_times(bt_path, "x86_64", {f"pkg{i}": {"seconds": 20.0} for i in range(5)})
+
+            out_json = t / "plan.json"
+            out_matrix = t / "matrix.json"
+            shard_dir = t / "shards"
+            summary = t / "summary.md"
+            args = parser.parse_args([
+                "plan-wave",
+                "--repo", str(t / "repo"),
+                "--allowlist", str(allow),
+                "--mode", "all",
+                "--head", head_sha,
+                "--max-shards", "10",
+                "--min-shard-minutes", "5",
+                "--default-build-seconds", "60",
+                "--build-times", str(bt_path),
+                "--bomtree", str(mock_bin),
+                "--store", str(t / "store"),
+                "--arch", "x86_64",
+                "--out-json", str(out_json),
+                "--out-matrix", str(out_matrix),
+                "--shard-dir", str(shard_dir),
+                "--summary", str(summary),
+            ])
+            self.assertEqual(cmd_plan_wave(args), 0)
+            plan = json.loads(out_json.read_text(encoding="utf-8"))
+            self.assertEqual(plan["shard_count"], 1)
+            self.assertEqual(plan["est_total_seconds"], 160.0)
+            self.assertEqual(plan["known_build_times_count"], 5)
+            self.assertEqual(plan["min_shard_minutes"], 5.0)
+            matrix = json.loads(out_matrix.read_text(encoding="utf-8"))
+            self.assertEqual(matrix, [{"shard": "00", "count": 6, "est_seconds": 160.0}])
+            shard0 = json.loads((shard_dir / "shard-00.json").read_text(encoding="utf-8"))
+            by_pkg = {it["package"]: it for it in shard0["allowed"]}
+            self.assertEqual(by_pkg["pkg0"]["est_seconds"], 20.0)
+            self.assertEqual(by_pkg["pkg0"]["est_source"], "history")
+            self.assertEqual(by_pkg["pkg5"]["est_seconds"], 60.0)
+            self.assertEqual(by_pkg["pkg5"]["est_source"], "default")
+            summary_txt = summary.read_text(encoding="utf-8")
+            self.assertIn("Estimated compile time:", summary_txt)
+            self.assertIn("| Shard | Packages | Est. Build Time | Slowest Packages |", summary_txt)
+
+
+class TestBuildAndPushDurations(unittest.TestCase):
+    def _write_mock_build_bomtree(self, root: Path, responses_by_ref: dict[str, dict]) -> Path:
+        resp_file = root / "responses.json"
+        resp_file.write_text(json.dumps(responses_by_ref), encoding="utf-8")
+        mock_bin = root / "mock-bomtree"
+        mock_bin.write_text(
+            f"""#!{sys.executable}
+import json, sys
+args = sys.argv[1:]
+if args[0] == "build":
+    ref = args[-1]
+    data = json.loads(open({json.dumps(str(resp_file))}, encoding="utf-8").read())
+    entry = data[ref]
+    rc = entry.get("rc", 0)
+    if entry.get("stderr"):
+        sys.stderr.write(entry["stderr"] + "\\n")
+    if "stdout" in entry:
+        print(json.dumps(entry["stdout"]))
+    sys.exit(rc)
+if args[0] == "cache" and args[1] == "push":
+    print("pushed")
+    sys.exit(0)
+sys.exit(1)
+""",
+            encoding="utf-8",
+        )
+        mock_bin.chmod(0o755)
+        return mock_bin
+
+    def test_records_duration_ms_only_for_built_nodes(self) -> None:
+        from postsubmit_cache import cmd_build_and_push
+
+        parser = build_parser()
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            responses = {
+                "bomtree#app:1.0": {
+                    "rc": 0,
+                    "stdout": {
+                        "order": ["dep", "cached", "app"],
+                        "nodes": {
+                            "dep": {
+                                "kind": "binary",
+                                "package": "dep",
+                                "version": "1.0",
+                                "input_hash": "sha256:dep1",
+                                "status": "built",
+                                "duration_ms": 4200,
+                                "outputs": {"out": "sha256:od"},
+                            },
+                            "cached": {
+                                "kind": "binary",
+                                "package": "cached",
+                                "version": "1.0",
+                                "input_hash": "sha256:cac1",
+                                "status": "substituted",
+                                "duration_ms": 150,
+                                "outputs": {"out": "sha256:oc"},
+                            },
+                            "app": {
+                                "kind": "binary",
+                                "package": "app",
+                                "version": "1.0",
+                                "input_hash": "sha256:app1",
+                                "status": "built",
+                                "duration_ms": 12500,
+                                "outputs": {"out": "sha256:oa"},
+                            },
+                        },
+                    },
+                },
+                "bomtree#ec:1.0": {
+                    "rc": 0,
+                    "stdout": {
+                        "order": ["ec"],
+                        "nodes": {
+                            "ec": {
+                                "kind": "binary",
+                                "package": "ec",
+                                "version": "1.0",
+                                "input_hash": "sha256:ec1",
+                                "status": "early_cutoff",
+                                "duration_ms": 999,
+                                "outputs": {"out": "sha256:oe"},
+                            },
+                        },
+                    },
+                },
+                "bomtree#fail:1.0": {
+                    "rc": 1,
+                    "stderr": "compile error",
+                },
+            }
+            mock_bin = self._write_mock_build_bomtree(t, responses)
+            plan_path = t / "shard.json"
+            plan_path.write_text(
+                json.dumps(
+                    {
+                        "mode": "wave",
+                        "head_sha": "deadbeef",
+                        "allowlist": ["MIT"],
+                        "allowed": [
+                            {
+                                "package": "app",
+                                "version": "1.0",
+                                "ref": "bomtree#app:1.0",
+                                "license": "MIT",
+                                "features": ["ssl"],
+                                "new_input_hash": "sha256:app1",
+                                "est_seconds": 10.0,
+                                "est_source": "history",
+                            },
+                            {
+                                "package": "ec",
+                                "version": "1.0",
+                                "ref": "bomtree#ec:1.0",
+                                "license": "MIT",
+                                "features": [],
+                                "new_input_hash": "sha256:ec1",
+                            },
+                            {
+                                "package": "fail",
+                                "version": "1.0",
+                                "ref": "bomtree#fail:1.0",
+                                "license": "MIT",
+                                "features": [],
+                                "new_input_hash": "sha256:fail1",
+                            },
+                        ],
+                        "skipped": [],
+                        "license_by_input_hash": {
+                            "sha256:dep1": {"package": "dep", "version": "1.0", "ref": "bomtree#dep:1.0", "license": "MIT", "features": ["asm"]},
+                            "sha256:app1": {"package": "app", "version": "1.0", "ref": "bomtree#app:1.0", "license": "MIT", "features": ["ssl"]},
+                            "sha256:ec1": {"package": "ec", "version": "1.0", "ref": "bomtree#ec:1.0", "license": "MIT", "features": []},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            out_json = t / "result.json"
+            summary = t / "summary.md"
+            args = parser.parse_args([
+                "build-and-push",
+                "--plan-json", str(plan_path),
+                "--repo", str(t),
+                "--bomtree", str(mock_bin),
+                "--store", str(t / "store"),
+                "--arch", "x86_64",
+                "--cache", "file:///unused",
+                "--unsigned",
+                "--keys", str(t / "keys.bt"),
+                "--continue-on-error",
+                "--out-json", str(out_json),
+                "--summary", str(summary),
+            ])
+            self.assertEqual(cmd_build_and_push(args), 0)
+            res = json.loads(out_json.read_text(encoding="utf-8"))
+            bt_by_pkg = {b["package"]: b for b in res["build_times"]}
+            self.assertEqual(set(bt_by_pkg.keys()), {"dep", "app"})
+            self.assertEqual(bt_by_pkg["dep"]["duration_ms"], 4200)
+            self.assertEqual(bt_by_pkg["dep"]["features"], ["asm"])
+            self.assertEqual(bt_by_pkg["dep"]["role"], "dependency")
+            self.assertEqual(bt_by_pkg["app"]["duration_ms"], 12500)
+            self.assertEqual(bt_by_pkg["app"]["features"], ["ssl"])
+            self.assertEqual(bt_by_pkg["app"]["role"], "target")
+            self.assertEqual(res["total_build_seconds"], 16.7)
+            pushed_by_pkg = {p["package"]: p for p in res["pushed"]}
+            self.assertEqual(pushed_by_pkg["app"]["build_seconds"], 12.5)
+            summary_txt = summary.read_text(encoding="utf-8")
+            self.assertIn("| Package | Ref | Role | Status | Build Time | License | Input Hash |", summary_txt)
+            self.assertIn("12.5s", summary_txt)
+
+    def test_wall_clock_fallback_only_when_target_is_sole_built_node(self) -> None:
+        from postsubmit_cache import cmd_build_and_push
+
+        parser = build_parser()
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            responses = {
+                "bomtree#solo:1.0": {
+                    "rc": 0,
+                    "stdout": {
+                        "order": ["cached_dep", "solo"],
+                        "nodes": {
+                            "cached_dep": {
+                                "kind": "binary",
+                                "package": "cached_dep",
+                                "version": "1.0",
+                                "input_hash": "sha256:cd1",
+                                "status": "substituted",
+                                "outputs": {"out": "sha256:ocd"},
+                            },
+                            "solo": {
+                                "kind": "binary",
+                                "package": "solo",
+                                "version": "1.0",
+                                "input_hash": "sha256:solo1",
+                                "status": "built",
+                                "outputs": {"out": "sha256:osolo"},
+                            },
+                        },
+                    },
+                },
+                "bomtree#multi:1.0": {
+                    "rc": 0,
+                    "stdout": {
+                        "order": ["new_dep", "multi"],
+                        "nodes": {
+                            "new_dep": {
+                                "kind": "binary",
+                                "package": "new_dep",
+                                "version": "1.0",
+                                "input_hash": "sha256:nd1",
+                                "status": "built",
+                                "outputs": {"out": "sha256:ond"},
+                            },
+                            "multi": {
+                                "kind": "binary",
+                                "package": "multi",
+                                "version": "1.0",
+                                "input_hash": "sha256:multi1",
+                                "status": "built",
+                                "outputs": {"out": "sha256:omulti"},
+                            },
+                        },
+                    },
+                },
+            }
+            mock_bin = self._write_mock_build_bomtree(t, responses)
+            plan_path = t / "shard.json"
+            plan_path.write_text(
+                json.dumps(
+                    {
+                        "mode": "wave",
+                        "head_sha": "deadbeef",
+                        "allowlist": ["MIT"],
+                        "allowed": [
+                            {"package": "solo", "version": "1.0", "ref": "bomtree#solo:1.0", "license": "MIT", "new_input_hash": "sha256:solo1"},
+                            {"package": "multi", "version": "1.0", "ref": "bomtree#multi:1.0", "license": "MIT", "new_input_hash": "sha256:multi1"},
+                        ],
+                        "skipped": [],
+                        "license_by_input_hash": {
+                            "sha256:solo1": {"package": "solo", "version": "1.0", "ref": "bomtree#solo:1.0", "license": "MIT"},
+                            "sha256:nd1": {"package": "new_dep", "version": "1.0", "ref": "bomtree#new_dep:1.0", "license": "MIT"},
+                            "sha256:multi1": {"package": "multi", "version": "1.0", "ref": "bomtree#multi:1.0", "license": "MIT"},
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+            out_json = t / "result.json"
+            args = parser.parse_args([
+                "build-and-push",
+                "--plan-json", str(plan_path),
+                "--repo", str(t),
+                "--bomtree", str(mock_bin),
+                "--store", str(t / "store"),
+                "--arch", "x86_64",
+                "--cache", "file:///unused",
+                "--unsigned",
+                "--keys", str(t / "keys.bt"),
+                "--out-json", str(out_json),
+            ])
+            self.assertEqual(cmd_build_and_push(args), 0)
+            res = json.loads(out_json.read_text(encoding="utf-8"))
+            self.assertEqual([b["package"] for b in res["build_times"]], ["solo"])
+            self.assertGreater(res["build_times"][0]["duration_ms"], 0)
+
+
+class TestMergeRoundStateBuildTimes(unittest.TestCase):
+    def test_merges_per_arch_build_times_and_emits_outputs(self) -> None:
+        from postsubmit_cache import cmd_merge_round_state, load_build_times, save_build_times
+
+        parser = build_parser()
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            plan_dir = t / "plans"
+            res_dir = t / "results"
+            sign_dir = t / "sign"
+            bt_dir = t / "bt"
+            plan_dir.mkdir()
+            res_dir.mkdir()
+            sign_dir.mkdir()
+            (plan_dir / "plan-wave-x86_64.json").write_text(
+                json.dumps({"total_allowed": 2, "cached_count": 0, "ready_count": 2, "shard_count": 1, "blocked_count": 0}),
+                encoding="utf-8",
+            )
+            (plan_dir / "plan-wave-aarch64.json").write_text(
+                json.dumps({"total_allowed": 1, "cached_count": 1, "ready_count": 0, "shard_count": 0, "blocked_count": 0}),
+                encoding="utf-8",
+            )
+            save_build_times(
+                bt_dir / "x86_64" / "build-times-x86_64.json",
+                "x86_64",
+                {"jq": {"seconds": 10.0, "samples": 1}},
+            )
+            (res_dir / "result-x86_64-00.json").write_text(
+                json.dumps(
+                    {
+                        "failed": [],
+                        "deferred_time": [],
+                        "build_times": [
+                            {"package": "jq", "version": "1.8", "features": [], "input_hash": "sha256:jq1", "build_seconds": 20.0},
+                            {"package": "llvm", "version": "19", "features": [], "input_hash": "sha256:ll1", "build_seconds": 600.0},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            # Duplicate input_hash in second shard should be deduplicated.
+            (res_dir / "result-x86_64-01.json").write_text(
+                json.dumps(
+                    {
+                        "failed": [],
+                        "deferred_time": [],
+                        "build_times": [
+                            {"package": "jq", "version": "1.8", "features": [], "input_hash": "sha256:jq1", "build_seconds": 20.0},
+                        ],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            (sign_dir / "sign-push-x86_64.json").write_text(
+                json.dumps([{"input_hash": "sha256:jq1"}]),
+                encoding="utf-8",
+            )
+            gh_out = t / "gh_out.txt"
+            state_out = t / "state.json"
+            summary = t / "summary.md"
+            args = parser.parse_args([
+                "merge-round-state",
+                "--round", "1",
+                "--arches", "x86_64,aarch64",
+                "--plan-dir", str(plan_dir),
+                "--results-dir", str(res_dir),
+                "--sign-dir", str(sign_dir),
+                "--build-times-dir", str(bt_dir),
+                "--out-state", str(state_out),
+                "--github-output", str(gh_out),
+                "--summary", str(summary),
+            ])
+            self.assertEqual(cmd_merge_round_state(args), 0)
+            out_kv = dict(line.split("=", 1) for line in gh_out.read_text().splitlines() if "=" in line)
+            self.assertEqual(out_kv["build_times_updated_x86_64"], "true")
+            self.assertEqual(out_kv["build_times_updated_aarch64"], "false")
+
+            x86_bt = load_build_times(str(bt_dir / "x86_64" / "build-times-x86_64.json"))
+            # EWMA: 0.6*20 + 0.4*10 = 16.0 (only applied once despite duplicate hash across shards).
+            self.assertEqual(x86_bt["jq"]["seconds"], 16.0)
+            self.assertEqual(x86_bt["jq"]["samples"], 2)
+            self.assertEqual(x86_bt["llvm"]["seconds"], 600.0)
+            self.assertFalse((bt_dir / "aarch64" / "build-times-aarch64.json").exists())
+
+            state = json.loads(state_out.read_text(encoding="utf-8"))
+            x86_hist = state["history"][0]["arches"]["x86_64"]
+            self.assertEqual(x86_hist["build_time_samples"], 2)
+            self.assertEqual(x86_hist["total_build_seconds"], 620.0)
+            self.assertEqual([s["package"] for s in x86_hist["slowest_builds"]], ["llvm", "jq"])
+            summary_txt = summary.read_text(encoding="utf-8")
+            self.assertIn("Compile Time", summary_txt)
+            self.assertIn("Slowest Compiles — Round 1", summary_txt)
+            self.assertIn("llvm:19", summary_txt)
+
+
+class TestPresubmitChangedEstimates(unittest.TestCase):
+    def test_cli_with_and_without_build_times(self) -> None:
+        import subprocess
+        from postsubmit_cache import save_build_times
+
+        helper = TestPlanWaveModes()
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            base_sha, head_sha = helper._init_repo_with_commits(
+                t, ["2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"]
+            )
+            graphs = {
+                base_sha: {
+                    "roots": [],
+                    "nodes": {},
+                },
+                head_sha: {
+                    "roots": ["feat", "fb", "unk"],
+                    "nodes": {
+                        "feat": {
+                            "kind": "binary",
+                            "package": "ffmpeg",
+                            "version": "7.1",
+                            "input_hash": "sha256:ff1",
+                            "features": {"a": True, "b": True},
+                            "build_deps": [],
+                            "runtime_deps": [],
+                        },
+                        "fb": {
+                            "kind": "binary",
+                            "package": "curl",
+                            "version": "8.0",
+                            "input_hash": "sha256:cu1",
+                            "features": {"http3": True},
+                            "build_deps": [],
+                            "runtime_deps": [],
+                        },
+                        "unk": {
+                            "kind": "binary",
+                            "package": "brandnew",
+                            "version": "1.0",
+                            "input_hash": "sha256:bn1",
+                            "features": {},
+                            "build_deps": [],
+                            "runtime_deps": [],
+                        },
+                    },
+                },
+            }
+            mock_bin = helper._write_mock_bomtree(t, graphs, t / "eval.log")
+            bt_path = t / "build-times-x86_64.json"
+            save_build_times(
+                bt_path,
+                "x86_64",
+                {
+                    "ffmpeg[a,b]": {"seconds": 180.0, "samples": 2},
+                    "curl": {"seconds": 45.0, "samples": 1},
+                },
+            )
+
+            out_json = t / "changed.json"
+            summary_est = t / "summary-est.md"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT_DIR / "presubmit_changed.py"),
+                    "--repo", str(t / "repo"),
+                    "--base", base_sha,
+                    "--head", head_sha,
+                    "--bomtree", str(mock_bin),
+                    "--store", str(t / "store"),
+                    "--arch", "x86_64",
+                    "--build-times", str(bt_path),
+                    "--out-json", str(out_json),
+                    "--summary", str(summary_est),
+                ],
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            report = json.loads(out_json.read_text(encoding="utf-8"))
+            self.assertEqual(report["est_known_seconds"], 225.0)
+            self.assertEqual(report["known_build_times_count"], 2)
+            self.assertEqual(report["unknown_build_times_count"], 1)
+            by_pkg = {it["package"]: it for it in report["changed"]}
+            self.assertEqual(by_pkg["ffmpeg"]["est_seconds"], 180.0)
+            self.assertEqual(by_pkg["ffmpeg"]["est_source"], "history")
+            self.assertEqual(by_pkg["curl"]["est_seconds"], 45.0)
+            self.assertEqual(by_pkg["curl"]["est_source"], "package")
+            self.assertIsNone(by_pkg["brandnew"]["est_seconds"])
+            self.assertEqual(by_pkg["brandnew"]["est_source"], "unknown")
+
+            summary_txt = summary_est.read_text(encoding="utf-8")
+            self.assertIn("- **Estimated build time:** >= 3m45s (2/3 known; 1 unknown)", summary_txt)
+            self.assertIn("| Package | Ref | Direct | Est. Build Time | Old Input Hash | New Input Hash |", summary_txt)
+            self.assertIn("3m00s", summary_txt)
+            self.assertIn("45s", summary_txt)
+            self.assertIn("| — |", summary_txt)
+            self.assertIn("est=3m45s known_timings=2/3", proc.stdout)
+            self.assertIn("[est 3m00s]", proc.stdout)
+            self.assertIn("[est unknown]", proc.stdout)
+
+            # Without --build-times, preserves the legacy 5-column table (used by presubmit-hash-limit.yml).
+            out_legacy = t / "changed-legacy.json"
+            summary_legacy = t / "summary-legacy.md"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT_DIR / "presubmit_changed.py"),
+                    "--repo", str(t / "repo"),
+                    "--base", base_sha,
+                    "--head", head_sha,
+                    "--bomtree", str(mock_bin),
+                    "--store", str(t / "store"),
+                    "--arch", "x86_64",
+                    "--out-json", str(out_legacy),
+                    "--summary", str(summary_legacy),
+                ],
+                text=True,
+                capture_output=True,
+                check=True,
+            )
+            legacy_report = json.loads(out_legacy.read_text(encoding="utf-8"))
+            self.assertNotIn("est_known_seconds", legacy_report)
+            legacy_txt = summary_legacy.read_text(encoding="utf-8")
+            self.assertNotIn("Estimated build time", legacy_txt)
+            self.assertIn("| Package | Ref | Direct | Old Input Hash | New Input Hash |", legacy_txt)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -48,6 +48,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Restore build times cache
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: .build-times-cache/${{ matrix.arch }}
+          key: build-times-v1-${{ matrix.arch }}-presubmit-${{ github.run_id }}
+          restore-keys: |
+            build-times-v1-${{ matrix.arch }}-
+
       - uses: actions/checkout@v7
         with:
           repository: bomtree/bomtree-system
@@ -107,6 +116,7 @@ jobs:
             --bomtree "$RUNNER_TEMP/bomtree" \
             --store "$RUNNER_TEMP/eval-store" \
             --arch "$ARCH" \
+            --build-times ".build-times-cache/${ARCH}/build-times-${ARCH}.json" \
             --out-json "$RUNNER_TEMP/changed.json" \
             --out-refs "$RUNNER_TEMP/changed-refs.txt" \
             --summary "$GITHUB_STEP_SUMMARY"
@@ -205,12 +215,33 @@ jobs:
             JOB_START_EPOCH="$(date +%s)"
           fi
 
+          declare -A EST_BY_REF=()
+          if [ -f "$RUNNER_TEMP/changed.json" ]; then
+            while IFS=$'\t' read -r EST_REF EST_LABEL; do
+              if [ -n "$EST_REF" ]; then
+                EST_BY_REF["$EST_REF"]="$EST_LABEL"
+              fi
+            done < <(python3 - "$RUNNER_TEMP/changed.json" << 'PY'
+          import json, sys
+          sys.path.insert(0, ".github/scripts")
+          from presubmit_changed import format_duration
+          data = json.load(open(sys.argv[1], encoding="utf-8"))
+          for item in data.get("changed") or []:
+              ref = item.get("ref") or ""
+              est = item.get("est_seconds")
+              label = format_duration(est) if isinstance(est, (int, float)) and est > 0 else "unknown"
+              print(f"{ref}\t{label}")
+          PY
+            )
+          fi
+
           CHECKED_REFS=()
           SKIPPED_REFS=()
           SOFT_TIMEOUT_HIT=0
 
           for idx in "${!CHANGED_REFS[@]}"; do
             REF="${CHANGED_REFS[$idx]}"
+            EST="${EST_BY_REF[$REF]:-unknown}"
             ELAPSED=$(( $(date +%s) - JOB_START_EPOCH ))
             if [ "$SOFT_TIMEOUT_SECONDS" -gt 0 ] && [ "${#CHECKED_REFS[@]}" -gt 0 ] && [ "$ELAPSED" -ge "$SOFT_TIMEOUT_SECONDS" ]; then
               SOFT_TIMEOUT_HIT=1
@@ -219,7 +250,7 @@ jobs:
               break
             fi
 
-            echo "::group::Building [$(( idx + 1 ))/${TOTAL_REFS}] ${REF} (elapsed ${ELAPSED}s / ${SOFT_TIMEOUT_SECONDS}s)"
+            echo "::group::Building [$(( idx + 1 ))/${TOTAL_REFS}] ${REF} [est ${EST}] (elapsed ${ELAPSED}s / ${SOFT_TIMEOUT_SECONDS}s)"
             set -- "$RUNNER_TEMP/bomtree" build \
               --store "$RUNNER_TEMP/store" \
               --target "$ARCH" \
@@ -229,11 +260,13 @@ jobs:
             fi
             set -- "$@" "$REF"
 
+            PKG_START="$(date +%s)"
             RC=0
             "$@" || RC=$?
+            PKG_DUR=$(( $(date +%s) - PKG_START ))
             echo "::endgroup::"
             if [ "$RC" -ne 0 ]; then
-              echo "::error::Build failed for ${REF} (exit code ${RC})"
+              echo "::error::Build failed for ${REF} after ${PKG_DUR}s (exit code ${RC})"
               {
                 echo "#### Build Results (\`${ARCH}\`)"
                 echo ""
@@ -243,6 +276,7 @@ jobs:
               } >> "$GITHUB_STEP_SUMMARY"
               exit "$RC"
             fi
+            echo "Built ${REF} in ${PKG_DUR}s (est ${EST})"
             CHECKED_REFS+=("$REF")
           done
 

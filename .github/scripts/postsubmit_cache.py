@@ -30,8 +30,13 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from presubmit_changed import (  # noqa: E402
+    DEFAULT_BUILD_SECONDS,
+    build_time_key,
     discover_refs,
+    format_duration,
     format_ref,
+    load_build_times,
+    lookup_build_time,
     node_enabled_features,
     node_ident,
     resolve_commit,
@@ -43,8 +48,77 @@ EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 HTTP_USER_AGENT = "bomtree-postsubmit-cache/1"
 MAX_ERROR_TAIL_LINES = 40
 MAX_ERROR_TAIL_CHARS = 4096
+DEFAULT_MIN_SHARD_MINUTES = 5.0
+BUILD_TIME_EWMA_ALPHA = 0.6
+BUILD_TIMES_FORMAT_VERSION = 1
 _DURATION_TOKEN_RE = re.compile(r"(\d+)([smhd])")
 _DURATION_UNITS = {"s": 1, "m": 60, "h": 3600, "d": 86400}
+
+
+def save_build_times(
+    path: Path,
+    arch: str,
+    entries: dict[str, dict],
+    updated_at: str | None = None,
+) -> None:
+    """Persist per-arch build-times entries to JSON with sorted keys."""
+    ts = updated_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    payload = {
+        "format_version": BUILD_TIMES_FORMAT_VERSION,
+        "arch": arch,
+        "updated_at": ts,
+        "entries": {k: entries[k] for k in sorted(entries.keys())},
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+def merge_build_time_samples(
+    entries: dict[str, dict],
+    samples: list[dict],
+    now_iso: str | None = None,
+) -> int:
+    """Merge successful build-time samples into entries using EWMA. Returns merged count."""
+    ts = now_iso or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    merged = 0
+    for sample in samples:
+        if not isinstance(sample, dict):
+            continue
+        pkg = (sample.get("package") or "").strip()
+        if not pkg:
+            continue
+        raw_sec = sample.get("build_seconds")
+        raw_ms = sample.get("duration_ms")
+        sample_sec: float | None = None
+        if isinstance(raw_sec, (int, float)) and raw_sec > 0:
+            sample_sec = float(raw_sec)
+        elif isinstance(raw_ms, (int, float)) and raw_ms > 0:
+            sample_sec = float(raw_ms) / 1000.0
+        if sample_sec is None or sample_sec <= 0:
+            continue
+        sample_sec = max(0.01, sample_sec)
+        feats = sample.get("features") if isinstance(sample.get("features"), list) else None
+        key = build_time_key(pkg, feats)
+        prev = entries.get(key)
+        prev_sec = prev.get("seconds") if isinstance(prev, dict) else None
+        if isinstance(prev_sec, (int, float)) and prev_sec > 0:
+            ewma = round(
+                BUILD_TIME_EWMA_ALPHA * sample_sec + (1.0 - BUILD_TIME_EWMA_ALPHA) * float(prev_sec),
+                2,
+            )
+            count = int(prev.get("samples", 0) or 0) + 1
+        else:
+            ewma = round(sample_sec, 2)
+            count = 1
+        entries[key] = {
+            "seconds": ewma,
+            "last_seconds": round(sample_sec, 2),
+            "samples": count,
+            "last_version": str(sample.get("version") or ""),
+            "updated_at": ts,
+        }
+        merged += 1
+    return merged
 
 
 def parse_duration(spec: str) -> timedelta | None:
@@ -862,6 +936,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
                 "package": n.get("package", ""),
                 "version": n.get("version", ""),
                 "ref": format_ref(n),
+                "features": node_enabled_features(n),
             }
 
     seen_candidates: set[tuple[str, str]] = set()
@@ -1091,6 +1166,9 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
 
     pushed_hashes: set[str] = set()
     pushed_items: list[dict] = []
+    node_build_ms: dict[str, int] = {}
+    recorded_build_times: list[dict] = []
+    recorded_build_hashes: set[str] = set()
     already_cached_items: list[dict] = [
         {
             "package": item["package"],
@@ -1134,6 +1212,9 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
             target_ref = target["ref"]
             target_hash = target["new_input_hash"]
             target_lic = (target.get("license") or "").strip()
+            target_est = target.get("est_seconds")
+            target_est_src = (target.get("est_source") or "").strip()
+            has_est = isinstance(target_est, (int, float)) and target_est > 0
             if not is_license_allowed(target_lic, allowlist):
                 sys.stderr.write(
                     f"refusing to build/push {target_ref}: license {target_lic!r} is not in allowlist\n"
@@ -1152,7 +1233,17 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                 emit_warning(f"Package skipped ({args.arch})", f"{target_ref}: {err_msg}")
                 continue
 
-            print(f"=== Building [{idx + 1}/{total_targets}] {target_ref} ({target_lic}) ===", flush=True)
+            est_suffix = ""
+            if has_est:
+                est_label = format_duration(float(target_est))
+                if target_est_src == "default":
+                    est_suffix = f" [est {est_label} default]"
+                else:
+                    est_suffix = f" [est {est_label}]"
+            print(
+                f"=== Building [{idx + 1}/{total_targets}] {target_ref} ({target_lic}){est_suffix} ===",
+                flush=True,
+            )
             build_cmd = [
                 bomtree_bin,
                 "build",
@@ -1170,8 +1261,16 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                 target_ref,
             ]
             # Stream stderr live to the GitHub Actions log while capturing BuildResult JSON on stdout.
+            build_t0 = time.monotonic()
             rc, build_stdout, last_err, error_tail = run_build_streaming(build_cmd)
+            wall_s = time.monotonic() - build_t0
+            wall_ms = max(1, int(round(wall_s * 1000)))
             if rc != 0:
+                print(
+                    f"=== Failed [{idx + 1}/{total_targets}] {target_ref} "
+                    f"after {format_duration(wall_s, precise=True)} ===",
+                    flush=True,
+                )
                 err_msg = f"bomtree build exited with status {rc}"
                 if last_err:
                     err_msg = f"{err_msg}: {last_err}"
@@ -1209,6 +1308,13 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
 
             nodes = build_res.get("nodes") or {}
             order = build_res.get("order") or list(nodes.keys())
+            built_binary_ids = [
+                nid
+                for nid in order
+                if (nodes.get(nid) or {}).get("kind") == "binary"
+                and (nodes.get(nid) or {}).get("status") == "built"
+            ]
+            target_status = ""
             for node_id in order:
                 nr = nodes.get(node_id)
                 if not nr or nr.get("kind") != "binary":
@@ -1217,6 +1323,43 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                 status = nr.get("status", "")
                 pkg = nr.get("package", "")
                 ver = nr.get("version", "")
+                if in_hash == target_hash and status:
+                    target_status = status
+
+                if status == "built" and in_hash:
+                    raw_ms = nr.get("duration_ms")
+                    dur_ms: int | None = None
+                    if isinstance(raw_ms, (int, float)) and raw_ms > 0:
+                        dur_ms = int(round(raw_ms))
+                    elif in_hash == target_hash and len(built_binary_ids) == 1:
+                        dur_ms = wall_ms
+                    if dur_ms is not None and dur_ms > 0:
+                        node_build_ms[in_hash] = dur_ms
+                        if in_hash not in recorded_build_hashes:
+                            recorded_build_hashes.add(in_hash)
+                            meta_for_bt = lic_map.get(in_hash) or {}
+                            if in_hash == target_hash:
+                                bt_feats = target.get("features") if isinstance(target.get("features"), list) else (
+                                    meta_for_bt.get("features") if isinstance(meta_for_bt.get("features"), list) else []
+                                )
+                                bt_ref = target_ref
+                                bt_role = "target"
+                            else:
+                                bt_feats = meta_for_bt.get("features") if isinstance(meta_for_bt.get("features"), list) else []
+                                bt_ref = meta_for_bt.get("ref", f"bomtree#{pkg}:{ver}")
+                                bt_role = "dependency"
+                            recorded_build_times.append(
+                                {
+                                    "package": pkg,
+                                    "version": ver,
+                                    "features": list(bt_feats),
+                                    "ref": bt_ref,
+                                    "input_hash": in_hash,
+                                    "role": bt_role,
+                                    "duration_ms": dur_ms,
+                                    "build_seconds": round(dur_ms / 1000.0, 3),
+                                }
+                            )
 
                 if not in_hash or in_hash in pushed_hashes:
                     continue
@@ -1295,17 +1438,19 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                 item_ref = meta.get("ref", f"bomtree#{pkg}:{ver}")
                 if ok:
                     pushed_hashes.add(in_hash)
-                    pushed_items.append(
-                        {
-                            "package": pkg,
-                            "version": ver,
-                            "ref": item_ref,
-                            "license": dep_lic,
-                            "role": "target" if in_hash == target_hash else "dependency",
-                            "status": status,
-                            "input_hash": in_hash,
-                        }
-                    )
+                    pushed_entry = {
+                        "package": pkg,
+                        "version": ver,
+                        "ref": item_ref,
+                        "license": dep_lic,
+                        "role": "target" if in_hash == target_hash else "dependency",
+                        "status": status,
+                        "input_hash": in_hash,
+                    }
+                    if in_hash in node_build_ms:
+                        pushed_entry["duration_ms"] = node_build_ms[in_hash]
+                        pushed_entry["build_seconds"] = round(node_build_ms[in_hash] / 1000.0, 3)
+                    pushed_items.append(pushed_entry)
                 else:
                     failed_items.append(
                         {
@@ -1319,6 +1464,25 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                     )
                     emit_warning(f"Package cache push failed ({args.arch})", f"{item_ref}: {msg}")
 
+            if target_status == "built" and target_hash in node_build_ms:
+                actual_fmt = format_duration(node_build_ms[target_hash] / 1000.0, precise=True)
+                if has_est:
+                    print(
+                        f"=== Built [{idx + 1}/{total_targets}] {target_ref} in {actual_fmt} "
+                        f"(est {format_duration(float(target_est))}) ===",
+                        flush=True,
+                    )
+                else:
+                    print(
+                        f"=== Built [{idx + 1}/{total_targets}] {target_ref} in {actual_fmt} ===",
+                        flush=True,
+                    )
+            elif target_status in ("substituted", "cache_hit", "early_cutoff"):
+                print(
+                    f"=== Cached [{idx + 1}/{total_targets}] {target_ref} ({target_status}) ===",
+                    flush=True,
+                )
+
     all_skipped = [
         {
             "package": item["package"],
@@ -1331,6 +1495,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
         for item in skipped_targets
     ] + skipped_dep_items
 
+    total_build_seconds = round(sum(bt["build_seconds"] for bt in recorded_build_times), 2)
     deferred_cap = int(plan.get("deferred_count", 0) or 0)
     lines = [
         f"### Postsubmit Binary Cache (`{args.arch}`)",
@@ -1351,6 +1516,7 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
         [
             f"- **Allowlist:** {len(allowlist)} licenses",
             f"- **Cache HEAD requests:** {plan.get('head_requests', 0)}",
+            f"- **Total build time (compiled):** {format_duration(total_build_seconds)} ({len(recorded_build_times)} package(s))",
             f"- **Pushed:** {len(pushed_items)}",
             f"- **Already cached:** {len(already_cached_items)}",
             f"- **Deferred (cap):** {deferred_cap}",
@@ -1364,12 +1530,13 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
     if pushed_items:
         lines.append("#### Pushed")
         lines.append("")
-        lines.append("| Package | Ref | Role | Status | License | Input Hash |")
-        lines.append("| --- | --- | --- | --- | --- | --- |")
+        lines.append("| Package | Ref | Role | Status | Build Time | License | Input Hash |")
+        lines.append("| --- | --- | --- | --- | ---: | --- | --- |")
         for item in pushed_items:
+            bt_str = format_duration(item.get("build_seconds"), precise=True)
             lines.append(
                 f"| `{item['package']}:{item['version']}` | `{item['ref']}` | "
-                f"{item['role']} | `{item['status']}` | `{item['license']}` | `{short_hash(item['input_hash'])}` |"
+                f"{item['role']} | `{item['status']}` | {bt_str} | `{item['license']}` | `{short_hash(item['input_hash'])}` |"
             )
         lines.append("")
 
@@ -1443,6 +1610,8 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
                 for item in deferred_time_items
             ],
             "skipped": all_skipped,
+            "build_times": recorded_build_times,
+            "total_build_seconds": total_build_seconds,
         }
         Path(out_json).parent.mkdir(parents=True, exist_ok=True)
         Path(out_json).write_text(json.dumps(out_payload, indent=2) + "\n", encoding="utf-8")
@@ -1450,7 +1619,8 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
     print(
         f"[{args.arch}] done: pushed={len(pushed_items)} already_cached={len(already_cached_items)} "
         f"deferred_cap={deferred_cap} deferred_time={len(deferred_time_items)} "
-        f"skipped={len(all_skipped)} failed={len(failed_items)}"
+        f"skipped={len(all_skipped)} failed={len(failed_items)} "
+        f"build_time={format_duration(total_build_seconds)}"
     )
     if failed_items and getattr(args, "continue_on_error", False):
         refs = [item["ref"] for item in failed_items]
@@ -1524,6 +1694,7 @@ def compute_wave(
                 "package": n.get("package", ""),
                 "version": n.get("version", ""),
                 "ref": ref,
+                "features": node_enabled_features(n),
             }
         deps_by_hash.setdefault(in_hash, set())
         candidate_item = {
@@ -1648,38 +1819,141 @@ def pack_shards(
     ready_items: list[dict],
     max_shards: int,
     unallowlisted_by_hash: dict[str, list[str]] | None = None,
+    *,
+    build_times: dict[str, dict] | None = None,
+    min_shard_seconds: float = 0.0,
+    default_build_seconds: float = DEFAULT_BUILD_SECONDS,
+    license_by_input_hash: dict[str, dict] | None = None,
 ) -> list[list[dict]]:
     """Deterministically pack ready items into at most max_shards balanced shards.
 
-    When ``max_shards <= 0`` or ``len(ready_items) <= max_shards``, emits 1 item per shard.
-    Otherwise sorts by shared unallowlisted dependency signature before balanced chunking
-    so packages sharing an unallowlisted dep tend to compile it once per shard.
+    When ``build_times is None`` and ``min_shard_seconds <= 0``, preserves legacy
+    equal-count chunking sorted by shared unallowlisted dependency signature.
+
+    Otherwise uses Longest Processing Time (LPT) greedy bin packing with a
+    ``min_shard_seconds`` target floor per shard, unallowlisted-dep affinity,
+    shortest-first ordering within each shard, and heaviest shard first.
     """
     if not ready_items:
         return []
     dep_map = unallowlisted_by_hash or {}
-    if max_shards <= 0 or len(ready_items) <= max_shards:
-        ordered = sorted(ready_items, key=lambda x: (x["package"], x["version"], x["ref"]))
-        return [[item] for item in ordered]
+
+    if build_times is None and min_shard_seconds <= 0:
+        if max_shards <= 0 or len(ready_items) <= max_shards:
+            ordered = sorted(ready_items, key=lambda x: (x["package"], x["version"], x["ref"]))
+            return [[item] for item in ordered]
+
+        ordered = sorted(
+            ready_items,
+            key=lambda x: (
+                tuple(dep_map.get(x["new_input_hash"], ())),
+                x["package"],
+                x["version"],
+                x["ref"],
+            ),
+        )
+        shard_count = max_shards
+        base_size, rem = divmod(len(ordered), shard_count)
+        shards: list[list[dict]] = []
+        idx = 0
+        for s in range(shard_count):
+            size = base_size + (1 if s < rem else 0)
+            shards.append(ordered[idx : idx + size])
+            idx += size
+        return shards
+
+    bt_entries = build_times or {}
+    lic_map = license_by_input_hash or {}
+
+    def item_est_seconds(item: dict) -> float:
+        raw_est = item.get("est_seconds")
+        if isinstance(raw_est, (int, float)) and raw_est > 0:
+            return float(raw_est)
+        est, _ = lookup_build_time(
+            item.get("package", ""),
+            item.get("features") if isinstance(item.get("features"), list) else None,
+            bt_entries,
+            default_build_seconds,
+        )
+        return est
+
+    dep_cost_cache: dict[str, float] = {}
+
+    def unallowlisted_dep_cost(dep_hash: str) -> float:
+        if dep_hash in dep_cost_cache:
+            return dep_cost_cache[dep_hash]
+        meta = lic_map.get(dep_hash)
+        if isinstance(meta, dict) and meta.get("package"):
+            est, _ = lookup_build_time(
+                meta.get("package", ""),
+                meta.get("features") if isinstance(meta.get("features"), list) else None,
+                bt_entries,
+                default_build_seconds,
+            )
+        else:
+            est = float(default_build_seconds)
+        dep_cost_cache[dep_hash] = est
+        return est
+
+    est_by_id: dict[int, float] = {id(it): item_est_seconds(it) for it in ready_items}
+    item_ests = [est_by_id[id(it)] for it in ready_items]
+
+    if min_shard_seconds > 0:
+        effective_total = sum(min(est, min_shard_seconds) for est in item_ests)
+        target_shards = max(1, int(effective_total // min_shard_seconds))
+    else:
+        target_shards = len(ready_items)
+
+    shard_count = min(len(ready_items), target_shards)
+    if max_shards > 0:
+        shard_count = min(shard_count, max_shards)
+    shard_count = max(1, shard_count)
 
     ordered = sorted(
         ready_items,
-        key=lambda x: (
-            tuple(dep_map.get(x["new_input_hash"], ())),
-            x["package"],
-            x["version"],
-            x["ref"],
-        ),
+        key=lambda x: (-est_by_id[id(x)], x["package"], x["version"], x["ref"]),
     )
-    shard_count = max_shards
-    base_size, rem = divmod(len(ordered), shard_count)
-    shards: list[list[dict]] = []
-    idx = 0
+    shard_items: list[list[dict]] = [[] for _ in range(shard_count)]
+    shard_loads: list[float] = [0.0] * shard_count
+    shard_unallowlisted: list[set[str]] = [set() for _ in range(shard_count)]
+
+    for item in ordered:
+        est = est_by_id[id(item)]
+        u_deps = dep_map.get(item.get("new_input_hash", ""), ())
+        best_shard = 0
+        best_key: tuple[float, int, int] | None = None
+        best_new_load = 0.0
+        for s in range(shard_count):
+            added_dep_cost = sum(
+                unallowlisted_dep_cost(u) for u in u_deps if u not in shard_unallowlisted[s]
+            )
+            projected = shard_loads[s] + est + added_dep_cost
+            cand_key = (projected, len(shard_items[s]), s)
+            if best_key is None or cand_key < best_key:
+                best_key = cand_key
+                best_shard = s
+                best_new_load = projected
+        shard_items[best_shard].append(item)
+        shard_loads[best_shard] = best_new_load
+        shard_unallowlisted[best_shard].update(u_deps)
+
+    packed: list[tuple[float, list[dict]]] = []
     for s in range(shard_count):
-        size = base_size + (1 if s < rem else 0)
-        shards.append(ordered[idx : idx + size])
-        idx += size
-    return shards
+        items = shard_items[s]
+        if not items:
+            continue
+        items.sort(key=lambda x: (est_by_id[id(x)], x["package"], x["version"], x["ref"]))
+        packed.append((shard_loads[s], items))
+
+    packed.sort(
+        key=lambda pair: (
+            -pair[0],
+            pair[1][0]["package"],
+            pair[1][0]["version"],
+            pair[1][0]["ref"],
+        )
+    )
+    return [items for _, items in packed]
 
 
 def _emit_empty_wave_plan(
@@ -1713,6 +1987,9 @@ def _emit_empty_wave_plan(
         "deferred_cap_count": 0,
         "remaining_count": 0,
         "shard_count": 0,
+        "est_total_seconds": 0.0,
+        "known_build_times_count": 0,
+        "min_shard_minutes": float(getattr(args, "min_shard_minutes", DEFAULT_MIN_SHARD_MINUTES) or 0.0),
         "shards": [],
         "ready": [],
         "blocked": [],
@@ -2098,7 +2375,36 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
         excluded_failed,
         candidate_hashes=candidate_hashes,
     )
-    shards = pack_shards(wave["ready"], int(args.max_shards), wave["ready_unallowlisted"])
+    build_times_entries = load_build_times(getattr(args, "build_times", ""))
+    min_shard_minutes = max(
+        0.0, float(getattr(args, "min_shard_minutes", DEFAULT_MIN_SHARD_MINUTES) or 0.0)
+    )
+    default_build_seconds = max(
+        1.0, float(getattr(args, "default_build_seconds", DEFAULT_BUILD_SECONDS) or DEFAULT_BUILD_SECONDS)
+    )
+    known_build_times_count = 0
+    for item in wave["ready"]:
+        est_s, est_src = lookup_build_time(
+            item.get("package", ""),
+            item.get("features") if isinstance(item.get("features"), list) else None,
+            build_times_entries,
+            default_build_seconds,
+        )
+        item["est_seconds"] = round(est_s, 2)
+        item["est_source"] = est_src
+        if est_src != "default":
+            known_build_times_count += 1
+    est_total_seconds = round(sum(float(it["est_seconds"]) for it in wave["ready"]), 1)
+
+    shards = pack_shards(
+        wave["ready"],
+        int(args.max_shards),
+        wave["ready_unallowlisted"],
+        build_times=build_times_entries,
+        min_shard_seconds=min_shard_minutes * 60.0,
+        default_build_seconds=default_build_seconds,
+        license_by_input_hash=wave["license_by_input_hash"],
+    )
 
     persisted_target_hashes: list[str] | None = None
     if use_pinned_targets or mode != "all" or max_packages > 0:
@@ -2111,11 +2417,24 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
 
     shard_dir = Path(args.shard_dir) if args.shard_dir else None
     matrix_entries: list[dict] = []
+    shard_summaries: list[tuple[str, int, float, str]] = []
     if shard_dir is not None:
         shard_dir.mkdir(parents=True, exist_ok=True)
     for idx, items in enumerate(shards):
         shard_id = f"{idx:02d}"
-        matrix_entries.append({"shard": shard_id, "count": len(items)})
+        shard_est = round(sum(float(it.get("est_seconds", 0.0)) for it in items), 1)
+        top_pkgs = sorted(
+            items,
+            key=lambda it: (-float(it.get("est_seconds", 0.0)), it.get("package", "")),
+        )[:3]
+        top_desc = ", ".join(
+            f"{it['package']} {format_duration(float(it.get('est_seconds', 0.0)))}"
+            for it in top_pkgs
+        )
+        if len(items) > 3:
+            top_desc += f", +{len(items) - 3} more"
+        shard_summaries.append((shard_id, len(items), shard_est, top_desc))
+        matrix_entries.append({"shard": shard_id, "count": len(items), "est_seconds": shard_est})
         if shard_dir is not None:
             shard_plan = {
                 "mode": "wave",
@@ -2129,6 +2448,7 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
                 "already_cached_count": 0,
                 "already_cached": [],
                 "deferred_count": 0,
+                "est_seconds": shard_est,
                 "allowlist": allowlist,
                 "allowed_count": len(items),
                 "skipped_count": 0,
@@ -2159,6 +2479,9 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
         "deferred_cap_count": deferred_cap_count,
         "remaining_count": wave["remaining_count"],
         "shard_count": len(shards),
+        "est_total_seconds": est_total_seconds,
+        "known_build_times_count": known_build_times_count,
+        "min_shard_minutes": min_shard_minutes,
         "shards": matrix_entries,
         "ready": wave["ready"],
         "blocked": wave["blocked"],
@@ -2194,6 +2517,9 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
             f"- **Allowlisted binaries:** {wave['total_allowed']}",
             f"- **Already cached:** {len(wave['cached'])}",
             f"- **Ready this round:** {len(wave['ready'])} across **{len(shards)}** shard(s)",
+            f"- **Estimated compile time:** {format_duration(est_total_seconds)} "
+            f"(known timings: {known_build_times_count}/{len(wave['ready'])}, "
+            f"fallback: {int(round(default_build_seconds))}s, min shard: {min_shard_minutes:g}m)",
             f"- **Blocked by uncached deps:** {len(wave['blocked'])} (of which {len(wave['blocked_by_failed'])} blocked by previously failed)",
             f"- **Previously failed (skipped):** {len(wave['failed'])}",
             f"- **Non-allowlisted skipped:** {len(wave['skipped'])}",
@@ -2208,16 +2534,32 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
             "",
         ]
     )
+    if shard_summaries:
+        lines.extend(
+            [
+                "| Shard | Packages | Est. Build Time | Slowest Packages |",
+                "| --- | ---: | ---: | --- |",
+            ]
+        )
+        for shard_id, count, shard_est, top_desc in shard_summaries:
+            lines.append(
+                f"| `{shard_id}` | {count} | {format_duration(shard_est)} | {top_desc} |"
+            )
+        lines.append("")
     append_summary(args.summary, lines)
 
     print(
         f"[{args.arch}] wave round={args.round} mode={mode} head={head_sha[:12]} "
         f"allowed={wave['total_allowed']} cached={len(wave['cached'])} "
         f"ready={len(wave['ready'])} shards={len(shards)} "
+        f"est={format_duration(est_total_seconds)} "
+        f"known_timings={known_build_times_count}/{len(wave['ready'])} "
         f"blocked={len(wave['blocked'])} failed_excl={len(wave['failed'])} "
         f"deferred_cap={deferred_cap_count} remaining={wave['remaining_count']} "
         f"head_requests={report['head_requests']} probe_errors={len(probe_errors)}"
     )
+    for shard_id, count, shard_est, top_desc in shard_summaries:
+        print(f"  shard {shard_id}: {count} pkg(s), est={format_duration(shard_est)} ({top_desc})")
     return 0
 
 
@@ -2254,9 +2596,12 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
     plan_dir = Path(args.plan_dir)
     results_dir = Path(args.results_dir) if args.results_dir else None
     sign_dir = Path(args.sign_dir) if args.sign_dir else None
+    build_times_dir = Path(args.build_times_dir) if getattr(args, "build_times_dir", "") else None
 
     round_num = int(args.round)
     round_entry: dict[str, dict] = {}
+    build_times_updated: dict[str, int] = {}
+    all_slowest: list[dict] = []
     total_newly_pushed = 0
     total_deferred_time = 0
     total_remaining = 0
@@ -2274,6 +2619,8 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
 
         shard_failed = 0
         shard_deferred_time = 0
+        round_samples: list[dict] = []
+        seen_sample_hashes: set[str] = set()
         shard_re = re.compile(rf"^result-{re.escape(arch)}-(.+)\.json$")
         if results_dir and results_dir.is_dir():
             for res_file in sorted(results_dir.rglob(f"result-{arch}-*.json")):
@@ -2297,6 +2644,52 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
                         }
                     shard_failed += 1
                 shard_deferred_time += len(res.get("deferred_time") or [])
+                for bt in res.get("build_times") or []:
+                    if not isinstance(bt, dict):
+                        continue
+                    ih = normalize_input_hash(bt.get("input_hash", ""))
+                    if ih:
+                        if ih in seen_sample_hashes:
+                            continue
+                        seen_sample_hashes.add(ih)
+                    raw_sec = bt.get("build_seconds")
+                    raw_ms = bt.get("duration_ms")
+                    sec: float | None = None
+                    if isinstance(raw_sec, (int, float)) and raw_sec > 0:
+                        sec = float(raw_sec)
+                    elif isinstance(raw_ms, (int, float)) and raw_ms > 0:
+                        sec = float(raw_ms) / 1000.0
+                    if sec is None or sec <= 0:
+                        continue
+                    sample = dict(bt)
+                    sample["build_seconds"] = round(sec, 3)
+                    round_samples.append(sample)
+
+        merged_count = 0
+        if build_times_dir is not None and round_samples:
+            bt_path = build_times_dir / arch / f"build-times-{arch}.json"
+            existing_entries = load_build_times(str(bt_path))
+            merged_count = merge_build_time_samples(existing_entries, round_samples)
+            if merged_count > 0:
+                save_build_times(bt_path, arch, existing_entries)
+        build_times_updated[arch] = merged_count
+
+        round_build_seconds = round(sum(float(s["build_seconds"]) for s in round_samples), 2)
+        sorted_samples = sorted(
+            round_samples,
+            key=lambda s: (-float(s["build_seconds"]), str(s.get("package", "")), str(s.get("version", ""))),
+        )
+        slowest_builds = [
+            {
+                "package": str(s.get("package", "")),
+                "version": str(s.get("version", "")),
+                "ref": str(s.get("ref", "")),
+                "build_seconds": round(float(s["build_seconds"]), 2),
+            }
+            for s in sorted_samples[:5]
+        ]
+        for sb in slowest_builds:
+            all_slowest.append({"arch": arch, **sb})
 
         pushed_hashes: set[str] = set()
         if sign_dir and sign_dir.is_dir():
@@ -2341,6 +2734,9 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
             "failed_total": len(failed_set),
             "deferred_time": shard_deferred_time,
             "remaining_after": remaining_after,
+            "build_time_samples": len(round_samples),
+            "total_build_seconds": round_build_seconds,
+            "slowest_builds": slowest_builds,
         }
 
     made_progress = total_newly_pushed > 0 or total_deferred_time > 0
@@ -2389,21 +2785,45 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
             fh.write(f"deferred_time={total_deferred_time}\n")
             fh.write(f"remaining_count={total_remaining}\n")
             fh.write(f"made_progress={'true' if made_progress else 'false'}\n")
+            for arch in arches:
+                fh.write(
+                    f"build_times_updated_{arch}={'true' if build_times_updated.get(arch, 0) > 0 else 'false'}\n"
+                )
 
     lines = [
         f"### Round {round_num} Summary",
         "",
-        "| Arch | Allowlisted | Cached Before | Ready | Pushed | Failed (Round / Total) | Deferred (Time) | Remaining Est. |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Arch | Allowlisted | Cached Before | Ready | Pushed | Failed (Round / Total) | Deferred (Time) | Compile Time | Remaining Est. |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for arch in arches:
         r = round_entry[arch]
+        if r["build_time_samples"] > 0:
+            ct_str = f"{format_duration(r['total_build_seconds'])} ({r['build_time_samples']})"
+        else:
+            ct_str = "—"
         lines.append(
             f"| `{arch}` | {r['total_allowed']} | {r['cached_before']} | {r['ready']} | "
             f"{r['newly_pushed']} | {r['failed_this_round']} / {r['failed_total']} | "
-            f"{r['deferred_time']} | {r['remaining_after']} |"
+            f"{r['deferred_time']} | {ct_str} | {r['remaining_after']} |"
         )
     lines.append("")
+    if all_slowest:
+        all_slowest.sort(key=lambda s: (-s["build_seconds"], s["arch"], s["package"], s["version"]))
+        lines.extend(
+            [
+                f"#### Slowest Compiles — Round {round_num}",
+                "",
+                "| Arch | Package | Build Time |",
+                "| --- | --- | ---: |",
+            ]
+        )
+        for s in all_slowest[:10]:
+            pkg_label = f"{s['package']}:{s['version']}" if s["version"] else s["package"]
+            lines.append(
+                f"| `{s['arch']}` | `{pkg_label}` | {format_duration(s['build_seconds'], precise=True)} |"
+            )
+        lines.append("")
     if total_remaining == 0:
         lines.append("All allowlisted binaries are cached.")
     elif not made_progress:
@@ -2411,9 +2831,11 @@ def cmd_merge_round_state(args: argparse.Namespace) -> int:
     lines.append("")
     append_summary(args.summary, lines)
 
+    updated_summary = {arch: build_times_updated.get(arch, 0) for arch in arches}
     print(
         f"round={round_num} newly_pushed={total_newly_pushed} deferred_time={total_deferred_time} "
-        f"remaining={total_remaining} made_progress={made_progress}"
+        f"remaining={total_remaining} made_progress={made_progress} "
+        f"build_times_updated={updated_summary}"
     )
     return 0
 
@@ -2500,6 +2922,23 @@ def build_parser() -> argparse.ArgumentParser:
     p_wave.add_argument("--cache-workers", type=int, default=24, help="concurrent cache HEAD probe workers")
     p_wave.add_argument("--exclude-hashes", default="", help="file of previously failed input hashes to skip")
     p_wave.add_argument("--max-shards", type=int, default=10, help="maximum shards to emit (0 = 1 package per shard)")
+    p_wave.add_argument(
+        "--build-times",
+        default="",
+        help="optional path to per-arch build-times JSON file for time-aware shard packing",
+    )
+    p_wave.add_argument(
+        "--min-shard-minutes",
+        type=float,
+        default=DEFAULT_MIN_SHARD_MINUTES,
+        help="minimum target duration in minutes per shard (0 disables packing floor)",
+    )
+    p_wave.add_argument(
+        "--default-build-seconds",
+        type=float,
+        default=DEFAULT_BUILD_SECONDS,
+        help="fallback estimate in seconds for packages with no recorded build time",
+    )
     p_wave.add_argument("--round", type=int, default=1, help="round number for reporting")
     p_wave.add_argument("--bomtree", required=True, help="path to bomtree binary")
     p_wave.add_argument("--store", required=True, help="path to bomtree store directory for eval")
@@ -2516,6 +2955,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_merge.add_argument("--plan-dir", required=True, help="directory containing plan-wave-<arch>.json files")
     p_merge.add_argument("--results-dir", default="", help="directory containing result-<arch>-*.json shard reports")
     p_merge.add_argument("--sign-dir", default="", help="directory containing sign-push-<arch>.json files")
+    p_merge.add_argument(
+        "--build-times-dir",
+        default="",
+        help="optional dir containing <arch>/build-times-<arch>.json files to update from round results",
+    )
     p_merge.add_argument("--out-state", required=True, help="output state JSON path")
     p_merge.add_argument("--out-failed-dir", default="", help="optional dir to write failed-<arch>.txt files")
     p_merge.add_argument("--out-targets-dir", default="", help="optional dir to write targets-<arch>.txt files")

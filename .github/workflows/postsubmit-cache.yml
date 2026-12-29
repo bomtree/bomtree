@@ -437,13 +437,29 @@ jobs:
                   arch: sum((h.get("arches") or {}).get(arch, {}).get("newly_pushed", 0) for h in history)
                   for arch in sorted(last_arches.keys())
               }
+              total_compile_seconds = {
+                  arch: sum(float((h.get("arches") or {}).get(arch, {}).get("total_build_seconds", 0) or 0) for h in history)
+                  for arch in sorted(last_arches.keys())
+              }
+              def fmt_dur(sec: float) -> str:
+                  if sec <= 0:
+                      return "—"
+                  if sec < 60:
+                      return f"{sec:.1f}s" if sec < 10 else f"{int(round(sec))}s"
+                  total = int(round(sec))
+                  if total < 3600:
+                      m, s = divmod(total, 60)
+                      return f"{m}m{s:02d}s"
+                  h, rem = divmod(total, 3600)
+                  m, s = divmod(rem, 60)
+                  return f"{h}h{m:02d}m" if s == 0 else f"{h}h{m:02d}m{s:02d}s"
               lines = [
                   "### Final Postsubmit Cache Coverage",
                   "",
                   f"- **Rounds completed:** {last_round}",
                   "",
-                  "| Arch | Allowlisted Targets | Est. Cached After Waves | Pushed (All Rounds) | Failed (Total) | Remaining Est. |",
-                  "| --- | ---: | ---: | ---: | ---: | ---: |",
+                  "| Arch | Allowlisted Targets | Est. Cached After Waves | Pushed (All Rounds) | Failed (Total) | Compile Time (All Rounds) | Remaining Est. |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
               ]
               for arch in sorted(last_arches.keys()):
                   r = last_arches[arch]
@@ -452,8 +468,9 @@ jobs:
                   cached_after = max(0, total - rem)
                   failed_total = r.get("failed_total", 0)
                   pushed_all = total_pushed.get(arch, 0)
+                  compile_all = fmt_dur(total_compile_seconds.get(arch, 0.0))
                   lines.append(
-                      f"| `{arch}` | {total} | {cached_after} | {pushed_all} | {failed_total} | {rem} |"
+                      f"| `{arch}` | {total} | {cached_after} | {pushed_all} | {failed_total} | {compile_all} | {rem} |"
                   )
               lines.append("")
               with open(summary_path, "a", encoding="utf-8") as fh:
