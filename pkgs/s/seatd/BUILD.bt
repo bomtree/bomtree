@@ -10,7 +10,7 @@ def _seatd_build_cmd(ctx):
         "pickle.dump(d,open(p,\"wb\"))'"
     )
     return "\n".join([
-        "meson setup build --prefix=/usr --libdir=lib --sbindir=bin -Dlibseat-logind=disabled -Dlibseat-builtin=enabled -Dserver=enabled -Dman-pages=disabled -Dexamples=disabled",
+        "meson setup build --prefix=/usr --libdir=lib --sbindir=bin -Dlibseat-logind=systemd -Dlibseat-builtin=enabled -Dserver=enabled -Dman-pages=disabled -Dexamples=disabled",
         "meson compile -C build",
         rpath_filter,
         'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
@@ -37,6 +37,7 @@ c_package(
     ],
     runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
+        "//pkgs/s/systemd^libs",
     ],
     outputs = ["out", "dev"],
     build_cmd = _seatd_build_cmd,
