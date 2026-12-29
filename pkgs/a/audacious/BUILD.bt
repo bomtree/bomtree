@@ -1,0 +1,117 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _audacious_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    lines = [
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            r"""mkdir -p ../bomtree-pc
+python3 - <<'PYEOF'
+import pathlib, re
+dst = pathlib.Path("../bomtree-pc").resolve()
+qt_dirs = sorted(pathlib.Path("/usr/lib/bomtree").glob("qt-*")) + sorted(pathlib.Path("/usr/lib/bomtree").glob("qtsvg-*"))
+lib_map = {}
+for d in qt_dirs:
+    for f in d.glob("libQt6*.so*"):
+        stem = f.name.split(".so")[0][3:]
+        lib_map.setdefault(stem, str(d))
+for pc in sorted(pathlib.Path("/usr/lib/pkgconfig").glob("Qt6*.pc")):
+    txt = pc.read_text()
+    m = re.search(r"-l(Qt6\w+)", txt)
+    if m and m.group(1) in lib_map:
+        txt = re.sub(r"(?m)^libdir=.*$", f"libdir={lib_map[m.group(1)]}", txt)
+    (dst / pc.name).write_text(txt)
+PYEOF
+export PKG_CONFIG_PATH="$PWD/../bomtree-pc:/usr/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+""",
+        ])
+    setup_args = [
+        "meson setup build",
+        "--prefix=/usr",
+        "--libdir=lib",
+        "--buildtype=release",
+        "-Dwrap_mode=nodownload",
+        "-Dqt=true",
+        "-Dqt5=false",
+        "-Dgtk=false",
+        "-Dgtk2=false",
+        "-Ddbus=true",
+        "-Dlibarchive=true",
+    ]
+    if not is_darwin:
+        setup_cmd = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" ' + " ".join(setup_args)
+    else:
+        setup_cmd = " ".join(setup_args)
+    lines.extend([
+        setup_cmd + " >&2",
+        'meson compile -C build -j"$JOBS" >&2',
+    ])
+    if not is_darwin:
+        lines.append(rpath_filter)
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "audacious",
+    version = "4.6.2",
+    default = True,
+    description = "Lightweight audio player with Qt 6 interface",
+    license = "BSD-2-Clause",
+    homepage = "https://audacious-media-player.org/",
+    src = https_tarball(
+        url = "https://distfiles.audacious-media-player.org/audacious-4.6.2.tar.bz2",
+        hash = "sha256:af4c68b7dd09304d382df18616aecd843c8efa4e4eef31bfc76abce465271c83",
+        strip_prefix = "audacious-4.6.2",
+        skip_unsafe_symlinks = True,
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/g/gettext",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/gettext",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/d/dbus",
+        "//pkgs/g/glib",
+        "//pkgs/l/libarchive",
+        "//pkgs/q/qt",
+        "//pkgs/q/qtsvg",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/d/dbus",
+        "//pkgs/g/gcc",
+        "//pkgs/g/glib",
+        "//pkgs/g/glibc",
+        "//pkgs/l/libarchive",
+        "//pkgs/m/mesa",
+        "//pkgs/q/qt",
+        "//pkgs/q/qtsvg",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _audacious_build_cmd,
+    test_cmd = "audacious --version",
+)
