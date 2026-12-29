@@ -152,3 +152,136 @@ c_package(
     build_cmd = _gtk_build_cmd,
     test_cmd = _gtk_test_cmd,
 )
+
+def _gtk3_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "sed -i \"s/subdir('po')/# subdir('po')/; s/subdir('po-properties')/# subdir('po-properties')/\" meson.build",
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_cmd = " ".join([
+        'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if not is_darwin else "meson setup build",
+        "--prefix=/usr",
+        "--libdir=lib",
+        "--buildtype=release",
+        "--default-library=shared",
+        "-Dwrap_mode=nodownload",
+        "-Dx11_backend=false" if is_darwin else "-Dx11_backend=true",
+        "-Dwayland_backend=false" if is_darwin else "-Dwayland_backend=true",
+        "-Dbroadway_backend=false",
+        "-Dwin32_backend=false",
+        "-Dquartz_backend=true" if is_darwin else "-Dquartz_backend=false",
+        "-Dprint_backends=file",
+        "-Dcolord=no",
+        "-Dintrospection=false",
+        "-Ddemos=false",
+        "-Dexamples=false",
+        "-Dtests=false",
+        "-Dinstalled_tests=false",
+        "-Dgtk_doc=false",
+        "-Dman=false",
+        "-Dcloudproviders=false",
+        "-Dtracker3=false",
+        "-Dprofiler=false",
+    ])
+    lines.extend([
+        setup_cmd,
+        'meson compile -C build -j"$JOBS"',
+    ])
+    if not is_darwin:
+        lines.append(rpath_filter)
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+def _gtk3_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -x /usr/bin/gtk-query-immodules-3.0 && test -n "$(ls /usr/lib/bomtree/gtk-*/libgtk-3*.dylib 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/gtk-*/libgdk-3*.dylib 2>/dev/null)"'
+    return 'test -x /usr/bin/gtk-query-immodules-3.0 && test -n "$(ls /usr/lib/bomtree/gtk-*/libgtk-3.so* 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/gtk-*/libgdk-3.so* 2>/dev/null)"'
+
+c_package(
+    name = "gtk",
+    version = "3.24.43",
+    aliases = {"3": "3.24.43"},
+    description = "Multi-platform toolkit for creating graphical user interfaces",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://www.gtk.org/",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/gtk+/3.24/gtk+-3.24.43.tar.xz",
+        hash = "sha256:7e04f0648515034b806b74ae5d774d87cffb1a2a96c468cb5be476d51bf2f3c7",
+        strip_prefix = "gtk+-3.24.43",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/w/wayland-protocols",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/a/at-spi2-core",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/f/fontconfig",
+        "//pkgs/f/freetype",
+        "//pkgs/f/fribidi",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/g/glib",
+        "//pkgs/g/gsettings-desktop-schemas",
+        "//pkgs/h/harfbuzz",
+        "//pkgs/l/libepoxy",
+        "//pkgs/p/pango",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/a/at-spi2-core",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/f/fontconfig",
+        "//pkgs/f/freetype",
+        "//pkgs/f/fribidi",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/g/glib",
+        "//pkgs/g/glibc",
+        "//pkgs/g/gsettings-desktop-schemas",
+        "//pkgs/h/harfbuzz",
+        "//pkgs/l/libepoxy",
+        "//pkgs/l/libx11",
+        "//pkgs/l/libxcomposite",
+        "//pkgs/l/libxcursor",
+        "//pkgs/l/libxdamage",
+        "//pkgs/l/libxext",
+        "//pkgs/l/libxfixes",
+        "//pkgs/l/libxi",
+        "//pkgs/l/libxinerama",
+        "//pkgs/l/libxkbcommon",
+        "//pkgs/l/libxrandr",
+        "//pkgs/l/libxrender",
+        "//pkgs/m/mesa",
+        "//pkgs/p/pango",
+        "//pkgs/s/shared-mime-info",
+        "//pkgs/w/wayland",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _gtk3_build_cmd,
+    test_cmd = _gtk3_test_cmd,
+)
