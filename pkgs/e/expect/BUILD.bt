@@ -1,0 +1,40 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+c_package(
+    name = "expect",
+    version = "5.45.4",
+    default = True,
+    license = "Public-Domain",
+    homepage = "https://core.tcl-lang.org/expect/",
+    description = "Tool for automating interactive applications",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/expect/Expect/5.45.4/expect5.45.4.tar.gz",
+        hash = "sha256:49a7da83b0bdd9f46d04a04deec19c7767bb9a323e40c4781f89caf760b92c34",
+        strip_prefix = "expect5.45.4",
+    ),
+    patches = [
+        "tcl9-compat.patch",
+    ],
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/l/libtool",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/t/tcl-lang",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/t/tcl-lang",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'if [ -f /usr/share/libtool/build-aux/config.guess ]; then cp -f /usr/share/libtool/build-aux/config.guess /usr/share/libtool/build-aux/config.sub tclconfig/; fi',
+        'mkdir -p "$OUT/out/usr/lib"',
+        "./configure --prefix=/usr --libdir=/usr/lib --with-tcl=/usr/lib --with-tclinclude=/usr/include --enable-64bit --enable-shared",
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out"',
+    ]),
+    test_cmd = "expect -v",
+)
