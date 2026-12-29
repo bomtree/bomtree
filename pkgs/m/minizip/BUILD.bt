@@ -77,6 +77,9 @@ c_package(
         hash = "sha256:71af7b9799856d8b03619df3949e9c1be9703f8de0795af71399ba283cb27aac",
         strip_prefix = "minizip-ng-4.2.2",
     ),
+    patches = [
+        patch("cve-2026-71516.patch", fixes = ["CVE-2026-71516"]),
+    ],
     build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/c/cmake",
         "//pkgs/g/gcc",
