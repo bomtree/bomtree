@@ -67,7 +67,25 @@ Use patches when no fixed upstream release exists yet, or when upgrading introdu
    - Only CVEs explicitly listed in `fixes = [...]` suppress findings in `bomtree cve-check` and `presubmit_cve.py` — filenames alone never suppress CVEs.
    - **Never** add a CVE ID to `fixes = [...]` unless the patch genuinely fixes the vulnerability in the packaged source (do not misuse `fixes` to silence unpatched CVEs or false positives).
    - `fixes` is metadata-only and excluded from `input_hash`, so tagging a late-assigned CVE ID on an existing patch does not trigger a rebuild.
-   - For `kind = "source"` dependencies under `sources/`, prefer bumping the dependency version in the consuming package if compatible; otherwise `kind = "source"` packages also support `patches`.
+   - For `kind = "source"` dependencies under `sources/`, see **Go modules and Rust crates** below to choose between in-place patching and `bomtree bump-dep`.
+
+### Go modules and Rust crates (`sources/go-mod/`, `sources/cargo/`)
+
+Choose the approach that keeps the diff minimal and avoids unintended transitive drift:
+
+- **In-place `patches` on `sources/`** — **preferred** when multiple consumers share the vulnerable version, or when a focused upstream fix backports cleanly:
+  - Place the `.patch` file beside the `.bt` file and declare `patches = {"<ver>": [patch("<file>", fixes = ["CVE-..."])]}` in `go_module_versions` or `crate_versions`.
+  - No dependent `BUILD.bt` files need to change and no transitive dependencies drift.
+  - Bomtree automatically unzips/re-zips patched Go module `.zip` files and rewrites consumer `go.sum` `h1:` hashes at build time (even with `-mod=readonly`), and re-hashes patched Rust files into `.cargo-checksum.json` while keeping `"package"` matching `Cargo.lock` so `cargo build --locked --offline` passes unchanged.
+  - Note: all consumers sharing that `sources/` version will be rebuilt in CI because its `input_hash` changes.
+- **`bomtree bump-dep --no-patch`** — best for a **single** consumer upgrading to a fixed patch release with **no** transitive dependency changes:
+  - Example: `bomtree bump-dep --repo-dir . --no-patch caddy golang.org/x/crypto@0.58.0` (or `ripgrep regex@1.13.3`).
+  - Imports the new version into `sources/` and updates the ref in `BUILD.bt`; build-time lockfile sync aligns `go.mod`+`go.sum` or `Cargo.lock` automatically without committing a lockfile `.patch`.
+- **`bomtree bump-dep`** (default, generates a lockfile `.patch`) — use when upgrading to a fixed release that **adds or bumps transitive dependencies**, or when an explicit reviewed lockfile diff is preferred:
+  - Runs `go get <mod>@v<ver>` or `cargo update -p <crate>@<old> --precise <new>`, generates and strictly verifies the lockfile unified diff, delta-imports only newly added versions into `sources/`, and updates `go_deps`/`crate_deps` and `patches = [patch(..., fixes = [...])]` in `BUILD.bt`.
+  - Useful flags: `--fixes CVE-...`, `--patch-name <file>.patch`, `--pkg-version <ver>` (for multi-version recipes), `--verify` (verify Cargo crate checksums on import).
+- **Vendored Go packages** (recipes using `extra_srcs` or upstream `vendor` tarballs such as `git-lfs` or `rclone`):
+  - These bypass `sources/go-mod/` entirely, so `sources/` patches and `bomtree bump-dep` do not apply. Upgrade the upstream binary package if a fixed release exists, patch the affected files under `vendor/` on the binary package, or migrate the recipe to `go_deps`.
 
 ## 4. Verify before opening or updating the PR
 
