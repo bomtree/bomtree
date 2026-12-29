@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:4e7644824f0aa2c7b9384579234ef10eb7efb6a0deb83f9630a49594dd9c15c2",
             strip_prefix = "anstyle-parse-0.2.7",
         ),
+        "1.0.0": https_tarball(
+            url = "https://static.crates.io/crates/anstyle-parse/anstyle-parse-1.0.0.crate",
+            hash = "sha256:52ce7f38b242319f7cabaa6813055467063ecdc9d355bbb4ce0c68908cd8130e",
+            strip_prefix = "anstyle-parse-1.0.0",
+        ),
         "1.0.1": https_tarball(
             url = "https://static.crates.io/crates/anstyle-parse/anstyle-parse-1.0.1.crate",
             hash = "sha256:a0571a23d2188b4aae7adc1df454cc81d6232cf37674fa717ac119f6c74d0dc1",

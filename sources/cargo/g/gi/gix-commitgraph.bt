@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gix-commitgraph",
+    license = "NOASSERTION",
+    versions = {
+        "0.42.0": https_tarball(
+            url = "https://static.crates.io/crates/gix-commitgraph/gix-commitgraph-0.42.0.crate",
+            hash = "sha256:60b53b700d2a506cf98075099df1fcc0558265cbb47fd86bc6d03c231e4bd72a",
+            strip_prefix = "gix-commitgraph-0.42.0",
+        ),
+    },
+)

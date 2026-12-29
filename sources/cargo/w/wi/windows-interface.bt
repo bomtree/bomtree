@@ -5,6 +5,16 @@ crate_versions(
     name = "cargo/windows-interface",
     license = "NOASSERTION",
     versions = {
+        "0.56.0": https_tarball(
+            url = "https://static.crates.io/crates/windows-interface/windows-interface-0.56.0.crate",
+            hash = "sha256:08990546bf4edef8f431fa6326e032865f27138718c587dc21bc0265bbcb57cc",
+            strip_prefix = "windows-interface-0.56.0",
+        ),
+        "0.57.0": https_tarball(
+            url = "https://static.crates.io/crates/windows-interface/windows-interface-0.57.0.crate",
+            hash = "sha256:29bee4b38ea3cde66011baa44dba677c432a78593e202392d1e9070cf2a7fca7",
+            strip_prefix = "windows-interface-0.57.0",
+        ),
         "0.59.3": https_tarball(
             url = "https://static.crates.io/crates/windows-interface/windows-interface-0.59.3.crate",
             hash = "sha256:3f316c4a2570ba26bbec722032c4099d8c8bc095efccdc15688708623367e358",

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/signal-hook",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.18": https_tarball(
+            url = "https://static.crates.io/crates/signal-hook/signal-hook-0.3.18.crate",
+            hash = "sha256:d881a16cf4426aa584979d30bd82cb33429027e42122b169753d6ef1085ed6e2",
+            strip_prefix = "signal-hook-0.3.18",
+        ),
+    },
+)

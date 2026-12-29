@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/allocator-api2",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.21": https_tarball(
+            url = "https://static.crates.io/crates/allocator-api2/allocator-api2-0.2.21.crate",
+            hash = "sha256:683d7910e743518b0e34f1186f92494becacb047c7b6bf616c96772180fef923",
+            strip_prefix = "allocator-api2-0.2.21",
+        ),
+    },
+)

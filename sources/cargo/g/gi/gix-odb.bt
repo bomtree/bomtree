@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gix-odb",
+    license = "NOASSERTION",
+    versions = {
+        "0.87.0": https_tarball(
+            url = "https://static.crates.io/crates/gix-odb/gix-odb-0.87.0.crate",
+            hash = "sha256:941b5b99fed282a5b05b54ea486c36c76b558afe151e6804c3acdd5c8f3c3459",
+            strip_prefix = "gix-odb-0.87.0",
+        ),
+    },
+)

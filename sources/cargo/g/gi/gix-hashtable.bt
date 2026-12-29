@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gix-hashtable",
+    license = "NOASSERTION",
+    versions = {
+        "0.18.1": https_tarball(
+            url = "https://static.crates.io/crates/gix-hashtable/gix-hashtable-0.18.1.crate",
+            hash = "sha256:2f66822aee11ccb28d6a2e63b587254e578fb52a138bd5806b58d8560125592b",
+            strip_prefix = "gix-hashtable-0.18.1",
+        ),
+    },
+)

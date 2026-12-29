@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/crossterm_winapi",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.1": https_tarball(
+            url = "https://static.crates.io/crates/crossterm_winapi/crossterm_winapi-0.9.1.crate",
+            hash = "sha256:acdd7c62a3665c7f6830a51635d9ac9b23ed385797f70a83bb8bafe9c572ab2b",
+            strip_prefix = "crossterm_winapi-0.9.1",
+        ),
+    },
+)

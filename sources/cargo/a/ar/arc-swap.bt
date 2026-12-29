@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/arc-swap",
+    license = "NOASSERTION",
+    versions = {
+        "1.9.1": https_tarball(
+            url = "https://static.crates.io/crates/arc-swap/arc-swap-1.9.1.crate",
+            hash = "sha256:6a3a1fd6f75306b68087b831f025c712524bcb19aad54e557b1129cfa0a2b207",
+            strip_prefix = "arc-swap-1.9.1",
+        ),
+    },
+)

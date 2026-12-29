@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/grep-cli",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.12": https_tarball(
+            url = "https://static.crates.io/crates/grep-cli/grep-cli-0.1.12.crate",
+            hash = "sha256:cf32d263c5d5cc2a23ce587097f5ddafdb188492ba2e6fb638eaccdc22453631",
+            strip_prefix = "grep-cli-0.1.12",
+        ),
+    },
+)

@@ -1,0 +1,28 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/nix",
+    license = "NOASSERTION",
+    versions = {
+        "0.31.3": https_tarball(
+            url = "https://static.crates.io/crates/nix/nix-0.31.3.crate",
+            hash = "sha256:cf20d2fde8ff38632c426f1165ed7436270b44f199fc55284c38276f9db47c3d",
+            strip_prefix = "nix-0.31.3",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2026-110449": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix package manager",
+        "CVE-2026-110450": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix package manager",
+        "CVE-2026-110451": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix package manager",
+        "CVE-2026-110452": "Not Rust *nix bindings crate nix; affects NixOS Nix package manager multi-user installer",
+        "CVE-2026-110453": "Not Rust *nix bindings crate nix; affects NixOS Nix package manager",
+        "CVE-2026-64846": "Not Rust *nix bindings crate nix; affects NixOS Nix package manager",
+        "CVE-2025-52993": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix/Guix package managers",
+        "CVE-2025-52992": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix/Guix package managers",
+        "CVE-2025-52991": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix/Guix package managers",
+        "CVE-2025-46416": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix/Guix package managers",
+        "CVE-2025-46415": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix/Guix package managers",
+        "CVE-2024-51481": "Not Rust *nix bindings crate nix; affects NixOS Nix package manager on macOS",
+    },
+)

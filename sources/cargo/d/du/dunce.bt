@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/dunce",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.5": https_tarball(
+            url = "https://static.crates.io/crates/dunce/dunce-1.0.5.crate",
+            hash = "sha256:92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813",
+            strip_prefix = "dunce-1.0.5",
+        ),
+    },
+)

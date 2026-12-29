@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ntapi",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.3": https_tarball(
+            url = "https://static.crates.io/crates/ntapi/ntapi-0.4.3.crate",
+            hash = "sha256:c3b335231dfd352ffb0f8017f3b6027a4917f7df785ea2143d8af2adc66980ae",
+            strip_prefix = "ntapi-0.4.3",
+        ),
+    },
+)

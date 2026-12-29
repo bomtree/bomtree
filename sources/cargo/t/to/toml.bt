@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:ed0aee96c12fa71097902e0bb061a5e1ebd766a6636bb605ba401c45c1650eac",
             strip_prefix = "toml-0.9.2",
         ),
+        "1.1.2+spec-1.1.0": https_tarball(
+            url = "https://static.crates.io/crates/toml/toml-1.1.2+spec-1.1.0.crate",
+            hash = "sha256:81f3d15e84cbcd896376e6730314d59fb5a87f31e4b038454184435cd57defee",
+            strip_prefix = "toml-1.1.2+spec-1.1.0",
+        ),
         "1.2.3+spec-1.1.0": https_tarball(
             url = "https://static.crates.io/crates/toml/toml-1.2.3+spec-1.1.0.crate",
             hash = "sha256:26b1f26e9485c1fa43ee89fe76e9f3fb9e2e52bb227f8594b4d687496b83d073",

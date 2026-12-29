@@ -1,0 +1,19 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/defmt",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.101": https_tarball(
+            url = "https://static.crates.io/crates/defmt/defmt-0.3.101.crate",
+            hash = "sha256:4deef977660e373c458df605a913d4ab121db0ccd18d1ad6976dff7d37cddb53",
+            strip_prefix = "defmt-0.3.101",
+        ),
+        "1.1.0": https_tarball(
+            url = "https://static.crates.io/crates/defmt/defmt-1.1.0.crate",
+            hash = "sha256:a6e524506490a1953d237cb87b1cfc1e46f88c18f10a22dfe0f507dc6bfc7f7f",
+            strip_prefix = "defmt-1.1.0",
+        ),
+    },
+)

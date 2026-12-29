@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gix-actor",
+    license = "NOASSERTION",
+    versions = {
+        "0.44.1": https_tarball(
+            url = "https://static.crates.io/crates/gix-actor/gix-actor-0.44.1.crate",
+            hash = "sha256:78243d3371019288a40a75ba1a58de2815c32591fc87b9f7cb01918bce364ca8",
+            strip_prefix = "gix-actor-0.44.1",
+        ),
+    },
+)

@@ -1,0 +1,20 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/console",
+    license = "NOASSERTION",
+    versions = {
+        "0.16.4": https_tarball(
+            url = "https://static.crates.io/crates/console/console-0.16.4.crate",
+            hash = "sha256:4fe5f465a4f6fee88fad41b85d990f84c835335e85b5d9e6e63e0d06d28cba7c",
+            strip_prefix = "console-0.16.4",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2026-120869": "Not Rust crate console; affects Citrix NetScaler Console",
+        "CVE-2025-65952": "Not Rust crate console; affects iiDk-the-actual Console (Gorilla Tag mod)",
+        "CVE-2024-40873": "Not Rust crate console; affects Absolute Security Secure Access administrative console",
+        "CVE-2023-33955": "Not Rust crate console; affects MinIO Console web UI",
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/content_inspector",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.4": https_tarball(
+            url = "https://static.crates.io/crates/content_inspector/content_inspector-0.2.4.crate",
+            hash = "sha256:b7bda66e858c683005a53a9a60c69a4aca7eeaa45d124526e389f7aec8e62f38",
+            strip_prefix = "content_inspector-0.2.4",
+        ),
+    },
+)

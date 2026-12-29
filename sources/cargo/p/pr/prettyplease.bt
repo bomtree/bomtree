@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/prettyplease",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.37": https_tarball(
+            url = "https://static.crates.io/crates/prettyplease/prettyplease-0.2.37.crate",
+            hash = "sha256:479ca8adacdd7ce8f1fb39ce9ecccbfe93a3f1344b3d0d97f20bc0196208f62b",
+            strip_prefix = "prettyplease-0.2.37",
+        ),
+    },
+)

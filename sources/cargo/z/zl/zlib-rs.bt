@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/zlib-rs",
     license = "NOASSERTION",
     versions = {
+        "0.6.8": https_tarball(
+            url = "https://static.crates.io/crates/zlib-rs/zlib-rs-0.6.8.crate",
+            hash = "sha256:b268e58e7c693d7c271f93ffc4ba3b380412554231c85bf61ca7af91042a4112",
+            strip_prefix = "zlib-rs-0.6.8",
+        ),
         "0.6.9": https_tarball(
             url = "https://static.crates.io/crates/zlib-rs/zlib-rs-0.6.9.crate",
             hash = "sha256:aa76918995d776d9dd34d371030be228d021137449771493d56e29f77e4148ac",

@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:707eab41e9622f9139419d573eca0900137718000c517d47da73045f54331c3d",
             strip_prefix = "clap_builder-4.5.41",
         ),
+        "4.6.0": https_tarball(
+            url = "https://static.crates.io/crates/clap_builder/clap_builder-4.6.0.crate",
+            hash = "sha256:714a53001bf66416adb0e2ef5ac857140e7dc3a0c48fb28b2f10762fc4b5069f",
+            strip_prefix = "clap_builder-4.6.0",
+        ),
         "4.6.10": https_tarball(
             url = "https://static.crates.io/crates/clap_builder/clap_builder-4.6.10.crate",
             hash = "sha256:a0ed97c96ef4efb3cc84e09fa388df4463e7cc3224ec38d7b1d9e45749333590",

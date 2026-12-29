@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gix-bitmap",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.1": https_tarball(
+            url = "https://static.crates.io/crates/gix-bitmap/gix-bitmap-0.6.1.crate",
+            hash = "sha256:422cd23418fd80e9e965595323975d72abd6364a66ff8f0daade5c105a7f35d2",
+            strip_prefix = "gix-bitmap-0.6.1",
+        ),
+    },
+)

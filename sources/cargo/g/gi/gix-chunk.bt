@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gix-chunk",
+    license = "NOASSERTION",
+    versions = {
+        "0.10.1": https_tarball(
+            url = "https://static.crates.io/crates/gix-chunk/gix-chunk-0.10.1.crate",
+            hash = "sha256:dc6a775aba54f0d65698126cc4214b6bf8ddb208312e4ef4240dfe34b0697b87",
+            strip_prefix = "gix-chunk-0.10.1",
+        ),
+    },
+)

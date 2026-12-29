@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/yaml-rust",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.5": https_tarball(
+            url = "https://static.crates.io/crates/yaml-rust/yaml-rust-0.4.5.crate",
+            hash = "sha256:56c1936c4cc7a1c9ab21a1ebb602eb942ba868cbd44a99cb7cdc5892335e1c85",
+            strip_prefix = "yaml-rust-0.4.5",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/sysinfo",
+    license = "NOASSERTION",
+    versions = {
+        "0.33.1": https_tarball(
+            url = "https://static.crates.io/crates/sysinfo/sysinfo-0.33.1.crate",
+            hash = "sha256:4fc858248ea01b66f19d8e8a6d55f41deaf91e9d495246fd01368d99935c6c01",
+            strip_prefix = "sysinfo-0.33.1",
+        ),
+    },
+)

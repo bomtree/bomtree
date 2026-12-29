@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gix-worktree-stream",
+    license = "NOASSERTION",
+    versions = {
+        "0.39.0": https_tarball(
+            url = "https://static.crates.io/crates/gix-worktree-stream/gix-worktree-stream-0.39.0.crate",
+            hash = "sha256:3fe5d65793848ffb596f6c5596fd120b132038736525628227e2388ca454f64d",
+            strip_prefix = "gix-worktree-stream-0.39.0",
+        ),
+    },
+)

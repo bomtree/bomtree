@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/onig_sys",
+    license = "NOASSERTION",
+    versions = {
+        "69.9.3": https_tarball(
+            url = "https://static.crates.io/crates/onig_sys/onig_sys-69.9.3.crate",
+            hash = "sha256:1e68317604e77e53b85896388e1a803c1d21b74c899ec9e5e1112db90735edd7",
+            strip_prefix = "onig_sys-69.9.3",
+        ),
+    },
+)

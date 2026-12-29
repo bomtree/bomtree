@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/terminal-colorsaurus",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.3": https_tarball(
+            url = "https://static.crates.io/crates/terminal-colorsaurus/terminal-colorsaurus-1.0.3.crate",
+            hash = "sha256:7a46bb5364467da040298c573c8a95dbf9a512efc039630409a03126e3703e90",
+            strip_prefix = "terminal-colorsaurus-1.0.3",
+        ),
+    },
+)

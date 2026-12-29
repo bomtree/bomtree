@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gix-imara-diff",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.3": https_tarball(
+            url = "https://static.crates.io/crates/gix-imara-diff/gix-imara-diff-0.3.3.crate",
+            hash = "sha256:7518b930f6aeb75e871d32ce873c2ae46e35cef19b5a0b039d4337f651d897cd",
+            strip_prefix = "gix-imara-diff-0.3.3",
+        ),
+    },
+)

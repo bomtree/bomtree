@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wild",
+    license = "NOASSERTION",
+    versions = {
+        "2.2.1": https_tarball(
+            url = "https://static.crates.io/crates/wild/wild-2.2.1.crate",
+            hash = "sha256:a3131afc8c575281e1e80f36ed6a092aa502c08b18ed7524e86fbbb12bb410e1",
+            strip_prefix = "wild-2.2.1",
+        ),
+    },
+)

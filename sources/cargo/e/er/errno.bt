@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:778e2ac28f6c47af28e4907f13ffd1e1ddbd400980a9abd7c8df189bf578a5ad",
             strip_prefix = "errno-0.3.13",
         ),
+        "0.3.14": https_tarball(
+            url = "https://static.crates.io/crates/errno/errno-0.3.14.crate",
+            hash = "sha256:39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb",
+            strip_prefix = "errno-0.3.14",
+        ),
         "0.3.15": https_tarball(
             url = "https://static.crates.io/crates/errno/errno-0.3.15.crate",
             hash = "sha256:e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776",

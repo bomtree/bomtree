@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/num-conv",
     license = "NOASSERTION",
     versions = {
+        "0.2.1": https_tarball(
+            url = "https://static.crates.io/crates/num-conv/num-conv-0.2.1.crate",
+            hash = "sha256:c6673768db2d862beb9b39a78fdcb1a69439615d5794a1be50caa9bc92c81967",
+            strip_prefix = "num-conv-0.2.1",
+        ),
         "0.2.2": https_tarball(
             url = "https://static.crates.io/crates/num-conv/num-conv-0.2.2.crate",
             hash = "sha256:521739c6d2bac4aa25192232afe6841231376b2b26d4d9fae5ecf8ca5772e441",

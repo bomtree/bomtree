@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/hybrid-array",
     license = "NOASSERTION",
     versions = {
+        "0.4.15": https_tarball(
+            url = "https://static.crates.io/crates/hybrid-array/hybrid-array-0.4.15.crate",
+            hash = "sha256:27f864f10dfb56725ce5ce5472bc52252c8f93a4ab86327122cebf62c5f59a17",
+            strip_prefix = "hybrid-array-0.4.15",
+        ),
         "0.4.16": https_tarball(
             url = "https://static.crates.io/crates/hybrid-array/hybrid-array-0.4.16.crate",
             hash = "sha256:bddab54b28b8a2c2c8b5c976a5a325b3f166910cf5b0f64f0a415e9317072a89",

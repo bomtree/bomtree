@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/assert_cmd",
     license = "NOASSERTION",
     versions = {
+        "2.2.1": https_tarball(
+            url = "https://static.crates.io/crates/assert_cmd/assert_cmd-2.2.1.crate",
+            hash = "sha256:39bae1d3fa576f7c6519514180a72559268dd7d1fe104070956cb687bc6673bd",
+            strip_prefix = "assert_cmd-2.2.1",
+        ),
         "2.2.2": https_tarball(
             url = "https://static.crates.io/crates/assert_cmd/assert_cmd-2.2.2.crate",
             hash = "sha256:2aa3a22042e45de04255c7bf3626e239f450200fd0493c1e382263544b20aea6",

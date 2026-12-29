@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/darling_core",
+    license = "NOASSERTION",
+    versions = {
+        "0.23.0": https_tarball(
+            url = "https://static.crates.io/crates/darling_core/darling_core-0.23.0.crate",
+            hash = "sha256:9865a50f7c335f53564bb694ef660825eb8610e0a53d3e11bf1b0d3df31e03b0",
+            strip_prefix = "darling_core-0.23.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/darling_macro",
+    license = "NOASSERTION",
+    versions = {
+        "0.23.0": https_tarball(
+            url = "https://static.crates.io/crates/darling_macro/darling_macro-0.23.0.crate",
+            hash = "sha256:ac3984ec7bd6cfa798e62b4a642426a5be0e68f9401cfc2a01e3fa9ea2fcdb8d",
+            strip_prefix = "darling_macro-0.23.0",
+        ),
+    },
+)

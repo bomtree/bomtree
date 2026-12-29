@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/heapless",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.0": https_tarball(
+            url = "https://static.crates.io/crates/heapless/heapless-0.8.0.crate",
+            hash = "sha256:0bfb9eb618601c89945a70e254898da93b13be0388091d42117462b265bb3fad",
+            strip_prefix = "heapless-0.8.0",
+        ),
+    },
+)
