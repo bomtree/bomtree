@@ -1,0 +1,52 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    _ = ctx
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/python_discovery-1.9.16.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r src/python_discovery "$SITE/python_discovery"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: python-discovery",
+        "Version: 1.9.16",
+        "Summary: Python interpreter discovery",
+        "License: MIT",
+        "Requires-Dist: filelock>=3.16.1",
+        "EOF",
+        'if [ -f LICENSE ]; then mkdir -p "$OUT/out/usr/share/licenses/python-discovery" && cp LICENSE "$OUT/out/usr/share/licenses/python-discovery/"; fi',
+    ])
+
+c_package(
+    name = "python-discovery",
+    version = "1.9.16",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/tox-dev/python-discovery",
+    description = "Python interpreter discovery library",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/f2/a7/fd55dee5ed8ba34c112bb3a166e75ff20a1176781bd32af3d412bd92e7d6/python_discovery-1.9.16.tar.gz",
+        hash = "sha256:e47994a5ee081f7e59bd697f239a786720db74728989c6c5c42ffa17d145712f",
+        strip_prefix = "python_discovery-1.9.16",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-filelock",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = (
+        "python3 -c \"" +
+        "import importlib.metadata, python_discovery; " +
+        "assert python_discovery.__version__ == '1.9.16'; " +
+        "assert importlib.metadata.version('python-discovery') == '1.9.16'; " +
+        "spec = python_discovery.PythonSpec.from_string_spec('python3'); " +
+        "assert spec.major == 3\""
+    ),
+)
