@@ -13,6 +13,86 @@ import sys
 import tempfile
 from pathlib import Path
 
+DEFAULT_BUILD_SECONDS = 60.0
+
+
+def format_duration(seconds: float | None, *, precise: bool = False) -> str:
+    """Format a duration in seconds for human-readable logs and Markdown summaries."""
+    if seconds is None or seconds < 0:
+        return "—"
+    if seconds < 60:
+        if precise or seconds < 10:
+            return f"{seconds:.1f}s"
+        return f"{int(round(seconds))}s"
+    total_sec = int(round(seconds))
+    if total_sec < 3600:
+        m, s = divmod(total_sec, 60)
+        return f"{m}m{s:02d}s"
+    h, rem = divmod(total_sec, 3600)
+    m, s = divmod(rem, 60)
+    if not precise and s == 0:
+        return f"{h}h{m:02d}m"
+    return f"{h}h{m:02d}m{s:02d}s"
+
+
+def build_time_key(package: str, features: list[str] | None = None) -> str:
+    """Return canonical build-time lookup key for a package and its enabled features."""
+    pkg = (package or "").strip()
+    feats = sorted({str(f).strip() for f in (features or []) if str(f).strip()})
+    if not feats:
+        return pkg
+    return f"{pkg}[{','.join(feats)}]"
+
+
+def load_build_times(path: str | None) -> dict[str, dict]:
+    """Load per-arch build-times entries from JSON; return {} if missing, empty, or malformed."""
+    if not path:
+        return {}
+    p = Path(path)
+    if not p.is_file():
+        return {}
+    try:
+        raw = p.read_text(encoding="utf-8").strip()
+        if not raw:
+            return {}
+        data = json.loads(raw)
+    except (OSError, json.JSONDecodeError) as exc:
+        sys.stderr.write(f"warning: failed to load build times from {path}: {exc}; ignoring\n")
+        return {}
+    if not isinstance(data, dict):
+        sys.stderr.write(f"warning: invalid build times payload in {path}; ignoring\n")
+        return {}
+    entries = data.get("entries")
+    if not isinstance(entries, dict):
+        return {}
+    out: dict[str, dict] = {}
+    for k, v in entries.items():
+        if isinstance(k, str) and k and isinstance(v, dict):
+            out[k] = dict(v)
+    return out
+
+
+def lookup_build_time(
+    package: str,
+    features: list[str] | None,
+    entries: dict[str, dict],
+    default_seconds: float = DEFAULT_BUILD_SECONDS,
+) -> tuple[float, str]:
+    """Return (estimated_seconds, source) where source is 'history', 'package', or 'default'."""
+    feats = sorted({str(f).strip() for f in (features or []) if str(f).strip()})
+    full_key = build_time_key(package, feats)
+    if full_key in entries:
+        sec = entries[full_key].get("seconds")
+        if isinstance(sec, (int, float)) and sec > 0:
+            return float(sec), "history"
+    if feats:
+        pkg_key = build_time_key(package)
+        if pkg_key in entries:
+            sec = entries[pkg_key].get("seconds")
+            if isinstance(sec, (int, float)) and sec > 0:
+                return float(sec), "package"
+    return float(default_seconds), "default"
+
 
 def run(
     cmd: list[str],
@@ -274,6 +354,7 @@ def write_summary(
     base_count: int,
     head_count: int,
     changed: list[dict],
+    show_estimates: bool = False,
 ) -> None:
     lines = [
         f"### Presubmit (`{arch}`)",
@@ -281,10 +362,38 @@ def write_summary(
         f"- **Base:** `{base_sha[:12]}` ({base_count} binary nodes)",
         f"- **Head:** `{head_sha[:12]}` ({head_count} binary nodes)",
         f"- **Changed input hashes:** {len(changed)}",
-        "",
     ]
+    if show_estimates and changed:
+        known_items = [it for it in changed if isinstance(it.get("est_seconds"), (int, float)) and it["est_seconds"] > 0]
+        known_count = len(known_items)
+        unknown_count = len(changed) - known_count
+        est_known_seconds = sum(float(it["est_seconds"]) for it in known_items)
+        if unknown_count == 0:
+            lines.append(
+                f"- **Estimated build time:** {format_duration(est_known_seconds)} (all {len(changed)} known)"
+            )
+        elif known_count > 0:
+            lines.append(
+                f"- **Estimated build time:** >= {format_duration(est_known_seconds)} "
+                f"({known_count}/{len(changed)} known; {unknown_count} unknown)"
+            )
+        else:
+            lines.append(
+                f"- **Estimated build time:** unknown (0/{len(changed)} in cache)"
+            )
+    lines.append("")
     if not changed:
         lines.append("No changed input hashes — build skipped.")
+    elif show_estimates:
+        lines.append("| Package | Ref | Direct | Est. Build Time | Old Input Hash | New Input Hash |")
+        lines.append("| --- | --- | --- | ---: | --- | --- |")
+        for item in changed:
+            direct_label = "yes" if item.get("directly_changed") else "no"
+            est_label = format_duration(item.get("est_seconds"))
+            lines.append(
+                f"| `{item['package']}:{item['version']}` | `{item['ref']}` | {direct_label} | "
+                f"{est_label} | `{short_hash(item['old_input_hash'])}` | `{short_hash(item['new_input_hash'])}` |"
+            )
     else:
         lines.append("| Package | Ref | Direct | Old Input Hash | New Input Hash |")
         lines.append("| --- | --- | --- | --- | --- |")
@@ -308,6 +417,11 @@ def main() -> int:
     parser.add_argument("--bomtree", required=True, help="path to bomtree binary")
     parser.add_argument("--store", required=True, help="path to bomtree store directory for eval")
     parser.add_argument("--arch", required=True, help="target architecture (x86_64 or aarch64)")
+    parser.add_argument(
+        "--build-times",
+        default="",
+        help="optional path to per-arch build-times JSON file for displaying compile-time estimates",
+    )
     parser.add_argument("--out-json", help="optional path to write JSON diff report")
     parser.add_argument("--out-refs", help="optional path to write newline-separated changed refs")
     parser.add_argument("--summary", help="optional path to append Markdown summary")
@@ -384,6 +498,30 @@ def main() -> int:
 
     changed = order_changed_items(changed, head_nodes, item_node_ids)
 
+    show_estimates = bool((args.build_times or "").strip())
+    known_count = 0
+    unknown_count = 0
+    est_known_seconds = 0.0
+    if show_estimates:
+        bt_entries = load_build_times(args.build_times)
+        for item in changed:
+            est_s, src = lookup_build_time(
+                item["package"],
+                item.get("features"),
+                bt_entries,
+                default_seconds=0.0,
+            )
+            if src != "default":
+                item["est_seconds"] = round(est_s, 2)
+                item["est_source"] = src
+                est_known_seconds += float(est_s)
+                known_count += 1
+            else:
+                item["est_seconds"] = None
+                item["est_source"] = "unknown"
+                unknown_count += 1
+        est_known_seconds = round(est_known_seconds, 2)
+
     report = {
         "base_sha": base_sha,
         "head_sha": head_sha,
@@ -394,6 +532,10 @@ def main() -> int:
         "changed_count": len(changed),
         "changed": changed,
     }
+    if show_estimates:
+        report["est_known_seconds"] = est_known_seconds
+        report["known_build_times_count"] = known_count
+        report["unknown_build_times_count"] = unknown_count
 
     if args.out_json:
         Path(args.out_json).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -413,15 +555,26 @@ def main() -> int:
             len(base_bins),
             len(head_bins),
             changed,
+            show_estimates=show_estimates,
         )
 
+    est_info = ""
+    if show_estimates and changed:
+        if known_count > 0:
+            est_info = f" est={format_duration(est_known_seconds)} known_timings={known_count}/{len(changed)}"
+        else:
+            est_info = f" est=unknown known_timings=0/{len(changed)}"
     print(
         f"[{args.arch}] base={base_sha[:12]} ({len(base_bins)} binary nodes) "
-        f"head={head_sha[:12]} ({len(head_bins)} binary nodes) changed={len(changed)}"
+        f"head={head_sha[:12]} ({len(head_bins)} binary nodes) changed={len(changed)}{est_info}"
     )
     for item in changed:
+        suffix = ""
+        if show_estimates:
+            est_val = item.get("est_seconds")
+            suffix = f" [est {format_duration(est_val)}]" if isinstance(est_val, (int, float)) and est_val > 0 else " [est unknown]"
         print(
-            f"  {item['ref']} {short_hash(item['old_input_hash'])} -> {short_hash(item['new_input_hash'])}"
+            f"  {item['ref']} {short_hash(item['old_input_hash'])} -> {short_hash(item['new_input_hash'])}{suffix}"
         )
     return 0
 

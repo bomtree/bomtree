@@ -16,6 +16,11 @@ on:
         required: false
         type: number
         default: 50
+      min_shard_minutes:
+        description: Minimum target build duration in minutes per shard when packing fast packages
+        required: false
+        type: number
+        default: 5
       max_build_minutes:
         description: Soft build limit in minutes per shard before deferring remaining packages
         required: false
@@ -104,6 +109,15 @@ jobs:
           ref: ${{ inputs.target_sha }}
           fetch-depth: 0
 
+      - name: Restore build times cache
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: .build-times-cache/${{ matrix.arch }}
+          key: build-times-v1-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}-r${{ inputs.round }}
+          restore-keys: |
+            build-times-v1-${{ matrix.arch }}-
+
       - name: Download prebuilt bomtree binary
         uses: actions/download-artifact@v8
         with:
@@ -124,6 +138,7 @@ jobs:
           TARGET_SHA: ${{ inputs.target_sha }}
           ROUND: ${{ inputs.round }}
           MAX_SHARDS: ${{ inputs.max_shards_per_arch }}
+          MIN_SHARD_MINUTES: ${{ inputs.min_shard_minutes }}
           MODE: ${{ inputs.mode }}
           BASE_SHA: ${{ inputs.base_sha }}
           PACKAGES: ${{ inputs.packages }}
@@ -150,6 +165,8 @@ jobs:
             --arch "$ARCH"
             --round "$ROUND"
             --max-shards "$MAX_SHARDS"
+            --min-shard-minutes "$MIN_SHARD_MINUTES"
+            --build-times ".build-times-cache/${ARCH}/build-times-${ARCH}.json"
             --cache-workers 24
             --out-json "$PLAN_OUT/plan-wave-${ARCH}.json"
             --out-matrix "$PLAN_OUT/matrix-${ARCH}.json"
@@ -584,6 +601,24 @@ jobs:
           ref: ${{ inputs.target_sha }}
           fetch-depth: 1
 
+      - name: Restore build times cache (x86_64)
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: .build-times-cache/x86_64
+          key: build-times-v1-x86_64-${{ github.run_id }}-${{ github.run_attempt }}-r${{ inputs.round }}
+          restore-keys: |
+            build-times-v1-x86_64-
+
+      - name: Restore build times cache (aarch64)
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: .build-times-cache/aarch64
+          key: build-times-v1-aarch64-${{ github.run_id }}-${{ github.run_attempt }}-r${{ inputs.round }}
+          restore-keys: |
+            build-times-v1-aarch64-
+
       - name: Download wave plans
         uses: actions/download-artifact@v8
         with:
@@ -629,6 +664,7 @@ jobs:
             --plan-dir "$RUNNER_TEMP/plans"
             --results-dir "$RUNNER_TEMP/results"
             --sign-dir "$RUNNER_TEMP/sign"
+            --build-times-dir ".build-times-cache"
             --out-state "$RUNNER_TEMP/next-state/state.json"
             --out-failed-dir "$RUNNER_TEMP/next-state"
             --out-targets-dir "$RUNNER_TEMP/next-state"
@@ -640,6 +676,22 @@ jobs:
           fi
           python3 .github/scripts/postsubmit_cache.py merge-round-state "${ARGS[@]}"
           echo "state_artifact=${ARTIFACT_PREFIX}-state-r${ROUND}" >> "$GITHUB_OUTPUT"
+
+      - name: Save build times cache (x86_64)
+        if: steps.merge.outputs.build_times_updated_x86_64 == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: .build-times-cache/x86_64
+          key: build-times-v1-x86_64-${{ github.run_id }}-${{ github.run_attempt }}-r${{ inputs.round }}
+
+      - name: Save build times cache (aarch64)
+        if: steps.merge.outputs.build_times_updated_aarch64 == 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: .build-times-cache/aarch64
+          key: build-times-v1-aarch64-${{ github.run_id }}-${{ github.run_attempt }}-r${{ inputs.round }}
 
       - name: Upload cumulative state artifact
         uses: actions/upload-artifact@v7
