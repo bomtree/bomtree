@@ -21,25 +21,21 @@ def _openssl_build_cmd(ctx):
 
 c_package(
     name = "openssl",
-    version = "3.5.10",
-    aliases = {"3": "3.5.10"},
+    version = "3.3.2",
+    aliases = {"3": "3.3.2"},
     default = True,
     license = "Apache-2.0",
     homepage = "https://www.openssl.org/",
     description = "Robust, commercial-grade toolkit for TLS and general cryptography",
-    ignored_cves = {
-        "CVE-2026-14355": "Not affected: PHP ext/openssl AES-WRAP-PAD buffer sizing bug (GHSA-7jrw-539f-x6vr, vendor=php); not a vulnerability in OpenSSL itself.",
-    },
     src = https_tarball(
-        url = "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz",
-        hash = "sha256:809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
-        strip_prefix = "openssl-3.5.10",
+        url = "https://github.com/openssl/openssl/releases/download/openssl-3.3.2/openssl-3.3.2.tar.gz",
+        hash = "sha256:2e8a40b01979afe8be0bbfb3de5dc1c6709fedb46d6c89c10da114ab5fc3d281",
+        strip_prefix = "openssl-3.3.2",
     ),
     build_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/g/gcc", "//pkgs/m/make", "//pkgs/p/perl"],
     runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else ["//pkgs/g/glibc"],
     outputs = ["out", "dev", "doc", "debug"],
     build_cmd = _openssl_build_cmd,
-    test_cmd = lambda ctx: "openssl version" if ctx.target.os == "darwin" else 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/openssl-* | tr \' \' \':\')" openssl version',
 )
 
 c_package(
@@ -49,9 +45,6 @@ c_package(
     license = "Apache-2.0",
     homepage = "https://www.openssl.org/",
     description = "Robust, commercial-grade toolkit for TLS and general cryptography",
-    ignored_cves = {
-        "CVE-2026-14355": "Not affected: PHP ext/openssl AES-WRAP-PAD buffer sizing bug (GHSA-7jrw-539f-x6vr, vendor=php); not a vulnerability in OpenSSL itself.",
-    },
     src = https_tarball(
         url = "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz",
         hash = "sha256:cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62",

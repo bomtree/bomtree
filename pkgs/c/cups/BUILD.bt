@@ -54,7 +54,7 @@ c_package(
         "//pkgs/p/pkg-config",
     ],
     runtime_deps = [
-        "//pkgs/o/openssl:3",
+        "//pkgs/o/openssl:3.3.2",
         "//pkgs/z/zlib",
     ],
     build_cmd = _cups_build_cmd,
