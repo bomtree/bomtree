@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/objc2-user-notifications",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.2": https_tarball(
+            url = "https://static.crates.io/crates/objc2-user-notifications/objc2-user-notifications-0.2.2.crate",
+            hash = "sha256:76cfcbf642358e8689af64cee815d139339f3ed8ad05103ed5eaf73db8d84cb3",
+            strip_prefix = "objc2-user-notifications-0.2.2",
+        ),
+    },
+)

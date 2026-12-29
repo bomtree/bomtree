@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/winreg",
+    license = "NOASSERTION",
+    versions = {
+        "0.55.0": https_tarball(
+            url = "https://static.crates.io/crates/winreg/winreg-0.55.0.crate",
+            hash = "sha256:cb5a765337c50e9ec252c2069be9bf91c7df47afb103b642ba3a53bf8101be97",
+            strip_prefix = "winreg-0.55.0",
+        ),
+    },
+)

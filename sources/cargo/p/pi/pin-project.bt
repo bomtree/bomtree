@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pin-project",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.10": https_tarball(
+            url = "https://static.crates.io/crates/pin-project/pin-project-1.1.10.crate",
+            hash = "sha256:677f1add503faace112b9f1373e43e9e054bfdd22ff1a63c1bc485eaec6a6a8a",
+            strip_prefix = "pin-project-1.1.10",
+        ),
+    },
+)

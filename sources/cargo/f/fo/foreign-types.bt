@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:f6f339eb8adc052cd2ca78910fda869aefa38d22d5cb648e6485e4d3fc06f3b1",
             strip_prefix = "foreign-types-0.3.2",
         ),
+        "0.5.0": https_tarball(
+            url = "https://static.crates.io/crates/foreign-types/foreign-types-0.5.0.crate",
+            hash = "sha256:d737d9aa519fb7b749cbc3b962edcf310a8dd1f4b67c91c4f83975dbdd17d965",
+            strip_prefix = "foreign-types-0.5.0",
+        ),
     },
 )

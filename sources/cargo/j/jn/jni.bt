@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/jni",
     license = "NOASSERTION",
     versions = {
+        "0.21.1": https_tarball(
+            url = "https://static.crates.io/crates/jni/jni-0.21.1.crate",
+            hash = "sha256:1a87aa2bb7d2af34197c04845522473242e1aa17c12f4935d5856491a7fb8c97",
+            strip_prefix = "jni-0.21.1",
+        ),
         "0.22.4": https_tarball(
             url = "https://static.crates.io/crates/jni/jni-0.22.4.crate",
             hash = "sha256:5efd9a482cf3a427f00d6b35f14332adc7902ce91efb778580e180ff90fa3498",

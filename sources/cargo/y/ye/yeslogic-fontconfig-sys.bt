@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/yeslogic-fontconfig-sys",
     license = "NOASSERTION",
     versions = {
+        "5.0.0": https_tarball(
+            url = "https://static.crates.io/crates/yeslogic-fontconfig-sys/yeslogic-fontconfig-sys-5.0.0.crate",
+            hash = "sha256:ffb6b23999a8b1a997bf47c7bb4d19ad4029c3327bb3386ebe0a5ff584b33c7a",
+            strip_prefix = "yeslogic-fontconfig-sys-5.0.0",
+        ),
         "6.0.2": https_tarball(
             url = "https://static.crates.io/crates/yeslogic-fontconfig-sys/yeslogic-fontconfig-sys-6.0.2.crate",
             hash = "sha256:b2232035104db97d8ded0e24a20d6ba61a0f904e5830d437f411d9a499336224",

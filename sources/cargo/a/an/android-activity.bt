@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/android-activity",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.0": https_tarball(
+            url = "https://static.crates.io/crates/android-activity/android-activity-0.6.0.crate",
+            hash = "sha256:ef6978589202a00cd7e118380c448a08b6ed394c3a8df3a430d0898e3a42d046",
+            strip_prefix = "android-activity-0.6.0",
+        ),
+    },
+)

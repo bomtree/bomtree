@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/crossfont",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.1": https_tarball(
+            url = "https://static.crates.io/crates/crossfont/crossfont-0.8.1.crate",
+            hash = "sha256:a650099c323679b4d6fb6858c2c512660ff5118f6b0ffb1bfc6cadcd54002b14",
+            strip_prefix = "crossfont-0.8.1",
+        ),
+    },
+)

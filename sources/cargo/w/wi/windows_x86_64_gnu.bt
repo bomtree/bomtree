@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/windows_x86_64_gnu",
     license = "NOASSERTION",
     versions = {
+        "0.42.2": https_tarball(
+            url = "https://static.crates.io/crates/windows_x86_64_gnu/windows_x86_64_gnu-0.42.2.crate",
+            hash = "sha256:8de912b8b8feb55c064867cf047dda097f92d51efad5b491dfb98f6bbb70cb36",
+            strip_prefix = "windows_x86_64_gnu-0.42.2",
+        ),
         "0.52.6": https_tarball(
             url = "https://static.crates.io/crates/windows_x86_64_gnu/windows_x86_64_gnu-0.52.6.crate",
             hash = "sha256:147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78",

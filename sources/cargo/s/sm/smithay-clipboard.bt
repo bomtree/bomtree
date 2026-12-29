@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/smithay-clipboard",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.2": https_tarball(
+            url = "https://static.crates.io/crates/smithay-clipboard/smithay-clipboard-0.7.2.crate",
+            hash = "sha256:cc8216eec463674a0e90f29e0ae41a4db573ec5b56b1c6c1c71615d249b6d846",
+            strip_prefix = "smithay-clipboard-0.7.2",
+        ),
+    },
+)

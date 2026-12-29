@@ -5,11 +5,6 @@ crate_versions(
     name = "cargo/linux-raw-sys",
     license = "NOASSERTION",
     versions = {
-        "0.9.4": https_tarball(
-            url = "https://static.crates.io/crates/linux-raw-sys/linux-raw-sys-0.9.4.crate",
-            hash = "sha256:cd945864f07fe9f5371a27ad7b52a172b4b499999f1d97574c9fa68373937e12",
-            strip_prefix = "linux-raw-sys-0.9.4",
-        ),
         "0.11.0": https_tarball(
             url = "https://static.crates.io/crates/linux-raw-sys/linux-raw-sys-0.11.0.crate",
             hash = "sha256:df1d3c3b53da64cf5760482273a98e575c651a67eec7f77df96b5b642de8f039",
@@ -19,6 +14,16 @@ crate_versions(
             url = "https://static.crates.io/crates/linux-raw-sys/linux-raw-sys-0.12.1.crate",
             hash = "sha256:32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53",
             strip_prefix = "linux-raw-sys-0.12.1",
+        ),
+        "0.4.15": https_tarball(
+            url = "https://static.crates.io/crates/linux-raw-sys/linux-raw-sys-0.4.15.crate",
+            hash = "sha256:d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab",
+            strip_prefix = "linux-raw-sys-0.4.15",
+        ),
+        "0.9.4": https_tarball(
+            url = "https://static.crates.io/crates/linux-raw-sys/linux-raw-sys-0.9.4.crate",
+            hash = "sha256:cd945864f07fe9f5371a27ad7b52a172b4b499999f1d97574c9fa68373937e12",
+            strip_prefix = "linux-raw-sys-0.9.4",
         ),
     },
 )

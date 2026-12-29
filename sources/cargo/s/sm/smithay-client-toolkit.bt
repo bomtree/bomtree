@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/smithay-client-toolkit",
+    license = "NOASSERTION",
+    versions = {
+        "0.19.2": https_tarball(
+            url = "https://static.crates.io/crates/smithay-client-toolkit/smithay-client-toolkit-0.19.2.crate",
+            hash = "sha256:3457dea1f0eb631b4034d61d4d8c32074caa6cd1ab2d59f2327bd8461e2c0016",
+            strip_prefix = "smithay-client-toolkit-0.19.2",
+        ),
+    },
+)

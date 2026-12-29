@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/embed-resource",
+    license = "NOASSERTION",
+    versions = {
+        "3.0.6": https_tarball(
+            url = "https://static.crates.io/crates/embed-resource/embed-resource-3.0.6.crate",
+            hash = "sha256:55a075fc573c64510038d7ee9abc7990635863992f83ebc52c8b433b8411a02e",
+            strip_prefix = "embed-resource-3.0.6",
+        ),
+    },
+)

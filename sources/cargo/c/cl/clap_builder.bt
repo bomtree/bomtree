@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:707eab41e9622f9139419d573eca0900137718000c517d47da73045f54331c3d",
             strip_prefix = "clap_builder-4.5.41",
         ),
+        "4.5.48": https_tarball(
+            url = "https://static.crates.io/crates/clap_builder/clap_builder-4.5.48.crate",
+            hash = "sha256:c2ba64afa3c0a6df7fa517765e31314e983f51dda798ffba27b988194fb65dc9",
+            strip_prefix = "clap_builder-4.5.48",
+        ),
         "4.5.59": https_tarball(
             url = "https://static.crates.io/crates/clap_builder/clap_builder-4.5.59.crate",
             hash = "sha256:370daa45065b80218950227371916a1633217ae42b2715b2287b606dcd618e24",
@@ -20,15 +25,15 @@ crate_versions(
             hash = "sha256:714a53001bf66416adb0e2ef5ac857140e7dc3a0c48fb28b2f10762fc4b5069f",
             strip_prefix = "clap_builder-4.6.0",
         ),
-        "4.6.7": https_tarball(
-            url = "https://static.crates.io/crates/clap_builder/clap_builder-4.6.7.crate",
-            hash = "sha256:ec0797fb7aeb1406c84efac526901f7ec3ead2124f946b494e72879d4b54704d",
-            strip_prefix = "clap_builder-4.6.7",
-        ),
         "4.6.10": https_tarball(
             url = "https://static.crates.io/crates/clap_builder/clap_builder-4.6.10.crate",
             hash = "sha256:a0ed97c96ef4efb3cc84e09fa388df4463e7cc3224ec38d7b1d9e45749333590",
             strip_prefix = "clap_builder-4.6.10",
+        ),
+        "4.6.7": https_tarball(
+            url = "https://static.crates.io/crates/clap_builder/clap_builder-4.6.7.crate",
+            hash = "sha256:ec0797fb7aeb1406c84efac526901f7ec3ead2124f946b494e72879d4b54704d",
+            strip_prefix = "clap_builder-4.6.7",
         ),
     },
 )

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/winit",
+    license = "NOASSERTION",
+    versions = {
+        "0.30.13": https_tarball(
+            url = "https://static.crates.io/crates/winit/winit-0.30.13.crate",
+            hash = "sha256:a6755fa58a9f8350bd1e472d4c3fcc25f824ec358933bba33306d0b63df5978d",
+            strip_prefix = "winit-0.30.13",
+        ),
+    },
+)

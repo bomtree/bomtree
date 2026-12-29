@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/clipboard-win",
+    license = "NOASSERTION",
+    versions = {
+        "5.4.1": https_tarball(
+            url = "https://static.crates.io/crates/clipboard-win/clipboard-win-5.4.1.crate",
+            hash = "sha256:bde03770d3df201d4fb868f2c9c59e66a3e4e2bd06692a0fe701e7103c7e84d4",
+            strip_prefix = "clipboard-win-5.4.1",
+        ),
+    },
+)

@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/xml-rs",
     license = "NOASSERTION",
     versions = {
+        "0.8.27": https_tarball(
+            url = "https://static.crates.io/crates/xml-rs/xml-rs-0.8.27.crate",
+            hash = "sha256:6fd8403733700263c6eb89f192880191f1b83e332f7a20371ddcf421c4a337c7",
+            strip_prefix = "xml-rs-0.8.27",
+        ),
         "0.8.29": https_tarball(
             url = "https://static.crates.io/crates/xml-rs/xml-rs-0.8.29.crate",
             hash = "sha256:e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7",

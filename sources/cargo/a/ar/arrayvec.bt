@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/arrayvec",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.6": https_tarball(
+            url = "https://static.crates.io/crates/arrayvec/arrayvec-0.7.6.crate",
+            hash = "sha256:7c02d123df017efcdfbd739ef81735b36c5ba83ec3c59c80a9d7ecc718f92e50",
+            strip_prefix = "arrayvec-0.7.6",
+        ),
+    },
+)

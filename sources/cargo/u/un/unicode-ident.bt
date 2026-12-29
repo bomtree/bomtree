@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:5a5f39404a5da50712a4c1eecf25e90dd62b613502b7e925fd4e4d19b5c96512",
             strip_prefix = "unicode-ident-1.0.18",
         ),
+        "1.0.19": https_tarball(
+            url = "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.19.crate",
+            hash = "sha256:f63a545481291138910575129486daeaf8ac54aee4387fe7906919f7830c7d9d",
+            strip_prefix = "unicode-ident-1.0.19",
+        ),
         "1.0.24": https_tarball(
             url = "https://static.crates.io/crates/unicode-ident/unicode-ident-1.0.24.crate",
             hash = "sha256:e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75",

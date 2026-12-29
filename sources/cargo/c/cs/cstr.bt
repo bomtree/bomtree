@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cstr",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.12": https_tarball(
+            url = "https://static.crates.io/crates/cstr/cstr-0.2.12.crate",
+            hash = "sha256:68523903c8ae5aacfa32a0d9ae60cadeb764e1da14ee0d26b1f3089f13a54636",
+            strip_prefix = "cstr-0.2.12",
+        ),
+    },
+)

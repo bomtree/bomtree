@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/zerocopy-derive",
     license = "NOASSERTION",
     versions = {
+        "0.8.27": https_tarball(
+            url = "https://static.crates.io/crates/zerocopy-derive/zerocopy-derive-0.8.27.crate",
+            hash = "sha256:88d2b8d9c68ad2b9e4340d7832716a4d21a22a1154777ad56ea55c51a9cf3831",
+            strip_prefix = "zerocopy-derive-0.8.27",
+        ),
         "0.8.39": https_tarball(
             url = "https://static.crates.io/crates/zerocopy-derive/zerocopy-derive-0.8.39.crate",
             hash = "sha256:4122cd3169e94605190e77839c9a40d40ed048d305bfdc146e7df40ab0f3e517",

@@ -15,5 +15,10 @@ crate_versions(
             hash = "sha256:6b0ca1155a9ecc25aa12e8313a119f32edf0255fea2f44839c4ac0a12b2ac157",
             strip_prefix = "memmap2-0.9.12",
         ),
+        "0.9.8": https_tarball(
+            url = "https://static.crates.io/crates/memmap2/memmap2-0.9.8.crate",
+            hash = "sha256:843a98750cd611cc2965a8213b53b43e715f13c37a9e096c6408e69990961db7",
+            strip_prefix = "memmap2-0.9.8",
+        ),
     },
 )

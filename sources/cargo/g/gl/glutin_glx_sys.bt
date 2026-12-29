@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/glutin_glx_sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.1": https_tarball(
+            url = "https://static.crates.io/crates/glutin_glx_sys/glutin_glx_sys-0.6.1.crate",
+            hash = "sha256:8a7bb2938045a88b612499fbcba375a77198e01306f52272e692f8c1f3751185",
+            strip_prefix = "glutin_glx_sys-0.6.1",
+        ),
+    },
+)

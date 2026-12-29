@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wayland-csd-frame",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.0": https_tarball(
+            url = "https://static.crates.io/crates/wayland-csd-frame/wayland-csd-frame-0.3.0.crate",
+            hash = "sha256:625c5029dbd43d25e6aa9615e88b829a5cad13b2819c4ae129fdbb7c31ab4c7e",
+            strip_prefix = "wayland-csd-frame-0.3.0",
+        ),
+    },
+)

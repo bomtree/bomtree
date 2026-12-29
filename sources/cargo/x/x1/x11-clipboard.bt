@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/x11-clipboard",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.3": https_tarball(
+            url = "https://static.crates.io/crates/x11-clipboard/x11-clipboard-0.9.3.crate",
+            hash = "sha256:662d74b3d77e396b8e5beb00b9cad6a9eccf40b2ef68cc858784b14c41d535a3",
+            strip_prefix = "x11-clipboard-0.9.3",
+        ),
+    },
+)

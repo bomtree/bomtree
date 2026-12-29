@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cgl",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.2": https_tarball(
+            url = "https://static.crates.io/crates/cgl/cgl-0.3.2.crate",
+            hash = "sha256:0ced0551234e87afee12411d535648dd89d2e7f34c78b753395567aff3d447ff",
+            strip_prefix = "cgl-0.3.2",
+        ),
+    },
+)

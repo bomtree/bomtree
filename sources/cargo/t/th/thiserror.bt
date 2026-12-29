@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:b6aaf5339b578ea85b50e080feb250a3e8ae8cfcdff9a461c9ec2904bc923f52",
             strip_prefix = "thiserror-1.0.69",
         ),
+        "2.0.17": https_tarball(
+            url = "https://static.crates.io/crates/thiserror/thiserror-2.0.17.crate",
+            hash = "sha256:f63587ca0f12b72a0600bcba1d40081f830876000bb46dd2337a3051618f4fc8",
+            strip_prefix = "thiserror-2.0.17",
+        ),
         "2.0.18": https_tarball(
             url = "https://static.crates.io/crates/thiserror/thiserror-2.0.18.crate",
             hash = "sha256:4288b5bcbc7920c07a1149a35cf9590a2aa808e0bc1eafaade0b80947865fbc4",

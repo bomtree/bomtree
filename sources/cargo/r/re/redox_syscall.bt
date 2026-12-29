@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/redox_syscall",
     license = "NOASSERTION",
     versions = {
+        "0.4.1": https_tarball(
+            url = "https://static.crates.io/crates/redox_syscall/redox_syscall-0.4.1.crate",
+            hash = "sha256:4722d768eff46b75989dd134e5c353f0d6296e5aaa3132e776cbdb56be7731aa",
+            strip_prefix = "redox_syscall-0.4.1",
+        ),
         "0.5.13": https_tarball(
             url = "https://static.crates.io/crates/redox_syscall/redox_syscall-0.5.13.crate",
             hash = "sha256:0d04b7d0ee6b4a0207a0a7adb104d23ecb0b47d6beae7152d0fa34b692b29fd6",

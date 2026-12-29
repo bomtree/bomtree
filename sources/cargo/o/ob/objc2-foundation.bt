@@ -1,0 +1,19 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/objc2-foundation",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.2": https_tarball(
+            url = "https://static.crates.io/crates/objc2-foundation/objc2-foundation-0.2.2.crate",
+            hash = "sha256:0ee638a5da3799329310ad4cfa62fbf045d5f56e3ef5ba4149e7452dcf89d5a8",
+            strip_prefix = "objc2-foundation-0.2.2",
+        ),
+        "0.3.2": https_tarball(
+            url = "https://static.crates.io/crates/objc2-foundation/objc2-foundation-0.3.2.crate",
+            hash = "sha256:e3e0adef53c21f888deb4fa59fc59f7eb17404926ee8a6f59f5df0fd7f9f3272",
+            strip_prefix = "objc2-foundation-0.3.2",
+        ),
+    },
+)

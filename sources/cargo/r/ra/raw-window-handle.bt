@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/raw-window-handle",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.2": https_tarball(
+            url = "https://static.crates.io/crates/raw-window-handle/raw-window-handle-0.6.2.crate",
+            hash = "sha256:20675572f6f24e9e76ef639bc5552774ed45f1c30e2951e1e99c59888861c539",
+            strip_prefix = "raw-window-handle-0.6.2",
+        ),
+    },
+)

@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:1171693293099992e19cddea4e8b849964e9846f4acee11b3948bcc337be8776",
             strip_prefix = "libc-0.2.174",
         ),
+        "0.2.176": https_tarball(
+            url = "https://static.crates.io/crates/libc/libc-0.2.176.crate",
+            hash = "sha256:58f929b4d672ea937a23a1ab494143d968337a5f47e56d0815df1e0890ddf174",
+            strip_prefix = "libc-0.2.176",
+        ),
         "0.2.182": https_tarball(
             url = "https://static.crates.io/crates/libc/libc-0.2.182.crate",
             hash = "sha256:6800badb6cb2082ffd7b6a67e6125bb39f18782f793520caee8cb8846be06112",

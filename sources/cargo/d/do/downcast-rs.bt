@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/downcast-rs",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.1": https_tarball(
+            url = "https://static.crates.io/crates/downcast-rs/downcast-rs-1.2.1.crate",
+            hash = "sha256:75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2",
+            strip_prefix = "downcast-rs-1.2.1",
+        ),
+    },
+)

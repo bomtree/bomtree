@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tiny-skia-path",
+    license = "NOASSERTION",
+    versions = {
+        "0.11.4": https_tarball(
+            url = "https://static.crates.io/crates/tiny-skia-path/tiny-skia-path-0.11.4.crate",
+            hash = "sha256:9c9e7fc0c2e86a30b117d0462aa261b72b7a99b7ebd7deb3a14ceda95c5bdc93",
+            strip_prefix = "tiny-skia-path-0.11.4",
+        ),
+    },
+)

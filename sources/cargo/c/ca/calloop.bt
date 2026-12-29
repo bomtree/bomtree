@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/calloop",
+    license = "NOASSERTION",
+    versions = {
+        "0.13.0": https_tarball(
+            url = "https://static.crates.io/crates/calloop/calloop-0.13.0.crate",
+            hash = "sha256:b99da2f8558ca23c71f4fd15dc57c906239752dd27ff3c00a1d56b685b7cbfec",
+            strip_prefix = "calloop-0.13.0",
+        ),
+    },
+)

@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/bumpalo",
     license = "NOASSERTION",
     versions = {
+        "3.19.0": https_tarball(
+            url = "https://static.crates.io/crates/bumpalo/bumpalo-3.19.0.crate",
+            hash = "sha256:46c5e41b57b8bba42a04676d81cb89e9ee8e859a1a66f80a5a72e1cb76b34d43",
+            strip_prefix = "bumpalo-3.19.0",
+        ),
         "3.19.1": https_tarball(
             url = "https://static.crates.io/crates/bumpalo/bumpalo-3.19.1.crate",
             hash = "sha256:5dd9dc738b7a8311c7ade152424974d8115f2cdad61e8dab8dac9f2362298510",
