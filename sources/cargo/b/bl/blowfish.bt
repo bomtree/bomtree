@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/blowfish",
+    license = "NOASSERTION",
+    versions = {
+        "0.10.0": https_tarball(
+            url = "https://static.crates.io/crates/blowfish/blowfish-0.10.0.crate",
+            hash = "sha256:62ce3946557b35e71d1bbe07ec385073ce9eda05043f95de134eb578fcf1a298",
+            strip_prefix = "blowfish-0.10.0",
+        ),
+    },
+)
