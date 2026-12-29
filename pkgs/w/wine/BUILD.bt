@@ -11,7 +11,7 @@ def _wine_build_cmd(ctx):
         "--prefix=/usr",
         "--libdir=/usr/lib",
         "--enable-win64",
-        "--without-mingw",
+        "--with-mingw=clang",
         "--without-x",
         "--without-wayland",
         "--without-opengl",
@@ -40,8 +40,10 @@ def _wine_build_cmd(ctx):
     ]
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'LLVM_LIBDIR="$(ls -d /usr/lib/bomtree/llvm-* 2>/dev/null | head -n1 || true)"',
+        'if [ -n "$LLVM_LIBDIR" ]; then export LD_LIBRARY_PATH="$LLVM_LIBDIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; fi',
         'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
-        'CFLAGS="${CFLAGS:--O2}" CXXFLAGS="${CXXFLAGS:--O2}" ./configure ' + " ".join(flags),
+        'CFLAGS="${CFLAGS:--O2}" CXXFLAGS="${CXXFLAGS:--O2}" CROSSCFLAGS="${CROSSCFLAGS:--O2}" ./configure ' + " ".join(flags),
         'make -j"$JOBS"',
         'make install DESTDIR="$OUT/out"',
         'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
@@ -75,6 +77,9 @@ autotools_package(
         "//pkgs/f/flex",
         "//pkgs/p/perl",
         "//pkgs/p/pkg-config",
+        "//pkgs/l/llvm",
+        "//pkgs/c/clang",
+        "//pkgs/l/lld",
     ],
     runtime_deps = lambda ctx: [
         "//pkgs/g/gnutls",
