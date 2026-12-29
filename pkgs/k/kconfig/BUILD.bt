@@ -1,0 +1,110 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _kconfig_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    setup_lines = [
+        "set -eu",
+        "rm -rf po poqm",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    cmake_flags = [
+        "cmake -S . -B build -G Ninja",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=OFF",
+        "-DBUILD_QCH=OFF",
+        "-DKCONFIG_USE_QML=OFF",
+    ]
+    if not is_darwin:
+        setup_lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            'set -- /usr/lib/bomtree/qt-*; QT_LIBDIR="$1"',
+            r"""if [ -d /usr/lib/cmake/Qt6 ] && [ -d "$QT_LIBDIR" ]; then
+  python3 -c 'import pathlib, re, shutil, sys
+qt_lib = sys.argv[1]
+dst_root = pathlib.Path(sys.argv[2]).resolve() / "lib" / "cmake"
+if list(pathlib.Path("/usr/lib").glob("libQt6Core.so.*.*")):
+    sys.exit(0)
+dst_root.mkdir(parents=True, exist_ok=True)
+cmake_root = pathlib.Path("/usr/lib/cmake")
+for src_dir in sorted(cmake_root.glob("Qt6*")):
+    if not src_dir.is_dir():
+        continue
+    dst_dir = dst_root / src_dir.name
+    shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
+    for f in dst_dir.rglob("*.cmake"):
+        s = f.read_text()
+        s = re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)", "set(_IMPORT_PREFIX \"/usr\")", s)
+        s = re.sub(r"if\(_IMPORT_PREFIX STREQUAL \"/\"\)\s*set\(_IMPORT_PREFIX \"\"\)\s*endif\(\)", "set(_IMPORT_PREFIX \"/usr\")", s)
+        s = re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)", "set(PACKAGE_PREFIX_DIR \"/usr\")", s)
+        s = re.sub(r"get_filename_component\(QT6_INSTALL_PREFIX \$\{CMAKE_CURRENT_LIST_DIR\}/\.\./\.\./\.\./ ABSOLUTE\)", "set(QT6_INSTALL_PREFIX \"/usr\")", s)
+        s = re.sub(r"(?<!libexec/)\$\{_IMPORT_PREFIX\}/lib/(libQt6[^\";\s\)]*)", qt_lib + r"/\1", s)
+        s = re.sub(r"(?<!libexec/)/usr/lib/(libQt6[^\";\s\)]*)", qt_lib + r"/\1", s)
+        f.write_text(s)
+' "$QT_LIBDIR" ../bomtree-cmake
+fi""",
+        ])
+        cmake_flags.extend([
+            "-DCMAKE_C_COMPILER=/usr/lib/bomtree-wrappers/bin/cc",
+            "-DCMAKE_CXX_COMPILER=/usr/lib/bomtree-wrappers/bin/c++",
+            "-DCMAKE_SKIP_RPATH=ON",
+            '-DCMAKE_PREFIX_PATH="$PWD/../bomtree-cmake;/usr"',
+            '-DQt6_DIR="$PWD/../bomtree-cmake/lib/cmake/Qt6"',
+        ])
+        configure_cmd = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" ' + " ".join(cmake_flags)
+    else:
+        configure_cmd = " ".join(cmake_flags)
+
+    return "\n".join(setup_lines + [
+        configure_cmd,
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+def _kconfig_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/kconfig-*/libKF6ConfigCore.*dylib 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/kconfig-*/libKF6ConfigGui.*dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/kconfig-*/libKF6ConfigCore.so* 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/kconfig-*/libKF6ConfigGui.so* 2>/dev/null)"'
+
+c_package(
+    name = "kconfig",
+    version = "6.33.0",
+    default = True,
+    description = "KDE Frameworks 6 persistent platform-independent application settings",
+    license = "LGPL-2.0-or-later",
+    homepage = "https://invent.kde.org/frameworks/kconfig",
+    src = https_tarball(
+        url = "https://github.com/KDE/kconfig/archive/refs/tags/v6.33.0.tar.gz",
+        hash = "sha256:34431bf588913af84c5c2d050b154f2c923bbfa810623c7a6bbb9045cb1b033b",
+        strip_prefix = "kconfig-6.33.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/e/extra-cmake-modules",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/e/extra-cmake-modules",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/q/qt",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/d/dbus",
+        "//pkgs/g/glibc",
+        "//pkgs/m/mesa",
+        "//pkgs/q/qt",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _kconfig_build_cmd,
+    test_cmd = _kconfig_test_cmd,
+)
