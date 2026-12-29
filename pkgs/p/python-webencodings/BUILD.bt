@@ -25,6 +25,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://github.com/CourtBouillon/webencodings",
+    description = "Character encoding aliases for legacy web content in Python",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/d5/a0/8fd707bcb776a7be556bad06a2ea5fb9bd519df78ef8e26f70ccf0f38bff/webencodings-0.6.1.tar.gz",
         hash = "sha256:565f9ad031c702dae404e27a099e3e09186a3ab1b9520f06d215502b651fd910",

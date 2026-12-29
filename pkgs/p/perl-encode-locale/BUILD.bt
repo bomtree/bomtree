@@ -8,6 +8,7 @@ package(
     license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
     purl = "pkg:bomtree/perl-encode-locale@1.05",
     homepage = "https://metacpan.org/dist/Encode-Locale",
+    description = "Determine the locale encoding in Perl",
     src = https_tarball(
         url = "https://cpan.metacpan.org/authors/id/G/GA/GAAS/Encode-Locale-1.05.tar.gz",
         hash = "sha256:176fa02771f542a4efb1dbc2a4c928e8f4391bf4078473bd6040d8f11adb0ec1",

@@ -24,6 +24,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://www.chiark.greenend.org.uk/~sgtatham/putty/",
+    description = "Free SSH, Telnet, and serial console client",
     src = https_tarball(
         url = "https://the.earth.li/~sgtatham/putty/0.85/putty-0.85.tar.gz",
         hash = "sha256:13fd4db2936d03b73812a7bcc2a658e4dd29cc776a56c3670a7fc6f1a0ee8af8",

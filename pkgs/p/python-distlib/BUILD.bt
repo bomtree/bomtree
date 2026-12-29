@@ -23,6 +23,7 @@ c_package(
     default = True,
     license = "Python-2.0.1",
     homepage = "https://github.com/pypa/distlib",
+    description = "Low-level distribution and packaging utilities for Python",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/45/30/f92307340139a1313826cf048b116353d3d188b2df690f4c67cfbcfd23e2/distlib-0.4.5.tar.gz",
         hash = "sha256:0e40821787eb8831fad1a5a240bc1492f4b206dac47b2f6307576109a6539020",

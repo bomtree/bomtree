@@ -49,6 +49,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://mutagen.readthedocs.io",
+    description = "Python module for handling audio metadata",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/df/70/1675da133ea92227da41bf5b24e1c66be597ff736a1533ade41da986852f/mutagen-1.48.1.tar.gz",
         hash = "sha256:8f95637ab9f6f305cec6bd1294e197debe207998e3e068596563c74f86b0a173",

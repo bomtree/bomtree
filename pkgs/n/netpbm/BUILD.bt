@@ -55,6 +55,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause AND GPL-2.0-or-later AND IJG AND MIT AND Public-Domain",
     homepage = "https://netpbm.sourceforge.net/",
+    description = "Toolkit for manipulation and conversion of graphic images",
     src = https_tarball(
         url = "https://downloads.sourceforge.net/project/netpbm/super_stable/10.86.51/netpbm-10.86.51.tgz",
         hash = "sha256:17d41387e7343da10925690b813ba91c6bd901b417e51500ba4272556a4e5302",

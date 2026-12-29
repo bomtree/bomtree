@@ -43,6 +43,7 @@ c_package(
     default = True,
     license = "AGPL-3.0-or-later",
     homepage = "https://mupdf.com/",
+    description = "Lightweight PDF, XPS, and e-book viewer and toolkit",
     ignored_cves = {
         "CVE-2025-71382": "Not affected: fixed upstream in MuPDF 1.27.0-rc1 (commit 70b71ab22e6de4d4c44cd301c88231f623a4e94e); value_from_inheritable_property() in 1.28.7 source/html/css-apply.c is iterative (while loop), not recursive. The match is due to CNA defaultStatus=affected.",
     },

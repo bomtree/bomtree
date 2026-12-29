@@ -33,6 +33,7 @@ c_package(
     default = True,
     license = "GPL-2.0-or-later AND GPL-3.0-or-later",
     homepage = "https://man-db.gitlab.io/man-db/",
+    description = "On-line manual database and man page reader utilities",
     src = https_tarball(
         url = "https://deb.debian.org/debian/pool/main/m/man-db/man-db_2.13.3.orig.tar.xz",
         hash = "sha256:7c10ac705433c740af91264fc29eee471090ead63a408541ab9736284a8c9deb",

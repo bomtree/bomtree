@@ -14,6 +14,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/hukkin/tomli",
+    description = "Minimalistic TOML parser for Python",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/b0/78/9ad63712633ed3ab5cc1a648d863d7e7da371e9425e209555a0fe711b695/tomli-2.5.0.tar.gz",
         hash = "sha256:264507556cd8b8c8e7c6ee037cdf443a463f03f4c958e57195e3d369711b8ff6",

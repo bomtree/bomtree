@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT-open-group",
     homepage = "https://gitlab.freedesktop.org/xorg/lib/libxdmcp",
+    description = "X11 Display Manager Control Protocol library",
     src = https_tarball(
         url = "https://xorg.freedesktop.org/archive/individual/lib/libXdmcp-1.1.5.tar.xz",
         hash = "sha256:d8a5222828c3adab70adf69a5583f1d32eb5ece04304f7f8392b6a353aa2228c",

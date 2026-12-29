@@ -49,6 +49,7 @@ autotools_package(
     default = True,
     license = "BSD-3-Clause-Attribution",
     homepage = "https://www.cyrusimap.org/sasl/",
+    description = "Cyrus Simple Authentication and Security Layer (SASL) library",
     ignored_cves = {
         "CVE-2026-129483": "Not affected: vulnerability is in the optional SRP server plugin (plugins/srp.c), which is disabled by default and explicitly disabled via --disable-srp so libsrp.so is never compiled or installed (upstream removed the SRP plugin in commit fb3724f43d).",
     },

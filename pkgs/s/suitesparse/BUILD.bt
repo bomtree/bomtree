@@ -34,6 +34,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause AND LGPL-2.1-or-later",
     homepage = "https://people.engr.tamu.edu/davis/suitesparse.html",
+    description = "Suite of sparse matrix algorithms and libraries",
     src = https_tarball(
         url = "https://github.com/DrTimothyAldenDavis/SuiteSparse/archive/refs/tags/v7.14.1.tar.gz",
         hash = "sha256:81e560e1f74546df139edb765b3f5bc865866da23062312ffe8fd821063c8397",

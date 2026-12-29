@@ -31,6 +31,7 @@ autotools_package(
     default = True,
     license = "OLDAP-2.8",
     homepage = "https://www.openldap.org/",
+    description = "Open-source implementation of the Lightweight Directory Access Protocol (LDAP)",
     src = https_tarball(
         url = "https://www.openldap.org/software/download/OpenLDAP/openldap-release/openldap-2.7.2.tgz",
         hash = "sha256:aad731aa22118ff327b9b4ddfc4b6f18ef9476586205da88a532e90940b523d2",

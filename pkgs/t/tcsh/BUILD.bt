@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://www.tcsh.org/",
+    description = "Enhanced version of the Berkeley UNIX C shell (csh)",
     src = https_tarball(
         url = "https://astron.com/pub/tcsh/tcsh-6.24.16.tar.gz",
         hash = "sha256:4208cf4630fb64d91d81987f854f9570a5a0e8a001a92827def37d0ed8f37364",

@@ -19,6 +19,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/docbook/xslt10-stylesheets",
+    description = "XSL stylesheets for transforming DocBook XML documents",
     src = https_tarball(
         url = "https://github.com/docbook/xslt10-stylesheets/releases/download/release%2F1.79.2/docbook-xsl-nons-1.79.2.tar.bz2",
         hash = "sha256:ee8b9eca0b7a8f89075832a2da7534bce8c5478fc8fc2676f512d5d87d832102",

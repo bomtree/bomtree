@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT-open-group",
     homepage = "https://gitlab.freedesktop.org/xorg/lib/libice",
+    description = "X11 Inter-Client Exchange library",
     src = https_tarball(
         url = "https://xorg.freedesktop.org/archive/individual/lib/libICE-1.1.2.tar.xz",
         hash = "sha256:974e4ed414225eb3c716985df9709f4da8d22a67a2890066bc6dfc89ad298625",

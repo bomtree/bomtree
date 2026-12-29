@@ -8,6 +8,7 @@ package(
     license = "Artistic-1.0-Perl OR GPL-1.0-or-later",
     purl = "pkg:bomtree/perl-uri@5.40",
     homepage = "https://github.com/libwww-perl/URI",
+    description = "Uniform Resource Identifiers (absolute and relative) for Perl",
     src = https_tarball(
         url = "https://cpan.metacpan.org/authors/id/O/OA/OALDERS/URI-5.40.tar.gz",
         hash = "sha256:ef5d2ef099a1a24a6e83ffe543de73337805d3d39c00b84fa205d725ad1a1b63",

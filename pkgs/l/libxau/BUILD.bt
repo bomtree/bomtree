@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT-open-group",
     homepage = "https://gitlab.freedesktop.org/xorg/lib/libxau",
+    description = "X11 authorization protocol library",
     src = https_tarball(
         url = "https://xorg.freedesktop.org/archive/individual/lib/libXau-1.0.12.tar.xz",
         hash = "sha256:74d0e4dfa3d39ad8939e99bda37f5967aba528211076828464d2777d477fc0fb",

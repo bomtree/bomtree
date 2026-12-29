@@ -22,6 +22,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://urllib3.readthedocs.io",
+    description = "HTTP library with thread-safe connection pooling and file post support for Python",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/d4/a4/bbf89623456fed491a6620fb1983795ae40d3bdd29baa3816895f4047240/urllib3-2.8.1.tar.gz",
         hash = "sha256:e7d3300530d62cdca7358781619e2d9ec169098e948ec0a2c5bef45b652f6b95",

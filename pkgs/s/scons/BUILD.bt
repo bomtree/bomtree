@@ -40,6 +40,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://scons.org/",
+    description = "Software construction tool written in Python",
     src = https_tarball(
         url = "https://github.com/SCons/scons/archive/refs/tags/4.11.1.tar.gz",
         hash = "sha256:9087b5068572e9e4d9347c987e3fa5ab0edf3fa84935f7ac5c0508792bb7a776",

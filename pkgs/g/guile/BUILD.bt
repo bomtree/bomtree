@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "LGPL-3.0-or-later",
     homepage = "https://www.gnu.org/software/guile/",
+    description = "GNU Ubiquitous Intelligent Language for Extensions (Scheme interpreter)",
     src = https_tarball(
         url = "https://mirrors.kernel.org/gnu/guile/guile-3.0.12.tar.xz",
         hash = "sha256:3054cf7d383eb94c3e197e0cfb1389c3da07d2259a918a4166eb257badba5359",

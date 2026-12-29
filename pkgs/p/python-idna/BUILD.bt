@@ -37,6 +37,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://github.com/kjd/idna",
+    description = "Internationalized Domain Names in Applications (IDNA) library for Python",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/f4/93/83426e4c44739bb1a111a50d9bbb4a6153da9626b0a662a5abf646d95a02/idna-3.22.tar.gz",
         hash = "sha256:136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed",

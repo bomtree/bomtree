@@ -44,6 +44,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://www.unidata.ucar.edu/software/netcdf/",
+    description = "Libraries and tools for array-oriented scientific data (NetCDF)",
     src = https_tarball(
         url = "https://github.com/Unidata/netcdf-c/archive/refs/tags/v4.10.1.tar.gz",
         hash = "sha256:33c27231c478c3b35da7c7758fbdd02da1fe407abcb16ddfe195f69d164f930d",

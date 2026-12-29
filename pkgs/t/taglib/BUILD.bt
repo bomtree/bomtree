@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "LGPL-2.1-or-later OR MPL-1.1",
     homepage = "https://taglib.org/",
+    description = "Library for reading and editing metadata of popular audio formats",
     src = https_tarball(
         url = "https://github.com/taglib/taglib/releases/download/v2.3.2/taglib-2.3.2.tar.gz",
         hash = "sha256:3ca2d8afaa7f1cf7f6ed10e511ebc368bfacd6dcaa3dbfa690b89e502e8963dc",

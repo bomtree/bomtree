@@ -25,6 +25,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/shibukawa/imagesize_py",
+    description = "Pure Python library for reading image dimensions from file headers",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/4e/fb/adf4e1fb668393ecc68a7bc6dda026fc9c398aebe9c9f087ef0b30084dba/imagesize-2.0.2.tar.gz",
         hash = "sha256:04bb6059acb22cbc4bc4bd6f292bd8ade46cd9fa0aa26095eb94e21611d38196",

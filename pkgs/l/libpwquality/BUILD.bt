@@ -27,6 +27,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause OR GPL-2.0-or-later",
     homepage = "https://github.com/libpwquality/libpwquality",
+    description = "Library for password quality checking and random password generation",
     src = https_tarball(
         url = "https://github.com/libpwquality/libpwquality/releases/download/libpwquality-1.5.0/libpwquality-1.5.0.tar.bz2",
         hash = "sha256:d6919e7407be27828e3f1606c308562c2aa2497a33c156864056072b3d009d62",

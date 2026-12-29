@@ -41,6 +41,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/rui314/mold",
+    description = "Modern high-speed drop-in replacement linker for Unix systems",
     src = https_tarball(
         url = "https://github.com/rui314/mold/archive/refs/tags/v2.42.1.tar.gz",
         hash = "sha256:0580221bfdad7148ceeafd0ad3c1c7b3ca9e66b45950405230cc3f81a205c816",

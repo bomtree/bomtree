@@ -18,6 +18,7 @@ c_package(
     default = True,
     license = "MIT",
     homepage = "https://github.com/tats/w3m",
+    description = "Text-based web browser and pager",
     src = https_tarball(
         url = "https://github.com/tats/w3m/archive/refs/tags/v0.5.3+git20230121.tar.gz",
         hash = "sha256:fdc7d55d3c0104db26aa9759db34f37e5eee03f44c868796e3bbfb8935c96e39",

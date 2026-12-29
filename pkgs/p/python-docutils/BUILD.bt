@@ -117,6 +117,7 @@ c_package(
     default = True,
     license = "BSD-0-Clause AND BSD-2-Clause AND GPL-3.0-or-later",
     homepage = "https://docutils.sourceforge.io/",
+    description = "Text processing system for reStructuredText documentation in Python",
     src = https_tarball(
         url = "https://files.pythonhosted.org/packages/7b/23/ea3a45c92502f5ce03735e02bbd9ce2f140817a0768f728cfa7307f7acc5/docutils-0.23.2.tar.gz",
         hash = "sha256:fec9e0c783ddf63dd47727924e28382f5ba2ceae089eb68f150781cd8c4a8bee",

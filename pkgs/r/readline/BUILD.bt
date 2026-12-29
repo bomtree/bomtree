@@ -7,6 +7,7 @@ c_package(
     default = True,
     license = "GPL-3.0-or-later",
     homepage = "https://tiswww.case.edu/php/chet/readline/rltop.html",
+    description = "GNU library for command-line editing and history",
     src = https_tarball(
         url = "https://ftpmirror.gnu.org/gnu/readline/readline-8.3.tar.gz",
         hash = "sha256:fe5383204467828cd495ee8d1d3c037a7eba1389c22bc6a041f627976f9061cc",

@@ -29,6 +29,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause AND LGPL-2.1-or-later",
     homepage = "https://www.musepack.net/",
+    description = "Musepack (MPC) audio compression library and utilities",
     src = https_tarball(
         url = "https://cdn.netbsd.org/pub/pkgsrc/distfiles/musepack_src_r475.tar.gz",
         hash = "sha256:a4b1742f997f83e1056142d556a8c20845ba764b70365ff9ccf2e3f81c427b2b",

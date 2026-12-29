@@ -7,6 +7,7 @@ autotools_package(
     default = True,
     license = "MIT",
     homepage = "https://gitlab.freedesktop.org/xorg/font/util",
+    description = "X.Org font package creation and installation utilities",
     src = https_tarball(
         url = "https://xorg.freedesktop.org/archive/individual/font/font-util-1.4.2.tar.xz",
         hash = "sha256:02e4f8afdcf03cc8372ca9c37aa104b1e36b47722dbc79531be08f0a4c622999",

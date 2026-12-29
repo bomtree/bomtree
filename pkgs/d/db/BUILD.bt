@@ -30,6 +30,7 @@ c_package(
     default = True,
     license = "AGPL-3.0-only",
     homepage = "https://www.oracle.com/database/technologies/related/berkeleydb.html",
+    description = "Oracle Berkeley DB embedded key-value database library",
     src = https_tarball(
         url = "https://download.oracle.com/berkeley-db/db-18.1.40.tar.gz",
         hash = "sha256:0cecb2ef0c67b166de93732769abdeba0555086d51de1090df325e18ee8da9c8",

@@ -32,6 +32,7 @@ c_package(
     default = True,
     license = "BSD-3-Clause",
     homepage = "https://www.assimp.org/",
+    description = "Open Asset Import Library for loading 3D model formats",
     src = https_tarball(
         url = "https://github.com/assimp/assimp/archive/refs/tags/v6.0.6.tar.gz",
         hash = "sha256:5f7ed412b76575621df0525a762b31da5874afff352b3a890c6308db4ac7204c",

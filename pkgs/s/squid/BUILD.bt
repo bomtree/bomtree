@@ -48,6 +48,7 @@ autotools_package(
     default = True,
     license = "GPL-2.0-or-later",
     homepage = "https://www.squid-cache.org/",
+    description = "Full-featured caching HTTP and HTTPS proxy server",
     src = https_tarball(
         url = "https://github.com/squid-cache/squid/releases/download/SQUID_7_8/squid-7.8.tar.xz",
         hash = "sha256:52cd716f568faccbd3e237d77fd3518cbfe1548dfa2ebd8871b5a112e8ab0063",
