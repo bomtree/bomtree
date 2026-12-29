@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/mio",
     license = "NOASSERTION",
     versions = {
+        "0.8.11": https_tarball(
+            url = "https://static.crates.io/crates/mio/mio-0.8.11.crate",
+            hash = "sha256:a4a650543ca06a924e8b371db273b2756685faae30f8487da1b56505a8f78b0c",
+            strip_prefix = "mio-0.8.11",
+        ),
         "1.0.4": https_tarball(
             url = "https://static.crates.io/crates/mio/mio-1.0.4.crate",
             hash = "sha256:78bed444cc8a2160f01cbcf811ef18cac863ad68ae8ca62092e8db51d51c761c",

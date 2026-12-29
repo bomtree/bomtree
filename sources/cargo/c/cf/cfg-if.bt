@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/cfg-if",
     license = "NOASSERTION",
     versions = {
+        "1.0.0": https_tarball(
+            url = "https://static.crates.io/crates/cfg-if/cfg-if-1.0.0.crate",
+            hash = "sha256:baf1de4339761588bc0619e3cbc0120ee582ebb74b53b4efbf79117bd2da40fd",
+            strip_prefix = "cfg-if-1.0.0",
+        ),
         "1.0.1": https_tarball(
             url = "https://static.crates.io/crates/cfg-if/cfg-if-1.0.1.crate",
             hash = "sha256:9555578bc9e57714c812a1f84e4fc5b4d21fcb063490c624de019f7464c91268",

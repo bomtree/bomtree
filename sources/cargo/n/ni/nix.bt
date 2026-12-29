@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/nix",
     license = "NOASSERTION",
     versions = {
+        "0.27.1": https_tarball(
+            url = "https://static.crates.io/crates/nix/nix-0.27.1.crate",
+            hash = "sha256:2eb04e9c688eff1c89d72b407f168cf79bb9e867a9d3323ed6c01519eb9cc053",
+            strip_prefix = "nix-0.27.1",
+        ),
         "0.30.1": https_tarball(
             url = "https://static.crates.io/crates/nix/nix-0.30.1.crate",
             hash = "sha256:74523f3a35e05aba87a1d978330aef40f67b0304ac79c1c00b294c9830543db6",
@@ -20,19 +25,5 @@ crate_versions(
             hash = "sha256:77730ed34f01f4990cb2ea67fec715ecebc6fab9a6396cf83c5529b13f581bdc",
             strip_prefix = "nix-0.32.0",
         ),
-    },
-    ignored_cves = {
-        "CVE-2026-110449": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix package manager",
-        "CVE-2026-110450": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix package manager",
-        "CVE-2026-110451": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix package manager",
-        "CVE-2026-110452": "Not Rust *nix bindings crate nix; affects NixOS Nix package manager multi-user installer",
-        "CVE-2026-110453": "Not Rust *nix bindings crate nix; affects NixOS Nix package manager",
-        "CVE-2026-64846": "Not Rust *nix bindings crate nix; affects NixOS Nix package manager",
-        "CVE-2025-52993": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix/Guix package managers",
-        "CVE-2025-52992": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix/Guix package managers",
-        "CVE-2025-52991": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix/Guix package managers",
-        "CVE-2025-46416": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix/Guix package managers",
-        "CVE-2025-46415": "Not Rust *nix bindings crate nix; affects NixOS Nix/Lix/Guix package managers",
-        "CVE-2024-51481": "Not Rust *nix bindings crate nix; affects NixOS Nix package manager on macOS",
     },
 )

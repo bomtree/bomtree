@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/serde",
     license = "NOASSERTION",
     versions = {
+        "1.0.198": https_tarball(
+            url = "https://static.crates.io/crates/serde/serde-1.0.198.crate",
+            hash = "sha256:9846a40c979031340571da2545a4e5b7c4163bdae79b301d5f86d03979451fcc",
+            strip_prefix = "serde-1.0.198",
+        ),
         "1.0.228": https_tarball(
             url = "https://static.crates.io/crates/serde/serde-1.0.228.crate",
             hash = "sha256:9a8e94ea7f378bd32cbbd37198a4a91436180c5bb472411e48b5ec2e2124ae9e",

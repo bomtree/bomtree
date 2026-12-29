@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/libc",
     license = "NOASSERTION",
     versions = {
+        "0.2.153": https_tarball(
+            url = "https://static.crates.io/crates/libc/libc-0.2.153.crate",
+            hash = "sha256:9c198f91728a82281a64e1f4f9eeb25d82cb32a5de251c6bd1b5154d63a8e7bd",
+            strip_prefix = "libc-0.2.153",
+        ),
         "0.2.174": https_tarball(
             url = "https://static.crates.io/crates/libc/libc-0.2.174.crate",
             hash = "sha256:1171693293099992e19cddea4e8b849964e9846f4acee11b3948bcc337be8776",

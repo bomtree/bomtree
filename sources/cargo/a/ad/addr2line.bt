@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/addr2line",
     license = "NOASSERTION",
     versions = {
+        "0.21.0": https_tarball(
+            url = "https://static.crates.io/crates/addr2line/addr2line-0.21.0.crate",
+            hash = "sha256:8a30b2e23b9e17a9f90641c7ab1549cd9b44f296d3ccbf309d2863cfe398a0cb",
+            strip_prefix = "addr2line-0.21.0",
+        ),
         "0.25.1": https_tarball(
             url = "https://static.crates.io/crates/addr2line/addr2line-0.25.1.crate",
             hash = "sha256:1b5d307320b3181d6d7954e663bd7c774a838b8220fe0593c86d9fb09f498b4b",

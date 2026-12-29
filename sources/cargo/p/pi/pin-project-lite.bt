@@ -5,20 +5,25 @@ crate_versions(
     name = "cargo/pin-project-lite",
     license = "NOASSERTION",
     versions = {
+        "0.2.14": https_tarball(
+            url = "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.14.crate",
+            hash = "sha256:bda66fc9667c18cb2758a2ac84d1167245054bcf85d5d1aaa6923f45801bdd02",
+            strip_prefix = "pin-project-lite-0.2.14",
+        ),
         "0.2.16": https_tarball(
             url = "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.16.crate",
             hash = "sha256:3b3cff922bd51709b605d9ead9aa71031d81447142d828eb4a6eba76fe619f9b",
             strip_prefix = "pin-project-lite-0.2.16",
         ),
-        "0.2.19": https_tarball(
-            url = "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.19.crate",
-            hash = "sha256:f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe",
-            strip_prefix = "pin-project-lite-0.2.19",
-        ),
         "0.2.17": https_tarball(
             url = "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.17.crate",
             hash = "sha256:a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd",
             strip_prefix = "pin-project-lite-0.2.17",
+        ),
+        "0.2.19": https_tarball(
+            url = "https://static.crates.io/crates/pin-project-lite/pin-project-lite-0.2.19.crate",
+            hash = "sha256:f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe",
+            strip_prefix = "pin-project-lite-0.2.19",
         ),
     },
 )
