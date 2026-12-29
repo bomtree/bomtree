@@ -1,0 +1,67 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    cmds = [
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/zope_interface-8.7.dist-info"',
+        'mkdir -p "$SITE/zope" "$DIST"',
+        'cp -r src/zope/interface "$SITE/zope/interface"',
+        'rm -f "$SITE/zope/interface/"*.c',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: zope.interface",
+        "Version: 8.7",
+        "Summary: Interfaces for Python",
+        "License: ZPL-2.1",
+        "EOF",
+        'if [ -f LICENSE.txt ]; then mkdir -p "$OUT/out/usr/share/licenses/python-zope-interface" && cp LICENSE.txt "$OUT/out/usr/share/licenses/python-zope-interface/"; fi',
+        'if [ -f COPYRIGHT.txt ]; then mkdir -p "$OUT/out/usr/share/licenses/python-zope-interface" && cp COPYRIGHT.txt "$OUT/out/usr/share/licenses/python-zope-interface/"; fi',
+    ]
+    if ctx.target.os != "darwin":
+        cmds.extend([
+            'EXT_SUFFIX="$(python3 -c "import sysconfig; print(sysconfig.get_config_var(\'EXT_SUFFIX\'))")"',
+            'gcc -shared -fPIC -O2 -I/usr/include/python3.13 src/zope/interface/_zope_interface_coptimizations.c -o "$SITE/zope/interface/_zope_interface_coptimizations${EXT_SUFFIX}"',
+        ])
+    return "\n".join(cmds)
+
+def _test_cmd(ctx):
+    parts = [
+        "import importlib.metadata, zope.interface",
+        "from zope.interface.interface import InterfaceClass",
+    ]
+    if ctx.target.os != "darwin":
+        parts.append("import zope.interface._zope_interface_coptimizations")
+    parts.extend([
+        "assert importlib.metadata.version('zope.interface') == '8.7'",
+        "IFoo = InterfaceClass('IFoo')",
+        "Foo = zope.interface.implementer(IFoo)(type('Foo', (), {}))",
+        "assert IFoo.providedBy(Foo())",
+    ])
+    return 'python3 -c "' + "; ".join(parts) + '"'
+
+c_package(
+    name = "python-zope-interface",
+    version = "8.7",
+    default = True,
+    license = "ZPL-2.1",
+    homepage = "https://github.com/zopefoundation/zope.interface",
+    description = "Interfaces for Python",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/de/ff/a1f0021a26033da0df223fd05a7455d6d2881b67daf2c6dc897b4fe0a427/zope_interface-8.7.tar.gz",
+        hash = "sha256:0b47b62e8d0d99b24bcdd32f4f2120425e5019c3bee2ad69a0e1d75737487a96",
+        strip_prefix = "zope_interface-8.7",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/g/gcc",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = _test_cmd,
+)
