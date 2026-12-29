@@ -10,7 +10,7 @@ package(
     homepage = "https://maven.apache.org/",
     description = "Java software project management and build automation tool",
     src = https_tarball(
-        url = "https://archive.apache.org/dist/maven/maven-3/3.10.3/binaries/apache-maven-3.10.3-bin.tar.gz",
+        url = "https://repo1.maven.org/maven2/org/apache/maven/apache-maven/3.10.3/apache-maven-3.10.3-bin.tar.gz",
         hash = "sha256:b1700e1b386c37af31b844749c33b478b7074646af6bd7f399eede47538176a1",
         strip_prefix = "apache-maven-3.10.3",
     ),
