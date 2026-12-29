@@ -1,0 +1,76 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _cups_filters_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    flags = [
+        "./configure",
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--libdir=/usr/lib",
+        "--disable-static",
+        "--enable-shared",
+        "--disable-rpath",
+        "--disable-nls",
+        "--disable-mutool",
+        "--disable-foomatic",
+        "--enable-poppler",
+        "--with-gs-path=/usr/bin/gs",
+        "--with-ippfind-path=/usr/bin/ippfind",
+    ]
+    return "\n".join([
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'if [ -d /usr/lib/bomtree ]; then export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; fi',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        " ".join(flags),
+        'make -j"$JOBS" ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'chmod -R u+w "$OUT/out"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+        'rm -rf "$OUT/out/tmp" "$OUT/out/var" "$OUT/out/etc" "$OUT/out/run" "$OUT/out/usr/sbin"',
+    ])
+
+def _cups_filters_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "true"
+    return (
+        'test -x /usr/lib/cups/filter/universal && ' +
+        'test -x /usr/lib/cups/filter/pdftopdf && ' +
+        'test -x /usr/lib/cups/filter/gstoraster'
+    )
+
+c_package(
+    name = "cups-filters",
+    version = "2.0.1",
+    default = True,
+    description = "OpenPrinting CUPS filters, backends, and driverless printing utilities",
+    license = "Apache-2.0 WITH LLVM-exception",
+    homepage = "https://openprinting.github.io/cups-filters/",
+    ignored_cves = {
+        "CVE-2023-24805": "Not affected: fixed upstream in cups-filters 2.0rc2 (commit 8f274035756c04efeb77eb654e9d4c4447287d65); verified the patch is already applied in backend/beh.c of the 2.0.1 tarball. The match is due to version range <= 2.0rc1.",
+    },
+    src = https_tarball(
+        url = "https://github.com/OpenPrinting/cups-filters/releases/download/2.0.1/cups-filters-2.0.1.tar.xz",
+        hash = "sha256:39e71de3ce06762b342749f1dc7cba6817738f7bf4d322c1bb9ab10b8569ab80",
+        strip_prefix = "cups-filters-2.0.1",
+    ),
+    patches = [
+        patch("cve-2025-64524.patch", fixes = ["CVE-2025-64524"]),
+    ],
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/c/cups",
+        "//pkgs/l/libcupsfilters",
+        "//pkgs/l/libppd",
+    ],
+    outputs = ["out"],
+    build_cmd = _cups_filters_build_cmd,
+    test_cmd = _cups_filters_test_cmd,
+)
