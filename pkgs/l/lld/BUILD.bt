@@ -1,0 +1,83 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _lld_build_cmd(ctx):
+    lines = [
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'LLVM_DIR_FLAG=""',
+    ]
+    if ctx.target.os != "darwin":
+        lines.extend([
+            'LLVM_LIBDIR="$(ls -d /usr/lib/bomtree/llvm-* 2>/dev/null | head -n1 || true)"',
+            'if [ -n "$LLVM_LIBDIR" ] && [ -d "$LLVM_LIBDIR" ]; then',
+            '    cp -r /usr/lib/cmake/llvm _llvm-cmake',
+            '    chmod -R u+w _llvm-cmake',
+            '    sed -i \'s#get_filename_component(LLVM_INSTALL_PREFIX .*#set(LLVM_INSTALL_PREFIX "/usr")#g\' _llvm-cmake/LLVMConfig.cmake',
+            '    sed -i \'s#set(LLVM_CMAKE_DIR .*#set(LLVM_CMAKE_DIR "${CMAKE_CURRENT_LIST_DIR}")#g\' _llvm-cmake/LLVMConfig.cmake',
+            '    sed -i \'s#get_filename_component(_IMPORT_PREFIX .*#set(_IMPORT_PREFIX "/usr")#g\' _llvm-cmake/LLVMExports.cmake',
+            '    for f in "$LLVM_LIBDIR"/lib*.so*; do',
+            '        b="$(basename "$f")"',
+            '        sed -i "s#\\\\\\${_IMPORT_PREFIX}/lib/${b}\"#${LLVM_LIBDIR}/${b}\"#g" _llvm-cmake/LLVMExports*.cmake',
+            '        sed -i "s#\\\\\\${_IMPORT_PREFIX}/lib/${b};#${LLVM_LIBDIR}/${b};#g" _llvm-cmake/LLVMExports*.cmake',
+            '    done',
+            '    LLVM_DIR_FLAG="-DLLVM_DIR=$PWD/_llvm-cmake"',
+            'fi',
+        ])
+    lines.extend([
+        " ".join([
+            "cmake",
+            "-S",
+            "lld",
+            "-B",
+            "build",
+            "$LLVM_DIR_FLAG",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DLLVM_TABLEGEN_EXE=/usr/bin/llvm-tblgen",
+            "-DLLVM_LINK_LLVM_DYLIB=ON",
+            "-DLLVM_INCLUDE_TESTS=OFF",
+            "-DLLVM_ENABLE_ZSTD=OFF",
+            "-DLLVM_ENABLE_LIBXML2=OFF",
+            "-DLLD_USE_VTUNE=OFF",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "lld",
+    version = "23.1.8",
+    default = True,
+    license = "Apache-2.0 WITH LLVM-exception",
+    homepage = "https://lld.llvm.org/",
+    description = "The LLVM linker",
+    src = https_tarball(
+        url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/llvm-project-23.1.8.src.tar.xz",
+        hash = "sha256:3c29e3e3f31b01df916fabbbf3590bb1901e6e88f96daa1891f9722a33916433",
+        strip_prefix = "llvm-project-23.1.8.src",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+        "//pkgs/s/sed",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/l/llvm",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/l/llvm",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _lld_build_cmd,
+    test_cmd = "ld.lld --version && lld-link --version",
+)
