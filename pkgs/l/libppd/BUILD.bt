@@ -1,0 +1,71 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libppd_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    flags = [
+        "./configure",
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--with-cups-rundir=/tmp/cups/run",
+        "--disable-static",
+        "--enable-shared",
+        "--disable-rpath",
+        "--disable-nls",
+        "--disable-mutool",
+        "--disable-pdftocairo",
+        "--disable-acroread",
+        "--with-pdftops=gs",
+        "--with-gs-path=/usr/bin/gs",
+        "--with-pdftops-path=/usr/bin/pdftops",
+        "--with-ippfind-path=/usr/bin/ippfind",
+    ]
+    return "\n".join([
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'if [ -d /usr/lib/bomtree ]; then export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr \' \' \':\')${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"; fi',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in \\) -exec touch {} +',
+        " ".join(flags),
+        'make -j"$JOBS" ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'chmod -R u+w "$OUT/out"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+        'rm -rf "$OUT/out/tmp" "$OUT/out/var" "$OUT/out/etc" "$OUT/out/run"',
+    ])
+
+def _libppd_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "true"
+    return 'test -n "$(ls /usr/lib/libppd.so* /usr/lib/bomtree/libppd-*/libppd.so* 2>/dev/null)"'
+
+c_package(
+    name = "libppd",
+    version = "2.1.1",
+    default = True,
+    description = "OpenPrinting legacy PPD file support library for CUPS",
+    license = "Apache-2.0 WITH LLVM-exception",
+    homepage = "https://openprinting.github.io/cups-filters/",
+    ignored_cves = {
+        "CVE-2024-47175": "Not affected: fixed upstream in libppd 2.1.0 (commit d681747ebf12602cb426725eb8ce2753211e2477); verified the patch is already applied in ppd/ppd-cache.c and ppd/ppd-generator.c of the 2.1.1 tarball. The match is due to version range <= 2.1b1.",
+    },
+    src = https_tarball(
+        url = "https://github.com/OpenPrinting/libppd/releases/download/2.1.1/libppd-2.1.1.tar.xz",
+        hash = "sha256:3fa341cc03964046d2bf6b161d80c1b4b2e20609f38d860bcaa11cb70c1285e4",
+        strip_prefix = "libppd-2.1.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/c/cups",
+        "//pkgs/l/libcupsfilters",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libppd_build_cmd,
+    test_cmd = _libppd_test_cmd,
+)
