@@ -1,0 +1,131 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _quazip_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    setup_lines = [
+        'set -eu',
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    cmake_flags = [
+        "cmake -S . -B build -G Ninja",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_SHARED_LIBS=ON",
+        "-DQUAZIP_QT_MAJOR_VERSION=6",
+        "-DQUAZIP_ENABLE_TESTS=OFF",
+        "-DQUAZIP_BZIP2=ON",
+        "-DQUAZIP_FETCH_LIBS=OFF",
+        "-DQUAZIP_ENABLE_QTEXTCODEC=OFF",
+    ]
+    if not is_darwin:
+        cmake_flags.append("-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON")
+        setup_lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            'CMAKE_EXTRA_FLAGS=""',
+            'set -- /usr/lib/bomtree/qt-*; QT_LIBDIR="$1"',
+            r"""if [ -d /usr/lib/cmake/Qt6 ] && [ -d "$QT_LIBDIR" ]; then
+  python3 -c 'import pathlib, re, shutil, sys
+qt_lib = sys.argv[1]
+dst_root = pathlib.Path(sys.argv[2]).resolve()
+if list(pathlib.Path("/usr/lib").glob("libQt6Core.so.*.*")):
+    sys.exit(0)
+dst_root.mkdir(parents=True, exist_ok=True)
+cmake_root = pathlib.Path("/usr/lib/cmake")
+extra_dirs = []
+for src_dir in sorted(cmake_root.glob("Qt6*")):
+    if not src_dir.is_dir():
+        continue
+    dst_dir = dst_root / src_dir.name
+    shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
+    for f in dst_dir.rglob("*.cmake"):
+        s = f.read_text()
+        s = re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)", "set(_IMPORT_PREFIX \"/usr\")", s)
+        s = re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)", "set(PACKAGE_PREFIX_DIR \"/usr\")", s)
+        s = re.sub(r"(?<!libexec/)\$\{_IMPORT_PREFIX\}/lib/(libQt6[^\";\s\)]*)", qt_lib + r"/\1", s)
+        s = re.sub(r"(?<!libexec/)/usr/lib/(libQt6[^\";\s\)]*)", qt_lib + r"/\1", s)
+        f.write_text(s)
+    extra_dirs.append(f"-D{src_dir.name}_DIR={dst_dir}")
+print(" ".join(extra_dirs))
+' "$QT_LIBDIR" ../bomtree-cmake > ../qt6-cmake-flags.txt
+  CMAKE_EXTRA_FLAGS="$(cat ../qt6-cmake-flags.txt)"
+  if [ -n "$CMAKE_EXTRA_FLAGS" ]; then
+    echo "bomtree: rewrote Qt6 CMake configs for $QT_LIBDIR"
+  fi
+fi""",
+        ])
+        cmake_flags.append("$CMAKE_EXTRA_FLAGS")
+        configure_cmd = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" ' + " ".join(cmake_flags)
+        install_prep = [
+            r"""python3 -c 'import pathlib, re
+pat = re.compile(r"(OLD_RPATH\s+\"([^\"]*)\"\s+NEW_RPATH\s+\[\[([^\]]*)\]\])")
+for p in pathlib.Path("build").rglob("cmake_install.cmake"):
+    s = p.read_text()
+    def repl(m):
+        old = m.group(2)
+        parts = [x for x in old.split(":") if x.startswith("/usr/lib/bomtree/")]
+        return "OLD_RPATH \"" + old + "\"\n           NEW_RPATH [[" + ":".join(parts) + "]]"
+    s2, n = pat.subn(repl, s)
+    if n:
+        p.write_text(s2)
+'""",
+        ]
+    else:
+        configure_cmd = " ".join(cmake_flags)
+        install_prep = []
+
+    return "\n".join(setup_lines + [
+        configure_cmd,
+        'cmake --build build -j"$JOBS"',
+    ] + install_prep + [
+        'DESTDIR="$OUT/out" cmake --install build',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+def _quazip_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/quazip-*/libquazip1-qt6.*dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/quazip-*/libquazip1-qt6.so* 2>/dev/null)"'
+
+c_package(
+    name = "quazip",
+    version = "1.7.2",
+    default = True,
+    description = "Qt/C++ wrapper over minizip for reading and writing ZIP archives",
+    license = "LGPL-2.1-only AND Zlib",
+    homepage = "https://stachenov.github.io/quazip/",
+    src = https_tarball(
+        url = "https://github.com/stachenov/quazip/archive/refs/tags/v1.7.2.tar.gz",
+        hash = "sha256:5240f4a3475648773ba10af8b0ebe549cbfc5d6de00470a517330a80068a4f78",
+        strip_prefix = "quazip-1.7.2",
+    ),
+    patches = [
+        "optional-core5compat.patch",
+    ],
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/n/ninja",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ninja",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/b/bzip2",
+        "//pkgs/q/qt",
+        "//pkgs/z/zlib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/b/bzip2",
+        "//pkgs/g/glibc",
+        "//pkgs/q/qt",
+        "//pkgs/z/zlib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _quazip_build_cmd,
+    test_cmd = _quazip_test_cmd,
+)
