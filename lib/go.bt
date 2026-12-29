@@ -1,6 +1,6 @@
 # Go binary and first-class Go module source package helpers.
 
-def go_module_versions(name, license, versions, homepage = "", maintainer = "", description = ""):
+def go_module_versions(name, license, versions, homepage = "", maintainer = "", description = "", patches = None):
     mod = name.removeprefix("go-mod/")
     extra = {}
     if homepage:
@@ -9,7 +9,14 @@ def go_module_versions(name, license, versions, homepage = "", maintainer = "", 
         extra["maintainer"] = maintainer
     if description:
         extra["description"] = description
+    if patches != None:
+        for pver in patches:
+            if pver not in versions:
+                fail("go_module_versions(%r): patches key %r is not in versions" % (name, pver))
     for ver, src in versions.items():
+        ver_extra = dict(extra)
+        if patches != None and ver in patches:
+            ver_extra["patches"] = patches[ver]
         package(
             name = name,
             version = ver,
@@ -17,7 +24,7 @@ def go_module_versions(name, license, versions, homepage = "", maintainer = "", 
             license = license,
             purl = "pkg:golang/{m}@v{v}".format(m = mod, v = ver),
             src = src,
-            **extra
+            **ver_extra
         )
 
 def go_binary(

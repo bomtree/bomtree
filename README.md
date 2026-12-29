@@ -176,6 +176,104 @@ go_binary(
 
 During Phase 2, Bomtree exposes `source_deps` read-only at `/src/deps/<name>@<ver>` and automatically synthesizes offline registries at `/src/bridges/goproxy` (`GOPROXY=file:///src/bridges/goproxy`, `GOSUMDB=off`, `GOFLAGS=-mod=mod`) and `/src/bridges/cargo-vendor` (`CARGO_NET_OFFLINE=true`).
 
+#### Patching & Bumping Go Modules and Rust Crates
+
+When fixing a vulnerability or upgrading a single Go module or Rust crate, pick the lightest variant that matches the change:
+
+| Scenario | Recommended approach |
+| :--- | :--- |
+| Fix a CVE across **all** consumers without editing `pkgs/` recipes | In-place `patches` on `sources/go-mod/` or `sources/cargo/` |
+| Bump a clean patch release with **no** transitive dependency changes | `bomtree bump-dep --no-patch` (or bump the single ref in `BUILD.bt`) |
+| Bump a release that **adds or upgrades** transitive dependencies | `bomtree bump-dep` (generates verified lockfile `.patch` + delta-imports `sources/`) |
+
+**1. In-place patching on `sources/` (zero changes to dependent `BUILD.bt` files)**
+
+Place the unified diff `.patch` file beside the `.bt` file and pass a per-version `patches` dict to `go_module_versions` or `crate_versions` (every key in `patches` must exist in `versions`):
+
+```starlark
+# sources/go-mod/golang.org/x/crypto.bt
+go_module_versions(
+    name = "go-mod/golang.org/x/crypto",
+    license = "BSD-3-Clause",
+    homepage = "https://pkg.go.dev/golang.org/x/crypto",
+    versions = {
+        "0.57.0": https(
+            url = "https://proxy.golang.org/golang.org/x/crypto/@v/v0.57.0.zip",
+            hash = "sha256:...",
+        ),
+    },
+    patches = {
+        "0.57.0": [
+            patch("crypto-cve-2026-1234.patch", fixes = ["CVE-2026-1234"]),
+        ],
+    },
+)
+```
+
+```starlark
+# sources/cargo/a/ah/aho-corasick.bt
+crate_versions(
+    name = "cargo/aho-corasick",
+    license = "MIT OR Unlicense",
+    versions = {
+        "1.1.5": https_tarball(
+            url = "https://static.crates.io/crates/aho-corasick/aho-corasick-1.1.5.crate",
+            hash = "sha256:...",
+            strip_prefix = "aho-corasick-1.1.5",
+        ),
+    },
+    patches = {
+        "1.1.5": [
+            patch("aho-corasick-cve-2026-5678.patch", fixes = ["CVE-2026-5678"]),
+        ],
+    },
+)
+```
+
+At build time, Bomtree automatically:
+- **Go**: unzips the module `.zip`, applies the patch, deterministically re-zips it into `/src/bridges/goproxy`, and rewrites the consumer's `go.sum` `h1:` hashes (works even with `-mod=readonly`).
+- **Rust**: re-hashes patched files into `.cargo-checksum.json`'s `"files"` map while keeping `"package"` equal to the original `.crate` SHA-256, so `cargo build --locked --offline` passes with an untouched `Cargo.lock`.
+- `bomtree import` preserves existing `homepage`, `maintainer`, `description`, and per-version `patches` across re-imports.
+
+**2. Simple 1-to-1 version bumps (no lockfile `.patch`)**
+
+When a patch release does not change transitive dependencies, update the single version ref in `go_deps` / `crate_deps` (after importing the new version into `sources/`), or run `bomtree bump-dep --no-patch`:
+
+```bash
+bomtree bump-dep --repo-dir . --no-patch caddy golang.org/x/crypto@0.58.0
+bomtree bump-dep --repo-dir . --no-patch ripgrep regex@1.13.3
+```
+
+During Phase 2, Bomtree aligns `go.mod` + `go.sum` (including transitive requires from staged `.mod` files while skipping local-path `replace` targets) or updates `Cargo.lock` (`version`, `checksum`, and versioned `dependencies` entries) inside the staged build directory whenever a single unambiguous replacement version is provided.
+
+**3. Full version bumps with transitive changes (`bomtree bump-dep`)**
+
+When upgrading a dependency adds or bumps transitive dependencies (or when you want an explicit, reviewed lockfile `.patch` in the package directory):
+
+```bash
+# Go
+bomtree bump-dep \
+  --repo-dir . \
+  --fixes CVE-2026-1234 \
+  caddy golang.org/x/crypto@0.58.0
+
+# Rust (custom patch filename and crate hash verification)
+bomtree bump-dep \
+  --repo-dir . \
+  --patch-name cve-2026-5678.patch \
+  --fixes CVE-2026-5678 \
+  --verify \
+  ripgrep regex@1.13.3
+
+# Multi-version package (select a specific version in BUILD.bt)
+bomtree bump-dep \
+  --repo-dir . \
+  --pkg-version 2.11.9 \
+  caddy golang.org/x/net@0.61.0
+```
+
+`bomtree bump-dep` unpacks the package's source (plus existing `patches`), runs `go get <mod>@v<ver>` or `cargo update -p <crate>@<old> --precise <new>`, generates the lockfile unified diff and verifies it with Bomtree's strict patch applier, delta-imports only newly added versions into `sources/`, and updates `go_deps`/`crate_deps` and `patches` in `BUILD.bt`.
+
 For C packages that bundle source tarballs (such as GCC building in-tree GMP, MPFR, and MPC), pass `source_deps` to `c_package(...)` and copy them from `/src/deps/...` inside `build_cmd` — see [pkgs/g/gcc/BUILD.bt](pkgs/g/gcc/BUILD.bt) and `sources/c/{gmp,mpfr,mpc}.bt`.
 
 ### 5. Multiple versions and aliases

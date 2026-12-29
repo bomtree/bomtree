@@ -1,6 +1,6 @@
 # Rust binary and first-class crate source package helpers.
 
-def crate_versions(name, license, versions, homepage = "", maintainer = "", description = ""):
+def crate_versions(name, license, versions, homepage = "", maintainer = "", description = "", patches = None):
     crate = name.removeprefix("cargo/")
     extra = {}
     if homepage:
@@ -9,7 +9,14 @@ def crate_versions(name, license, versions, homepage = "", maintainer = "", desc
         extra["maintainer"] = maintainer
     if description:
         extra["description"] = description
+    if patches != None:
+        for pver in patches:
+            if pver not in versions:
+                fail("crate_versions(%r): patches key %r is not in versions" % (name, pver))
     for ver, src in versions.items():
+        ver_extra = dict(extra)
+        if patches != None and ver in patches:
+            ver_extra["patches"] = patches[ver]
         package(
             name = name,
             version = ver,
@@ -17,7 +24,7 @@ def crate_versions(name, license, versions, homepage = "", maintainer = "", desc
             license = license,
             purl = "pkg:cargo/{c}@{v}".format(c = crate, v = ver),
             src = src,
-            **extra
+            **ver_extra
         )
 
 def cargo_binary(
