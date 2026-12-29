@@ -33,8 +33,8 @@ c_package(
     homepage = "https://libnice.freedesktop.org/",
     description = "GLib ICE (Interactive Connectivity Establishment) implementation",
     src = https_tarball(
-        url = "https://gitlab.freedesktop.org/libnice/libnice/-/archive/0.1.24/libnice-0.1.24.tar.gz",
-        hash = "sha256:1da5ac13ed5d4e175e0d2d46ad3748c6635244f8f3eb2b8e31578ef59aa2ddce",
+        url = "https://libnice.freedesktop.org/releases/libnice-0.1.24.tar.gz",
+        hash = "sha256:cfb5e8e778534f2f5b3c6f4958a1eb057c6b95c537c0f100817a537cf5d64fcc",
         strip_prefix = "libnice-0.1.24",
     ),
     build_deps = lambda ctx: [

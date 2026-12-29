@@ -1,4 +1,4 @@
-load("//lib/fetch.bt", "https_tarball")
+load("//lib/fetch.bt", "git")
 load("//lib/c.bt", "c_package")
 
 def _x264_build_cmd(ctx):
@@ -24,10 +24,10 @@ c_package(
     license = "GPL-2.0-or-later",
     homepage = "https://www.videolan.org/developers/x264.html",
     description = "Free software library for encoding H.264/MPEG-4 AVC video streams",
-    src = https_tarball(
-        url = "https://code.videolan.org/videolan/x264/-/archive/b35605ace3ddf7c1a5d67a2eb553f034aef41d55/x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55.tar.bz2",
-        hash = "sha256:6eeb82934e69fd51e043bd8c5b0d152839638d1ce7aa4eea65a3fedcf83ff224",
-        strip_prefix = "x264-b35605ace3ddf7c1a5d67a2eb553f034aef41d55",
+    src = git(
+        url = "https://code.videolan.org/videolan/x264.git",
+        rev = "b35605ace3ddf7c1a5d67a2eb553f034aef41d55",
+        hash = "sha256:4ef8640c34c353e0a5bfe724e463aad44c19d934773be22bf3193d0b223d8e3e",
     ),
     build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",

@@ -1,4 +1,4 @@
-load("//lib/fetch.bt", "https_tarball")
+load("//lib/fetch.bt", "git")
 load("//lib/c.bt", "c_package")
 
 def _iso_codes_build_cmd(ctx):
@@ -15,10 +15,10 @@ c_package(
     license = "LGPL-2.1-or-later",
     homepage = "https://salsa.debian.org/iso-codes-team/iso-codes",
     description = "Lists of ISO language, country, script, and currency names with translations",
-    src = https_tarball(
-        url = "https://salsa.debian.org/iso-codes-team/iso-codes/-/archive/v4.20.1/iso-codes-v4.20.1.tar.gz",
-        hash = "sha256:2d7d9f6084ab9ce6c534ce71a3dd5144b6e474f3c97616459a88f73f44a64bff",
-        strip_prefix = "iso-codes-v4.20.1",
+    src = git(
+        url = "https://salsa.debian.org/iso-codes-team/iso-codes.git",
+        rev = "v4.20.1",
+        hash = "sha256:86740ec1593d1aabf2cdd4844e8d90192e9e748b8f6792c9aa1f6c027d46cd61",
     ),
     build_deps = lambda ctx: [
         "//pkgs/m/meson",

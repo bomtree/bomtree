@@ -1,4 +1,4 @@
-load("//lib/fetch.bt", "https_tarball")
+load("//lib/fetch.bt", "git")
 load("//lib/c.bt", "c_package")
 
 def _olm_build_cmd(ctx):
@@ -27,10 +27,10 @@ c_package(
     license = "Apache-2.0",
     homepage = "https://gitlab.matrix.org/matrix-org/olm",
     description = "Implementation of the Double Ratchet cryptographic ratchet in C++",
-    src = https_tarball(
-        url = "https://gitlab.matrix.org/matrix-org/olm/-/archive/3.2.16/olm-3.2.16.tar.gz",
-        hash = "sha256:1e90f9891009965fd064be747616da46b232086fe270b77605ec9bda34272a68",
-        strip_prefix = "olm-3.2.16",
+    src = git(
+        url = "https://gitlab.matrix.org/matrix-org/olm.git",
+        rev = "3.2.16",
+        hash = "sha256:c4996778a13b66b43e683399b0d6ed1a165ff43cd19c56c910d99c155e29e361",
     ),
     build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
