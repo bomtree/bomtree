@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/chacha20",
+    license = "NOASSERTION",
+    versions = {
+        "0.10.2": https_tarball(
+            url = "https://static.crates.io/crates/chacha20/chacha20-0.10.2.crate",
+            hash = "sha256:65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06",
+            strip_prefix = "chacha20-0.10.2",
+        ),
+    },
+)

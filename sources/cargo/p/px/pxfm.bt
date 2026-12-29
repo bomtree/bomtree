@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pxfm",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.2": https_tarball(
+            url = "https://static.crates.io/crates/pxfm/pxfm-0.2.2.crate",
+            hash = "sha256:9d5207175643fe365c695fd1305b42d6092df342c55a9e9468fed7f65b6ad54f",
+            strip_prefix = "pxfm-0.2.2",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/unicode-bidi",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.18": https_tarball(
+            url = "https://static.crates.io/crates/unicode-bidi/unicode-bidi-0.3.18.crate",
+            hash = "sha256:5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5",
+            strip_prefix = "unicode-bidi-0.3.18",
+        ),
+    },
+)

@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:37909eebbb50d72f9059c3b6d82c0463f2ff062c9e95845c43a6c9c0355411be",
             strip_prefix = "fastrand-2.3.0",
         ),
+        "2.5.0": https_tarball(
+            url = "https://static.crates.io/crates/fastrand/fastrand-2.5.0.crate",
+            hash = "sha256:da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223",
+            strip_prefix = "fastrand-2.5.0",
+        ),
     },
 )

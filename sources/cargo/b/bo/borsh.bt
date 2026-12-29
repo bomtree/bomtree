@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/borsh",
+    license = "NOASSERTION",
+    versions = {
+        "1.9.0": https_tarball(
+            url = "https://static.crates.io/crates/borsh/borsh-1.9.0.crate",
+            hash = "sha256:8a1f4a482976d8fcdf7c3077aace5d52caadd1a736cd79dbceeb339a934c6706",
+            strip_prefix = "borsh-1.9.0",
+        ),
+    },
+)

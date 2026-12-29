@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/jiff-tzdb",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.10": https_tarball(
+            url = "https://static.crates.io/crates/jiff-tzdb/jiff-tzdb-0.1.10.crate",
+            hash = "sha256:0980fca2cc272465bd60e82397607ba9f33add9e48defd77923301bbd03808f2",
+            strip_prefix = "jiff-tzdb-0.1.10",
+        ),
+    },
+)

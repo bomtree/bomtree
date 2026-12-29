@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rustc-hash",
+    license = "NOASSERTION",
+    versions = {
+        "2.1.4": https_tarball(
+            url = "https://static.crates.io/crates/rustc-hash/rustc-hash-2.1.4.crate",
+            hash = "sha256:ca420ddf5554e546a707e0ecb8bd311d505ee00b40982a7064b8bdc48aa59336",
+            strip_prefix = "rustc-hash-2.1.4",
+        ),
+    },
+)

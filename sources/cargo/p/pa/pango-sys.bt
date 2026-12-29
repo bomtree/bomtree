@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pango-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.22.11": https_tarball(
+            url = "https://static.crates.io/crates/pango-sys/pango-sys-0.22.11.crate",
+            hash = "sha256:dd6be7bdb6cde4c49703315c1818a14382ce500dce57179a8d05f1c5efe4955f",
+            strip_prefix = "pango-sys-0.22.11",
+        ),
+    },
+)

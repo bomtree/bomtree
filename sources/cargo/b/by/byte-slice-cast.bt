@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/byte-slice-cast",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.3": https_tarball(
+            url = "https://static.crates.io/crates/byte-slice-cast/byte-slice-cast-1.2.3.crate",
+            hash = "sha256:7575182f7272186991736b70173b0ea045398f984bf5ebbb3804736ce1330c9d",
+            strip_prefix = "byte-slice-cast-1.2.3",
+        ),
+    },
+)

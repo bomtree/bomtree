@@ -1,6 +1,6 @@
 # Rust binary and first-class crate source package helpers.
 
-def crate_versions(name, license, versions, homepage = "", maintainer = "", description = "", patches = None):
+def crate_versions(name, license, versions, homepage = "", maintainer = "", description = "", patches = None, ignored_cves = None):
     crate = name.removeprefix("cargo/")
     extra = {}
     if homepage:
@@ -13,6 +13,8 @@ def crate_versions(name, license, versions, homepage = "", maintainer = "", desc
         for pver in patches:
             if pver not in versions:
                 fail("crate_versions(%r): patches key %r is not in versions" % (name, pver))
+    if ignored_cves != None:
+        extra["ignored_cves"] = ignored_cves
     for ver, src in versions.items():
         ver_extra = dict(extra)
         if patches != None and ver in patches:

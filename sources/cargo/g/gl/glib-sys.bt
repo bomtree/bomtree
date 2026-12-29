@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/glib-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.22.11": https_tarball(
+            url = "https://static.crates.io/crates/glib-sys/glib-sys-0.22.11.crate",
+            hash = "sha256:8b01e8b94529c2698b98f765b887f1e001b76195c1e25d1139aa9336019e745d",
+            strip_prefix = "glib-sys-0.22.11",
+        ),
+    },
+)

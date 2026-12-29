@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/libfuzzer-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.13": https_tarball(
+            url = "https://static.crates.io/crates/libfuzzer-sys/libfuzzer-sys-0.4.13.crate",
+            hash = "sha256:a9fd2f41a1cba099f79a0b6b6c35656cf7c03351a7bae8ff0f28f25270f929d2",
+            strip_prefix = "libfuzzer-sys-0.4.13",
+        ),
+    },
+)

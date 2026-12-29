@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/crc32fast",
+    license = "NOASSERTION",
+    versions = {
+        "1.5.6": https_tarball(
+            url = "https://static.crates.io/crates/crc32fast/crc32fast-1.5.6.crate",
+            hash = "sha256:fd9ae8fcb3ea71b0b26338b4ffb13006bb175de8fd07921089a906ce7e5e6945",
+            strip_prefix = "crc32fast-1.5.6",
+        ),
+    },
+)

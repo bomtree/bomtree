@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/locale_config",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.0": https_tarball(
+            url = "https://static.crates.io/crates/locale_config/locale_config-0.3.0.crate",
+            hash = "sha256:08d2c35b16f4483f6c26f0e4e9550717a2f6575bcd6f12a53ff0c490a94a6934",
+            strip_prefix = "locale_config-0.3.0",
+        ),
+    },
+)

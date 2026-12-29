@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/bit-set",
+    license = "NOASSERTION",
+    versions = {
+        "0.11.1": https_tarball(
+            url = "https://static.crates.io/crates/bit-set/bit-set-0.11.1.crate",
+            hash = "sha256:56d87354e4229f54a44f7bf2435906a4656dba36026ab6eaca629a2c436a691c",
+            strip_prefix = "bit-set-0.11.1",
+        ),
+    },
+)

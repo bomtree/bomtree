@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/mp4parse",
+    license = "NOASSERTION",
+    versions = {
+        "0.17.0": https_tarball(
+            url = "https://static.crates.io/crates/mp4parse/mp4parse-0.17.0.crate",
+            hash = "sha256:63a35203d3c6ce92d5251c77520acb2e57108c88728695aa883f70023624c570",
+            strip_prefix = "mp4parse-0.17.0",
+        ),
+    },
+)

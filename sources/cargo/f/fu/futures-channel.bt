@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/futures-channel",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.34": https_tarball(
+            url = "https://static.crates.io/crates/futures-channel/futures-channel-0.3.34.crate",
+            hash = "sha256:b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4",
+            strip_prefix = "futures-channel-0.3.34",
+        ),
+    },
+)

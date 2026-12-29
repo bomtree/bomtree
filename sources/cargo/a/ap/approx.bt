@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/approx",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.1": https_tarball(
+            url = "https://static.crates.io/crates/approx/approx-0.5.1.crate",
+            hash = "sha256:cab112f0a86d568ea0e627cc1d6be74a1e9cd55214684db5561995f6dad897c6",
+            strip_prefix = "approx-0.5.1",
+        ),
+    },
+)

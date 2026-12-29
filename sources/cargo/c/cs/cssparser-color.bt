@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cssparser-color",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.0": https_tarball(
+            url = "https://static.crates.io/crates/cssparser-color/cssparser-color-0.5.0.crate",
+            hash = "sha256:bbaa233e1dcd9c13a5d3e3a8a2c0f5a727bac380398345dbcb31db4597edc86b",
+            strip_prefix = "cssparser-color-0.5.0",
+        ),
+    },
+)

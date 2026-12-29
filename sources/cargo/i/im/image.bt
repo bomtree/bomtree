@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/image",
+    license = "NOASSERTION",
+    ignored_cves = {
+        "CVE-2024-3727": "Not affected: unrelated product-name collision (Go github.com/containers/image library); this package is the Rust image crate (image-rs/image).",
+    },
+    versions = {
+        "0.25.10": https_tarball(
+            url = "https://static.crates.io/crates/image/image-0.25.10.crate",
+            hash = "sha256:85ab80394333c02fe689eaf900ab500fbd0c2213da414687ebf995a65d5a6104",
+            strip_prefix = "image-0.25.10",
+        ),
+    },
+)

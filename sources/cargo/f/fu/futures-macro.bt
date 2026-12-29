@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/futures-macro",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.34": https_tarball(
+            url = "https://static.crates.io/crates/futures-macro/futures-macro-0.3.34.crate",
+            hash = "sha256:9fb9654ba8355388abeb8dcb4fc62f511300867002afc858860463bdd9fe0c44",
+            strip_prefix = "futures-macro-0.3.34",
+        ),
+    },
+)

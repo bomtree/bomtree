@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gio-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.22.11": https_tarball(
+            url = "https://static.crates.io/crates/gio-sys/gio-sys-0.22.11.crate",
+            hash = "sha256:b9c253490f9a475047f109bf6ccb68c407e9d186b7bfab01849188f4e669e669",
+            strip_prefix = "gio-sys-0.22.11",
+        ),
+    },
+)

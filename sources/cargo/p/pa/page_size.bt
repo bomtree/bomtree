@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/page_size",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.0": https_tarball(
+            url = "https://static.crates.io/crates/page_size/page_size-0.6.0.crate",
+            hash = "sha256:30d5b2194ed13191c1999ae0704b7839fb18384fa22e49b57eeaa97d79ce40da",
+            strip_prefix = "page_size-0.6.0",
+        ),
+    },
+)

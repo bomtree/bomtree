@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/inout",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.6": https_tarball(
+            url = "https://static.crates.io/crates/inout/inout-0.2.6.crate",
+            hash = "sha256:3a580c13f0ffc335ef42dd3f6b1a41b726051c5e1656d9a3aa6fddb3c5dfbbf9",
+            strip_prefix = "inout-0.2.6",
+        ),
+    },
+)

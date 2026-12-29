@@ -1,0 +1,19 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/weezl",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.12": https_tarball(
+            url = "https://static.crates.io/crates/weezl/weezl-0.1.12.crate",
+            hash = "sha256:a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88",
+            strip_prefix = "weezl-0.1.12",
+        ),
+        "0.2.1": https_tarball(
+            url = "https://static.crates.io/crates/weezl/weezl-0.2.1.crate",
+            hash = "sha256:d4ca08e5ef825b65b056d9efbd95c8750683f0a6d0466d02e96dc2e4e360f3d2",
+            strip_prefix = "weezl-0.2.1",
+        ),
+    },
+)

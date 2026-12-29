@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/winapi-x86_64-pc-windows-gnu",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.0": https_tarball(
+            url = "https://static.crates.io/crates/winapi-x86_64-pc-windows-gnu/winapi-x86_64-pc-windows-gnu-0.4.0.crate",
+            hash = "sha256:712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f",
+            strip_prefix = "winapi-x86_64-pc-windows-gnu-0.4.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/predicates-core",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.10": https_tarball(
+            url = "https://static.crates.io/crates/predicates-core/predicates-core-1.0.10.crate",
+            hash = "sha256:cad38746f3166b4031b1a0d39ad9f954dd291e7854fcc0eed52ee41a0b50d144",
+            strip_prefix = "predicates-core-1.0.10",
+        ),
+    },
+)

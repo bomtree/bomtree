@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/nalgebra-macros",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.0": https_tarball(
+            url = "https://static.crates.io/crates/nalgebra-macros/nalgebra-macros-0.3.0.crate",
+            hash = "sha256:973e7178a678cfd059ccec50887658d482ce16b0aa9da3888ddeab5cd5eb4889",
+            strip_prefix = "nalgebra-macros-0.3.0",
+        ),
+    },
+)

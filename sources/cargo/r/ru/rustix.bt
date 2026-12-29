@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:11181fbabf243db407ef8df94a6ce0b2f9a733bd8be4ad02b4eda9602296cac8",
             strip_prefix = "rustix-1.0.8",
         ),
+        "1.1.6": https_tarball(
+            url = "https://static.crates.io/crates/rustix/rustix-1.1.6.crate",
+            hash = "sha256:e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa",
+            strip_prefix = "rustix-1.1.6",
+        ),
     },
 )

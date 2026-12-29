@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/simd-adler32",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.10": https_tarball(
+            url = "https://static.crates.io/crates/simd-adler32/simd-adler32-0.3.10.crate",
+            hash = "sha256:3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea",
+            strip_prefix = "simd-adler32-0.3.10",
+        ),
+    },
+)

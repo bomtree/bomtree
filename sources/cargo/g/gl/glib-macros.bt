@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/glib-macros",
+    license = "NOASSERTION",
+    versions = {
+        "0.22.11": https_tarball(
+            url = "https://static.crates.io/crates/glib-macros/glib-macros-0.22.11.crate",
+            hash = "sha256:d4014e54e2049108c93cf278b64e89f490849402e09b455a25dfa2098cc35093",
+            strip_prefix = "glib-macros-0.22.11",
+        ),
+    },
+)

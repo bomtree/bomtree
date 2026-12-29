@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/bumpalo",
+    license = "NOASSERTION",
+    versions = {
+        "3.20.4": https_tarball(
+            url = "https://static.crates.io/crates/bumpalo/bumpalo-3.20.4.crate",
+            hash = "sha256:87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db",
+            strip_prefix = "bumpalo-3.20.4",
+        ),
+    },
+)

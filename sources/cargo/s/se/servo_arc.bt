@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/servo_arc",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.3": https_tarball(
+            url = "https://static.crates.io/crates/servo_arc/servo_arc-0.4.3.crate",
+            hash = "sha256:170fb83ab34de17dc69aa7c67482b22218ddb85da56546f9bd6b929e32a05930",
+            strip_prefix = "servo_arc-0.4.3",
+        ),
+    },
+)

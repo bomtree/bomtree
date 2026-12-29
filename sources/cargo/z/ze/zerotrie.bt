@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/zerotrie",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.5": https_tarball(
+            url = "https://static.crates.io/crates/zerotrie/zerotrie-0.2.5.crate",
+            hash = "sha256:4ea269c3bd32f0a32c321907a2ae912ba6f4649bb0fc764a15627e99a7095a3f",
+            strip_prefix = "zerotrie-0.2.5",
+        ),
+    },
+)

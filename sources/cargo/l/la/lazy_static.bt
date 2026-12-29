@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:bbd2bcb4c963f2ddae06a2efc7e9f3591312473c50c6685e1f298068316e66fe",
             strip_prefix = "lazy_static-1.5.0",
         ),
+        "1.5.1": https_tarball(
+            url = "https://static.crates.io/crates/lazy_static/lazy_static-1.5.1.crate",
+            hash = "sha256:20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb",
+            strip_prefix = "lazy_static-1.5.1",
+        ),
     },
 )

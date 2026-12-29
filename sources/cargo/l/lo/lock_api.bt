@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:96936507f153605bddfcda068dd804796c84324ed2510809e5b2a624c81da765",
             strip_prefix = "lock_api-0.4.13",
         ),
+        "0.4.14": https_tarball(
+            url = "https://static.crates.io/crates/lock_api/lock_api-0.4.14.crate",
+            hash = "sha256:224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965",
+            strip_prefix = "lock_api-0.4.14",
+        ),
     },
 )

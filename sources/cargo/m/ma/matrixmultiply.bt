@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/matrixmultiply",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.11": https_tarball(
+            url = "https://static.crates.io/crates/matrixmultiply/matrixmultiply-0.3.11.crate",
+            hash = "sha256:3f607c237553f086e7043417a51df26b2eb899d3caff94e6a67592ff992fedc7",
+            strip_prefix = "matrixmultiply-0.3.11",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/dav1d-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.3": https_tarball(
+            url = "https://static.crates.io/crates/dav1d-sys/dav1d-sys-0.8.3.crate",
+            hash = "sha256:c3c91aea6668645415331133ed6f8ddf0e7f40160cd97a12d59e68716a58704b",
+            strip_prefix = "dav1d-sys-0.8.3",
+        ),
+    },
+)

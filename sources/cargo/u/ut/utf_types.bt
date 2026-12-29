@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/utf_types",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.0": https_tarball(
+            url = "https://static.crates.io/crates/utf_types/utf_types-1.0.0.crate",
+            hash = "sha256:3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6",
+            strip_prefix = "utf_types-1.0.0",
+        ),
+    },
+)

@@ -1,0 +1,19 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/miniz_oxide",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.9": https_tarball(
+            url = "https://static.crates.io/crates/miniz_oxide/miniz_oxide-0.8.9.crate",
+            hash = "sha256:1fa76a2c86f704bdb222d66965fb3d63269ce38518b83cb0575fca855ebb6316",
+            strip_prefix = "miniz_oxide-0.8.9",
+        ),
+        "0.9.1": https_tarball(
+            url = "https://static.crates.io/crates/miniz_oxide/miniz_oxide-0.9.1.crate",
+            hash = "sha256:b63fbc4a50860e98e7b2aa7804ded1db5cbc3aff9193adaff57a6931bf7c4b4c",
+            strip_prefix = "miniz_oxide-0.9.1",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/windows-implement",
+    license = "NOASSERTION",
+    versions = {
+        "0.60.2": https_tarball(
+            url = "https://static.crates.io/crates/windows-implement/windows-implement-0.60.2.crate",
+            hash = "sha256:053e2e040ab57b9dc951b72c264860db7eb3b0200ba345b4e4c3b14f67855ddf",
+            strip_prefix = "windows-implement-0.60.2",
+        ),
+    },
+)

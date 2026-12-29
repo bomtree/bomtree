@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/core-foundation-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.7": https_tarball(
+            url = "https://static.crates.io/crates/core-foundation-sys/core-foundation-sys-0.8.7.crate",
+            hash = "sha256:773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b",
+            strip_prefix = "core-foundation-sys-0.8.7",
+        ),
+    },
+)

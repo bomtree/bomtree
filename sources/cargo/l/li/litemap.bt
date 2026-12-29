@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/litemap",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.3": https_tarball(
+            url = "https://static.crates.io/crates/litemap/litemap-0.8.3.crate",
+            hash = "sha256:47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae",
+            strip_prefix = "litemap-0.8.3",
+        ),
+    },
+)

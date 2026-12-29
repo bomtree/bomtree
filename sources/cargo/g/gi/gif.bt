@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gif",
+    license = "NOASSERTION",
+    versions = {
+        "0.14.2": https_tarball(
+            url = "https://static.crates.io/crates/gif/gif-0.14.2.crate",
+            hash = "sha256:ee8cfcc411d9adbbaba82fb72661cc1bcca13e8bba98b364e62b2dba8f960159",
+            strip_prefix = "gif-0.14.2",
+        ),
+    },
+)

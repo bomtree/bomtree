@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gobject-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.22.9": https_tarball(
+            url = "https://static.crates.io/crates/gobject-sys/gobject-sys-0.22.9.crate",
+            hash = "sha256:07595c9ba696bd9819cb6a8df39f08078f3dd679508fe052dd558492c2053834",
+            strip_prefix = "gobject-sys-0.22.9",
+        ),
+    },
+)

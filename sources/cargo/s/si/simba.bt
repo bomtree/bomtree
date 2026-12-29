@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/simba",
+    license = "NOASSERTION",
+    versions = {
+        "0.10.2": https_tarball(
+            url = "https://static.crates.io/crates/simba/simba-0.10.2.crate",
+            hash = "sha256:f1a7200d82ff1c7b4235efd12f11e2537a402c91cf83a5cb97ce80eef787fde7",
+            strip_prefix = "simba-0.10.2",
+        ),
+    },
+)

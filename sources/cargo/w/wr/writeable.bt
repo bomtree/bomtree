@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/writeable",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.4": https_tarball(
+            url = "https://static.crates.io/crates/writeable/writeable-0.6.4.crate",
+            hash = "sha256:3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc",
+            strip_prefix = "writeable-0.6.4",
+        ),
+    },
+)

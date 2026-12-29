@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/displaydoc",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.7": https_tarball(
+            url = "https://static.crates.io/crates/displaydoc/displaydoc-0.2.7.crate",
+            hash = "sha256:c6232dd377dcc64799954cbd3a9bb882e9cdc1308ccd87b1c098f1fb2eaf82a8",
+            strip_prefix = "displaydoc-0.2.7",
+        ),
+    },
+)

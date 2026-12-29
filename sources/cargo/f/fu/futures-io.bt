@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/futures-io",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.34": https_tarball(
+            url = "https://static.crates.io/crates/futures-io/futures-io-0.3.34.crate",
+            hash = "sha256:53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed",
+            strip_prefix = "futures-io-0.3.34",
+        ),
+    },
+)

@@ -1,0 +1,19 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/itertools",
+    license = "NOASSERTION",
+    versions = {
+        "0.13.0": https_tarball(
+            url = "https://static.crates.io/crates/itertools/itertools-0.13.0.crate",
+            hash = "sha256:413ee7dfc52ee1a4949ceeb7dbc8a33f2d6c088194d9f922fb8318faf1f01186",
+            strip_prefix = "itertools-0.13.0",
+        ),
+        "0.15.0": https_tarball(
+            url = "https://static.crates.io/crates/itertools/itertools-0.15.0.crate",
+            hash = "sha256:8b4baf93f58d4425749ca49a51c50ebab072c5df6994d08fed93541c331481dc",
+            strip_prefix = "itertools-0.15.0",
+        ),
+    },
+)

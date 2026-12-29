@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/alloca",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.0": https_tarball(
+            url = "https://static.crates.io/crates/alloca/alloca-0.4.0.crate",
+            hash = "sha256:e5a7d05ea6aea7e9e64d25b9156ba2fee3fdd659e34e41063cd2fc7cd020d7f4",
+            strip_prefix = "alloca-0.4.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/mutants",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.4": https_tarball(
+            url = "https://static.crates.io/crates/mutants/mutants-0.0.4.crate",
+            hash = "sha256:add0ac067452ff1aca8c5002111bd6b1c895baee6e45fcbc44e0193aea17be56",
+            strip_prefix = "mutants-0.0.4",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/bitreader",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.11": https_tarball(
+            url = "https://static.crates.io/crates/bitreader/bitreader-0.3.11.crate",
+            hash = "sha256:886559b1e163d56c765bc3a985febb4eee8009f625244511d8ee3c432e08c066",
+            strip_prefix = "bitreader-0.3.11",
+        ),
+    },
+)

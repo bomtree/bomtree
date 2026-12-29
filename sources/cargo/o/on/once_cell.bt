@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:42f5e15c9953c5e4ccceeb2e7382a716482c34515315f7b03532b8b4e8393d2d",
             strip_prefix = "once_cell-1.21.3",
         ),
+        "1.21.4": https_tarball(
+            url = "https://static.crates.io/crates/once_cell/once_cell-1.21.4.crate",
+            hash = "sha256:9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+            strip_prefix = "once_cell-1.21.4",
+        ),
     },
 )

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/aes",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.4": https_tarball(
+            url = "https://static.crates.io/crates/aes/aes-0.9.4.crate",
+            hash = "sha256:fc0fc36d7440d015b45468ba08a21e80e056ebbd014c611c6298bb7503e04bd1",
+            strip_prefix = "aes-0.9.4",
+        ),
+    },
+)

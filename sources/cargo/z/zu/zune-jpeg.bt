@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/zune-jpeg",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.15": https_tarball(
+            url = "https://static.crates.io/crates/zune-jpeg/zune-jpeg-0.5.15.crate",
+            hash = "sha256:27bc9d5b815bc103f142aa054f561d9187d191692ec7c2d1e2b4737f8dbd7296",
+            strip_prefix = "zune-jpeg-0.5.15",
+        ),
+    },
+)

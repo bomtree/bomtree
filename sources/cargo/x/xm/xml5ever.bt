@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/xml5ever",
+    license = "NOASSERTION",
+    versions = {
+        "0.39.0": https_tarball(
+            url = "https://static.crates.io/crates/xml5ever/xml5ever-0.39.0.crate",
+            hash = "sha256:5ab627f34ff61b80d756180d556f9c68801d836d271b3b8c094504ceca69d221",
+            strip_prefix = "xml5ever-0.39.0",
+        ),
+    },
+)

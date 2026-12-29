@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:17b6f705963418cdb9927482fa304bc562ece2fdd4f616084c50b7023b435a40",
             strip_prefix = "syn-2.0.104",
         ),
+        "2.0.119": https_tarball(
+            url = "https://static.crates.io/crates/syn/syn-2.0.119.crate",
+            hash = "sha256:872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+            strip_prefix = "syn-2.0.119",
+        ),
         "3.0.10": https_tarball(
             url = "https://static.crates.io/crates/syn/syn-3.0.10.crate",
             hash = "sha256:4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",

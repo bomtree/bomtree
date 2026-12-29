@@ -1,0 +1,18 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/yoke",
+    license = "NOASSERTION",
+    ignored_cves = {
+        "CVE-2026-26055": "Not affected: unrelated product-name collision (Kubernetes/Helm yokecd/yoke IaC deployer ATC webhook); this package is the Rust yoke crate from ICU4X (unicode-org/icu4x).",
+        "CVE-2026-26056": "Not affected: unrelated product-name collision (Kubernetes/Helm yokecd/yoke IaC deployer ATC webhook); this package is the Rust yoke crate from ICU4X (unicode-org/icu4x).",
+    },
+    versions = {
+        "0.8.4": https_tarball(
+            url = "https://static.crates.io/crates/yoke/yoke-0.8.4.crate",
+            hash = "sha256:417ef3fcf6c300b7dbd25c85531a746931c02ad536f3cf4786ed1e88223340b3",
+            strip_prefix = "yoke-0.8.4",
+        ),
+    },
+)

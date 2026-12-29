@@ -1,0 +1,43 @@
+# Build librsvg's C API static library using `cargo rustc --crate-type staticlib`
+# instead of requiring the external `cargo-cbuild` tool.
+#
+# Upstream only invokes `cargo-cbuild` to produce librsvg_2.a from the `librsvg-c`
+# crate (`[package.metadata.capi.header] enabled = false`); Meson builds the
+# shared library, headers, and pkg-config file itself.
+--- a/meson.build
++++ b/meson.build
+@@ -25,7 +25,7 @@
+ cargo_cbuild_version = '0.10.10'
+ cargo = find_program('cargo', version:'>= @0@'.format(msrv))
+ cargo_wrapper = find_program('meson/cargo_wrapper.py', native: true)
+-cargo_c = find_program('cargo-cbuild', version:'>= @0@'.format(cargo_cbuild_version)) # https://github.com/lu-zero/cargo-c
++cargo_c = find_program('cargo-cbuild', version:'>= @0@'.format(cargo_cbuild_version), required: false) # https://github.com/lu-zero/cargo-c
+ rustc = find_program('rustc', version:'>= @0@'.format(msrv))
+ makedef = find_program('meson/makedef.py', native: true)
+ 
+--- a/meson/cargo_wrapper.py
++++ b/meson/cargo_wrapper.py
+@@ -145,10 +145,8 @@
+         cargo_cmd.extend(["+%s-%s" % (args.toolchain_version, args.target)])
+ 
+ if args.command == "cbuild":
+-    cargo_cmd.extend(["cbuild", "--locked"])
+     library_type = "staticlib" if args.extension in ("a", "lib") else "cdylib"
+-    cargo_cmd.extend(cargo_prefixes)
+-    cargo_cmd.extend(["--library-type", library_type])
++    cargo_cmd.extend(["rustc", "--locked", "--lib", "--crate-type", library_type])
+ elif args.command == "test":
+     cargo_cmd.extend(["test", "--locked", "--no-fail-fast", "--color=always"])
+     if 'librsvg' in args.packages:
+@@ -197,7 +195,10 @@
+     # Copy so/dll/etc files to build dir
+     if args.extension:
+         for f in cargo_target_dir.glob(f"**/{buildtype}/*.{args.extension}"):
+-            shutil.copy(f, args.current_build_dir)
++            dest = args.current_build_dir / f.name
++            if args.command == "cbuild" and f.stem.endswith("librsvg_c"):
++                dest = args.current_build_dir / f.name.replace("librsvg_c", "rsvg_2", 1)
++            shutil.copy(f, dest)
+     # Copy binary and, if applicable, the corresponding .pdb file, to build dir
+     else:
+         binary = Path(cargo_target_output_dir / buildtype / args.bin)

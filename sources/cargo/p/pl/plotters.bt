@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/plotters",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.7": https_tarball(
+            url = "https://static.crates.io/crates/plotters/plotters-0.3.7.crate",
+            hash = "sha256:5aeb6f403d7a4911efb1e33402027fc44f29b5bf6def3effcc22d7bb75f2b747",
+            strip_prefix = "plotters-0.3.7",
+        ),
+    },
+)

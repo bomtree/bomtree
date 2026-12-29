@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/unarray",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.4": https_tarball(
+            url = "https://static.crates.io/crates/unarray/unarray-0.1.4.crate",
+            hash = "sha256:eaea85b334db583fe3274d12b4cd1880032beab409c0d774be044d4480ab9a94",
+            strip_prefix = "unarray-0.1.4",
+        ),
+    },
+)

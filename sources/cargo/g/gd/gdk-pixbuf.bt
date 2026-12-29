@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gdk-pixbuf",
+    license = "NOASSERTION",
+    ignored_cves = {
+        "CVE-2025-7345": "Not affected: GNOME C gdk-pixbuf vulnerability (io-jpeg.c); this package is the Rust gdk-pixbuf FFI binding crate (gtk-rs/gtk-rs-core). C gdk-pixbuf is tracked separately under //pkgs/g/gdk-pixbuf.",
+    },
+    versions = {
+        "0.22.11": https_tarball(
+            url = "https://static.crates.io/crates/gdk-pixbuf/gdk-pixbuf-0.22.11.crate",
+            hash = "sha256:aabb44971913eb9f7bf6747f6e88889386007d8ce8cfd1ca2735751b664e7079",
+            strip_prefix = "gdk-pixbuf-0.22.11",
+        ),
+    },
+)
