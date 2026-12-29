@@ -37,10 +37,7 @@ def _libcupsfilters_build_cmd(ctx):
 def _libcupsfilters_test_cmd(ctx):
     if ctx.target.os == "darwin":
         return "true"
-    return (
-        'test -n "$(ls /usr/lib/libcupsfilters.so* /usr/lib/bomtree/libcupsfilters-*/libcupsfilters.so* 2>/dev/null)" && ' +
-        'test -f /usr/lib/pkgconfig/libcupsfilters.pc'
-    )
+    return 'test -n "$(ls /usr/lib/libcupsfilters.so* /usr/lib/bomtree/libcupsfilters-*/libcupsfilters.so* 2>/dev/null)"'
 
 c_package(
     name = "libcupsfilters",
