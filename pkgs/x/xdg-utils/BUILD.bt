@@ -1,4 +1,4 @@
-load("//lib/fetch.bt", "https_tarball")
+load("//lib/fetch.bt", "git")
 load("//lib/c.bt", "c_package")
 
 c_package(
@@ -8,10 +8,10 @@ c_package(
     description = "Command line tools that assist applications with a variety of desktop integration tasks",
     license = "MIT",
     homepage = "https://www.freedesktop.org/wiki/Software/xdg-utils/",
-    src = https_tarball(
-        url = "https://gitlab.freedesktop.org/xdg/xdg-utils/-/archive/v1.2.1/xdg-utils-v1.2.1.tar.gz",
-        hash = "sha256:f6b648c064464c2636884c05746e80428110a576f8daacf46ef2e554dcfdae75",
-        strip_prefix = "xdg-utils-v1.2.1",
+    src = git(
+        url = "https://gitlab.freedesktop.org/xdg/xdg-utils.git",
+        rev = "v1.2.1",
+        hash = "sha256:02fc4e266e4d17a1f805626318b7d0e22b4f5ab816341f7447089f59255a867a",
     ),
     build_deps = [
         "//pkgs/m/make",

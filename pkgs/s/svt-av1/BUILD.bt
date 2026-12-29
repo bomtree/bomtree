@@ -1,4 +1,4 @@
-load("//lib/fetch.bt", "https_tarball")
+load("//lib/fetch.bt", "git")
 load("//lib/c.bt", "c_package")
 
 def _svt_av1_build_deps(ctx):
@@ -44,10 +44,10 @@ c_package(
     license = "BSD-3-Clause-Clear",
     homepage = "https://gitlab.com/AOMediaCodec/SVT-AV1",
     description = "Scalable Video Technology for AV1 (SVT-AV1) encoder and decoder",
-    src = https_tarball(
-        url = "https://gitlab.com/AOMediaCodec/SVT-AV1/-/archive/v4.3.0/SVT-AV1-v4.3.0.tar.bz2",
-        hash = "sha256:9223ce06e6172ad41357ed23b3b00f036e03794b86b0e20ea9ccb3f648b8955d",
-        strip_prefix = "SVT-AV1-v4.3.0",
+    src = git(
+        url = "https://gitlab.com/AOMediaCodec/SVT-AV1.git",
+        rev = "v4.3.0",
+        hash = "sha256:9ad4a9bc483db8dd9f3f6ff62ff56d4bc183e4330e3fbd06256d4c7eeca3230a",
     ),
     build_deps = _svt_av1_build_deps,
     runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [

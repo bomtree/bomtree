@@ -1,4 +1,4 @@
-load("//lib/fetch.bt", "https_tarball")
+load("//lib/fetch.bt", "git")
 load("//lib/c.bt", "c_package")
 
 c_package(
@@ -8,10 +8,10 @@ c_package(
     license = "MPL-2.0",
     homepage = "https://eigen.tuxfamily.org/",
     description = "C++ template library for linear algebra",
-    src = https_tarball(
-        url = "https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz",
-        hash = "sha256:e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec",
-        strip_prefix = "eigen-5.0.1",
+    src = git(
+        url = "https://gitlab.com/libeigen/eigen.git",
+        rev = "5.0.1",
+        hash = "sha256:5f97d28717750aab7e723e716503aefa7dcbfa7855b2ab1ff315a476ed7bb547",
     ),
     build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",

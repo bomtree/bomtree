@@ -1,4 +1,4 @@
-load("//lib/fetch.bt", "https_tarball")
+load("//lib/fetch.bt", "git")
 load("//lib/c.bt", "c_package")
 
 def _minicom_build_cmd(ctx):
@@ -19,10 +19,10 @@ c_package(
     license = "GPL-2.0-or-later",
     homepage = "https://salsa.debian.org/minicom-team/minicom",
     description = "Menu-driven serial communications and terminal emulation program",
-    src = https_tarball(
-        url = "https://salsa.debian.org/minicom-team/minicom/-/archive/2.11.1/minicom-2.11.1.tar.bz2",
-        hash = "sha256:87cf0da91af0531357cd61b8e1906b907edd2c9ef82f9ae74c277e1893d0f98c",
-        strip_prefix = "minicom-2.11.1",
+    src = git(
+        url = "https://salsa.debian.org/minicom-team/minicom.git",
+        rev = "2.11.1",
+        hash = "sha256:09484d6e2b07ee9a6cc109d3e64a9c03d99ede0f38f7b21a6abb8d3f45441fa4",
     ),
     build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",

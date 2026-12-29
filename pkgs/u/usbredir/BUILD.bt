@@ -42,9 +42,9 @@ c_package(
     license = "LGPL-2.1-or-later AND GPL-2.0-or-later",
     homepage = "https://www.spice-space.org/usbredir.html",
     src = https_tarball(
-        url = "https://gitlab.freedesktop.org/spice/usbredir/-/archive/usbredir-0.15.0/usbredir-usbredir-0.15.0.tar.bz2",
-        hash = "sha256:e3966c5d0221173867b3668a1ecc4d11506e8848ef9750a157723b8c9b7f1421",
-        strip_prefix = "usbredir-usbredir-0.15.0",
+        url = "https://www.spice-space.org/download/usbredir/usbredir-0.15.0.tar.xz",
+        hash = "sha256:6dc2a380277688a068191245dac2ab7063a552999d8ac3ad8e841c10ff050961",
+        strip_prefix = "usbredir-0.15.0",
     ),
     build_deps = lambda ctx: [
         "//pkgs/m/meson",
