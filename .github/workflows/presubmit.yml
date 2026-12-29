@@ -54,7 +54,7 @@ jobs:
           ref: ${{ inputs.bomtree_system_rev || 'main' }}
           path: .bomtree-system
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: .bomtree-system/go.mod
 
