@@ -1,0 +1,36 @@
+diff -ruN a/src/FTContour.cpp b/src/FTContour.cpp
+--- a/src/FTContour.cpp	2026-12-28 19:31:24.943309727 +0000
++++ b/src/FTContour.cpp	2026-12-28 19:31:24.964319551 +0000
+@@ -174,7 +174,7 @@
+ }
+ 
+ 
+-FTContour::FTContour(FT_Vector* contour, char* tags, unsigned int n)
++FTContour::FTContour(FT_Vector* contour, unsigned char* tags, unsigned int n)
+ {
+     FTPoint prev, cur(contour[(n - 1) % n]), next(contour[0]);
+     double olddir, dir = atan2((next - cur).Y(), (next - cur).X());
+diff -ruN a/src/FTContour.h b/src/FTContour.h
+--- a/src/FTContour.h	2026-12-28 19:31:24.939289024 +0000
++++ b/src/FTContour.h	2026-12-28 19:31:24.956618056 +0000
+@@ -52,7 +52,7 @@
+          * @param pointTags
+          * @param numberOfPoints
+          */
+-        FTContour(FT_Vector* contour, char* pointTags, unsigned int numberOfPoints);
++        FTContour(FT_Vector* contour, unsigned char* pointTags, unsigned int numberOfPoints);
+ 
+         /**
+          * Destructor
+diff -ruN a/src/FTVectoriser.cpp b/src/FTVectoriser.cpp
+--- a/src/FTVectoriser.cpp	2026-12-28 19:31:24.950976049 +0000
++++ b/src/FTVectoriser.cpp	2026-12-28 19:31:24.975280260 +0000
+@@ -168,7 +168,7 @@
+     for(int i = 0; i < ftContourCount; ++i)
+     {
+         FT_Vector* pointList = &outline.points[startIndex];
+-        char* tagList = &outline.tags[startIndex];
++        unsigned char* tagList = &outline.tags[startIndex];
+ 
+         endIndex = outline.contours[i];
+         contourLength =  (endIndex - startIndex) + 1;

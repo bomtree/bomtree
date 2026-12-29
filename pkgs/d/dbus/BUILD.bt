@@ -1,12 +1,14 @@
 load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
+load("//lib/systemd.bt", "sysusers_config", "tmpfiles_config")
 
 def _dbus_build_cmd(ctx):
+    is_linux = ctx.target.os != "darwin"
     flags = [
         "--prefix=/usr",
         "--libdir=/usr/lib",
         "--disable-static",
-        "--disable-systemd",
+        "--enable-systemd" if is_linux else "--disable-systemd",
         "--disable-selinux",
         "--disable-apparmor",
         "--disable-libaudit",
@@ -15,18 +17,27 @@ def _dbus_build_cmd(ctx):
         "--disable-ducktype-docs",
         "--disable-tests",
         "--disable-x11-autolaunch",
-        "--sysconfdir=/usr/share/factory/etc",
+        "--sysconfdir=/etc" if is_linux else "--sysconfdir=/usr/share/factory/etc",
         "--localstatedir=/var",
     ]
-    return "\n".join([
+    if is_linux:
+        flags.append("--with-systemdsystemunitdir=/usr/lib/systemd/system")
+        flags.append("--with-systemdsysusersdir=/usr/lib/sysusers.d")
+        flags.append("--with-systemdtmpfilesdir=/usr/lib/tmpfiles.d")
+    cmds = [
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
         "./configure " + " ".join(flags),
         'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
         'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
-        'rm -rf "$OUT/out/var" "$OUT/out/etc" "$OUT/out/run"',
+        'if [ -d "$OUT/out/etc" ]; then mkdir -p "$OUT/out/usr/share/factory/etc" && cp -a "$OUT/out/etc/." "$OUT/out/usr/share/factory/etc/" && rm -rf "$OUT/out/etc"; fi',
+        'rm -rf "$OUT/out/var" "$OUT/out/run"',
         'find "$OUT/out/usr/lib" -name "*.la" -delete',
-    ])
+    ]
+    if is_linux:
+        cmds.append(sysusers_config("dbus", 'u messagebus - "D-Bus Message Bus"'))
+        cmds.append(tmpfiles_config("dbus", "d /run/dbus 0755 root root -"))
+    return "\n".join(cmds)
 
 c_package(
     name = "dbus",
@@ -50,7 +61,9 @@ c_package(
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
         "//pkgs/e/expat",
+        "//pkgs/s/systemd",
     ],
     outputs = ["out", "dev", "doc"],
     build_cmd = _dbus_build_cmd,
+    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/dbus-* | tr \' \' \':\')" dbus-daemon --version',
 )

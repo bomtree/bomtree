@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/is_terminal_polyfill",
+    license = "NOASSERTION",
+    versions = {
+        "1.70.1": https_tarball(
+            url = "https://static.crates.io/crates/is_terminal_polyfill/is_terminal_polyfill-1.70.1.crate",
+            hash = "sha256:7943c866cc5cd64cbc25b2e01621d07fa8eb2a1a23160ee81ce38704e97b8ecf",
+            strip_prefix = "is_terminal_polyfill-1.70.1",
+        ),
+    },
+)

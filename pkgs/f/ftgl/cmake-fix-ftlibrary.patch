@@ -1,0 +1,11 @@
+diff -ruN a/src/CMakeLists.txt b/src/CMakeLists.txt
+--- a/src/CMakeLists.txt	2026-12-28 19:46:15.848562261 +0000
++++ b/src/CMakeLists.txt	2026-12-28 19:46:15.852677645 +0000
+@@ -26,7 +26,6 @@
+     FTGlyphContainer.h
+     FTInternals.h
+     FTLibrary.cpp
+-    FTLibrary.h
+     FTList.h
+     FTPoint.cpp
+     FTSize.cpp

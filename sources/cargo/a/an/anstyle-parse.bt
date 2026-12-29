@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/anstyle-parse",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.7": https_tarball(
+            url = "https://static.crates.io/crates/anstyle-parse/anstyle-parse-0.2.7.crate",
+            hash = "sha256:4e7644824f0aa2c7b9384579234ef10eb7efb6a0deb83f9630a49594dd9c15c2",
+            strip_prefix = "anstyle-parse-0.2.7",
+        ),
+    },
+)

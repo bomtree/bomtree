@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/clap_builder",
+    license = "NOASSERTION",
+    versions = {
+        "4.5.41": https_tarball(
+            url = "https://static.crates.io/crates/clap_builder/clap_builder-4.5.41.crate",
+            hash = "sha256:707eab41e9622f9139419d573eca0900137718000c517d47da73045f54331c3d",
+            strip_prefix = "clap_builder-4.5.41",
+        ),
+    },
+)

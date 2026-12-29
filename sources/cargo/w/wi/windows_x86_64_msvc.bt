@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/windows_x86_64_msvc",
+    license = "NOASSERTION",
+    versions = {
+        "0.52.6": https_tarball(
+            url = "https://static.crates.io/crates/windows_x86_64_msvc/windows_x86_64_msvc-0.52.6.crate",
+            hash = "sha256:589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec",
+            strip_prefix = "windows_x86_64_msvc-0.52.6",
+        ),
+    },
+)

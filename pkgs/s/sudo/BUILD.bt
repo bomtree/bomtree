@@ -1,5 +1,43 @@
 load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
+load("//lib/systemd.bt", "tmpfiles_config")
+
+def _sudo_build_cmd(ctx):
+    is_linux = ctx.target.os != "darwin"
+    flags = [
+        "--prefix=/usr",
+        "--sbindir=/usr/bin",
+        "--sysconfdir=/etc" if is_linux else "--sysconfdir=/usr/share/factory/etc",
+        "--libexecdir=/usr/lib",
+        "--with-rundir=/run/sudo",
+        "--with-vardir=/var/db/sudo",
+        "--disable-nls",
+        "--with-pam" if is_linux else "--without-pam",
+        "--without-sendmail",
+        "--enable-openssl",
+        "--without-selinux",
+        "--without-ldap",
+        "--without-sssd",
+        "--disable-python",
+        "--disable-static",
+    ]
+    cmds = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS"',
+        'make install DESTDIR="$OUT/out" INSTALL_OWNER=""',
+        'if [ -d "$OUT/out/etc" ]; then mkdir -p "$OUT/out/usr/share/factory/etc" && cp -a "$OUT/out/etc/." "$OUT/out/usr/share/factory/etc/" && rm -rf "$OUT/out/etc"; fi',
+        'rm -rf "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out" -name "*.la" -delete',
+    ]
+    if is_linux:
+        cmds.extend([
+            'chmod 4755 "$OUT/out/usr/bin/sudo"',
+            tmpfiles_config("sudo", "d /run/sudo 0711 root root -\nd /run/sudo/ts 0700 root root -"),
+        ])
+    else:
+        cmds.append('find "$OUT/out" -type f -perm /6000 -exec chmod a-s {} + 2>/dev/null || chmod 0755 "$OUT/out/usr/bin/sudo"')
+    return "\n".join(cmds)
 
 c_package(
     name = "sudo",
@@ -35,33 +73,13 @@ c_package(
         "//pkgs/z/zlib",
         "//pkgs/o/openssl",
         "//pkgs/l/libxcrypt",
+        "//pkgs/p/pam",
     ],
     outputs = ["out", "dev"],
-    build_cmd = "\n".join([
-        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
-        " ".join([
-            "./configure",
-            "--prefix=/usr",
-            "--sbindir=/usr/bin",
-            "--sysconfdir=/usr/share/factory/etc",
-            "--libexecdir=/usr/lib",
-            "--with-rundir=/run/sudo",
-            "--with-vardir=/var/db/sudo",
-            "--disable-nls",
-            "--without-pam",
-            "--without-sendmail",
-            "--enable-openssl",
-            "--without-selinux",
-            "--without-ldap",
-            "--without-sssd",
-            "--disable-python",
-            "--disable-static",
-        ]),
-        'make -j"$JOBS"',
-        'make install DESTDIR="$OUT/out" INSTALL_OWNER=""',
-        'rm -rf "$OUT/out/var" "$OUT/out/run" "$OUT/out/etc"',
-        'find "$OUT/out" -name "*.la" -delete',
-        'find "$OUT/out" -type f -perm /6000 -exec chmod a-s {} + 2>/dev/null || chmod 0755 "$OUT/out/usr/bin/sudo"',
-    ]),
-    test_cmd = "sudo --help && visudo -V",
+    build_cmd = _sudo_build_cmd,
+    test_cmd = lambda ctx: (
+        "sudo --help && visudo -V"
+        if ctx.target.os == "darwin"
+        else 'sudo --help && visudo -V && test "$(stat -c %a /usr/bin/sudo)" = "4755"'
+    ),
 )

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tikv-jemallocator",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.0": https_tarball(
+            url = "https://static.crates.io/crates/tikv-jemallocator/tikv-jemallocator-0.7.0.crate",
+            hash = "sha256:249f09e49ab1609436f34c776e84231bead18d6a955f119f939bdc1d847561bd",
+            strip_prefix = "tikv-jemallocator-0.7.0",
+        ),
+    },
+)

@@ -1,4 +1,4 @@
-# Systemd unit and /usr/share/factory/etc configuration helpers.
+# Systemd unit, sysusers.d, tmpfiles.d, and /usr/share/factory/etc configuration helpers.
 
 def systemd_service(name, description, exec_start, after = None, wanted_by = "multi-user.target", user = None, restart = "on-failure"):
     """Returns canonical systemd unit file contents for /usr/lib/systemd/system/<name>.service."""
@@ -22,4 +22,26 @@ def factory_config(rel_path, content, mode = "0644"):
         content.rstrip("\n"),
         "BOMTREE_EOF",
         'chmod ' + mode + ' "$OUT/out/usr/share/factory/etc/' + clean + '"',
+    ])
+
+def sysusers_config(name, content):
+    """Generates a shell snippet installing /usr/lib/sysusers.d/<name>.conf."""
+    clean = name.removesuffix(".conf")
+    return "\n".join([
+        'mkdir -p "$OUT/out/usr/lib/sysusers.d"',
+        "cat > \"$OUT/out/usr/lib/sysusers.d/" + clean + ".conf\" <<'BOMTREE_EOF'",
+        content.rstrip("\n"),
+        "BOMTREE_EOF",
+        'chmod 0644 "$OUT/out/usr/lib/sysusers.d/' + clean + '.conf"',
+    ])
+
+def tmpfiles_config(name, content):
+    """Generates a shell snippet installing /usr/lib/tmpfiles.d/<name>.conf."""
+    clean = name.removesuffix(".conf")
+    return "\n".join([
+        'mkdir -p "$OUT/out/usr/lib/tmpfiles.d"',
+        "cat > \"$OUT/out/usr/lib/tmpfiles.d/" + clean + ".conf\" <<'BOMTREE_EOF'",
+        content.rstrip("\n"),
+        "BOMTREE_EOF",
+        'chmod 0644 "$OUT/out/usr/lib/tmpfiles.d/' + clean + '.conf"',
     ])

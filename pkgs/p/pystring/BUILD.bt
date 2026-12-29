@@ -1,0 +1,72 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _pystring_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "\n".join([
+            "set -eu",
+            'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+            "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib -DBUILD_SHARED_LIBS=ON",
+            'cmake --build build -j"$JOBS"',
+            'DESTDIR="$OUT/out" cmake --install build',
+        ])
+    return "\n".join([
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        'export LDFLAGS="$RPATH_LINK ${LDFLAGS:-}"',
+        " ".join([
+            "cmake -S . -B build -G Ninja",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        "ctest --test-dir build --output-on-failure",
+        'DESTDIR="$OUT/out" cmake --install build',
+        'mkdir -p "$OUT/out/usr/lib/pkgconfig"',
+        "cat > \"$OUT/out/usr/lib/pkgconfig/pystring.pc\" <<'EOF'",
+        "prefix=/usr",
+        "exec_prefix=${prefix}",
+        "libdir=${exec_prefix}/lib",
+        "includedir=${prefix}/include",
+        "",
+        "Name: pystring",
+        "Description: C++ functions matching the interface and behavior of python string methods with std::string",
+        "Version: 1.2.0",
+        "Libs: -L${libdir} -lpystring",
+        "Cflags: -I${includedir}",
+        "EOF",
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+        'test -f "$OUT/out/usr/include/pystring/pystring.h"',
+        'test -f "$OUT/out/usr/lib/pkgconfig/pystring.pc"',
+    ])
+
+c_package(
+    name = "pystring",
+    version = "1.2.0",
+    default = True,
+    description = "C++ functions matching Python string methods with std::string",
+    license = "BSD-3-Clause",
+    homepage = "https://github.com/imageworks/pystring",
+    src = https_tarball(
+        url = "https://github.com/imageworks/pystring/archive/refs/tags/v1.2.0.tar.gz",
+        hash = "sha256:020a603a757ba1e429f4b1ea6feb3afbe0fb34bcafa355032e1f1b8a0019d198",
+        strip_prefix = "pystring-1.2.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/g/gcc",
+        "//pkgs/n/ninja",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _pystring_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/pystring-*/libpystring.so* 2>/dev/null)"',
+)

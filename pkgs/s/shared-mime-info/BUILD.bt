@@ -1,4 +1,4 @@
-load("//lib/fetch.bt", "https_tarball")
+load("//lib/fetch.bt", "git")
 load("//lib/c.bt", "c_package")
 
 def _shared_mime_info_build_cmd(ctx):
@@ -38,10 +38,10 @@ c_package(
     description = "Freedesktop.org shared MIME-info database and update-mime-database tool",
     license = "GPL-2.0-or-later",
     homepage = "https://gitlab.freedesktop.org/xdg/shared-mime-info",
-    src = https_tarball(
-        url = "https://gitlab.freedesktop.org/xdg/shared-mime-info/-/archive/2.5.1/shared-mime-info-2.5.1.tar.bz2",
-        hash = "sha256:ea248ea157b7fa0165f4fe282c84919fa84c3f175553642f229c8f1ab7539128",
-        strip_prefix = "shared-mime-info-2.5.1",
+    src = git(
+        url = "https://gitlab.freedesktop.org/xdg/shared-mime-info.git",
+        rev = "fd8ab89c20093f1bfba8fa9e302ba584fffd0fd7",
+        hash = "sha256:2b03c61a58fb0f29726febe26cbfc0bdab88375f0b9caf5e683fa0393fd6a52e",
     ),
     build_deps = lambda ctx: [
         "//pkgs/m/meson",

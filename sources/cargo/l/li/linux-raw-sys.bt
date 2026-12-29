@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/linux-raw-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.4": https_tarball(
+            url = "https://static.crates.io/crates/linux-raw-sys/linux-raw-sys-0.9.4.crate",
+            hash = "sha256:cd945864f07fe9f5371a27ad7b52a172b4b499999f1d97574c9fa68373937e12",
+            strip_prefix = "linux-raw-sys-0.9.4",
+        ),
+    },
+)

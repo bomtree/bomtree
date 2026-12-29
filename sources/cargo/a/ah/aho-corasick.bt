@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/aho-corasick",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.5": https_tarball(
+            url = "https://static.crates.io/crates/aho-corasick/aho-corasick-1.1.5.crate",
+            hash = "sha256:c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba",
+            strip_prefix = "aho-corasick-1.1.5",
+        ),
+    },
+)

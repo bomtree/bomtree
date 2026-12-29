@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/crossbeam-epoch",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.21": https_tarball(
+            url = "https://static.crates.io/crates/crossbeam-epoch/crossbeam-epoch-0.9.21.crate",
+            hash = "sha256:dc74980687109a3b14c72fd458107bf0baa1da1a1a805e178d15501ba9b86d9d",
+            strip_prefix = "crossbeam-epoch-0.9.21",
+        ),
+    },
+)

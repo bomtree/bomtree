@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tikv-jemalloc-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.1+5.3.1-0-g81034ce1f1373e37dc865038e1bc8eeecf559ce8": https_tarball(
+            url = "https://static.crates.io/crates/tikv-jemalloc-sys/tikv-jemalloc-sys-0.7.1+5.3.1-0-g81034ce1f1373e37dc865038e1bc8eeecf559ce8.crate",
+            hash = "sha256:1a2825c78386b4ae0314074867860ba9577875de945f05992c38815cbec327f0",
+            strip_prefix = "tikv-jemalloc-sys-0.7.1+5.3.1-0-g81034ce1f1373e37dc865038e1bc8eeecf559ce8",
+        ),
+    },
+)

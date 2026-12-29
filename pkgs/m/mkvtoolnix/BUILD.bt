@@ -1,0 +1,86 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _mkvtoolnix_build_cmd(ctx):
+    env_lines = []
+    if ctx.target.os != "darwin":
+        env_lines = [
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ]
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ] + env_lines + [
+        "./configure \\",
+        "  --prefix=/usr \\",
+        "  --disable-gui \\",
+        "  --disable-dbus \\",
+        "  --disable-update-check \\",
+        "  --without-gettext \\",
+        "  --without-dvdread",
+        'rake -j"$JOBS"',
+        'rake install DESTDIR="$OUT/out"',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+        'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
+    ])
+
+def _mkvtoolnix_test_cmd(ctx):
+    return " && ".join([
+        "LC_ALL=C mkvmerge --version | grep -q '104\\.0'",
+        "LC_ALL=C mkvinfo --version | grep -q '104\\.0'",
+        "LC_ALL=C mkvextract --version | grep -q '104\\.0'",
+        "LC_ALL=C mkvpropedit --version | grep -q '104\\.0'",
+    ])
+
+c_package(
+    name = "mkvtoolnix",
+    version = "104.0",
+    default = True,
+    description = "Set of tools to create, alter and inspect Matroska (MKV) files",
+    license = "GPL-2.0-only",
+    homepage = "https://mkvtoolnix.download/",
+    src = https_tarball(
+        url = "https://mkvtoolnix.download/sources/mkvtoolnix-104.0.tar.xz",
+        hash = "sha256:8f07b39d6cea1aad029f253e0e6e6a54c0e0f3ba91bfc3b2157915630d48a62b",
+        strip_prefix = "mkvtoolnix-104.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/d/docbook-xsl",
+        "//pkgs/l/libxslt",
+        "//pkgs/p/pkg-config",
+        "//pkgs/r/ruby",
+        "//pkgs/n/nlohmann-json",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/d/docbook-xsl",
+        "//pkgs/g/gcc",
+        "//pkgs/l/libxslt",
+        "//pkgs/p/pkg-config",
+        "//pkgs/r/ruby",
+        "//pkgs/n/nlohmann-json",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/q/qt",
+        "//pkgs/b/boost",
+        "//pkgs/g/gmp",
+        "//pkgs/p/pugixml",
+        "//pkgs/z/zlib",
+        "//pkgs/f/flac",
+        "//pkgs/l/libogg",
+        "//pkgs/l/libvorbis",
+        "//pkgs/f/fmt",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/q/qt",
+        "//pkgs/b/boost",
+        "//pkgs/g/gmp",
+        "//pkgs/p/pugixml",
+        "//pkgs/z/zlib",
+        "//pkgs/f/flac",
+        "//pkgs/l/libogg",
+        "//pkgs/l/libvorbis",
+        "//pkgs/f/fmt",
+    ],
+    outputs = ["out"],
+    build_cmd = _mkvtoolnix_build_cmd,
+    test_cmd = _mkvtoolnix_test_cmd,
+)
