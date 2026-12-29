@@ -20,5 +20,10 @@ crate_versions(
             hash = "sha256:50066ca966813ca8957ee15361752f19424a8ff620dbe9c8993d9f99d99b04b3",
             strip_prefix = "clap-4.6.10",
         ),
+        "4.6.7": https_tarball(
+            url = "https://static.crates.io/crates/clap/clap-4.6.7.crate",
+            hash = "sha256:aa8876b300ab35ba921adea3dfd70157a46249b33f95c9084ae5709785478946",
+            strip_prefix = "clap-4.6.7",
+        ),
     },
 )

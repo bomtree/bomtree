@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/argmax",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.0": https_tarball(
+            url = "https://static.crates.io/crates/argmax/argmax-0.4.0.crate",
+            hash = "sha256:0144c58b55af0133ec3963ce5e4d07aad866e3bbcfdcddbf4590dbd7ad6ff557",
+            strip_prefix = "argmax-0.4.0",
+        ),
+    },
+)
