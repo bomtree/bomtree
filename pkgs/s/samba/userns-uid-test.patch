@@ -1,0 +1,27 @@
+# Allow Samba's credential syscall configure probe to succeed in a single-UID
+# Linux user namespace (e.g. rootless build sandboxes), where getuid() == 0
+# but uid/gid 1 are unmapped so seteuid(1) fails with EINVAL/EPERM.
+
+diff --git a/source3/lib/util_sec.c b/source3/lib/util_sec.c
+--- a/source3/lib/util_sec.c
++++ b/source3/lib/util_sec.c
+@@ -571,6 +571,19 @@
+                 fprintf(stderr,"not running as root: checking for ENOSYS\n");
+ 		exit(have_syscall());
+ 	}
++
++#if defined(__linux__)
++	/* In a single-UID Linux user namespace (e.g. rootless build sandboxes),
++	   getuid() == 0 but uid/gid 1 are unmapped so seteuid(1) fails with
++	   EINVAL/EPERM. Fall back to the ENOSYS probe used for non-root builds. */
++	if (seteuid(1) == -1 && (errno == EINVAL || errno == EPERM)) {
++		fprintf(stderr, "cannot switch to uid 1 (errno=%d): checking for ENOSYS\n", errno);
++		exit(have_syscall());
++	}
++	if (seteuid(0) != 0) {
++		exit(1);
++	}
++#endif
+ 
+ 	gain_root_privilege();
+ 	gain_root_group_privilege();
