@@ -26,9 +26,12 @@ go_binary(
         "//sources/go-mod/github.com/mattn/go-isatty:0.0.24",
         "//sources/go-mod/github.com/mattn/go-runewidth:0.0.16",
         "//sources/go-mod/github.com/rivo/uniseg:0.4.7",
-        "//sources/go-mod/golang.org/x/sys:0.35.0",
-        "//sources/go-mod/golang.org/x/term:0.34.0",
-        "//sources/go-mod/golang.org/x/text:0.28.0",
+        "//sources/go-mod/golang.org/x/sys:0.48.0",
+        "//sources/go-mod/golang.org/x/term:0.46.0",
+        "//sources/go-mod/golang.org/x/text:0.42.0",
+    ],
+    patches = [
+        "update-golang-x-deps.patch",
     ],
     build_cmd = "\n".join([
         "set -eu",
