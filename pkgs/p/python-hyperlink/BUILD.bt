@@ -1,0 +1,52 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    _ = ctx
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/hyperlink-21.0.0.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r src/hyperlink "$SITE/hyperlink"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: hyperlink",
+        "Version: 21.0.0",
+        "Summary: A featureful, immutable, and correct URL for Python.",
+        "License: MIT",
+        "Requires-Dist: idna>=2.5",
+        "EOF",
+        'if [ -f LICENSE ]; then mkdir -p "$OUT/out/usr/share/licenses/python-hyperlink" && cp LICENSE "$OUT/out/usr/share/licenses/python-hyperlink/"; fi',
+    ])
+
+c_package(
+    name = "python-hyperlink",
+    version = "21.0.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/python-hyper/hyperlink",
+    description = "Featureful, immutable, and correct URL library for Python",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/3a/51/1947bd81d75af87e3bb9e34593a4cf118115a8feb451ce7a69044ef1412e/hyperlink-21.0.0.tar.gz",
+        hash = "sha256:427af957daa58bc909471c6c40f74c5450fa123dd093fc53efd2e91d2705a56b",
+        strip_prefix = "hyperlink-21.0.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-idna",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = (
+        "python3 -c \"" +
+        "import importlib.metadata, hyperlink; " +
+        "assert importlib.metadata.version('hyperlink') == '21.0.0'; " +
+        "u = hyperlink.parse('https://example.com/a/b?c=1'); " +
+        "assert u.host == 'example.com' and u.path == ('a', 'b'); " +
+        "assert u.normalize().to_text() == 'https://example.com/a/b?c=1'\""
+    ),
+)
