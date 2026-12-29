@@ -144,7 +144,7 @@ class TestRepoAllowlistIntegration(unittest.TestCase):
         cls.allowset = set(cls.allowlist)
 
     def test_allowlist_entry_count(self) -> None:
-        self.assertEqual(len(self.allowlist), 47)
+        self.assertEqual(len(self.allowlist), 48)
 
     def test_run_52099118284_allowed_expressions(self) -> None:
         allowed_cases = {
@@ -171,6 +171,7 @@ class TestRepoAllowlistIntegration(unittest.TestCase):
             "libraw": "LGPL-2.1-only OR CDDL-1.0",
             "dbus": "AFL-2.1 OR GPL-2.0-or-later",
             "e2fsprogs": "GPL-2.0-only AND LGPL-2.0-only",
+            "tzdata/byacc/libmodplug/re2c": "LicenseRef-Public-Domain",
         }
         for pkg, expr in allowed_cases.items():
             with self.subTest(pkg=pkg, expr=expr):
@@ -181,7 +182,6 @@ class TestRepoAllowlistIntegration(unittest.TestCase):
             "fdk-aac": "LicenseRef-FDK-AAC",
             "unrar": "LicenseRef-UnRAR",
             "7zip": "LGPL-2.1-or-later AND BSD-3-Clause AND BSD-2-Clause AND LicenseRef-UnRAR",
-            "byacc/libmodplug/re2c": "LicenseRef-Public-Domain",
             "lsof": "LicenseRef-lsof",
             "stunnel": "GPL-2.0-or-later WITH LicenseRef-OpenSSL-exception",
             "npsl": "LicenseRef-NPSL-0.95",
