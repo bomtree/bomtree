@@ -1,0 +1,50 @@
+--- a/src/backends/polkit-1/Polkit1Backend.cpp
++++ b/src/backends/polkit-1/Polkit1Backend.cpp
+@@ -11,7 +11,9 @@
+ #include "Polkit1Backend.h"
+ #include "kauthdebug.h"
+ 
++#if __has_include(<KWaylandExtras>)
+ #include <KWaylandExtras>
++#endif
+ #include <KWindowSystem>
+ 
+ #include <QCoreApplication>
+@@ -66,6 +68,7 @@
+ 
+     // Are we running our KDE auth agent?
+     if (QDBusConnection::sessionBus().interface()->isServiceRegistered(QLatin1String("org.kde.polkit-kde-authentication-agent-1"))) {
++#if __has_include(<KWaylandExtras>)
+         if (KWindowSystem::isPlatformWayland()) {
+             KWaylandExtras::exportToplevel(parentWindow).then(this, [this, action](const QString &handle) {
+                 sendWindowHandle(action, handle);
+@@ -73,7 +76,9 @@
+ 
+             // Generate and send an XDG Activation token.
+             sendActivationToken(action, parentWindow);
+-        } else {
++        } else
++#endif
++        {
+             // Retrieve the dialog root window Id
+             const qulonglong wId = parentWindow->winId();
+ 
+@@ -116,6 +121,7 @@
+ 
+ void Polkit1Backend::sendActivationToken(const QString &action, QWindow *window)
+ {
++#if __has_include(<KWaylandExtras>)
+     const auto requestedSerial = KWaylandExtras::lastInputSerial(window);
+     auto tokenFuture = KWaylandExtras::xdgActivationToken(window, requestedSerial, {});
+     tokenFuture.then([action](const QString &token) {
+@@ -138,6 +144,10 @@
+             }
+         });
+     });
++#else
++    Q_UNUSED(action);
++    Q_UNUSED(window);
++#endif
+ }
+ 
+ Action::AuthStatus Polkit1Backend::authorizeAction(const QString &action)
