@@ -21,6 +21,8 @@ def _dbus_build_cmd(ctx):
         "--localstatedir=/var",
     ]
     if is_linux:
+        flags.append("--with-system-socket=/run/dbus/system_bus_socket")
+        flags.append("--with-system-pid-file=/run/dbus/pid")
         flags.append("--with-systemdsystemunitdir=/usr/lib/systemd/system")
         flags.append("--with-systemdsysusersdir=/usr/lib/sysusers.d")
         flags.append("--with-systemdtmpfilesdir=/usr/lib/tmpfiles.d")
