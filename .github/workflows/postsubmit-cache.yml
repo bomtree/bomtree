@@ -35,9 +35,9 @@ on:
         type: string
         default: "0"
       max_shards_per_arch:
-        description: Maximum parallel shard jobs per architecture (Free plan default 10 = 20 total)
+        description: Maximum shard jobs per architecture per wave (up to 10 run concurrently)
         type: number
-        default: 10
+        default: 50
       max_rounds:
         description: Maximum dependency wave rounds (1..5)
         type: number
@@ -93,7 +93,7 @@ jobs:
           INPUT_MIN_AGE: ${{ inputs.min_age || '' }}
           INPUT_MAX_AGE: ${{ inputs.max_age || '' }}
           INPUT_MAX_PACKAGES: ${{ inputs.max_packages || '' }}
-          INPUT_MAX_SHARDS: ${{ inputs.max_shards_per_arch || '10' }}
+          INPUT_MAX_SHARDS: ${{ inputs.max_shards_per_arch || '50' }}
           INPUT_MAX_ROUNDS: ${{ inputs.max_rounds || '5' }}
           INPUT_MAX_BUILD_MINUTES: ${{ inputs.max_build_minutes || '150' }}
           INPUT_SYSTEM_REV: ${{ inputs.bomtree_system_rev || 'main' }}
@@ -173,7 +173,7 @@ jobs:
 
           MAX_SHARDS="$INPUT_MAX_SHARDS"
           if ! [[ "$MAX_SHARDS" =~ ^[0-9]+$ ]] || [ "$MAX_SHARDS" -lt 1 ]; then
-            MAX_SHARDS="10"
+            MAX_SHARDS="50"
           fi
           MAX_ROUNDS="$INPUT_MAX_ROUNDS"
           if ! [[ "$MAX_ROUNDS" =~ ^[0-9]+$ ]] || [ "$MAX_ROUNDS" -lt 1 ]; then

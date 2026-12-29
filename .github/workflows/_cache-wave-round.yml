@@ -12,10 +12,10 @@ on:
         required: true
         type: number
       max_shards_per_arch:
-        description: Maximum parallel shard jobs per architecture
+        description: Maximum shard jobs per architecture per wave
         required: false
         type: number
-        default: 10
+        default: 50
       max_build_minutes:
         description: Soft build limit in minutes per shard before deferring remaining packages
         required: false
@@ -259,6 +259,7 @@ jobs:
     timeout-minutes: 240
     strategy:
       fail-fast: false
+      max-parallel: 10
       matrix:
         include: ${{ fromJSON(needs.combine-matrix.outputs.matrix_json) }}
     runs-on: ${{ matrix.runner }}
