@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/objc2-uniform-type-identifiers",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.2": https_tarball(
+            url = "https://static.crates.io/crates/objc2-uniform-type-identifiers/objc2-uniform-type-identifiers-0.2.2.crate",
+            hash = "sha256:44fa5f9748dbfe1ca6c0b79ad20725a11eca7c2218bceb4b005cb1be26273bfe",
+            strip_prefix = "objc2-uniform-type-identifiers-0.2.2",
+        ),
+    },
+)

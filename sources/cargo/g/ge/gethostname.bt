@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/gethostname",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.2": https_tarball(
+            url = "https://static.crates.io/crates/gethostname/gethostname-1.0.2.crate",
+            hash = "sha256:fc257fdb4038301ce4b9cd1b3b51704509692bb3ff716a410cbd07925d9dae55",
+            strip_prefix = "gethostname-1.0.2",
+        ),
+    },
+)

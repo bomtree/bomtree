@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/as-raw-xcb-connection",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.1": https_tarball(
+            url = "https://static.crates.io/crates/as-raw-xcb-connection/as-raw-xcb-connection-1.0.1.crate",
+            hash = "sha256:175571dd1d178ced59193a6fc02dde1b972eb0bc56c892cde9beeceac5bf0f6b",
+            strip_prefix = "as-raw-xcb-connection-1.0.1",
+        ),
+    },
+)

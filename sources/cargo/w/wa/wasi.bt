@@ -15,5 +15,10 @@ crate_versions(
             hash = "sha256:9683f9a5a998d873c0d21fcbe3c083009670149a8fab228644b8bd36b2c48cb3",
             strip_prefix = "wasi-0.14.2+wasi-0.2.4",
         ),
+        "0.14.7+wasi-0.2.4": https_tarball(
+            url = "https://static.crates.io/crates/wasi/wasi-0.14.7+wasi-0.2.4.crate",
+            hash = "sha256:883478de20367e224c0090af9cf5f9fa85bed63a95c1abf3afc5c083ebc06e8c",
+            strip_prefix = "wasi-0.14.7+wasi-0.2.4",
+        ),
     },
 )

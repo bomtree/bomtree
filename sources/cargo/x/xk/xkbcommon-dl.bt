@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/xkbcommon-dl",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.2": https_tarball(
+            url = "https://static.crates.io/crates/xkbcommon-dl/xkbcommon-dl-0.4.2.crate",
+            hash = "sha256:d039de8032a9a8856a6be89cea3e5d12fdd82306ab7c94d74e6deab2460651c5",
+            strip_prefix = "xkbcommon-dl-0.4.2",
+        ),
+    },
+)

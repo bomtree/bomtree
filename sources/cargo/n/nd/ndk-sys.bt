@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ndk-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.0+11769913": https_tarball(
+            url = "https://static.crates.io/crates/ndk-sys/ndk-sys-0.6.0+11769913.crate",
+            hash = "sha256:ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873",
+            strip_prefix = "ndk-sys-0.6.0+11769913",
+        ),
+    },
+)

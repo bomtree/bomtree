@@ -5,6 +5,16 @@ crate_versions(
     name = "cargo/objc2",
     license = "NOASSERTION",
     versions = {
+        "0.5.2": https_tarball(
+            url = "https://static.crates.io/crates/objc2/objc2-0.5.2.crate",
+            hash = "sha256:46a785d4eeff09c14c487497c162e92766fbb3e4059a71840cecc03d9a50b804",
+            strip_prefix = "objc2-0.5.2",
+        ),
+        "0.6.3": https_tarball(
+            url = "https://static.crates.io/crates/objc2/objc2-0.6.3.crate",
+            hash = "sha256:b7c2599ce0ec54857b29ce62166b0ed9b4f6f1a70ccc9a71165b6154caca8c05",
+            strip_prefix = "objc2-0.6.3",
+        ),
         "0.6.5": https_tarball(
             url = "https://static.crates.io/crates/objc2/objc2-0.6.5.crate",
             hash = "sha256:08849bbd4767dfae9457696856ae1c84fe4e0281bbe4a7abff2d0e06fb7981f8",

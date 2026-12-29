@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/objc2-symbols",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.2": https_tarball(
+            url = "https://static.crates.io/crates/objc2-symbols/objc2-symbols-0.2.2.crate",
+            hash = "sha256:0a684efe3dec1b305badae1a28f6555f6ddd3bb2c2267896782858d5a78404dc",
+            strip_prefix = "objc2-symbols-0.2.2",
+        ),
+    },
+)

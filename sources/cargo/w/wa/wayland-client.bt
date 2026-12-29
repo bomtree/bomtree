@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wayland-client",
+    license = "NOASSERTION",
+    versions = {
+        "0.31.11": https_tarball(
+            url = "https://static.crates.io/crates/wayland-client/wayland-client-0.31.11.crate",
+            hash = "sha256:c66a47e840dc20793f2264eb4b3e4ecb4b75d91c0dd4af04b456128e0bdd449d",
+            strip_prefix = "wayland-client-0.31.11",
+        ),
+    },
+)

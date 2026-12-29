@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/crc32fast",
     license = "NOASSERTION",
     versions = {
+        "1.5.0": https_tarball(
+            url = "https://static.crates.io/crates/crc32fast/crc32fast-1.5.0.crate",
+            hash = "sha256:9481c1c90cbf2ac953f07c8d4a58aa3945c425b7185c9154d67a65e4230da511",
+            strip_prefix = "crc32fast-1.5.0",
+        ),
         "1.5.2": https_tarball(
             url = "https://static.crates.io/crates/crc32fast/crc32fast-1.5.2.crate",
             hash = "sha256:01a7799fd6b852db0e61728dde9a204c423b44d689dbd432522543614b490e78",

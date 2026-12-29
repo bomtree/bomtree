@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/core-graphics",
+    license = "NOASSERTION",
+    versions = {
+        "0.23.2": https_tarball(
+            url = "https://static.crates.io/crates/core-graphics/core-graphics-0.23.2.crate",
+            hash = "sha256:c07782be35f9e1140080c6b96f0d44b739e2278479f64e02fdab4e32dfd8b081",
+            strip_prefix = "core-graphics-0.23.2",
+        ),
+    },
+)

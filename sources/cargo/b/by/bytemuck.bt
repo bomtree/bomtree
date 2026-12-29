@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/bytemuck",
     license = "NOASSERTION",
     versions = {
+        "1.24.0": https_tarball(
+            url = "https://static.crates.io/crates/bytemuck/bytemuck-1.24.0.crate",
+            hash = "sha256:1fbdf580320f38b612e485521afda1ee26d10cc9884efaaa750d383e13e3c5f4",
+            strip_prefix = "bytemuck-1.24.0",
+        ),
         "1.25.0": https_tarball(
             url = "https://static.crates.io/crates/bytemuck/bytemuck-1.25.0.crate",
             hash = "sha256:c8efb64bd706a16a1bdde310ae86b351e4d21550d98d056f22f8a7f7a2183fec",

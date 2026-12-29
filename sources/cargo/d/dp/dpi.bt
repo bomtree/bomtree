@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/dpi",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.2": https_tarball(
+            url = "https://static.crates.io/crates/dpi/dpi-0.1.2.crate",
+            hash = "sha256:d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76",
+            strip_prefix = "dpi-0.1.2",
+        ),
+    },
+)

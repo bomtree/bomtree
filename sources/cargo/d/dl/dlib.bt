@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/dlib",
     license = "NOASSERTION",
     versions = {
+        "0.5.2": https_tarball(
+            url = "https://static.crates.io/crates/dlib/dlib-0.5.2.crate",
+            hash = "sha256:330c60081dcc4c72131f8eb70510f1ac07223e5d4163db481a04a0befcffa412",
+            strip_prefix = "dlib-0.5.2",
+        ),
         "0.5.3": https_tarball(
             url = "https://static.crates.io/crates/dlib/dlib-0.5.3.crate",
             hash = "sha256:ab8ecd87370524b461f8557c119c405552c396ed91fc0a8eec68679eab26f94a",

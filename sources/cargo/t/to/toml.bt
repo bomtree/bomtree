@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/toml",
     license = "NOASSERTION",
     versions = {
+        "0.9.11+spec-1.1.0": https_tarball(
+            url = "https://static.crates.io/crates/toml/toml-0.9.11+spec-1.1.0.crate",
+            hash = "sha256:f3afc9a848309fe1aaffaed6e1546a7a14de1f935dc9d89d32afd9a44bab7c46",
+            strip_prefix = "toml-0.9.11+spec-1.1.0",
+        ),
         "0.9.12+spec-1.1.0": https_tarball(
             url = "https://static.crates.io/crates/toml/toml-0.9.12+spec-1.1.0.crate",
             hash = "sha256:cf92845e79fc2e2def6a5d828f0801e29a2f8acc037becc5ab08595c7d5e9863",

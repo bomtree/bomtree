@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/error-code",
+    license = "NOASSERTION",
+    versions = {
+        "3.3.2": https_tarball(
+            url = "https://static.crates.io/crates/error-code/error-code-3.3.2.crate",
+            hash = "sha256:dea2df4cf52843e0452895c455a1a2cfbb842a1e7329671acf418fdc53ed4c59",
+            strip_prefix = "error-code-3.3.2",
+        ),
+    },
+)

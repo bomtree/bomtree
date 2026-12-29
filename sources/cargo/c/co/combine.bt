@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:4975c25ba6a0c525b83d1595ce81a38c8fdfe494c9d54a16d4b5509c57f8dc22",
             strip_prefix = "combine-4.6.10",
         ),
+        "4.6.7": https_tarball(
+            url = "https://static.crates.io/crates/combine/combine-4.6.7.crate",
+            hash = "sha256:ba5a308b75df32fe02788e748662718f03fde005016435c444eea572398219fd",
+            strip_prefix = "combine-4.6.7",
+        ),
     },
 )

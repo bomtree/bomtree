@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/foreign-types-macros",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.3": https_tarball(
+            url = "https://static.crates.io/crates/foreign-types-macros/foreign-types-macros-0.2.3.crate",
+            hash = "sha256:1a5c6c585bc94aaf2c7b51dd4c2ba22680844aba4c687be581871a6f518c5742",
+            strip_prefix = "foreign-types-macros-0.2.3",
+        ),
+    },
+)

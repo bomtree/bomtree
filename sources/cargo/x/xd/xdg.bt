@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/xdg",
+    license = "NOASSERTION",
+    versions = {
+        "3.0.0": https_tarball(
+            url = "https://static.crates.io/crates/xdg/xdg-3.0.0.crate",
+            hash = "sha256:2fb433233f2df9344722454bc7e96465c9d03bff9d77c248f9e7523fe79585b5",
+            strip_prefix = "xdg-3.0.0",
+        ),
+    },
+)

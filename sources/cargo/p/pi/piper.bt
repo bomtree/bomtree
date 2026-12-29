@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/piper",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.4": https_tarball(
+            url = "https://static.crates.io/crates/piper/piper-0.2.4.crate",
+            hash = "sha256:96c8c490f422ef9a4efd2cb5b42b76c8613d7e7dfc1caf667b8a3350a5acc066",
+            strip_prefix = "piper-0.2.4",
+        ),
+    },
+)

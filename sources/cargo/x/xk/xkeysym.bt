@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/xkeysym",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.1": https_tarball(
+            url = "https://static.crates.io/crates/xkeysym/xkeysym-0.2.1.crate",
+            hash = "sha256:b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56",
+            strip_prefix = "xkeysym-0.2.1",
+        ),
+    },
+)

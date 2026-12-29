@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/windows-targets",
     license = "NOASSERTION",
     versions = {
+        "0.42.2": https_tarball(
+            url = "https://static.crates.io/crates/windows-targets/windows-targets-0.42.2.crate",
+            hash = "sha256:8e5180c00cd44c9b1c88adb3693291f1cd93605ded80c250a75d472756b4d071",
+            strip_prefix = "windows-targets-0.42.2",
+        ),
         "0.52.6": https_tarball(
             url = "https://static.crates.io/crates/windows-targets/windows-targets-0.52.6.crate",
             hash = "sha256:9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973",

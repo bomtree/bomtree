@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/android-properties",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.2": https_tarball(
+            url = "https://static.crates.io/crates/android-properties/android-properties-0.2.2.crate",
+            hash = "sha256:fc7eb209b1518d6bb87b283c20095f5228ecda460da70b44f0802523dea6da04",
+            strip_prefix = "android-properties-0.2.2",
+        ),
+    },
+)

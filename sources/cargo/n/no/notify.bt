@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/notify",
+    license = "NOASSERTION",
+    versions = {
+        "8.2.0": https_tarball(
+            url = "https://static.crates.io/crates/notify/notify-8.2.0.crate",
+            hash = "sha256:4d3d07927151ff8575b7087f245456e549fea62edf0ec4e565a5ee50c8402bc3",
+            strip_prefix = "notify-8.2.0",
+        ),
+    },
+)

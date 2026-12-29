@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/kqueue",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.1": https_tarball(
+            url = "https://static.crates.io/crates/kqueue/kqueue-1.1.1.crate",
+            hash = "sha256:eac30106d7dce88daf4a3fcb4879ea939476d5074a9b7ddd0fb97fa4bed5596a",
+            strip_prefix = "kqueue-1.1.1",
+        ),
+    },
+)

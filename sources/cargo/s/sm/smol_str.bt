@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/smol_str",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.2": https_tarball(
+            url = "https://static.crates.io/crates/smol_str/smol_str-0.2.2.crate",
+            hash = "sha256:dd538fb6910ac1099850255cf94a94df6551fbdd602454387d0adb2d1ca6dead",
+            strip_prefix = "smol_str-0.2.2",
+        ),
+    },
+)

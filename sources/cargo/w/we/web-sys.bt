@@ -5,15 +5,20 @@ crate_versions(
     name = "cargo/web-sys",
     license = "NOASSERTION",
     versions = {
-        "0.3.85": https_tarball(
-            url = "https://static.crates.io/crates/web-sys/web-sys-0.3.85.crate",
-            hash = "sha256:312e32e551d92129218ea9a2452120f4aabc03529ef03e4d0d82fb2780608598",
-            strip_prefix = "web-sys-0.3.85",
-        ),
         "0.3.107": https_tarball(
             url = "https://static.crates.io/crates/web-sys/web-sys-0.3.107.crate",
             hash = "sha256:d7d179596ff5ec0f6de4db64d54011bde6289cc49603d3a6e4ce3f329207ab88",
             strip_prefix = "web-sys-0.3.107",
+        ),
+        "0.3.81": https_tarball(
+            url = "https://static.crates.io/crates/web-sys/web-sys-0.3.81.crate",
+            hash = "sha256:9367c417a924a74cae129e6a2ae3b47fabb1f8995595ab474029da749a8be120",
+            strip_prefix = "web-sys-0.3.81",
+        ),
+        "0.3.85": https_tarball(
+            url = "https://static.crates.io/crates/web-sys/web-sys-0.3.85.crate",
+            hash = "sha256:312e32e551d92129218ea9a2452120f4aabc03529ef03e4d0d82fb2780608598",
+            strip_prefix = "web-sys-0.3.85",
         ),
     },
 )

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/objc2-cloud-kit",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.2": https_tarball(
+            url = "https://static.crates.io/crates/objc2-cloud-kit/objc2-cloud-kit-0.2.2.crate",
+            hash = "sha256:74dd3b56391c7a0596a295029734d3c1c5e7e510a4cb30245f8221ccea96b009",
+            strip_prefix = "objc2-cloud-kit-0.2.2",
+        ),
+    },
+)

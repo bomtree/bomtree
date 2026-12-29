@@ -5,15 +5,20 @@ crate_versions(
     name = "cargo/js-sys",
     license = "NOASSERTION",
     versions = {
-        "0.3.85": https_tarball(
-            url = "https://static.crates.io/crates/js-sys/js-sys-0.3.85.crate",
-            hash = "sha256:8c942ebf8e95485ca0d52d97da7c5a2c387d0e7f0ba4c35e93bfcaee045955b3",
-            strip_prefix = "js-sys-0.3.85",
-        ),
         "0.3.107": https_tarball(
             url = "https://static.crates.io/crates/js-sys/js-sys-0.3.107.crate",
             hash = "sha256:8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a",
             strip_prefix = "js-sys-0.3.107",
+        ),
+        "0.3.81": https_tarball(
+            url = "https://static.crates.io/crates/js-sys/js-sys-0.3.81.crate",
+            hash = "sha256:ec48937a97411dcb524a265206ccd4c90bb711fca92b2792c407f268825b9305",
+            strip_prefix = "js-sys-0.3.81",
+        ),
+        "0.3.85": https_tarball(
+            url = "https://static.crates.io/crates/js-sys/js-sys-0.3.85.crate",
+            hash = "sha256:8c942ebf8e95485ca0d52d97da7c5a2c387d0e7f0ba4c35e93bfcaee045955b3",
+            strip_prefix = "js-sys-0.3.85",
         ),
     },
 )

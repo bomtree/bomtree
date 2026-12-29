@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/freetype-rs",
+    license = "NOASSERTION",
+    versions = {
+        "0.36.0": https_tarball(
+            url = "https://static.crates.io/crates/freetype-rs/freetype-rs-0.36.0.crate",
+            hash = "sha256:5442dee36ca09604133580dc0553780e867936bb3cbef3275859e889026d2b17",
+            strip_prefix = "freetype-rs-0.36.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/xcursor",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.10": https_tarball(
+            url = "https://static.crates.io/crates/xcursor/xcursor-0.3.10.crate",
+            hash = "sha256:bec9e4a500ca8864c5b47b8b482a73d62e4237670e5b5f1d6b9e3cae50f28f2b",
+            strip_prefix = "xcursor-0.3.10",
+        ),
+    },
+)

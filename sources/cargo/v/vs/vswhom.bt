@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/vswhom",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.0": https_tarball(
+            url = "https://static.crates.io/crates/vswhom/vswhom-0.1.0.crate",
+            hash = "sha256:be979b7f07507105799e854203b470ff7c78a1639e330a58f183b5fea574608b",
+            strip_prefix = "vswhom-0.1.0",
+        ),
+    },
+)

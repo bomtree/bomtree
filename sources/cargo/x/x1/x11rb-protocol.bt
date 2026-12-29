@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/x11rb-protocol",
+    license = "NOASSERTION",
+    versions = {
+        "0.13.2": https_tarball(
+            url = "https://static.crates.io/crates/x11rb-protocol/x11rb-protocol-0.13.2.crate",
+            hash = "sha256:ea6fc2961e4ef194dcbfe56bb845534d0dc8098940c7e5c012a258bfec6701bd",
+            strip_prefix = "x11rb-protocol-0.13.2",
+        ),
+    },
+)

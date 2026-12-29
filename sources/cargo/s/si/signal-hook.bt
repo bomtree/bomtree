@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:d881a16cf4426aa584979d30bd82cb33429027e42122b169753d6ef1085ed6e2",
             strip_prefix = "signal-hook-0.3.18",
         ),
+        "0.4.3": https_tarball(
+            url = "https://static.crates.io/crates/signal-hook/signal-hook-0.4.3.crate",
+            hash = "sha256:3b57709da74f9ff9f4a27dce9526eec25ca8407c45a7887243b031a58935fb8e",
+            strip_prefix = "signal-hook-0.4.3",
+        ),
     },
 )

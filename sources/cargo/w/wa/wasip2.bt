@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/wasip2",
     license = "NOASSERTION",
     versions = {
+        "1.0.1+wasi-0.2.4": https_tarball(
+            url = "https://static.crates.io/crates/wasip2/wasip2-1.0.1+wasi-0.2.4.crate",
+            hash = "sha256:0562428422c63773dad2c345a1882263bbf4d65cf3f42e90921f787ef5ad58e7",
+            strip_prefix = "wasip2-1.0.1+wasi-0.2.4",
+        ),
         "1.0.2+wasi-0.2.9": https_tarball(
             url = "https://static.crates.io/crates/wasip2/wasip2-1.0.2+wasi-0.2.9.crate",
             hash = "sha256:9517f9239f02c069db75e65f174b3da828fe5f5b945c4dd26bd25d89c03ebcf5",

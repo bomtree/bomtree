@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/proc-macro-crate",
     license = "NOASSERTION",
     versions = {
+        "3.4.0": https_tarball(
+            url = "https://static.crates.io/crates/proc-macro-crate/proc-macro-crate-3.4.0.crate",
+            hash = "sha256:219cb19e96be00ab2e37d6e299658a0cfa83e52429179969b0f0121b4ac46983",
+            strip_prefix = "proc-macro-crate-3.4.0",
+        ),
         "3.5.0": https_tarball(
             url = "https://static.crates.io/crates/proc-macro-crate/proc-macro-crate-3.5.0.crate",
             hash = "sha256:e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f",
