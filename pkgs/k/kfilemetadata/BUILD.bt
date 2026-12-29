@@ -1,0 +1,165 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+_RELOCATE_CMAKE = r"""if [ -d /usr/lib/cmake/Qt6 ]; then
+  python3 -c 'import pathlib, re, shutil, sys
+dst_root = pathlib.Path(sys.argv[1]).resolve() / "lib" / "cmake"
+if list(pathlib.Path("/usr/lib").glob("libQt6Core.so.*.*")):
+    sys.exit(0)
+dst_root.mkdir(parents=True, exist_ok=True)
+lib_dirs = {}
+for p in sorted(pathlib.Path("/usr/lib/bomtree").glob("*/*")):
+    if (p.is_file() or p.is_symlink()) and not p.is_dir():
+        if p.name.startswith("lib") and ".so" in p.name:
+            lib_dirs[p.name] = str(p.parent)
+def repl_lib(m):
+    name = m.group(1)
+    if name.endswith(".a"):
+        return m.group(0)
+    if name in lib_dirs:
+        return lib_dirs[name] + "/" + name
+    if ".so" in name:
+        prefix = name.split(".so", 1)[0] + ".so"
+        for k, d in lib_dirs.items():
+            if k.startswith(prefix):
+                return d + "/" + name
+    return m.group(0)
+cmake_root = pathlib.Path("/usr/lib/cmake")
+for pattern in ("Qt6*", "KF6*", "taglib*", "exiv2*", "libzip*", "libxml2*"):
+    for src_dir in sorted(cmake_root.glob(pattern)):
+        if not src_dir.is_dir():
+            continue
+        dst_dir = dst_root / src_dir.name
+        shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
+        for f in dst_dir.rglob("*.cmake"):
+            s = f.read_text()
+            s = re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)", "set(_IMPORT_PREFIX \"/usr\")", s)
+            s = re.sub(r"if\(_IMPORT_PREFIX STREQUAL \"/\"\)\s*set\(_IMPORT_PREFIX \"\"\)\s*endif\(\)", "set(_IMPORT_PREFIX \"/usr\")", s)
+            s = re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)", "set(PACKAGE_PREFIX_DIR \"/usr\")", s)
+            s = re.sub(r"get_filename_component\(QT6_INSTALL_PREFIX \"?\$\{CMAKE_CURRENT_LIST_DIR\}(?:/\.\.)+/?\"? ABSOLUTE\)", "set(QT6_INSTALL_PREFIX \"/usr\")", s)
+            s = re.sub(r"get_filename_component\(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX\s+[^\)]+\)", "set(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX \"/usr\")", s)
+            s = re.sub(r"set\(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX\s+\"[^\"]*\"\s+CACHE[^\)]*\)", "set(QT_BUILD_INTERNALS_RELOCATABLE_INSTALL_PREFIX \"/usr\" CACHE PATH \"\" FORCE)", s)
+            s = re.sub(r"(?<!libexec/)(?:\$\{_IMPORT_PREFIX\}|\$\{PACKAGE_PREFIX_DIR\}|/usr)/lib/((?:libQt6|libKF6|libtag|libexiv2|libzip|libxml2)[^\";\s\)]*)", repl_lib, s)
+            f.write_text(s)
+' ../bomtree-cmake
+fi"""
+
+def _kfilemetadata_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    setup_lines = [
+        "set -eu",
+        "rm -rf po poqm",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    cmake_flags = [
+        "cmake -S . -B build -G Ninja",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DBUILD_TESTING=OFF",
+        "-DBUILD_QCH=OFF",
+        "-DBUILD_FUZZERS=OFF",
+        "-DCMAKE_DISABLE_FIND_PACKAGE_Poppler=ON",
+        "-DCMAKE_DISABLE_FIND_PACKAGE_CatDoc=ON",
+        "-DCMAKE_DISABLE_FIND_PACKAGE_QMobipocket6=ON",
+        "-DCMAKE_DISABLE_FIND_PACKAGE_libappimage=ON",
+    ]
+    if not is_darwin:
+        setup_lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            'XATTR_LIB="$(ls /usr/lib/bomtree/attr-*/libattr.so 2>/dev/null | head -n1)"',
+            'EPUB_LIB="$(ls /usr/lib/bomtree/ebook-tools-*/libepub.so 2>/dev/null | head -n1)"',
+            _RELOCATE_CMAKE,
+        ])
+        cmake_flags.extend([
+            "-DCMAKE_C_COMPILER=/usr/lib/bomtree-wrappers/bin/cc",
+            "-DCMAKE_CXX_COMPILER=/usr/lib/bomtree-wrappers/bin/c++",
+            "-DCMAKE_SKIP_RPATH=ON",
+            '-DCMAKE_PREFIX_PATH="$PWD/../bomtree-cmake;/usr"',
+            '-DQt6_DIR="$PWD/../bomtree-cmake/lib/cmake/Qt6"',
+            '-DXATTR_INCLUDE_DIRS=/usr/include',
+            '-DXATTR_LIBRARIES="$XATTR_LIB"',
+            '-DEPUB_INCLUDE_DIR=/usr/include',
+            '-DEPUB_LIBRARY="$EPUB_LIB"',
+        ])
+        configure_cmd = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" ' + " ".join(cmake_flags)
+    else:
+        configure_cmd = " ".join(cmake_flags)
+
+    return "\n".join(setup_lines + [
+        configure_cmd,
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+def _kfilemetadata_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/kfilemetadata-*/libKF6FileMetaData.*dylib 2>/dev/null)" && test -x /usr/bin/kfilemetadata_dump6'
+    return 'test -n "$(ls /usr/lib/bomtree/kfilemetadata-*/libKF6FileMetaData.so* 2>/dev/null)" && test -x /usr/bin/kfilemetadata_dump6 && f="$(mktemp)" && echo "hello bomtree" > "$f" && QT_QPA_PLATFORM=offscreen /usr/bin/kfilemetadata_dump6 -f "$f" >/dev/null && rm -f "$f"'
+
+c_package(
+    name = "kfilemetadata",
+    version = "6.33.0",
+    default = True,
+    description = "KDE library for extracting file metadata and text",
+    license = "LGPL-2.1-or-later",
+    homepage = "https://invent.kde.org/frameworks/kfilemetadata",
+    src = https_tarball(
+        url = "https://github.com/KDE/kfilemetadata/archive/refs/tags/v6.33.0.tar.gz",
+        hash = "sha256:75ab7d38318cf7cb3fc929eb8414f99151bf174e9978d6e39ec4aa833ce4a2b5",
+        strip_prefix = "kfilemetadata-6.33.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/e/extra-cmake-modules",
+        "//pkgs/g/gettext",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/c/cmake",
+        "//pkgs/e/extra-cmake-modules",
+        "//pkgs/g/gcc",
+        "//pkgs/g/gettext",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/e/ebook-tools",
+        "//pkgs/e/exiv2",
+        "//pkgs/f/ffmpeg",
+        "//pkgs/k/karchive",
+        "//pkgs/k/kcodecs",
+        "//pkgs/k/kconfig",
+        "//pkgs/k/kcoreaddons",
+        "//pkgs/k/ki18n",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libzip",
+        "//pkgs/q/qt",
+        "//pkgs/t/taglib",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/a/attr",
+        "//pkgs/e/ebook-tools",
+        "//pkgs/e/exiv2",
+        "//pkgs/f/ffmpeg",
+        "//pkgs/g/glibc",
+        "//pkgs/k/karchive",
+        "//pkgs/k/kcodecs",
+        "//pkgs/k/kconfig",
+        "//pkgs/k/kcoreaddons",
+        "//pkgs/k/ki18n",
+        "//pkgs/l/libxkbcommon",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libzip",
+        "//pkgs/m/mesa",
+        "//pkgs/q/qt",
+        "//pkgs/t/taglib",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _kfilemetadata_build_cmd,
+    test_cmd = _kfilemetadata_test_cmd,
+)
