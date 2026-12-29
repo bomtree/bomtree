@@ -1,0 +1,74 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/incremental-24.11.0.dist-info"',
+        'mkdir -p "$SITE" "$DIST" "$OUT/out/usr/bin"',
+        'cp -r src/incremental "$SITE/incremental"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: Incremental",
+        "Version: 24.11.0",
+        "Summary: A CalVer version manager that supports the future.",
+        "License: MIT",
+        "Requires-Dist: packaging>=17.0",
+        "EOF",
+        "cat <<'EP' > \"$DIST/entry_points.txt\"",
+        "[console_scripts]",
+        "incremental = incremental.update:_main",
+        "",
+        "[distutils.setup_keywords]",
+        "use_incremental = incremental:_get_distutils_version",
+        "",
+        "[setuptools.finalize_distribution_options]",
+        "incremental = incremental:_get_setuptools_version",
+        "",
+        "[hatch]",
+        "incremental = incremental._hatch",
+        "EP",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/incremental\"",
+        shebang,
+        "import sys",
+        "from incremental.update import _main",
+        "if __name__ == '__main__':",
+        "    sys.exit(_main())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/incremental"',
+        'if [ -f LICENSE ]; then mkdir -p "$OUT/out/usr/share/licenses/python-incremental" && cp LICENSE "$OUT/out/usr/share/licenses/python-incremental/"; fi',
+    ])
+
+c_package(
+    name = "python-incremental",
+    version = "24.11.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/twisted/incremental",
+    description = "CalVer version manager library for Python",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/ef/3c/82e84109e02c492f382c711c58a3dd91badda6d746def81a1465f74dc9f5/incremental-24.11.0.tar.gz",
+        hash = "sha256:87d3480dbb083c1d736222511a8cf380012a8176c2456d01ef483242abbbcf8c",
+        strip_prefix = "incremental-24.11.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-packaging",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = (
+        "python3 -c \"" +
+        "import importlib.metadata, incremental; " +
+        "assert importlib.metadata.version('Incremental') == '24.11.0'; " +
+        "assert incremental.__version__.public() == '24.11.0'; " +
+        "v = incremental.Version('test', 1, 2, 3); " +
+        "assert v.public() == '1.2.3'\" && " +
+        "incremental --help >/dev/null"
+    ),
+)
