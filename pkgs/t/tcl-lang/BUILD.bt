@@ -30,8 +30,10 @@ c_package(
         "./configure --prefix=/usr --libdir=/usr/lib --enable-64bit --enable-shared",
         'make -j"$JOBS"',
         'make install DESTDIR="$OUT/out"',
+        'make install-private-headers DESTDIR="$OUT/out"',
         'ln -sf tclsh9.1 "$OUT/out/usr/bin/tclsh"',
         'find "$OUT/out" -name "*.la" -delete',
+        'test -f "$OUT/out/usr/include/tclInt.h"',
     ]),
     test_cmd = lambda ctx: (
         "echo 'puts [info patchlevel]' | tclsh | grep -q '^9\\.1\\.0$'"
