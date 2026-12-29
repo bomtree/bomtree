@@ -144,7 +144,7 @@ class TestRepoAllowlistIntegration(unittest.TestCase):
         cls.allowset = set(cls.allowlist)
 
     def test_allowlist_entry_count(self) -> None:
-        self.assertEqual(len(self.allowlist), 48)
+        self.assertEqual(len(self.allowlist), 51)
 
     def test_run_52099118284_allowed_expressions(self) -> None:
         allowed_cases = {
@@ -172,6 +172,12 @@ class TestRepoAllowlistIntegration(unittest.TestCase):
             "dbus": "AFL-2.1 OR GPL-2.0-or-later",
             "e2fsprogs": "GPL-2.0-only AND LGPL-2.0-only",
             "tzdata/byacc/libmodplug/re2c": "LicenseRef-Public-Domain",
+            "libpng": "libpng-2.0",
+            "libxfixes": "HPND-sell-variant AND MIT",
+            "libxdamage": "HPND-sell-variant",
+            "libxi": "MIT-open-group AND HPND-sell-variant AND MIT",
+            "mesa": "MIT AND BSD-3-Clause AND SGI-B-2.0",
+            "glu": "SGI-B-2.0",
         }
         for pkg, expr in allowed_cases.items():
             with self.subTest(pkg=pkg, expr=expr):
