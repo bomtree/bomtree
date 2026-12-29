@@ -1,0 +1,50 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    _ = ctx
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/constantly-23.10.4.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r constantly "$SITE/constantly"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: constantly",
+        "Version: 23.10.4",
+        "Summary: Symbolic constants in Python",
+        "License: MIT",
+        "EOF",
+        'if [ -f LICENSE ]; then mkdir -p "$OUT/out/usr/share/licenses/python-constantly" && cp LICENSE "$OUT/out/usr/share/licenses/python-constantly/"; fi',
+    ])
+
+c_package(
+    name = "python-constantly",
+    version = "23.10.4",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/twisted/constantly",
+    description = "Symbolic constants library for Python",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/4d/6f/cb2a94494ff74aa9528a36c5b1422756330a75a8367bf20bd63171fc324d/constantly-23.10.4.tar.gz",
+        hash = "sha256:aa92b70a33e2ac0bb33cd745eb61776594dc48764b06c35e0efd050b7f1c7cbd",
+        strip_prefix = "constantly-23.10.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = (
+        "python3 -c \"" +
+        "import importlib.metadata, constantly; " +
+        "assert constantly.__version__ == '23.10.4'; " +
+        "assert importlib.metadata.version('constantly') == '23.10.4'; " +
+        "c = constantly.NamedConstant(); " +
+        "assert c is not None\""
+    ),
+)
