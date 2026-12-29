@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/bcrypt",
+    license = "NOASSERTION",
+    versions = {
+        "0.19.3": https_tarball(
+            url = "https://static.crates.io/crates/bcrypt/bcrypt-0.19.3.crate",
+            hash = "sha256:a0cd0bd35a28836d528d2b58ad499bc3c5641d59379421b1be9eeb0c2f2b912a",
+            strip_prefix = "bcrypt-0.19.3",
+        ),
+    },
+)
