@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/data-encoding",
+    license = "NOASSERTION",
+    versions = {
+        "2.11.1": https_tarball(
+            url = "https://static.crates.io/crates/data-encoding/data-encoding-2.11.1.crate",
+            hash = "sha256:4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06",
+            strip_prefix = "data-encoding-2.11.1",
+        ),
+    },
+)

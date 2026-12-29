@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/trycmd",
+    license = "NOASSERTION",
+    versions = {
+        "1.2.1": https_tarball(
+            url = "https://static.crates.io/crates/trycmd/trycmd-1.2.1.crate",
+            hash = "sha256:7ba18343f71e7f135c56454a7d16e9b11f9a1b86c79f2ebab5cce7582c9a64e9",
+            strip_prefix = "trycmd-1.2.1",
+        ),
+    },
+)

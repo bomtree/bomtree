@@ -20,5 +20,10 @@ crate_versions(
             hash = "sha256:175dc66334db3b9ab9985bf8b61cfed50dc16d20964bb47f9e479adcae984a7f",
             strip_prefix = "jiff-0.2.46",
         ),
+        "1.1.1": https_tarball(
+            url = "https://static.crates.io/crates/jiff/jiff-1.1.1.crate",
+            hash = "sha256:9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec",
+            strip_prefix = "jiff-1.1.1",
+        ),
     },
 )

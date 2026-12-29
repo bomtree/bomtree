@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/msi",
+    license = "NOASSERTION",
+    versions = {
+        "0.11.1": https_tarball(
+            url = "https://static.crates.io/crates/msi/msi-0.11.1.crate",
+            hash = "sha256:d152e3015f63c656d51617047e0516ffa055874fc11e7bdbda83b7a96cb84354",
+            strip_prefix = "msi-0.11.1",
+        ),
+    },
+)

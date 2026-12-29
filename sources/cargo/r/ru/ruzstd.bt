@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ruzstd",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.3": https_tarball(
+            url = "https://static.crates.io/crates/ruzstd/ruzstd-0.8.3.crate",
+            hash = "sha256:a7c1c839d570d835527c9a5e4db7cb2198683a988cb9d7293fc8674e6bd58fc8",
+            strip_prefix = "ruzstd-0.8.3",
+        ),
+    },
+)

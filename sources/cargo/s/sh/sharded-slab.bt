@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/sharded-slab",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.7": https_tarball(
+            url = "https://static.crates.io/crates/sharded-slab/sharded-slab-0.1.7.crate",
+            hash = "sha256:f40ca3c46823713e0d4209592e8d6e826aa57e928f09752619fc696c499637f6",
+            strip_prefix = "sharded-slab-0.1.7",
+        ),
+    },
+)

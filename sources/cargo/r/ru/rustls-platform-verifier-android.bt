@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rustls-platform-verifier-android",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.0": https_tarball(
+            url = "https://static.crates.io/crates/rustls-platform-verifier-android/rustls-platform-verifier-android-0.2.0.crate",
+            hash = "sha256:eec689c0bc40ff2458a5977b6619cb718087084a18e02a131c599b62d05e1a5f",
+            strip_prefix = "rustls-platform-verifier-android-0.2.0",
+        ),
+    },
+)

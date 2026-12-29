@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pep440_rs",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.3": https_tarball(
+            url = "https://static.crates.io/crates/pep440_rs/pep440_rs-0.7.3.crate",
+            hash = "sha256:31095ca1f396e3de32745f42b20deef7bc09077f918b085307e8eab6ddd8fb9c",
+            strip_prefix = "pep440_rs-0.7.3",
+        ),
+    },
+)

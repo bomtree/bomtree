@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:11d3d7f243d5c5a8b9bb5d6dd2b1602c0cb0b9db1621bafc7ed66e35ff9fe092",
             strip_prefix = "litrs-1.0.0",
         ),
+        "1.1.0": https_tarball(
+            url = "https://static.crates.io/crates/litrs/litrs-1.1.0.crate",
+            hash = "sha256:02b614978e47ce529faee66579f2b2fe19c94aa96d910a6a9a8043b2b02d8175",
+            strip_prefix = "litrs-1.1.0",
+        ),
     },
 )

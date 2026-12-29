@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/subtle",
+    license = "NOASSERTION",
+    versions = {
+        "2.6.1": https_tarball(
+            url = "https://static.crates.io/crates/subtle/subtle-2.6.1.crate",
+            hash = "sha256:13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292",
+            strip_prefix = "subtle-2.6.1",
+        ),
+    },
+)

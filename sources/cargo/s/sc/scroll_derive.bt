@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/scroll_derive",
+    license = "NOASSERTION",
+    versions = {
+        "0.13.2": https_tarball(
+            url = "https://static.crates.io/crates/scroll_derive/scroll_derive-0.13.2.crate",
+            hash = "sha256:e1a36a382ed65dbcc0ab47fd5e9a94112417ccd34560a392ef3b7b0f0ec39148",
+            strip_prefix = "scroll_derive-0.13.2",
+        ),
+    },
+)

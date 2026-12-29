@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/unit-prefix",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.2": https_tarball(
+            url = "https://static.crates.io/crates/unit-prefix/unit-prefix-0.5.2.crate",
+            hash = "sha256:81e544489bf3d8ef66c953931f56617f423cd4b5494be343d9b9d3dda037b9a3",
+            strip_prefix = "unit-prefix-0.5.2",
+        ),
+    },
+)

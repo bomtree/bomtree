@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/minijinja",
+    license = "NOASSERTION",
+    versions = {
+        "3.1.0": https_tarball(
+            url = "https://static.crates.io/crates/minijinja/minijinja-3.1.0.crate",
+            hash = "sha256:509eeb2603a84eccabb4d75f6ec8ba23b46bbf441aaeb863d6b83a5887fd51e4",
+            strip_prefix = "minijinja-3.1.0",
+        ),
+    },
+)

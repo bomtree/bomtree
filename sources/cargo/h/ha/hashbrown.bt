@@ -15,6 +15,11 @@ crate_versions(
             hash = "sha256:e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1",
             strip_prefix = "hashbrown-0.14.5",
         ),
+        "0.15.5": https_tarball(
+            url = "https://static.crates.io/crates/hashbrown/hashbrown-0.15.5.crate",
+            hash = "sha256:9229cfe53dfd69f0609a49f65461bd93001ea1ef889cd5529dd176593f5338a1",
+            strip_prefix = "hashbrown-0.15.5",
+        ),
         "0.16.1": https_tarball(
             url = "https://static.crates.io/crates/hashbrown/hashbrown-0.16.1.crate",
             hash = "sha256:841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100",

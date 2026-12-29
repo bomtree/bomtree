@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/jni",
+    license = "NOASSERTION",
+    versions = {
+        "0.22.4": https_tarball(
+            url = "https://static.crates.io/crates/jni/jni-0.22.4.crate",
+            hash = "sha256:5efd9a482cf3a427f00d6b35f14332adc7902ce91efb778580e180ff90fa3498",
+            strip_prefix = "jni-0.22.4",
+        ),
+    },
+)

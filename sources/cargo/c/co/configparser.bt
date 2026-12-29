@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/configparser",
+    license = "NOASSERTION",
+    versions = {
+        "3.3.0": https_tarball(
+            url = "https://static.crates.io/crates/configparser/configparser-3.3.0.crate",
+            hash = "sha256:031ad3d167622974ed636505ae4556267ed4aa2aea0464122fa6bc9698a32825",
+            strip_prefix = "configparser-3.3.0",
+        ),
+    },
+)

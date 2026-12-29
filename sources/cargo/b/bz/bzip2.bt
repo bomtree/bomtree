@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/bzip2",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.1": https_tarball(
+            url = "https://static.crates.io/crates/bzip2/bzip2-0.6.1.crate",
+            hash = "sha256:f3a53fac24f34a81bc9954b5d6cfce0c21e18ec6959f44f56e8e90e4bb7c346c",
+            strip_prefix = "bzip2-0.6.1",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2026-42250": "Not Rust crate bzip2; affects C bzip2 bzip2recover utility (<= 1.0.8)",
+    },
+)

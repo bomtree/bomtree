@@ -1,0 +1,18 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/uuid",
+    license = "NOASSERTION",
+    versions = {
+        "1.29.3": https_tarball(
+            url = "https://static.crates.io/crates/uuid/uuid-1.29.3.crate",
+            hash = "sha256:3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64",
+            strip_prefix = "uuid-1.29.3",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2026-41907": "Not Rust crate uuid; affects JavaScript uuidjs/uuid npm package (< 14.0.0)",
+        "CVE-2026-41988": "Not Rust crate uuid; affects JavaScript uuidjs/uuid npm package (< 14.0.0)",
+    },
+)

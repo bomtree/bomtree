@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/boxcar",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.14": https_tarball(
+            url = "https://static.crates.io/crates/boxcar/boxcar-0.2.14.crate",
+            hash = "sha256:36f64beae40a84da1b4b26ff2761a5b895c12adc41dc25aaee1c4f2bbfe97a6e",
+            strip_prefix = "boxcar-0.2.14",
+        ),
+    },
+)

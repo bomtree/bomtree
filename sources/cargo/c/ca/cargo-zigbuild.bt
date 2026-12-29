@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cargo-zigbuild",
+    license = "NOASSERTION",
+    versions = {
+        "0.25.0": https_tarball(
+            url = "https://static.crates.io/crates/cargo-zigbuild/cargo-zigbuild-0.25.0.crate",
+            hash = "sha256:35e0d2acd61e53638f9397453cd24981324fce72485f3278d12d45453706145b",
+            strip_prefix = "cargo-zigbuild-0.25.0",
+        ),
+    },
+)

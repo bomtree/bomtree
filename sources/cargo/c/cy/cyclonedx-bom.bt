@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cyclonedx-bom",
+    license = "NOASSERTION",
+    versions = {
+        "0.9.0": https_tarball(
+            url = "https://static.crates.io/crates/cyclonedx-bom/cyclonedx-bom-0.9.0.crate",
+            hash = "sha256:c7f8e9344d60bee3c88033b26d7b233815ae12855bdce5370b66368ae13ac8ac",
+            strip_prefix = "cyclonedx-bom-0.9.0",
+        ),
+    },
+)

@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rustls",
+    license = "NOASSERTION",
+    versions = {
+        "0.23.49": https_tarball(
+            url = "https://static.crates.io/crates/rustls/rustls-0.23.49.crate",
+            hash = "sha256:4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f",
+            strip_prefix = "rustls-0.23.49",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2026-108266": "Not upstream Rust crate rustls; affects Privasys rustls fork (< privasys-v0.8.1)",
+    },
+)

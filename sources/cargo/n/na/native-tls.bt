@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/native-tls",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.18": https_tarball(
+            url = "https://static.crates.io/crates/native-tls/native-tls-0.2.18.crate",
+            hash = "sha256:465500e14ea162429d264d44189adc38b199b62b1c21eea9f69e4b73cb03bbf2",
+            strip_prefix = "native-tls-0.2.18",
+        ),
+    },
+)

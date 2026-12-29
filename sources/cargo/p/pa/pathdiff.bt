@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pathdiff",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.3": https_tarball(
+            url = "https://static.crates.io/crates/pathdiff/pathdiff-0.2.3.crate",
+            hash = "sha256:df94ce210e5bc13cb6651479fa48d14f601d9858cfe0467f43ae157023b938d3",
+            strip_prefix = "pathdiff-0.2.3",
+        ),
+    },
+)

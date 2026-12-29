@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:c6f5d3c3b1bf09027a88a6bc961fc00497d651009560b5463668dc81b0fa87a8",
             strip_prefix = "unicode-segmentation-1.13.3",
         ),
+        "1.14.0": https_tarball(
+            url = "https://static.crates.io/crates/unicode-segmentation/unicode-segmentation-1.14.0.crate",
+            hash = "sha256:8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc",
+            strip_prefix = "unicode-segmentation-1.14.0",
+        ),
     },
 )

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/psm",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.32": https_tarball(
+            url = "https://static.crates.io/crates/psm/psm-0.1.32.crate",
+            hash = "sha256:4dcd034599e63b970727f70d79e02d62390a4a84f7c6b827c27c46d5ac3fa622",
+            strip_prefix = "psm-0.1.32",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/charset",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.5": https_tarball(
+            url = "https://static.crates.io/crates/charset/charset-0.1.5.crate",
+            hash = "sha256:f1f927b07c74ba84c7e5fe4db2baeb3e996ab2688992e39ac68ce3220a677c7e",
+            strip_prefix = "charset-0.1.5",
+        ),
+    },
+)

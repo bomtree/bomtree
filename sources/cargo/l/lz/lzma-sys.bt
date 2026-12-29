@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/lzma-sys",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.20": https_tarball(
+            url = "https://static.crates.io/crates/lzma-sys/lzma-sys-0.1.20.crate",
+            hash = "sha256:5fda04ab3764e6cde78b9974eec4f779acaba7c4e84b36eca3cf77c581b85d27",
+            strip_prefix = "lzma-sys-0.1.20",
+        ),
+    },
+)

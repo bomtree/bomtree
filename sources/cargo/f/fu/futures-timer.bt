@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/futures-timer",
+    license = "NOASSERTION",
+    versions = {
+        "3.0.4": https_tarball(
+            url = "https://static.crates.io/crates/futures-timer/futures-timer-3.0.4.crate",
+            hash = "sha256:af43fadb8a98512d547e37b4e92e0ced13e205c061b87b4623eff01d918d6968",
+            strip_prefix = "futures-timer-3.0.4",
+        ),
+    },
+)

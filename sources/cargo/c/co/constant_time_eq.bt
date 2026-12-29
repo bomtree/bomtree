@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/constant_time_eq",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.2": https_tarball(
+            url = "https://static.crates.io/crates/constant_time_eq/constant_time_eq-0.6.2.crate",
+            hash = "sha256:144e7f1de087984240b7816d47f698b414979faa6f40839c5b86d6bd47db57b7",
+            strip_prefix = "constant_time_eq-0.6.2",
+        ),
+    },
+)

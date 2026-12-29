@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/purl",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.6": https_tarball(
+            url = "https://static.crates.io/crates/purl/purl-0.1.6.crate",
+            hash = "sha256:60ebe4262ae91ddd28c8721111a0a6e9e58860e211fc92116c4bb85c98fd96ad",
+            strip_prefix = "purl-0.1.6",
+        ),
+    },
+)

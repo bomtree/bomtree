@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/aws-lc-rs",
+    license = "NOASSERTION",
+    versions = {
+        "1.20.0": https_tarball(
+            url = "https://static.crates.io/crates/aws-lc-rs/aws-lc-rs-1.20.0.crate",
+            hash = "sha256:2dbbdc8722ddc7f6da71858a981715a41419aec33c97fee383567cece1b67ba8",
+            strip_prefix = "aws-lc-rs-1.20.0",
+        ),
+    },
+)

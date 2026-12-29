@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/dialoguer",
+    license = "NOASSERTION",
+    versions = {
+        "0.12.1": https_tarball(
+            url = "https://static.crates.io/crates/dialoguer/dialoguer-0.12.1.crate",
+            hash = "sha256:7d88c1848e5c9f6573b751bc794a8b73a433b3771b962a66916a00fd882d88e6",
+            strip_prefix = "dialoguer-0.12.1",
+        ),
+    },
+)

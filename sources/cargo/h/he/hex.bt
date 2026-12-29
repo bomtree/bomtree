@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/hex",
+    license = "NOASSERTION",
+    versions = {
+        "0.4.3": https_tarball(
+            url = "https://static.crates.io/crates/hex/hex-0.4.3.crate",
+            hash = "sha256:7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70",
+            strip_prefix = "hex-0.4.3",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2026-81856": "Not Rust crate hex; affects Elixir/Erlang hexpm/hex package manager (< 2.5.2)",
+    },
+)

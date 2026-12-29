@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rfc2047-decoder",
+    license = "NOASSERTION",
+    versions = {
+        "1.1.3": https_tarball(
+            url = "https://static.crates.io/crates/rfc2047-decoder/rfc2047-decoder-1.1.3.crate",
+            hash = "sha256:451fa375cdac39598a60764d62caabfc7aa31f6d5f8a96f557a086dd2d51ebf7",
+            strip_prefix = "rfc2047-decoder-1.1.3",
+        ),
+    },
+)

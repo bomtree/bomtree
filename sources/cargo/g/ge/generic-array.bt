@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/generic-array",
+    license = "NOASSERTION",
+    versions = {
+        "0.14.7": https_tarball(
+            url = "https://static.crates.io/crates/generic-array/generic-array-0.14.7.crate",
+            hash = "sha256:85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a",
+            strip_prefix = "generic-array-0.14.7",
+        ),
+    },
+)

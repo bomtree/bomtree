@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ring",
+    license = "NOASSERTION",
+    versions = {
+        "0.17.14": https_tarball(
+            url = "https://static.crates.io/crates/ring/ring-0.17.14.crate",
+            hash = "sha256:a4689e6c2294d81e88dc6261c768b63bc4fcdb852be6d1352498b114f61383b7",
+            strip_prefix = "ring-0.17.14",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2026-62864": "Not Rust crypto crate ring; affects Clojure ring-clojure/ring web library (< 1.15.5)",
+    },
+)

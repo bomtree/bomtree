@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/dyn-clone",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.20": https_tarball(
+            url = "https://static.crates.io/crates/dyn-clone/dyn-clone-1.0.20.crate",
+            hash = "sha256:d0881ea181b1df73ff77ffaaf9c7544ecc11e82fba9b5f27b262a3c73a332555",
+            strip_prefix = "dyn-clone-1.0.20",
+        ),
+    },
+)

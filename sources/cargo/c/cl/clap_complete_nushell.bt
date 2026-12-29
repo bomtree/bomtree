@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/clap_complete_nushell",
+    license = "NOASSERTION",
+    versions = {
+        "4.6.3": https_tarball(
+            url = "https://static.crates.io/crates/clap_complete_nushell/clap_complete_nushell-4.6.3.crate",
+            hash = "sha256:2572c7b66e6c875ce4f4b57b852a3238e3f6dadd209798c714d9408a4f892131",
+            strip_prefix = "clap_complete_nushell-4.6.3",
+        ),
+    },
+)

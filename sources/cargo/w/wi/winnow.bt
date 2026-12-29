@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:f3edebf492c8125044983378ecb5766203ad3b4c2f7a922bd7dd207f6d443e95",
             strip_prefix = "winnow-0.7.12",
         ),
+        "0.7.15": https_tarball(
+            url = "https://static.crates.io/crates/winnow/winnow-0.7.15.crate",
+            hash = "sha256:df79d97927682d2fd8adb29682d1140b343be4ac0f08fd68b7765d9c059d3945",
+            strip_prefix = "winnow-0.7.15",
+        ),
         "1.0.2": https_tarball(
             url = "https://static.crates.io/crates/winnow/winnow-1.0.2.crate",
             hash = "sha256:2ee1708bef14716a11bae175f579062d4554d95be2c6829f518df847b7b3fdd0",

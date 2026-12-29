@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pyproject-toml",
+    license = "NOASSERTION",
+    versions = {
+        "0.14.0": https_tarball(
+            url = "https://static.crates.io/crates/pyproject-toml/pyproject-toml-0.14.0.crate",
+            hash = "sha256:46804beab1a48723dee7ccd56cafa31892c0c65fefaf8b86b0fa21b9b5884daf",
+            strip_prefix = "pyproject-toml-0.14.0",
+        ),
+    },
+)

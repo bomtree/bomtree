@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/xml-rs",
+    license = "NOASSERTION",
+    versions = {
+        "0.8.29": https_tarball(
+            url = "https://static.crates.io/crates/xml-rs/xml-rs-0.8.29.crate",
+            hash = "sha256:e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7",
+            strip_prefix = "xml-rs-0.8.29",
+        ),
+    },
+)

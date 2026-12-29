@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/lzxd",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.7": https_tarball(
+            url = "https://static.crates.io/crates/lzxd/lzxd-0.2.7.crate",
+            hash = "sha256:c17f346186eccb574ba5581acefc514f0c70a642db4f96e245034a0a158a7168",
+            strip_prefix = "lzxd-0.2.7",
+        ),
+    },
+)

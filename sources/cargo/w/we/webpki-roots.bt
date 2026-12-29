@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/webpki-roots",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.12": https_tarball(
+            url = "https://static.crates.io/crates/webpki-roots/webpki-roots-1.0.12.crate",
+            hash = "sha256:7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297",
+            strip_prefix = "webpki-roots-1.0.12",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/goblin",
+    license = "NOASSERTION",
+    versions = {
+        "0.10.7": https_tarball(
+            url = "https://static.crates.io/crates/goblin/goblin-0.10.7.crate",
+            hash = "sha256:17582616a7718cca54cec18e534a76c7c4aec11a8b9a85695712f262fd15a4c8",
+            strip_prefix = "goblin-0.10.7",
+        ),
+    },
+)

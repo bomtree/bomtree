@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cfb",
+    license = "NOASSERTION",
+    versions = {
+        "0.16.0": https_tarball(
+            url = "https://static.crates.io/crates/cfb/cfb-0.16.0.crate",
+            hash = "sha256:fef29b910ef2b9dbecc60168d1568d643c633b0518af970c17e83bd5f6e2c94f",
+            strip_prefix = "cfb-0.16.0",
+        ),
+    },
+)

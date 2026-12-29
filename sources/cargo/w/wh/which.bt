@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/which",
+    license = "NOASSERTION",
+    versions = {
+        "8.0.7": https_tarball(
+            url = "https://static.crates.io/crates/which/which-8.0.7.crate",
+            hash = "sha256:02dcfab1bfc27ac683a5d3575510a6790986484b7ff56ccfc0aece0ec490f7db",
+            strip_prefix = "which-8.0.7",
+        ),
+    },
+)

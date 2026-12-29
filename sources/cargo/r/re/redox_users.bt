@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/redox_users",
+    license = "NOASSERTION",
+    versions = {
+        "0.5.3": https_tarball(
+            url = "https://static.crates.io/crates/redox_users/redox_users-0.5.3.crate",
+            hash = "sha256:60dc65c0ff1a7ae1294b0c67b9f14baf70b644404010370171787bfac1038fc0",
+            strip_prefix = "redox_users-0.5.3",
+        ),
+    },
+)

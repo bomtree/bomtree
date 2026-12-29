@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ureq-proto",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.2": https_tarball(
+            url = "https://static.crates.io/crates/ureq-proto/ureq-proto-0.7.2.crate",
+            hash = "sha256:cab9375d563e483ef4fa1268fbd7c0fefc0e39598920872e1e7eff4f05210b57",
+            strip_prefix = "ureq-proto-0.7.2",
+        ),
+    },
+)

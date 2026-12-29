@@ -1,0 +1,17 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/tracing",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.44": https_tarball(
+            url = "https://static.crates.io/crates/tracing/tracing-0.1.44.crate",
+            hash = "sha256:63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100",
+            strip_prefix = "tracing-0.1.44",
+        ),
+    },
+    ignored_cves = {
+        "CVE-2025-58160": "Not affected: affects tracing-subscriber (< 0.3.20, GHSA-xwfj-jgwm-7wp5), not the tracing 0.1.x crate; CVE record used the tokio-rs/tracing repository name",
+    },
+)
