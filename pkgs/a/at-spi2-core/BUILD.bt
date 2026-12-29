@@ -5,7 +5,7 @@ def _at_spi2_core_build_cmd(ctx):
     return "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         " ".join([
-            "meson setup build",
+            'CFLAGS="-I/usr/lib/dbus-1.0/include ${CFLAGS:-}" meson setup build',
             "--prefix=/usr",
             "--libdir=lib",
             "--buildtype=release",
@@ -19,7 +19,7 @@ def _at_spi2_core_build_cmd(ctx):
             "-Dgtk2_atk_adaptor=false",
             "-Ddbus_glib=disabled",
         ]) + " >&2",
-        'meson compile -C build -j"$JOBS"',
+        'meson compile -C build -j"$JOBS" >&2',
         """python3 -c 'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [setattr(t,"rpath_dirs_to_remove",{r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" not in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))'""",
         'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
         'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
