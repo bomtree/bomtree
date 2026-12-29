@@ -131,5 +131,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _qbittorrent_build_cmd,
-    test_cmd = "qbittorrent --version",
+    test_cmd = "QT_QPA_PLATFORM=offscreen qbittorrent --version",
 )
