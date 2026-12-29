@@ -1,0 +1,63 @@
+load("//lib/fetch.bt", "https")
+load("//lib/c.bt", "c_package")
+
+def _docbook_xml_build_cmd(ctx):
+    ver = "4.5"
+    return "\n".join([
+        "set -eu",
+        'DST="$OUT/out/usr/share/xml/docbook/xml-dtd-{v}"'.format(v = ver),
+        'SCHEMA_DIR="$OUT/out/usr/share/xml/docbook/schema/dtd"',
+        'install -d "$DST" "$SCHEMA_DIR"',
+        """python3 - "$DST" <<'PY'
+import glob, os, sys, zipfile
+import xml.etree.ElementTree as ET
+
+dst = os.path.realpath(sys.argv[1])
+zips = glob.glob("*.zip")
+if not zips:
+    raise SystemExit("No zip archive found in source directory")
+
+with zipfile.ZipFile(zips[0]) as zf:
+    for info in zf.infolist():
+        if info.filename.endswith("/"):
+            continue
+        target = os.path.realpath(os.path.join(dst, info.filename))
+        if not target.startswith(dst + os.sep):
+            raise SystemExit("Refusing unsafe zip path: " + info.filename)
+        os.makedirs(os.path.dirname(target), mode=0o755, exist_ok=True)
+        with zf.open(info) as src, open(target, "wb") as out:
+            out.write(src.read())
+        os.chmod(target, 0o644)
+
+ET.parse(os.path.join(dst, "catalog.xml"))
+PY""",
+        'ln -s "../../xml-dtd-{v}" "$SCHEMA_DIR/{v}"'.format(v = ver),
+    ])
+
+c_package(
+    name = "docbook-xml",
+    version = "4.5",
+    default = True,
+    license = "LicenseRef-DocBook-DTD",
+    homepage = "https://www.oasis-open.org/docbook/xml/4.5/",
+    description = "Document Type Definitions for verification of XML DocBook documents",
+    src = https(
+        url = "https://www.oasis-open.org/docbook/xml/4.5/docbook-xml-4.5.zip",
+        hash = "sha256:4e4e037a2b83c98c6c94818390d4bdd3f6e10f6ec62dd79188594e26190dc7b4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _docbook_xml_build_cmd,
+    test_cmd = " && ".join([
+        "test -f /usr/share/xml/docbook/xml-dtd-4.5/docbookx.dtd",
+        "test -f /usr/share/xml/docbook/xml-dtd-4.5/catalog.xml",
+        "test -f /usr/share/xml/docbook/xml-dtd-4.5/docbook.cat",
+        "test -f /usr/share/xml/docbook/xml-dtd-4.5/calstblx.dtd",
+        "test -f /usr/share/xml/docbook/xml-dtd-4.5/ent/isolat1.ent",
+        "test -L /usr/share/xml/docbook/schema/dtd/4.5",
+        "test -f /usr/share/xml/docbook/schema/dtd/4.5/docbookx.dtd",
+    ]),
+)
