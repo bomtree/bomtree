@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/errno",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.13": https_tarball(
+            url = "https://static.crates.io/crates/errno/errno-0.3.13.crate",
+            hash = "sha256:778e2ac28f6c47af28e4907f13ffd1e1ddbd400980a9abd7c8df189bf578a5ad",
+            strip_prefix = "errno-0.3.13",
+        ),
+    },
+)

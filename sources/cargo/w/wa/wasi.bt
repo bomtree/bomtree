@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wasi",
+    license = "NOASSERTION",
+    versions = {
+        "0.14.2+wasi-0.2.4": https_tarball(
+            url = "https://static.crates.io/crates/wasi/wasi-0.14.2+wasi-0.2.4.crate",
+            hash = "sha256:9683f9a5a998d873c0d21fcbe3c083009670149a8fab228644b8bd36b2c48cb3",
+            strip_prefix = "wasi-0.14.2+wasi-0.2.4",
+        ),
+    },
+)

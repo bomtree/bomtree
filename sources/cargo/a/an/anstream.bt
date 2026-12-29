@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/anstream",
+    license = "NOASSERTION",
+    versions = {
+        "0.6.19": https_tarball(
+            url = "https://static.crates.io/crates/anstream/anstream-0.6.19.crate",
+            hash = "sha256:301af1932e46185686725e0fad2f8f2aa7da69dd70bf6ecc44d6b703844a3933",
+            strip_prefix = "anstream-0.6.19",
+        ),
+    },
+)

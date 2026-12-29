@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/bitflags",
+    license = "NOASSERTION",
+    versions = {
+        "2.9.1": https_tarball(
+            url = "https://static.crates.io/crates/bitflags/bitflags-2.9.1.crate",
+            hash = "sha256:1b8e56985ec62d17e9c1001dc89c88ecd7dc08e47eba5ec7c29c7b5eeecde967",
+            strip_prefix = "bitflags-2.9.1",
+        ),
+    },
+)

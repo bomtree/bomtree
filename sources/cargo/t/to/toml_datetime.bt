@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/toml_datetime",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.0": https_tarball(
+            url = "https://static.crates.io/crates/toml_datetime/toml_datetime-0.7.0.crate",
+            hash = "sha256:bade1c3e902f58d73d3f294cd7f20391c1cb2fbcb643b73566bc773971df91e3",
+            strip_prefix = "toml_datetime-0.7.0",
+        ),
+    },
+)

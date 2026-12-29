@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/parking_lot",
+    license = "NOASSERTION",
+    versions = {
+        "0.12.4": https_tarball(
+            url = "https://static.crates.io/crates/parking_lot/parking_lot-0.12.4.crate",
+            hash = "sha256:70d58bf43669b5795d1576d0641cfb6fbb2057bf629506267a92807158584a13",
+            strip_prefix = "parking_lot-0.12.4",
+        ),
+    },
+)

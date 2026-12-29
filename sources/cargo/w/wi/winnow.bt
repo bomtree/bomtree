@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/winnow",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.12": https_tarball(
+            url = "https://static.crates.io/crates/winnow/winnow-0.7.12.crate",
+            hash = "sha256:f3edebf492c8125044983378ecb5766203ad3b4c2f7a922bd7dd207f6d443e95",
+            strip_prefix = "winnow-0.7.12",
+        ),
+    },
+)
