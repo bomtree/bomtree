@@ -1,0 +1,104 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _ktexttemplate_build_cmd(ctx):
+    common_flags = [
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_INSTALL_PREFIX=/usr",
+        "-DCMAKE_INSTALL_LIBDIR=lib",
+        "-DCMAKE_SKIP_RPATH=ON",
+        "-DBUILD_TESTING=OFF",
+        "-DBUILD_QCH=OFF",
+        "-DCMAKE_DISABLE_FIND_PACKAGE_Qt6Qml=ON",
+    ]
+    if ctx.target.os == "darwin":
+        return "\n".join([
+            "set -eu",
+            'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+            "rm -rf po poqm",
+            "cmake -S . -B build -G Ninja " + " ".join(common_flags),
+            'cmake --build build -j"$JOBS"',
+            'DESTDIR="$OUT/out" cmake --install build',
+        ])
+    return "\n".join([
+        "set -eu",
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        "rm -rf po poqm",
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        'set -- /usr/lib/bomtree/qt-*; QT_LIBDIR="$1"',
+        r"""python3 -c 'import glob, os, re, shutil, sys
+qt_libdir = sys.argv[1]
+dst_root = os.path.abspath("../bomtree-cmake/lib/cmake")
+os.makedirs(dst_root, exist_ok=True)
+for src in sorted(glob.glob("/usr/lib/cmake/Qt6*")):
+    name = os.path.basename(src)
+    dst = os.path.join(dst_root, name)
+    if os.path.exists(dst):
+        shutil.rmtree(dst)
+    shutil.copytree(src, dst)
+for root, _, files in os.walk(dst_root):
+    for fn in files:
+        if not fn.endswith(".cmake"):
+            continue
+        p = os.path.join(root, fn)
+        s = open(p, "r", encoding="utf-8", errors="ignore").read()
+        s = re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)", "set(_IMPORT_PREFIX \"/usr\")", s)
+        s = re.sub(r"get_filename_component\(PACKAGE_PREFIX_DIR \"[^\"]+\" ABSOLUTE\)", "set(PACKAGE_PREFIX_DIR \"/usr\")", s)
+        s = re.sub(r"set\(QT6_INSTALL_PREFIX \"[^\"]+\"\)", "set(QT6_INSTALL_PREFIX \"/usr\")", s)
+        s = re.sub(r"(?<!libexec/)(?:\$\{_IMPORT_PREFIX\}/lib|/usr/lib)/(libQt6[^\"\s;)]+)", qt_libdir + r"/\1", s)
+        open(p, "w", encoding="utf-8").write(s)
+' "$QT_LIBDIR" """,
+        " ".join([
+            'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}"',
+            "cmake -S . -B build -G Ninja",
+            "-DCMAKE_C_COMPILER=/usr/lib/bomtree-wrappers/bin/cc",
+            "-DCMAKE_CXX_COMPILER=/usr/lib/bomtree-wrappers/bin/c++",
+            '-DCMAKE_PREFIX_PATH="$PWD/../bomtree-cmake;/usr"',
+            '-DQt6_DIR="$PWD/../bomtree-cmake/lib/cmake/Qt6"',
+        ] + common_flags),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+    ])
+
+def _ktexttemplate_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/libKF6TextTemplate*.dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/ktexttemplate-*/libKF6TextTemplate.so* 2>/dev/null)"'
+
+c_package(
+    name = "ktexttemplate",
+    version = "6.33.0",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://invent.kde.org/frameworks/ktexttemplate",
+    description = "KDE Frameworks library for text templating",
+    src = https_tarball(
+        url = "https://github.com/KDE/ktexttemplate/archive/refs/tags/v6.33.0.tar.gz",
+        hash = "sha256:5a8846e392d75430f50c66e9f2c27a032e0ce4ef857d00d1c8eb4fcccee33ec1",
+        strip_prefix = "ktexttemplate-6.33.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/c/cmake",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/e/extra-cmake-modules",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/c/cmake",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/e/extra-cmake-modules",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/q/qt",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/q/qt",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _ktexttemplate_build_cmd,
+    test_cmd = _ktexttemplate_test_cmd,
+)
