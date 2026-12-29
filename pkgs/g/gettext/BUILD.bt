@@ -1,0 +1,86 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gettext_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if is_darwin:
+        rpath_env = []
+        ldflags = ""
+    else:
+        rpath_env = [
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'for d in "$PWD/libtextstyle/lib/.libs" "$PWD/gettext-runtime/intl/.libs" "$PWD/gettext-tools/gnulib-lib/.libs" "$PWD/gettext-tools/src/.libs" "$PWD/gettext-tools/libgettextpo/.libs" "$OUT/out/usr/lib"; do RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ]
+        ldflags = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" '
+    lines.extend(rpath_env)
+    configure_flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-nls",
+        "--disable-java",
+        "--enable-csharp=no",
+        "--disable-d",
+        "--disable-modula2",
+        "--disable-openmp",
+        "--disable-libasprintf",
+        "--disable-curses",
+        "--disable-acl",
+        "--disable-xattr",
+        "--without-emacs",
+        "--without-git",
+        "--without-bzip2",
+        "--without-xz",
+        "--without-libsmack",
+        "--without-selinux",
+        "--with-included-libintl",
+        "--with-included-libunistring",
+        "--with-included-libxml",
+    ]
+    lines.extend([
+        'find . -name aclocal.m4 -exec touch {} +',
+        'sleep 1',
+        'find . \\( -name configure -o -name config.h.in \\) -exec touch {} +',
+        'sleep 1',
+        'find . -name Makefile.in -exec touch {} +',
+        'sleep 1',
+        'find . \\( -name "*.1" -o -name "*.3" -o -name "*.info" \\) -exec touch {} +',
+        'find . -name "*.y" | while IFS= read -r y; do b="${y%.y}"; [ -f "$b.c" ] && touch "$b.c"; [ -f "$b.h" ] && touch "$b.h"; done',
+        'sed -i.bak "s|patch po-fetch\\.1|:|" gettext-tools/man/Makefile.in && rm -f gettext-tools/man/Makefile.in.bak',
+        ldflags + "./configure " + " ".join(configure_flags) + " >&2",
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true >&2',
+        'make -j1 install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true >&2',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "gettext",
+    version = "1.0",
+    default = True,
+    description = "GNU internationalization and localization tools",
+    license = "GPL-3.0-or-later",
+    homepage = "https://www.gnu.org/software/gettext/",
+    src = https_tarball(
+        url = "https://ftp.gnu.org/gnu/gettext/gettext-1.0.tar.xz",
+        hash = "sha256:71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7",
+        strip_prefix = "gettext-1.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+    ],
+    outputs = ["out", "dev", "doc"],
+    build_cmd = _gettext_build_cmd,
+    test_cmd = "gettext --version && msgfmt --version && msgmerge --version && xgettext --version",
+)
