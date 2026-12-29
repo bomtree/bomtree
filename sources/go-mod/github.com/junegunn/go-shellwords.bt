@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/junegunn/go-shellwords",
+    license = "NOASSERTION",
+    versions = {
+        "0.0.0-20250127100254-2aa3b3277741": https(
+            url = "https://proxy.golang.org/github.com/junegunn/go-shellwords/@v/v0.0.0-20250127100254-2aa3b3277741.zip",
+            hash = "sha256:98c5c4410d555d1268b4048ddd9acaf925660fb19e65d746a70f0ba5c6308616",
+        ),
+    },
+)

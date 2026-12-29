@@ -1,0 +1,13 @@
+load("//lib/fetch.bt", "https")
+load("//lib/go.bt", "go_module_versions")
+
+go_module_versions(
+    name = "go-mod/github.com/gdamore/encoding",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.1": https(
+            url = "https://proxy.golang.org/github.com/gdamore/encoding/@v/v1.0.1.zip",
+            hash = "sha256:e584303c743306ae55be21a5703900d0628aa2ef840ce49d5f0bbf7c51379e33",
+        ),
+    },
+)
