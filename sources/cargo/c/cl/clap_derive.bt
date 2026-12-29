@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/clap_derive",
     license = "NOASSERTION",
     versions = {
+        "4.5.55": https_tarball(
+            url = "https://static.crates.io/crates/clap_derive/clap_derive-4.5.55.crate",
+            hash = "sha256:a92793da1a46a5f2a02a6f4c46c6496b28c43638adea8306fcb0caa1634f24e5",
+            strip_prefix = "clap_derive-4.5.55",
+        ),
         "4.6.7": https_tarball(
             url = "https://static.crates.io/crates/clap_derive/clap_derive-4.6.7.crate",
             hash = "sha256:f9c751b79415d4e559e3d1fcf128e09e720eb673a06d26cf6f392d37d75b66e0",

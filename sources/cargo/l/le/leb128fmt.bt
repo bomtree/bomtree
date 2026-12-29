@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/leb128fmt",
+    license = "NOASSERTION",
+    versions = {
+        "0.1.0": https_tarball(
+            url = "https://static.crates.io/crates/leb128fmt/leb128fmt-0.1.0.crate",
+            hash = "sha256:09edd9e8b54e49e587e4f6295a7d29c3ea94d469cb40ab8ca70b288248a81db2",
+            strip_prefix = "leb128fmt-0.1.0",
+        ),
+    },
+)

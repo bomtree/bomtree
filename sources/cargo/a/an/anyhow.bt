@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/anyhow",
     license = "NOASSERTION",
     versions = {
+        "1.0.101": https_tarball(
+            url = "https://static.crates.io/crates/anyhow/anyhow-1.0.101.crate",
+            hash = "sha256:5f0e0fee31ef5ed1ba1316088939cea399010ed7731dba877ed44aeb407a75ea",
+            strip_prefix = "anyhow-1.0.101",
+        ),
         "1.0.104": https_tarball(
             url = "https://static.crates.io/crates/anyhow/anyhow-1.0.104.crate",
             hash = "sha256:330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470",

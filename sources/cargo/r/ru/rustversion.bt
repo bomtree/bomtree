@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/rustversion",
     license = "NOASSERTION",
     versions = {
+        "1.0.22": https_tarball(
+            url = "https://static.crates.io/crates/rustversion/rustversion-1.0.22.crate",
+            hash = "sha256:b39cdef0fa800fc44525c84ccb54a029961a8215f9619753635a9c0d2538d46d",
+            strip_prefix = "rustversion-1.0.22",
+        ),
         "1.0.23": https_tarball(
             url = "https://static.crates.io/crates/rustversion/rustversion-1.0.23.crate",
             hash = "sha256:cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f",

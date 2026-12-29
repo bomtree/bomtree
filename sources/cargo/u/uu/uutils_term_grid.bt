@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/uutils_term_grid",
+    license = "NOASSERTION",
+    versions = {
+        "0.7.0": https_tarball(
+            url = "https://static.crates.io/crates/uutils_term_grid/uutils_term_grid-0.7.0.crate",
+            hash = "sha256:fcba141ce511bad08e80b43f02976571072e1ff4286f7d628943efbd277c6361",
+            strip_prefix = "uutils_term_grid-0.7.0",
+        ),
+    },
+)

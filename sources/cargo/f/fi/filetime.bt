@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/filetime",
     license = "NOASSERTION",
     versions = {
+        "0.2.27": https_tarball(
+            url = "https://static.crates.io/crates/filetime/filetime-0.2.27.crate",
+            hash = "sha256:f98844151eee8917efc50bd9e8318cb963ae8b297431495d3f758616ea5c57db",
+            strip_prefix = "filetime-0.2.27",
+        ),
         "0.2.29": https_tarball(
             url = "https://static.crates.io/crates/filetime/filetime-0.2.29.crate",
             hash = "sha256:5c287a33c7f0a620c38e641e7f60827713987b3c0f26e8ddc9462cc69cf75759",

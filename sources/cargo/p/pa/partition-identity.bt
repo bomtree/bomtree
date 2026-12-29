@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/partition-identity",
+    license = "NOASSERTION",
+    versions = {
+        "0.3.0": https_tarball(
+            url = "https://static.crates.io/crates/partition-identity/partition-identity-0.3.0.crate",
+            hash = "sha256:9fa925f9becb532d758b0014b472c576869910929cf4c3f8054b386f19ab9e21",
+            strip_prefix = "partition-identity-0.3.0",
+        ),
+    },
+)

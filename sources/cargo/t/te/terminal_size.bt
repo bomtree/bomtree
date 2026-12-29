@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/terminal_size",
     license = "NOASSERTION",
     versions = {
+        "0.4.3": https_tarball(
+            url = "https://static.crates.io/crates/terminal_size/terminal_size-0.4.3.crate",
+            hash = "sha256:60b8cb979cb11c32ce1603f8137b22262a9d131aaa5c37b5678025f22b8becd0",
+            strip_prefix = "terminal_size-0.4.3",
+        ),
         "0.4.4": https_tarball(
             url = "https://static.crates.io/crates/terminal_size/terminal_size-0.4.4.crate",
             hash = "sha256:230a1b821ccbd75b185820a1f1ff7b14d21da1e442e22c0863ea5f08771a8874",

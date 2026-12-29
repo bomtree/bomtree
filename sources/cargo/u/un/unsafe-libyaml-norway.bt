@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/unsafe-libyaml-norway",
+    license = "NOASSERTION",
+    versions = {
+        "0.2.15": https_tarball(
+            url = "https://static.crates.io/crates/unsafe-libyaml-norway/unsafe-libyaml-norway-0.2.15.crate",
+            hash = "sha256:b39abd59bf32521c7f2301b52d05a6a2c975b6003521cbd0c6dc1582f0a22104",
+            strip_prefix = "unsafe-libyaml-norway-0.2.15",
+        ),
+    },
+)

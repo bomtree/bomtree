@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/openssl-src",
+    license = "NOASSERTION",
+    versions = {
+        "300.5.5+3.5.5": https_tarball(
+            url = "https://static.crates.io/crates/openssl-src/openssl-src-300.5.5+3.5.5.crate",
+            hash = "sha256:3f1787d533e03597a7934fd0a765f0d28e94ecc5fb7789f8053b1e699a56f709",
+            strip_prefix = "openssl-src-300.5.5+3.5.5",
+        ),
+    },
+)

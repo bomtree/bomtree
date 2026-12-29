@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wit-parser",
+    license = "NOASSERTION",
+    versions = {
+        "0.244.0": https_tarball(
+            url = "https://static.crates.io/crates/wit-parser/wit-parser-0.244.0.crate",
+            hash = "sha256:ecc8ac4bc1dc3381b7f59c34f00b67e18f910c2c0f50015669dde7def656a736",
+            strip_prefix = "wit-parser-0.244.0",
+        ),
+    },
+)

@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/wasm-bindgen-macro-support",
     license = "NOASSERTION",
     versions = {
+        "0.2.108": https_tarball(
+            url = "https://static.crates.io/crates/wasm-bindgen-macro-support/wasm-bindgen-macro-support-0.2.108.crate",
+            hash = "sha256:5256bae2d58f54820e6490f9839c49780dff84c65aeab9e772f15d5f0e913a55",
+            strip_prefix = "wasm-bindgen-macro-support-0.2.108",
+        ),
         "0.2.130": https_tarball(
             url = "https://static.crates.io/crates/wasm-bindgen-macro-support/wasm-bindgen-macro-support-0.2.130.crate",
             hash = "sha256:2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a",

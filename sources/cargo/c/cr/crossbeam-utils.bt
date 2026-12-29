@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/crossbeam-utils",
     license = "NOASSERTION",
     versions = {
+        "0.8.21": https_tarball(
+            url = "https://static.crates.io/crates/crossbeam-utils/crossbeam-utils-0.8.21.crate",
+            hash = "sha256:d0a5c400df2834b80a4c3327b3aad3a4c4cd4de0629063962b03235697506a28",
+            strip_prefix = "crossbeam-utils-0.8.21",
+        ),
         "0.8.23": https_tarball(
             url = "https://static.crates.io/crates/crossbeam-utils/crossbeam-utils-0.8.23.crate",
             hash = "sha256:a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6",

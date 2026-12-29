@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wasm-encoder",
+    license = "NOASSERTION",
+    versions = {
+        "0.244.0": https_tarball(
+            url = "https://static.crates.io/crates/wasm-encoder/wasm-encoder-0.244.0.crate",
+            hash = "sha256:990065f2fe63003fe337b932cfb5e3b80e0b4d0f5ff650e6985b1048f62c8319",
+            strip_prefix = "wasm-encoder-0.244.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/fast-srgb8",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.0": https_tarball(
+            url = "https://static.crates.io/crates/fast-srgb8/fast-srgb8-1.0.0.crate",
+            hash = "sha256:dd2e7510819d6fbf51a5545c8f922716ecfb14df168a3242f7d33e0239efe6a1",
+            strip_prefix = "fast-srgb8-1.0.0",
+        ),
+    },
+)

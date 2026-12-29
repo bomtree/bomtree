@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wit-component",
+    license = "NOASSERTION",
+    versions = {
+        "0.244.0": https_tarball(
+            url = "https://static.crates.io/crates/wit-component/wit-component-0.244.0.crate",
+            hash = "sha256:9d66ea20e9553b30172b5e831994e35fbde2d165325bec84fc43dbf6f4eb9cb2",
+            strip_prefix = "wit-component-0.244.0",
+        ),
+    },
+)

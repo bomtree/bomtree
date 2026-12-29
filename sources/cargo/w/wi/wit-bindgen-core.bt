@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/wit-bindgen-core",
+    license = "NOASSERTION",
+    versions = {
+        "0.51.0": https_tarball(
+            url = "https://static.crates.io/crates/wit-bindgen-core/wit-bindgen-core-0.51.0.crate",
+            hash = "sha256:ea61de684c3ea68cb082b7a88508a8b27fcc8b797d738bfc99a82facf1d752dc",
+            strip_prefix = "wit-bindgen-core-0.51.0",
+        ),
+    },
+)

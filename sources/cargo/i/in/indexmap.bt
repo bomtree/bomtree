@@ -5,6 +5,16 @@ crate_versions(
     name = "cargo/indexmap",
     license = "NOASSERTION",
     versions = {
+        "2.5.0": https_tarball(
+            url = "https://static.crates.io/crates/indexmap/indexmap-2.5.0.crate",
+            hash = "sha256:68b900aa2f7301e21c36462b170ee99994de34dff39a4a6a528e80e7376d07e5",
+            strip_prefix = "indexmap-2.5.0",
+        ),
+        "2.13.0": https_tarball(
+            url = "https://static.crates.io/crates/indexmap/indexmap-2.13.0.crate",
+            hash = "sha256:7714e70437a7dc3ac8eb7e6f8df75fd8eb422675fc7678aff7364301092b1017",
+            strip_prefix = "indexmap-2.13.0",
+        ),
         "2.14.2": https_tarball(
             url = "https://static.crates.io/crates/indexmap/indexmap-2.14.2.crate",
             hash = "sha256:cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855",
@@ -14,11 +24,6 @@ crate_versions(
             url = "https://static.crates.io/crates/indexmap/indexmap-2.15.0.crate",
             hash = "sha256:79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78",
             strip_prefix = "indexmap-2.15.0",
-        ),
-        "2.5.0": https_tarball(
-            url = "https://static.crates.io/crates/indexmap/indexmap-2.5.0.crate",
-            hash = "sha256:68b900aa2f7301e21c36462b170ee99994de34dff39a4a6a528e80e7376d07e5",
-            strip_prefix = "indexmap-2.5.0",
         ),
     },
 )

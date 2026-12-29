@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/path-clean",
+    license = "NOASSERTION",
+    versions = {
+        "1.0.1": https_tarball(
+            url = "https://static.crates.io/crates/path-clean/path-clean-1.0.1.crate",
+            hash = "sha256:17359afc20d7ab31fdb42bb844c8b3bb1dabd7dcf7e68428492da7f16966fcef",
+            strip_prefix = "path-clean-1.0.1",
+        ),
+    },
+)
