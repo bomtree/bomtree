@@ -1,0 +1,89 @@
+load("//lib/fetch.bt", "https_tarball")
+
+_SBCL_BOOTSTRAP = {
+    ("linux", "x86_64"): (
+        "2.6.11",
+        "x86-64-linux",
+        "sha256:acce0d9dc21925a43668ff127d7cd322cde14ffb359b87144569805185a68dae",
+    ),
+    ("linux", "aarch64"): (
+        "1.4.2",
+        "arm64-linux",
+        "sha256:ddac6499f36c18ecbce9822a53ef3914c0def5276a457446a456c62999b16d36",
+    ),
+    ("darwin", "x86_64"): (
+        "2.2.9",
+        "x86-64-darwin",
+        "sha256:6f504b9282c83842c0601600f5e0663209b53b133125ec3334ff7a0bd0037ca6",
+    ),
+    ("darwin", "aarch64"): (
+        "2.4.0",
+        "arm64-darwin",
+        "sha256:1d01fac2d9748f769c9246a0a11a2c011d7843337f8f06ca144f5a500e10c117",
+    ),
+}
+
+def _sbcl_bootstrap_srcs(ctx):
+    bv, plat, digest = _SBCL_BOOTSTRAP[(ctx.host.os, ctx.host.arch)]
+    return {
+        "bootstrap": https_tarball(
+            url = "https://downloads.sourceforge.net/project/sbcl/sbcl/{v}/sbcl-{v}-{p}-binary.tar.bz2".format(
+                v = bv,
+                p = plat,
+            ),
+            hash = digest,
+            strip_prefix = "sbcl-{v}-{p}".format(v = bv, p = plat),
+        ),
+    }
+
+def _sbcl_build_cmd(ctx):
+    lines = [
+        "set -eu",
+        'export HOME="/tmp"',
+        "unset SBCL_HOME",
+        'export SBCL_MAKE_JOBS="-j$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'XC_SBCL="$SRC_EXTRA/bootstrap/src/runtime/sbcl"',
+        'XC_CORE="$SRC_EXTRA/bootstrap/output/sbcl.core"',
+    ]
+    if ctx.target.os != "darwin":
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            'export LINKFLAGS="${LINKFLAGS:-} $RPATH_LINK"',
+            'export LDFLAGS="${LDFLAGS:-} $RPATH_LINK"',
+        ])
+    lines.extend([
+        'sh make.sh --prefix=/usr --xc-host="$XC_SBCL --core $XC_CORE --disable-debugger --no-userinit --no-sysinit" --with-sb-core-compression',
+        'BUILD_ROOT="$OUT/out" INSTALL_ROOT="/usr" sh install.sh',
+    ])
+    return "\n".join(lines)
+
+package(
+    name = "sbcl",
+    version = "2.6.11",
+    default = True,
+    kind = "binary",
+    license = "LicenseRef-Public-Domain AND BSD-2-Clause AND MIT",
+    purl = "pkg:bomtree/sbcl@2.6.11",
+    homepage = "https://www.sbcl.org/",
+    description = "Steel Bank Common Lisp compiler and runtime",
+    src = https_tarball(
+        url = "https://downloads.sourceforge.net/project/sbcl/sbcl/2.6.11/sbcl-2.6.11-source.tar.bz2",
+        hash = "sha256:198009fd584aa45e4a580d3f73957d50f549c4e9d98f51b08709d407ebbe634f",
+        strip_prefix = "sbcl-2.6.11",
+    ),
+    extra_srcs = _sbcl_bootstrap_srcs,
+    build_deps = lambda ctx: ["//pkgs/z/zstd"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/z/zstd",
+    ],
+    runtime_deps = lambda ctx: ["//pkgs/z/zstd"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/z/zstd",
+    ],
+    outputs = ["out"],
+    build_cmd = _sbcl_build_cmd,
+    test_cmd = "sbcl --version && sbcl --non-interactive --eval '(format t \"~A~%\" (+ 2 2))'",
+)
