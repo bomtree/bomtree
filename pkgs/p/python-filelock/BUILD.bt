@@ -1,0 +1,55 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _filelock_build_cmd(ctx):
+    _ = ctx
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/filelock-4.7.0.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r src/filelock "$SITE/filelock"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: filelock",
+        "Version: 4.7.0",
+        "Summary: A platform independent file lock.",
+        "License: MIT",
+        "EOF",
+        'if [ -f LICENSE ]; then mkdir -p "$OUT/out/usr/share/licenses/python-filelock" && cp LICENSE "$OUT/out/usr/share/licenses/python-filelock/"; fi',
+    ])
+
+c_package(
+    name = "python-filelock",
+    version = "4.7.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/tox-dev/filelock",
+    description = "Platform-independent file lock for Python",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/fd/31/6a97257d2f6c287adae314ac5cdaf20fd89d700497daacbb16b9fa415b73/filelock-4.7.0.tar.gz",
+        hash = "sha256:e8bd243a446fc6d5b72beaf66ea9c8fe861b9c9282cd22866c41e9899182c076",
+        strip_prefix = "filelock-4.7.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _filelock_build_cmd,
+    test_cmd = (
+        "python3 -c \"" +
+        "import importlib.metadata, os, tempfile, filelock; " +
+        "assert filelock.__version__ == '4.7.0'; " +
+        "assert importlib.metadata.version('filelock') == '4.7.0'; " +
+        "d = tempfile.mkdtemp(); " +
+        "p = os.path.join(d, 'test.lock'); " +
+        "lock = filelock.FileLock(p); " +
+        "lock.acquire(timeout=1); " +
+        "assert lock.is_locked; " +
+        "lock.release(); " +
+        "assert not lock.is_locked\""
+    ),
+)
