@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pyo3-macros-backend",
+    license = "NOASSERTION",
+    versions = {
+        "0.30.1": https_tarball(
+            url = "https://static.crates.io/crates/pyo3-macros-backend/pyo3-macros-backend-0.30.1.crate",
+            hash = "sha256:38b89f066f2ae72a2aef52d1537ca2fcd104440ebfadee06e97aa90738a25b9b",
+            strip_prefix = "pyo3-macros-backend-0.30.1",
+        ),
+    },
+)

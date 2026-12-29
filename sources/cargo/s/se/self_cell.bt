@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/self_cell",
+    license = "NOASSERTION",
+    versions = {
+        "1.3.0": https_tarball(
+            url = "https://static.crates.io/crates/self_cell/self_cell-1.3.0.crate",
+            hash = "sha256:2ab42ca02749e120097e328d91d415325bdf43b1c72c4c8badf37375fe40a813",
+            strip_prefix = "self_cell-1.3.0",
+        ),
+    },
+)
