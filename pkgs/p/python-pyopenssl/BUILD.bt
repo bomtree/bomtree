@@ -1,0 +1,45 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/pyopenssl-26.5.1.dist-info"',
+        'mkdir -p "$DISTINFO"',
+        'cp -r src/OpenSSL "$SITE/OpenSSL"',
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: pyOpenSSL",
+        "Version: 26.5.1",
+        "Summary: Python wrapper module around the OpenSSL library",
+        "License: Apache-2.0",
+        "Requires-Dist: cryptography<52,>=49.0.0",
+        "EOF",
+        'if [ -f LICENSE ]; then cp LICENSE "$DISTINFO/LICENSE"; fi',
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+    ])
+
+c_package(
+    name = "python-pyopenssl",
+    version = "26.5.1",
+    default = True,
+    description = "Python wrapper module around the OpenSSL library",
+    license = "Apache-2.0",
+    homepage = "https://pyopenssl.org/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/ae/f8/288355ae9e0b7e21b600807009cc3494bc90234c643b75c400ec51e9060a/pyopenssl-26.5.1.tar.gz",
+        hash = "sha256:390635a570ced549027a8cad18315b2a08c6c6fa06a71d6ad0cd3bb40bb1fcaa",
+        strip_prefix = "pyopenssl-26.5.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-cryptography",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import OpenSSL, OpenSSL.SSL, importlib.metadata; print(OpenSSL.__version__); assert OpenSSL.__version__ == '26.5.1'; assert importlib.metadata.version('pyOpenSSL') == '26.5.1'; OpenSSL.SSL.Context(OpenSSL.SSL.TLS_CLIENT_METHOD)\"",
+)
