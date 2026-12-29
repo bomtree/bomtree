@@ -15,6 +15,11 @@ crate_versions(
             hash = "sha256:02f0e023adb368345ce0ca6cdfc0f24a06554468d0e8503e14a0841de79bfa69",
             strip_prefix = "cc-1.11.3",
         ),
+        "1.12.0": https_tarball(
+            url = "https://static.crates.io/crates/cc/cc-1.12.0.crate",
+            hash = "sha256:95e45cf2980b2d467be49a9ed942c9179b701063a7ca3d037de7ee9bd67f8d66",
+            strip_prefix = "cc-1.12.0",
+        ),
         "1.14.0": https_tarball(
             url = "https://static.crates.io/crates/cc/cc-1.14.0.crate",
             hash = "sha256:e2c83b047f9bcb5587644e37662f4d130495e397921920a78a9f7508bb9f9fc9",
@@ -30,15 +35,15 @@ crate_versions(
             hash = "sha256:aebf35691d1bfb0ac386a69bac2fde4dd276fb618cf8bf4f5318fe285e821bb2",
             strip_prefix = "cc-1.2.56",
         ),
-        "1.2.62": https_tarball(
-            url = "https://static.crates.io/crates/cc/cc-1.2.62.crate",
-            hash = "sha256:a1dce859f0832a7d088c4f1119888ab94ef4b5d6795d1ce05afb7fe159d79f98",
-            strip_prefix = "cc-1.2.62",
-        ),
         "1.2.57": https_tarball(
             url = "https://static.crates.io/crates/cc/cc-1.2.57.crate",
             hash = "sha256:7a0dd1ca384932ff3641c8718a02769f1698e7563dc6974ffd03346116310423",
             strip_prefix = "cc-1.2.57",
+        ),
+        "1.2.62": https_tarball(
+            url = "https://static.crates.io/crates/cc/cc-1.2.62.crate",
+            hash = "sha256:a1dce859f0832a7d088c4f1119888ab94ef4b5d6795d1ce05afb7fe159d79f98",
+            strip_prefix = "cc-1.2.62",
         ),
     },
 )

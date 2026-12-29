@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pyo3",
+    license = "NOASSERTION",
+    versions = {
+        "0.30.1": https_tarball(
+            url = "https://static.crates.io/crates/pyo3/pyo3-0.30.1.crate",
+            hash = "sha256:229ca13b8a15bb0d1487b81ab975bfcd97513416499a8312011b6036e42e0de4",
+            strip_prefix = "pyo3-0.30.1",
+        ),
+    },
+)
