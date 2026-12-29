@@ -1,4 +1,4 @@
-load("//lib/fetch.bt", "https_tarball")
+load("//lib/fetch.bt", "git")
 load("//lib/c.bt", "c_package")
 
 def _libinput_build_cmd(ctx):
@@ -41,10 +41,10 @@ c_package(
     description = "Input device management and event handling library",
     license = "MIT",
     homepage = "https://wayland.freedesktop.org/libinput/doc/latest/",
-    src = https_tarball(
-        url = "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.33.1/libinput-1.33.1.tar.gz",
-        hash = "sha256:53639c9cfb7b7d8f61fa9e8e15b741eae8d224e3b819d7aa9ebfd6efda1fec98",
-        strip_prefix = "libinput-1.33.1",
+    src = git(
+        url = "https://gitlab.freedesktop.org/libinput/libinput.git",
+        rev = "74f1325624e7437df548821a3754b58c5e9d243d",
+        hash = "sha256:2bc0829ffed78d0511f9c8571eec8d3018e913a6efc22a4788983f6106f42177",
     ),
     build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
