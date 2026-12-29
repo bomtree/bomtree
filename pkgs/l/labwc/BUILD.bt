@@ -1,0 +1,81 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _labwc_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        " ".join([
+            'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build',
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "-Dxwayland=disabled",
+            "-Dsvg=enabled",
+            "-Dicon=disabled",
+            "-Dnls=disabled",
+            "-Dman-pages=disabled",
+            "-Dtest=disabled",
+            "-Dstatic_analyzer=disabled",
+            "-Dwrap_mode=nodownload",
+        ]),
+        'ninja -C build -j"$JOBS"',
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'if [ -d "$OUT/out/etc" ]; then mkdir -p "$OUT/out/usr/share/factory/etc" && cp -a "$OUT/out/etc/." "$OUT/out/usr/share/factory/etc/" && rm -rf "$OUT/out/etc"; fi',
+        'rm -rf "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+c_package(
+    name = "labwc",
+    version = "0.8.4",
+    default = True,
+    description = "Window-stacking Wayland compositor inspired by Openbox",
+    license = "GPL-2.0-only",
+    homepage = "https://labwc.github.io/",
+    src = https_tarball(
+        url = "https://github.com/labwc/labwc/archive/refs/tags/0.8.4.tar.gz",
+        hash = "sha256:2d3ded90f78efb5060f7057ea802c78a79dc9b2e82ae7a2ad902af957b8b9797",
+        strip_prefix = "labwc-0.8.4",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/w/wayland-protocols",
+        "//pkgs/x/xorgproto",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/g/glib",
+        "//pkgs/l/libdrm",
+        "//pkgs/l/libinput",
+        "//pkgs/l/libpng",
+        "//pkgs/l/librsvg",
+        "//pkgs/l/libxkbcommon",
+        "//pkgs/l/libxml2",
+        "//pkgs/p/pango",
+        "//pkgs/p/pixman",
+        "//pkgs/s/seatd",
+        "//pkgs/w/wayland",
+        "//pkgs/w/wlroots",
+    ],
+    outputs = ["out"],
+    build_cmd = _labwc_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else "labwc --version",
+)
