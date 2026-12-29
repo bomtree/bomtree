@@ -23,6 +23,7 @@ IJG
 ISC
 Info-ZIP
 JasPer-2.0
+LicenseRef-Public-Domain
 MIT
 MIT-open-group
 OLDAP-2.8
