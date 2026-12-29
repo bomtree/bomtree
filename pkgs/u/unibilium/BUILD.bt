@@ -1,0 +1,55 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _unibilium_build_cmd(ctx):
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        " ".join([
+            "cmake -S . -B build",
+            "-DCMAKE_BUILD_TYPE=Release",
+            "-DCMAKE_INSTALL_PREFIX=/usr",
+            "-DCMAKE_INSTALL_LIBDIR=lib",
+            "-DCMAKE_SKIP_RPATH=ON",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_MAN_PAGES=OFF",
+            "-DBUILD_TESTS=OFF",
+            "-DBUILD_TOOLS=OFF",
+            "-DTERMINFO_DIRS=/etc/terminfo:/lib/terminfo:/usr/share/terminfo:/usr/lib/terminfo:/usr/local/share/terminfo:/usr/local/lib/terminfo",
+            "-DTERMINFO=/usr/share/terminfo",
+        ]),
+        'cmake --build build -j"$JOBS"',
+        'DESTDIR="$OUT/out" cmake --install build',
+        'test -f "$OUT/out/usr/include/unibilium.h"',
+        'test -f "$OUT/out/usr/lib/pkgconfig/unibilium.pc"',
+        'rm -f "$OUT/out/usr/lib/"*.la',
+    ])
+
+def _unibilium_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/bomtree/unibilium-*/libunibilium*.dylib /usr/lib/libunibilium*.dylib 2>/dev/null)"'
+    return 'test -n "$(ls /usr/lib/bomtree/unibilium-*/libunibilium.so* /usr/lib/libunibilium.so* 2>/dev/null)"'
+
+c_package(
+    name = "unibilium",
+    version = "2.1.4",
+    default = True,
+    license = "LGPL-3.0-or-later",
+    homepage = "https://github.com/neovim/unibilium",
+    description = "Terminfo parsing library",
+    src = https_tarball(
+        url = "https://github.com/neovim/unibilium/archive/refs/tags/v2.1.4.tar.gz",
+        hash = "sha256:7360907bcf79ba49f6fc4a504767ff86e93ab9018477026fcc70d5ab77e1f2c1",
+        strip_prefix = "unibilium-2.1.4",
+    ),
+    build_deps = lambda ctx: ["//pkgs/c/cmake"] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/c/cmake",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _unibilium_build_cmd,
+    test_cmd = _unibilium_test_cmd,
+)
