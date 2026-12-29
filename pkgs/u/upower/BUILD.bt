@@ -64,7 +64,7 @@ c_package(
         "//pkgs/g/glibc",
         "//pkgs/g/glib",
         "//pkgs/l/libgudev",
-        "//pkgs/e/eudev",
+        "//pkgs/s/systemd^libs",
         "//pkgs/p/polkit",
     ],
     outputs = ["out", "dev"],
