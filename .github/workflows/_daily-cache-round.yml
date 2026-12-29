@@ -59,13 +59,13 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.target_sha }}
           fetch-depth: 0
 
       - name: Download prebuilt bomtree binary
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: bomtree-bin-${{ matrix.arch }}
           path: ${{ runner.temp }}/bin
@@ -73,7 +73,7 @@ jobs:
       - name: Download previous round state
         if: inputs.prev_state_artifact != ''
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.prev_state_artifact }}
           path: ${{ runner.temp }}/prev-state
@@ -125,7 +125,7 @@ jobs:
           python3 .github/scripts/postsubmit_cache.py plan-wave "${ARGS[@]}"
 
       - name: Upload wave plan artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: daily-r${{ inputs.round }}-plan-${{ matrix.arch }}
           path: ${{ runner.temp }}/round-plan
@@ -141,7 +141,7 @@ jobs:
       matrix_json: ${{ steps.merge.outputs.matrix_json }}
     steps:
       - name: Download wave plan artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: daily-r${{ inputs.round }}-plan-*
           path: ${{ runner.temp }}/plans
@@ -190,25 +190,25 @@ jobs:
         include: ${{ fromJSON(needs.combine-matrix.outputs.matrix_json) }}
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.target_sha }}
           fetch-depth: 0
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: bomtree/bomtree-system
           ref: ${{ inputs.bomtree_system_rev }}
           path: .bomtree-system
 
       - name: Download prebuilt bomtree binary
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: bomtree-bin-${{ matrix.arch }}
           path: ${{ runner.temp }}/bin
 
       - name: Download wave plan for shard
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: daily-r${{ inputs.round }}-plan-${{ matrix.arch }}
           path: ${{ runner.temp }}/round-plan
@@ -263,7 +263,7 @@ jobs:
 
       - name: Upload shard result JSON
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: daily-result-r${{ inputs.round }}-${{ matrix.arch }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/results
@@ -282,7 +282,7 @@ jobs:
 
       - name: Upload unsigned shard cache artifact
         if: always() && steps.staged.outputs.has_artifacts == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: daily-unsigned-r${{ inputs.round }}-${{ matrix.arch }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/export-cache
@@ -308,7 +308,7 @@ jobs:
       - name: Download unsigned shard cache artifacts
         id: download
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: daily-unsigned-r${{ inputs.round }}-${{ matrix.arch }}-*
           path: ${{ runner.temp }}/shards
@@ -345,20 +345,20 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.check.outputs.has_artifacts == 'true'
         with:
           ref: ${{ inputs.target_sha }}
           fetch-depth: 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.check.outputs.has_artifacts == 'true'
         with:
           repository: bomtree/bomtree-system
           ref: ${{ inputs.bomtree_system_rev }}
           path: .bomtree-system
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         if: steps.check.outputs.has_artifacts == 'true'
         with:
           go-version-file: .bomtree-system/go.mod
@@ -485,7 +485,7 @@ jobs:
 
       - name: Upload sign-and-push summary artifact
         if: steps.check.outputs.has_artifacts == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: daily-r${{ inputs.round }}-sign-${{ matrix.arch }}
           path: ${{ runner.temp }}/sign-out
@@ -506,13 +506,13 @@ jobs:
       made_progress: ${{ steps.merge.outputs.made_progress }}
       state_artifact: ${{ steps.merge.outputs.state_artifact }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.target_sha }}
           fetch-depth: 1
 
       - name: Download wave plans
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: daily-r${{ inputs.round }}-plan-*
           path: ${{ runner.temp }}/plans
@@ -521,14 +521,14 @@ jobs:
       - name: Download previous state
         if: inputs.prev_state_artifact != ''
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.prev_state_artifact }}
           path: ${{ runner.temp }}/prev-state
 
       - name: Download shard result JSONs
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: daily-result-r${{ inputs.round }}-*
           path: ${{ runner.temp }}/results
@@ -536,7 +536,7 @@ jobs:
 
       - name: Download sign-and-push JSONs
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: daily-r${{ inputs.round }}-sign-*
           path: ${{ runner.temp }}/sign
@@ -567,7 +567,7 @@ jobs:
           echo "state_artifact=daily-state-r${ROUND}" >> "$GITHUB_OUTPUT"
 
       - name: Upload cumulative state artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: daily-state-r${{ inputs.round }}
           path: ${{ runner.temp }}/next-state

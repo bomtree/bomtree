@@ -63,7 +63,7 @@ jobs:
       file_issues: ${{ steps.pick.outputs.file_issues }}
     steps:
       - name: Checkout full history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref || 'main' }}
           fetch-depth: 0
@@ -164,13 +164,13 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: bomtree/bomtree-system
           ref: ${{ needs.select-commit.outputs.bomtree_system_rev }}
           path: .bomtree-system
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: .bomtree-system/go.mod
 
@@ -178,7 +178,7 @@ jobs:
         run: (cd .bomtree-system && CGO_ENABLED=0 go build -trimpath -o "$RUNNER_TEMP/bomtree" ./cmd/bomtree)
 
       - name: Upload bomtree binary artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: bomtree-bin-${{ matrix.arch }}
           path: ${{ runner.temp }}/bomtree
@@ -290,14 +290,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout target commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.select-commit.outputs.target_sha }}
           fetch-depth: 1
 
       - name: Download warm-up state artifacts
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: daily-state-r*
           path: ${{ runner.temp }}/states
@@ -413,7 +413,7 @@ jobs:
       - name: Download prebuilt bomtree binary (x86_64)
         id: dl_bin
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: bomtree-bin-x86_64
           path: ${{ runner.temp }}/bin
@@ -445,7 +445,7 @@ jobs:
             --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Upload daily packages JSON artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: daily-packages-json
           path: |
@@ -463,14 +463,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout target commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.select-commit.outputs.target_sha }}
           fetch-depth: 1
 
       - name: Download warm-up state artifacts
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: daily-state-r*
           path: ${{ runner.temp }}/states

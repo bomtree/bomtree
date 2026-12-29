@@ -58,17 +58,17 @@ jobs:
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: bomtree/bomtree-system
           ref: ${{ inputs.bomtree_system_rev || 'main' }}
           path: .bomtree-system
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         with:
           go-version-file: .bomtree-system/go.mod
 
@@ -239,7 +239,7 @@ jobs:
 
       - name: Upload unsigned package cache artifact
         if: always() && steps.staged.outputs.has_artifacts == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: postsubmit-unsigned-cache-${{ matrix.arch }}
           path: ${{ runner.temp }}/export-cache
@@ -265,7 +265,7 @@ jobs:
       - name: Download unsigned package cache artifact
         id: download
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: postsubmit-unsigned-cache-${{ matrix.arch }}
           path: ${{ runner.temp }}/export-cache
@@ -301,20 +301,20 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.check.outputs.has_artifacts == 'true'
         with:
           ref: ${{ inputs.head_rev || github.sha }}
           fetch-depth: 1
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.check.outputs.has_artifacts == 'true'
         with:
           repository: bomtree/bomtree-system
           ref: ${{ inputs.bomtree_system_rev || 'main' }}
           path: .bomtree-system
 
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v7
         if: steps.check.outputs.has_artifacts == 'true'
         with:
           go-version-file: .bomtree-system/go.mod
