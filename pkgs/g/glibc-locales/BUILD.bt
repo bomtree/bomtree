@@ -1,0 +1,36 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _glibc_locales_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    return "\n".join([
+        "set -eu",
+        'mkdir -p "$OUT/out/usr/lib/locale"',
+        'I18NPATH="$PWD/localedata" localedef --no-archive -i C -f UTF-8 "$OUT/out/usr/lib/locale/C.utf8"',
+        'I18NPATH="$PWD/localedata" localedef --no-archive -i en_US -f UTF-8 "$OUT/out/usr/lib/locale/en_US.utf8"',
+    ])
+
+# /usr/share/factory/etc/locale.conf (LANG="C.UTF-8") is already owned by //pkgs/s/systemd.
+c_package(
+    name = "glibc-locales",
+    version = "2.44",
+    default = True,
+    license = "LGPL-2.1-or-later",
+    homepage = "https://www.gnu.org/software/libc/",
+    description = "Compiled UTF-8 locales (C.UTF-8 and en_US.UTF-8) for glibc",
+    src = https_tarball(
+        url = "https://mirrors.kernel.org/gnu/glibc/glibc-2.44.tar.xz",
+        hash = "sha256:37f600f2bef3c5e8300147059568b2a2e40a7ad6ccc65ce942556d49429cc667",
+        strip_prefix = "glibc-2.44",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+    ],
+    outputs = ["out"],
+    build_cmd = _glibc_locales_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'test "$(LC_ALL=C.UTF-8 locale charmap)" = "UTF-8" && test "$(LC_ALL=en_US.UTF-8 locale charmap)" = "UTF-8"',
+)
