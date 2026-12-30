@@ -8,27 +8,6 @@ def _webkitgtk_build_cmd(ctx):
             "exit 1",
         ])
 
-    cmake_rewrites = [
-        'set -- /usr/lib/bomtree/libjpeg-turbo-*; JPEG_LIBDIR="$1"',
-        r"""if [ -d /usr/lib/cmake/libjpeg-turbo ] && [ -d "$JPEG_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a /usr/lib/cmake/libjpeg-turbo ../bomtree-cmake/libjpeg-turbo && python3 -c 'import glob,re,sys
-d,l,p=sys.argv[1],sys.argv[2],sys.argv[3]
-for f in glob.glob(d+"/*.cmake"):
-    s=open(f).read()
-    s=re.sub(r"get_filename_component\(_IMPORT_PREFIX \"[^\"]+\" PATH\)","set(_IMPORT_PREFIX \"/usr\")",s)
-    s=s.replace("${_IMPORT_PREFIX}/lib/"+p,l+"/"+p).replace("/usr/lib/"+p,l+"/"+p)
-    open(f,"w").write(s)
-' ../bomtree-cmake/libjpeg-turbo "$JPEG_LIBDIR" libjpeg && CMAKE_EXTRA_FLAGS="$CMAKE_EXTRA_FLAGS -Dlibjpeg-turbo_DIR=$PWD/../bomtree-cmake/libjpeg-turbo"; fi""",
-        'set -- /usr/lib/bomtree/harfbuzz-*; HB_LIBDIR="$1"',
-        r"""if [ -d /usr/lib/cmake/harfbuzz ] && [ -d "$HB_LIBDIR" ]; then mkdir -p ../bomtree-cmake && cp -a /usr/lib/cmake/harfbuzz ../bomtree-cmake/harfbuzz && python3 -c 'import glob,re,sys
-d,l=sys.argv[1],sys.argv[2]
-for f in glob.glob(d+"/*.cmake"):
-    s=open(f).read()
-    s=s.replace("set(PACKAGE_PREFIX_DIR \"${ABSOLUTE_CMAKE_LIST_DIR}/../../..\")","set(PACKAGE_PREFIX_DIR \"/usr\")")
-    s=s.replace("${PACKAGE_PREFIX_DIR}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}",l+"/${CMAKE_SHARED_LIBRARY_PREFIX}")
-    open(f,"w").write(s)
-' ../bomtree-cmake/harfbuzz "$HB_LIBDIR" && CMAKE_EXTRA_FLAGS="$CMAKE_EXTRA_FLAGS -Dharfbuzz_DIR=$PWD/../bomtree-cmake/harfbuzz"; fi""",
-    ]
-
     install_prep = [
         r"""python3 -c 'import pathlib, re
 pat = re.compile(r"(OLD_RPATH\s+\"([^\"]*)\"\s+NEW_RPATH\s+\[\[([^\]]*)\]\])")
@@ -89,7 +68,6 @@ for p in pathlib.Path("build").rglob("cmake_install.cmake"):
         "-DUSE_SYSPROF_CAPTURE=OFF",
         "-DUSE_SYSTEM_UNIFDEF=ON",
         "-DENABLE_QUARTZ_TARGET=OFF",
-        "$CMAKE_EXTRA_FLAGS",
     ]
 
     return "\n".join([
@@ -101,10 +79,16 @@ for p in pathlib.Path("build").rglob("cmake_install.cmake"):
         'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
         "export GI_GIR_PATH=/usr/share/gir-1.0",
         "export GI_TYPELIB_PATH=/usr/lib/girepository-1.0",
-        'CMAKE_EXTRA_FLAGS=""',
-    ] + cmake_rewrites + [
         " ".join(flags),
-        'cmake --build build -j"$JOBS"',
+        'if ! cmake --build build -j"$JOBS" > ../ninja.log 2>&1; then',
+        '  echo "=== NINJA FAILURE SUMMARY ==="',
+        "  if grep -n -E -B 1 -A 6 'FAILED:|error:|fatal error:|undefined reference|collect2: error' ../ninja.log > ../ninja-err.log && [ -s ../ninja-err.log ]; then",
+        "    tail -n 35 ../ninja-err.log",
+        "  else",
+        "    tail -n 35 ../ninja.log",
+        "  fi",
+        "  exit 1",
+        "fi",
     ] + install_prep + [
         'DESTDIR="$OUT/out" cmake --install build',
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
