@@ -411,6 +411,17 @@ jobs:
                   sf = d / "state.json"
                   if m and sf.is_file():
                       candidates.append((int(m.group(1)), sf))
+              if not candidates:
+                  direct = states_root / "state.json"
+                  if direct.is_file():
+                      direct_state = json.loads(direct.read_text(encoding="utf-8"))
+                      direct_history = direct_state.get("history") or []
+                      direct_round = (
+                          int(direct_history[-1].get("round") or len(direct_history))
+                          if direct_history
+                          else 1
+                      )
+                      candidates.append((direct_round, direct))
 
           note = "Cache warm-up summary unavailable."
           if candidates:

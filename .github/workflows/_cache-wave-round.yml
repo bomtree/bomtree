@@ -425,7 +425,7 @@ jobs:
       - name: Check for staged realisations
         id: check
         run: |
-          if [ "${{ steps.download.outcome }}" = "success" ] && [ -d "$RUNNER_TEMP/shards" ] && find "$RUNNER_TEMP/shards" -path '*/realisations/*.json' | grep -q .; then
+          if [ "${{ steps.download.outcome }}" = "success" ] && [ -d "$RUNNER_TEMP/shards" ] && find "$RUNNER_TEMP/shards" -maxdepth 3 -path '*/realisations/*.json' | grep -q .; then
             echo "has_artifacts=true" >> "$GITHUB_OUTPUT"
           else
             echo "No unsigned shard artifacts for ${{ matrix.arch }} in round ${{ inputs.round }}."
@@ -542,10 +542,11 @@ jobs:
 
           mkdir -p "$RUNNER_TEMP/sign-out" "$RUNNER_TEMP/sign-parts"
           PART_IDX=0
-          for shard_dir in "$RUNNER_TEMP/shards"/*; do
-            if [ ! -d "${shard_dir}/realisations" ]; then
-              continue
-            fi
+          # actions/download-artifact@v8 with merge-multiple: false extracts directly
+          # into path when only 1 artifact matches, and into <path>/<name>/ when
+          # multiple artifacts match. Discover shard roots via realisations/ dirs.
+          while IFS= read -r -d '' realisations_dir; do
+            shard_dir="$(dirname "$realisations_dir")"
             if ! ls "${shard_dir}/realisations/"*.json >/dev/null 2>&1; then
               continue
             fi
@@ -559,7 +560,12 @@ jobs:
               --allow-hashes "$RUNNER_TEMP/allow-hashes.txt" \
               --json > "$RUNNER_TEMP/sign-parts/part-${PART_IDX}.json"
             PART_IDX=$(( PART_IDX + 1 ))
-          done
+          done < <(find "$RUNNER_TEMP/shards" -maxdepth 2 -type d -name realisations -print0 | sort -z)
+
+          if [ "$PART_IDX" -eq 0 ]; then
+            echo "ERROR: staged realisations were detected under $RUNNER_TEMP/shards, but no shard directories were processed." >&2
+            exit 1
+          fi
 
           python3 - "$RUNNER_TEMP/sign-parts" "$RUNNER_TEMP/sign-out/sign-push-${ARCH}.json" "$GITHUB_STEP_SUMMARY" "$ARCH" "$ROUND" << 'PY'
           import json, sys
