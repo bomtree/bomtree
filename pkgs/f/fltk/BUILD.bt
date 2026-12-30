@@ -77,6 +77,10 @@ c_package(
         "//pkgs/l/libjpeg-turbo",
         "//pkgs/z/zlib",
     ],
+    patches = [
+        patch("cve-2026-116723.patch", fixes = ["CVE-2026-116723", "CVE-2026-116724"]),
+        patch("cve-2026-135433.patch", fixes = ["CVE-2026-135433"]),
+    ],
     outputs = ["out", "dev"],
     build_cmd = _fltk_build_cmd,
     test_cmd = _fltk_test_cmd,
