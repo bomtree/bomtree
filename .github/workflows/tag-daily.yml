@@ -294,6 +294,9 @@ jobs:
         with:
           ref: ${{ needs.select-commit.outputs.target_sha }}
           fetch-depth: 1
+          # Use TAG_DAILY_TOKEN (with contents:write + workflows:write) when configured so
+          # pushing daily tags across commits modifying .github/workflows/* succeeds.
+          token: ${{ secrets.TAG_DAILY_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Download warm-up state artifacts
         continue-on-error: true
@@ -374,12 +377,16 @@ jobs:
           ALREADY_TAGGED: ${{ needs.select-commit.outputs.already_tagged }}
           DRY_RUN: ${{ needs.select-commit.outputs.dry_run_tag }}
           CACHE_NOTE: ${{ steps.coverage.outputs.summary_note }}
+          HAS_TAG_DAILY_TOKEN: ${{ secrets.TAG_DAILY_TOKEN != '' }}
         run: |
           set -euo pipefail
           DATE_TAG="daily-$(date -u +%Y-%m-%d)"
           if [ "$DRY_RUN" = "true" ]; then
             echo "dry_run_tag=true; skipping tag pushes for 'daily' and '${DATE_TAG}' -> ${TARGET_SHA}."
           else
+            if [ "$HAS_TAG_DAILY_TOKEN" != "true" ]; then
+              echo "::notice::TAG_DAILY_TOKEN secret is not configured; using GITHUB_TOKEN. Pushing tags across commits modifying .github/workflows/* requires TAG_DAILY_TOKEN (contents:write + workflows:write)."
+            fi
             if [ "$ALREADY_TAGGED" = "true" ]; then
               echo "Tag 'daily' already points to ${TARGET_SHA}; skipping tag push."
             else
