@@ -1,0 +1,68 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -95,23 +95,11 @@
+ include(CMakePackageConfigHelpers)
+ 
+ configure_package_config_file(
+-  "${CMAKE_CURRENT_SOURCE_DIR}/KF6NewStuffConfig.cmake.in"
+-  "${CMAKE_CURRENT_BINARY_DIR}/KF6NewStuffConfig.cmake"
+-  INSTALL_DESTINATION ${CMAKECONFIG_INSTALL_DIR}
+-)
+-
+-configure_package_config_file(
+   "${CMAKE_CURRENT_SOURCE_DIR}/KF6NewStuffCoreConfig.cmake.in"
+   "${CMAKE_CURRENT_BINARY_DIR}/KF6NewStuffCoreConfig.cmake"
+   INSTALL_DESTINATION ${CMAKECONFIG_CORE_INSTALL_DIR}
+ )
+ 
+-install(FILES
+-  "${CMAKE_CURRENT_BINARY_DIR}/KF6NewStuffConfig.cmake"
+-  "${CMAKE_CURRENT_BINARY_DIR}/KF6NewStuffConfigVersion.cmake"
+-  DESTINATION "${CMAKECONFIG_INSTALL_DIR}"
+-  COMPONENT Devel
+-)
+ install(FILES
+   "${CMAKE_CURRENT_BINARY_DIR}/KF6NewStuffCoreConfig.cmake"
+   "${CMAKE_CURRENT_BINARY_DIR}/KF6NewStuffCoreConfigVersion.cmake"
+@@ -119,8 +107,24 @@
+   COMPONENT Devel
+ )
+ 
+-install(EXPORT KF6NewStuffTargets DESTINATION "${CMAKECONFIG_INSTALL_DIR}" FILE KF6NewStuffTargets.cmake NAMESPACE KF6::)
+ install(EXPORT KF6NewStuffCoreTargets DESTINATION "${CMAKECONFIG_CORE_INSTALL_DIR}" FILE KF6NewStuffCoreTargets.cmake NAMESPACE KF6::)
++
++if(TARGET KF6NewStuffWidgets)
++  configure_package_config_file(
++    "${CMAKE_CURRENT_SOURCE_DIR}/KF6NewStuffConfig.cmake.in"
++    "${CMAKE_CURRENT_BINARY_DIR}/KF6NewStuffConfig.cmake"
++    INSTALL_DESTINATION ${CMAKECONFIG_INSTALL_DIR}
++  )
++
++  install(FILES
++    "${CMAKE_CURRENT_BINARY_DIR}/KF6NewStuffConfig.cmake"
++    "${CMAKE_CURRENT_BINARY_DIR}/KF6NewStuffConfigVersion.cmake"
++    DESTINATION "${CMAKECONFIG_INSTALL_DIR}"
++    COMPONENT Devel
++  )
++
++  install(EXPORT KF6NewStuffTargets DESTINATION "${CMAKECONFIG_INSTALL_DIR}" FILE KF6NewStuffTargets.cmake NAMESPACE KF6::)
++endif()
+ 
+ install(
+   FILES ${CMAKE_CURRENT_BINARY_DIR}/knewstuff_version.h
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -4,9 +4,11 @@
+ add_subdirectory(core)
+ 
+ add_subdirectory(qtquick)
+-add_subdirectory(tools)
++if(TARGET KF6::I18nQml)
++    add_subdirectory(tools)
+ 
+-add_subdirectory(widgets)
++    add_subdirectory(widgets)
++endif()
+ ecm_qt_install_logging_categories(
+     EXPORT KNEWSTUFF
+     FILE knewstuff.categories

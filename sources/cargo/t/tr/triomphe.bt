@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/triomphe",
+    license = "MIT OR Apache-2.0",
+    versions = {
+        "0.1.16": https_tarball(
+            url = "https://static.crates.io/crates/triomphe/triomphe-0.1.16.crate",
+            hash = "sha256:b40688ea6389c8171614b25491f71d4a27946e0c7ce2da1c6de27e25abf1a0ae",
+            strip_prefix = "triomphe-0.1.16",
+        ),
+    },
+)

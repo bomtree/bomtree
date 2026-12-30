@@ -1,0 +1,128 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+_SCRIPTS = [
+    ("sphinx-build", "sphinx.cmd.build", "main"),
+    ("sphinx-quickstart", "sphinx.cmd.quickstart", "main"),
+    ("sphinx-apidoc", "sphinx.ext.apidoc", "main"),
+    ("sphinx-autogen", "sphinx.ext.autosummary.generate", "main"),
+]
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    lines = [
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/sphinx-9.2.0.dist-info"',
+        'mkdir -p "$SITE" "$DIST" "$OUT/out/usr/bin"',
+        'cp -r sphinx "$SITE/sphinx"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.4",
+        "Name: Sphinx",
+        "Version: 9.2.0",
+        "Summary: Python documentation generator",
+        "License-Expression: BSD-2-Clause",
+        "Requires-Python: >=3.13",
+        "Requires-Dist: sphinxcontrib-applehelp>=1.0.7",
+        "Requires-Dist: sphinxcontrib-devhelp>=1.0.6",
+        "Requires-Dist: sphinxcontrib-htmlhelp>=2.0.6",
+        "Requires-Dist: sphinxcontrib-jsmath>=1.0.1",
+        "Requires-Dist: sphinxcontrib-qthelp>=1.0.6",
+        "Requires-Dist: sphinxcontrib-serializinghtml>=1.1.9",
+        "Requires-Dist: Jinja2>=3.1",
+        "Requires-Dist: Pygments>=2.19",
+        "Requires-Dist: docutils>=0.21,<0.24",
+        "Requires-Dist: snowballstemmer>=3.0.1",
+        "Requires-Dist: babel>=2.18",
+        "Requires-Dist: alabaster>=1.0",
+        "Requires-Dist: imagesize>=1.3",
+        "Requires-Dist: requests>=2.32.5",
+        "Requires-Dist: roman-numerals>=3.0",
+        "Requires-Dist: packaging>=25.0",
+        "Requires-Dist: colorama>=0.4.6; sys_platform == 'win32'",
+        "EOF",
+        "cat <<'EP' > \"$DIST/entry_points.txt\"",
+        "[console_scripts]",
+    ]
+    for name, mod, attr in _SCRIPTS:
+        lines.append("{} = {}:{}".format(name, mod, attr))
+    lines.append("EP")
+    for name, mod, attr in _SCRIPTS:
+        lines.extend([
+            'cat <<\'SCRIPT\' > "$OUT/out/usr/bin/{}"'.format(name),
+            shebang,
+            "import sys",
+            "from {} import {}".format(mod, attr),
+            "if __name__ == '__main__':",
+            "    sys.exit({}())".format(attr),
+            "SCRIPT",
+            'chmod 0755 "$OUT/out/usr/bin/{}"'.format(name),
+        ])
+    lines.extend([
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+        'if [ -f LICENSE.rst ]; then mkdir -p "$OUT/out/usr/share/licenses/python-sphinx" && cp LICENSE.rst "$OUT/out/usr/share/licenses/python-sphinx/"; fi',
+    ])
+    return "\n".join(lines)
+
+c_package(
+    name = "python-sphinx",
+    version = "9.2.0",
+    default = True,
+    license = "BSD-2-Clause",
+    homepage = "https://www.sphinx-doc.org/",
+    description = "Python documentation generator",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/64/d4/413466f0be8b1cb0e3e43893a148b96d7462d0923d82b4166b21afc5f30c/sphinx-9.2.0.tar.gz",
+        hash = "sha256:90470459f3cab15d9dfed146c71cf77694b0445df17b2e0e69059cb9f7fc9ee4",
+        strip_prefix = "sphinx-9.2.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-alabaster",
+        "//pkgs/p/python-babel",
+        "//pkgs/p/python-docutils",
+        "//pkgs/p/python-imagesize",
+        "//pkgs/p/python-jinja2",
+        "//pkgs/p/python-packaging",
+        "//pkgs/p/python-pygments",
+        "//pkgs/p/python-requests",
+        "//pkgs/p/python-roman-numerals",
+        "//pkgs/p/python-snowballstemmer",
+        "//pkgs/p/python-sphinxcontrib-applehelp",
+        "//pkgs/p/python-sphinxcontrib-devhelp",
+        "//pkgs/p/python-sphinxcontrib-htmlhelp",
+        "//pkgs/p/python-sphinxcontrib-jsmath",
+        "//pkgs/p/python-sphinxcontrib-qthelp",
+        "//pkgs/p/python-sphinxcontrib-serializinghtml",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "\n".join([
+        "set -eu",
+        "export LC_ALL=C",
+        "python3 -c \"import importlib.metadata, sphinx; assert sphinx.__version__ == '9.2.0'; assert importlib.metadata.version('Sphinx') == '9.2.0'\"",
+        "sphinx-build --version",
+        "sphinx-apidoc --version",
+        "sphinx-quickstart --version",
+        "sphinx-autogen --help >/dev/null",
+        'TMP=$(mktemp -d)',
+        'trap "rm -rf $TMP" EXIT',
+        'mkdir -p "$TMP/src" "$TMP/out"',
+        "cat <<'EOF' > \"$TMP/src/conf.py\"",
+        "project = 'Test'",
+        "extensions = []",
+        "EOF",
+        "cat <<'EOF' > \"$TMP/src/index.rst\"",
+        "Hello Sphinx",
+        "============",
+        "",
+        "Smoke test document.",
+        "EOF",
+        'sphinx-build -b html -q "$TMP/src" "$TMP/out"',
+        'grep -q "Smoke test document." "$TMP/out/index.html"',
+        'echo "ok"',
+    ]),
+)

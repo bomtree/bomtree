@@ -20,6 +20,11 @@ crate_versions(
             hash = "sha256:ce25767e7b499d1b604768e7cde645d14cc8584231ea6b295e9c9eb22c02e1d1",
             strip_prefix = "quote-1.0.41",
         ),
+        "1.0.42": https_tarball(
+            url = "https://static.crates.io/crates/quote/quote-1.0.42.crate",
+            hash = "sha256:a338cc41d27e6cc6dce6cefc13a0729dfbb81c262b1f519331575dd80ef3067f",
+            strip_prefix = "quote-1.0.42",
+        ),
         "1.0.44": https_tarball(
             url = "https://static.crates.io/crates/quote/quote-1.0.44.crate",
             hash = "sha256:21b2ebcf727b7760c461f091f9f0f539b77b8e87f2fd88131e7f1b433b3cece4",

@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:89ae43fd86e4158d6db51ad8e2b80f313af9cc74f5c0e03ccb87de09998732de",
             strip_prefix = "proc-macro2-1.0.101",
         ),
+        "1.0.103": https_tarball(
+            url = "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.103.crate",
+            hash = "sha256:5ee95bc4ef87b8d5ba32e8b7714ccc834865276eab0aed5c9958d00ec45f49e8",
+            strip_prefix = "proc-macro2-1.0.103",
+        ),
         "1.0.106": https_tarball(
             url = "https://static.crates.io/crates/proc-macro2/proc-macro2-1.0.106.crate",
             hash = "sha256:8fd00f0bb2e90d81d1044c2b32617f68fcb9fa3bb7640c23e9c748e53fb30934",
