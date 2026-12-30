@@ -59,6 +59,7 @@ _COMMON_REQUIRED_CONFIG = [
     # Systemd PID 1 / journald / udevd / detect-virt requirements
     "CONFIG_FHANDLE=y",
     "CONFIG_DMIID=y",
+    "CONFIG_DMI_SYSFS=y",
     "CONFIG_PSI=y",
     "CONFIG_KCMP=y",
     "CONFIG_PROC_CHILDREN=y",
@@ -214,6 +215,8 @@ _GENERIC_OVERLAY_CONFIG = [
     "CONFIG_VIRTIO_CONSOLE=y",
     "CONFIG_VSOCKETS=y",
     "CONFIG_VIRTIO_VSOCKETS=y",
+    "CONFIG_DMI_SYSFS=y",
+    "CONFIG_FW_CFG_SYSFS=y",
     "CONFIG_NET_9P=y",
     "CONFIG_NET_9P_VIRTIO=y",
     "CONFIG_9P_FS=y",
@@ -284,6 +287,8 @@ _ASSERT_CONFIG = [
     "CONFIG_SECCOMP=y",
     "CONFIG_FHANDLE=y",
     "CONFIG_DMIID=y",
+    "CONFIG_DMI_SYSFS=y",
+    "CONFIG_FW_CFG_SYSFS=y",
 ]
 
 def _linux_build_cmd(ctx):
@@ -407,7 +412,7 @@ package(
     test_cmd = "\n".join([
         "set -eu",
         "test -s /usr/lib/modules/{v}.0/vmlinuz".format(v = _LINUX_VERSION),
-        "for sym in CONFIG_EROFS_FS=y CONFIG_OVERLAY_FS=y CONFIG_EFI_STUB=y CONFIG_VIRTIO_BLK=y CONFIG_DRM_VIRTIO_GPU_KMS=y CONFIG_VSOCKETS=y CONFIG_VIRTIO_VSOCKETS=y CONFIG_FRAMEBUFFER_CONSOLE=y CONFIG_9P_FS=y CONFIG_USER_NS=y CONFIG_SECCOMP=y CONFIG_FHANDLE=y CONFIG_DMIID=y; do",
+        "for sym in CONFIG_EROFS_FS=y CONFIG_OVERLAY_FS=y CONFIG_EFI_STUB=y CONFIG_VIRTIO_BLK=y CONFIG_DRM_VIRTIO_GPU_KMS=y CONFIG_VSOCKETS=y CONFIG_VIRTIO_VSOCKETS=y CONFIG_FRAMEBUFFER_CONSOLE=y CONFIG_9P_FS=y CONFIG_USER_NS=y CONFIG_SECCOMP=y CONFIG_FHANDLE=y CONFIG_DMIID=y CONFIG_DMI_SYSFS=y CONFIG_FW_CFG_SYSFS=y; do",
         '  grep -qxF "$sym" /usr/lib/modules/{v}.0/config'.format(v = _LINUX_VERSION),
         "done",
     ]),
