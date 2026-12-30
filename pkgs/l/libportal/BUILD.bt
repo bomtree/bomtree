@@ -1,0 +1,107 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _libportal_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_cmd = " ".join([
+        'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if not is_darwin else "meson setup build",
+        "--prefix=/usr",
+        "--libdir=lib",
+        "--buildtype=release",
+        "-Dbackend-gtk4=enabled",
+        "-Dbackend-gtk3=disabled",
+        "-Dbackend-qt5=disabled",
+        "-Dbackend-qt6=disabled",
+        "-Dintrospection=true",
+        "-Dvapi=false",
+        "-Ddocs=false",
+        "-Dtests=false",
+        "-Dportal-tests=false",
+        "-Dwrap_mode=nodownload",
+    ])
+    lines.extend([
+        setup_cmd,
+        'meson compile -C build -j"$JOBS"',
+    ])
+    if not is_darwin:
+        lines.append(rpath_filter)
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+def _libportal_test_cmd(ctx):
+    gir_check = (
+        " && test -f /usr/share/gir-1.0/Xdp-1.0.gir" +
+        " && test -f /usr/share/gir-1.0/XdpGtk4-1.0.gir" +
+        " && test -f /usr/lib/girepository-1.0/Xdp-1.0.typelib" +
+        " && test -f /usr/lib/girepository-1.0/XdpGtk4-1.0.typelib"
+    )
+    if ctx.target.os == "darwin":
+        return (
+            'test -n "$(ls /usr/lib/bomtree/libportal-*/libportal*.dylib 2>/dev/null || ls /usr/lib/libportal*.dylib 2>/dev/null)"' +
+            ' && test -n "$(ls /usr/lib/bomtree/libportal-*/libportal-gtk4*.dylib 2>/dev/null || ls /usr/lib/libportal-gtk4*.dylib 2>/dev/null)"' +
+            gir_check
+        )
+    return (
+        'test -n "$(ls /usr/lib/bomtree/libportal-*/libportal.so* 2>/dev/null)"' +
+        ' && test -n "$(ls /usr/lib/bomtree/libportal-*/libportal-gtk4.so* 2>/dev/null)"' +
+        gir_check
+    )
+
+c_package(
+    name = "libportal",
+    version = "0.11.0",
+    default = True,
+    description = "GIO-style async APIs for Flatpak portals",
+    license = "LGPL-3.0-only",
+    homepage = "https://libportal.org",
+    src = https_tarball(
+        url = "https://github.com/flatpak/libportal/releases/download/0.11.0/libportal-0.11.0.tar.xz",
+        hash = "sha256:abb9e452a1c372133bd3eb8f0bb30d07b2d0a8fb02001c4155cf287555db4040",
+        strip_prefix = "libportal-0.11.0",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/g/glib",
+        "//pkgs/g/gtk",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/glib",
+        "//pkgs/g/gtk",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _libportal_build_cmd,
+    test_cmd = _libportal_test_cmd,
+)
