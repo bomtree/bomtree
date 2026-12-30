@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/portable-atomic",
     license = "NOASSERTION",
     versions = {
+        "1.11.1": https_tarball(
+            url = "https://static.crates.io/crates/portable-atomic/portable-atomic-1.11.1.crate",
+            hash = "sha256:f84267b20a16ea918e43c6a88433c2d54fa145c92a811b5b047ccbe153674483",
+            strip_prefix = "portable-atomic-1.11.1",
+        ),
         "1.13.1": https_tarball(
             url = "https://static.crates.io/crates/portable-atomic/portable-atomic-1.13.1.crate",
             hash = "sha256:c33a9471896f1c69cecef8d20cbe2f7accd12527ce60845ff44c153bb2a21b49",

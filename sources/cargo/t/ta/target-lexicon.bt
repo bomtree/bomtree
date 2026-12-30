@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/target-lexicon",
     license = "NOASSERTION",
     versions = {
+        "0.13.3": https_tarball(
+            url = "https://static.crates.io/crates/target-lexicon/target-lexicon-0.13.3.crate",
+            hash = "sha256:df7f62577c25e07834649fc3b39fafdc597c0a3527dc1c60129201ccfcbaa50c",
+            strip_prefix = "target-lexicon-0.13.3",
+        ),
         "0.13.5": https_tarball(
             url = "https://static.crates.io/crates/target-lexicon/target-lexicon-0.13.5.crate",
             hash = "sha256:adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca",
