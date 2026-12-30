@@ -198,7 +198,7 @@ cargo_binary(
         "//sources/cargo/signal-hook-registry:1.4.8",
         "//sources/cargo/simdutf8:0.1.5",
         "//sources/cargo/slab:0.4.12",
-        "//sources/cargo/smallvec:1.15.1",
+        "//sources/cargo/smallvec:1.16.7",
         "//sources/cargo/socket2:0.6.3",
         "//sources/cargo/static_assertions:1.1.0",
         "//sources/cargo/strsim:0.11.1",
