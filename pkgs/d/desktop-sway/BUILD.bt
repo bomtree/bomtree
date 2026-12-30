@@ -1,0 +1,46 @@
+load("//lib/systemd.bt", "factory_config")
+
+_SWAY_BOMTREE_CONF = """# Bomtree OS default overrides (included by /etc/sway/config)
+set $term foot
+set $menu fuzzel
+bindsym $mod+d exec $menu
+exec mako
+"""
+
+def _desktop_sway_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    return "\n".join([
+        "set -eu",
+        factory_config("sway/config.d/50-bomtree.conf", _SWAY_BOMTREE_CONF, mode = "0644"),
+    ])
+
+# /usr/share/wayland-sessions/sway.desktop and /usr/share/factory/etc/sway/config
+# are already owned by //pkgs/s/sway.
+package(
+    name = "desktop-sway",
+    version = "1.0.0",
+    kind = "meta",
+    default = True,
+    license = "MIT",
+    homepage = "https://bomtree.org",
+    description = "Lightweight Wayland tiling desktop environment based on Sway",
+    build_deps = [],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/a/adwaita-icon-theme",
+        "//pkgs/d/dbus",
+        "//pkgs/f/fonts-dejavu",
+        "//pkgs/f/foot",
+        "//pkgs/f/fuzzel",
+        "//pkgs/g/greetd",
+        "//pkgs/h/hicolor-icon-theme",
+        "//pkgs/m/mako",
+        "//pkgs/s/sway",
+        "//pkgs/s/swaybg",
+        "//pkgs/t/tuigreet",
+        "//pkgs/x/xkeyboard-config",
+    ],
+    outputs = ["out"],
+    build_cmd = _desktop_sway_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else "sway --version && foot --version && fuzzel --version && swaybg -v && mako --help >/dev/null && greetd --help >/dev/null && tuigreet --version && test -f /usr/share/wayland-sessions/sway.desktop && test -f /usr/share/factory/etc/sway/config && test -f /usr/share/factory/etc/sway/config.d/50-bomtree.conf",
+)
