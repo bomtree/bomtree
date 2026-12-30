@@ -2,16 +2,30 @@ load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _at_spi2_core_build_cmd(ctx):
-    return "\n".join([
+    is_darwin = ctx.target.os == "darwin"
+    lines = [
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_prefix = (
+        'CFLAGS="-I/usr/lib/dbus-1.0/include ${CFLAGS:-}" LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build'
+        if not is_darwin
+        else 'CFLAGS="-I/usr/lib/dbus-1.0/include ${CFLAGS:-}" meson setup build'
+    )
+    lines.extend([
         " ".join([
-            'CFLAGS="-I/usr/lib/dbus-1.0/include ${CFLAGS:-}" meson setup build',
+            setup_prefix,
             "--prefix=/usr",
             "--libdir=lib",
             "--buildtype=release",
             "-Db_lto=false",
             "-Dx11=disabled",
-            "-Dintrospection=disabled",
+            "-Dintrospection=enabled",
             "-Ddocs=false",
             "-Datk_only=false",
             "-Duse_systemd=false",
@@ -25,6 +39,18 @@ def _at_spi2_core_build_cmd(ctx):
         'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
     ])
+    return "\n".join(lines)
+
+def _at_spi2_core_test_cmd(ctx):
+    gir_check = (
+        " && test -f /usr/share/gir-1.0/Atk-1.0.gir" +
+        " && test -f /usr/share/gir-1.0/Atspi-2.0.gir" +
+        " && test -f /usr/lib/girepository-1.0/Atk-1.0.typelib" +
+        " && test -f /usr/lib/girepository-1.0/Atspi-2.0.typelib"
+    )
+    if ctx.target.os == "darwin":
+        return 'test -n "$(ls /usr/lib/libatspi*.dylib 2>/dev/null)"' + gir_check
+    return "ls /usr/lib/bomtree/at-spi2-core-*/libatspi*.so* >/dev/null 2>&1" + gir_check
 
 c_package(
     name = "at-spi2-core",
@@ -39,12 +65,14 @@ c_package(
         strip_prefix = "at-spi2-core-2.62.2",
     ),
     build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
         "//pkgs/p/python",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
@@ -62,5 +90,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _at_spi2_core_build_cmd,
-    test_cmd = "ls /usr/lib/bomtree/at-spi2-core-*/libatspi*.so* >/dev/null 2>&1 || test -n \"$(ls /usr/lib/libatspi*.dylib 2>/dev/null)\"",
+    test_cmd = _at_spi2_core_test_cmd,
 )

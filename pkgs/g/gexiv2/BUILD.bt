@@ -1,6 +1,25 @@
 load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
+def _gexiv2_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    lines = []
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_prefix = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if not is_darwin else "meson setup build"
+    lines.extend([
+        setup_prefix + " --prefix=/usr --libdir=/usr/lib --buildtype=release -Dintrospection=true -Dvapi=false -Dgtk_doc=false -Dtests=false -Dpython3=false",
+        "meson compile -C build",
+        'python3 -c \'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))\'',
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+    ])
+    return "\n".join(lines)
+
 c_package(
     name = "gexiv2",
     version = "0.14.7",
@@ -16,6 +35,7 @@ c_package(
         "//pkgs/e/exiv2",
         "//pkgs/g/gcc",
         "//pkgs/g/glib",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
@@ -29,11 +49,6 @@ c_package(
     ],
     outputs = ["out", "dev"],
     env = {"LC_ALL": "C"},
-    build_cmd = "\n".join([
-        "meson setup build --prefix=/usr --libdir=/usr/lib --buildtype=release -Dintrospection=false -Dvapi=false -Dgtk_doc=false -Dtests=false -Dpython3=false",
-        "meson compile -C build",
-        'python3 -c \'import pickle; p="build/meson-private/install.dat"; d=pickle.load(open(p,"rb")); [t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b"/usr/lib/bomtree/" in r}) for t in d.targets]; pickle.dump(d,open(p,"wb"))\'',
-        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
-        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
-    ]),
+    build_cmd = _gexiv2_build_cmd,
+    test_cmd = "test -f /usr/share/gir-1.0/GExiv2-0.10.gir && test -f /usr/lib/girepository-1.0/GExiv2-0.10.typelib",
 )

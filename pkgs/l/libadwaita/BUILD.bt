@@ -27,7 +27,7 @@ def _libadwaita_build_cmd(ctx):
         "--buildtype=release",
         "--default-library=shared",
         "-Dwrap_mode=nodownload",
-        "-Dintrospection=disabled",
+        "-Dintrospection=enabled",
         "-Dvapi=false",
         "-Ddocumentation=false",
         "-Dexamples=false",
@@ -47,9 +47,13 @@ def _libadwaita_build_cmd(ctx):
     return "\n".join(lines)
 
 def _libadwaita_test_cmd(ctx):
+    gir_check = (
+        " && test -f /usr/share/gir-1.0/Adw-1.gir" +
+        " && test -f /usr/lib/girepository-1.0/Adw-1.typelib"
+    )
     if ctx.target.os == "darwin":
-        return "test -n \"$(ls /usr/lib/bomtree/libadwaita-*/libadwaita-1*.dylib 2>/dev/null || ls /usr/lib/libadwaita-1*.dylib 2>/dev/null)\""
-    return 'test -n "$(ls /usr/lib/bomtree/libadwaita-*/libadwaita-1.so* 2>/dev/null)"'
+        return "test -n \"$(ls /usr/lib/bomtree/libadwaita-*/libadwaita-1*.dylib 2>/dev/null || ls /usr/lib/libadwaita-1*.dylib 2>/dev/null)\"" + gir_check
+    return 'test -n "$(ls /usr/lib/bomtree/libadwaita-*/libadwaita-1.so* 2>/dev/null)"' + gir_check
 
 c_package(
     name = "libadwaita",
@@ -64,12 +68,14 @@ c_package(
         strip_prefix = "libadwaita-1.10.0",
     ),
     build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
         "//pkgs/p/python:3.13",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",

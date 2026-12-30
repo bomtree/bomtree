@@ -2,19 +2,33 @@ load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _gsettings_desktop_schemas_build_cmd(ctx):
-    return "\n".join([
-        "meson setup build \\",
+    is_darwin = ctx.target.os == "darwin"
+    lines = []
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    lines.extend([
+        ('LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build \\' if not is_darwin else "meson setup build \\"),
         "  --prefix=/usr \\",
         "  --libdir=lib \\",
-        "  -Dintrospection=false \\",
+        "  -Dintrospection=true \\",
         "  -Dwrap_mode=nodownload",
         "meson compile -C build",
         'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
     ])
+    return "\n".join(lines)
 
 def _gsettings_desktop_schemas_test_cmd(ctx):
-    return 'test -d /usr/share/glib-2.0/schemas && ls /usr/share/glib-2.0/schemas/org.gnome.desktop.*.gschema.xml >/dev/null'
+    return (
+        'test -d /usr/share/glib-2.0/schemas && ' +
+        'ls /usr/share/glib-2.0/schemas/org.gnome.desktop.*.gschema.xml >/dev/null && ' +
+        'test -f /usr/share/gir-1.0/GDesktopEnums-3.0.gir && ' +
+        'test -f /usr/lib/girepository-1.0/GDesktopEnums-3.0.typelib'
+    )
 
 c_package(
     name = "gsettings-desktop-schemas",
@@ -29,11 +43,13 @@ c_package(
         strip_prefix = "gsettings-desktop-schemas-51.0",
     ),
     build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
