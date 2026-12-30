@@ -77,6 +77,10 @@ autotools_package(
         "//pkgs/l/libwebp",
         "//pkgs/z/zlib",
     ],
+    patches = [
+        patch("cve-2026-35444.patch", fixes = ["CVE-2026-35444"]),
+        patch("cve-2026-117557.patch", fixes = ["CVE-2026-117557"]),
+    ],
     outputs = ["out", "dev"],
     build_cmd = _sdl_image_build_cmd,
     test_cmd = _sdl_image_test_cmd,
