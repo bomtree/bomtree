@@ -1,0 +1,54 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    _ = ctx
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/sphinxcontrib_applehelp-2.0.0.dist-info"',
+        'mkdir -p "$SITE/sphinxcontrib" "$DIST"',
+        'cp -r sphinxcontrib/applehelp "$SITE/sphinxcontrib/applehelp"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: sphinxcontrib-applehelp",
+        "Version: 2.0.0",
+        "Summary: sphinxcontrib-applehelp is a Sphinx extension which outputs Apple help books",
+        "License: BSD-2-Clause",
+        "EOF",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+        'if [ -f LICENCE.rst ]; then mkdir -p "$OUT/out/usr/share/licenses/python-sphinxcontrib-applehelp" && cp LICENCE.rst "$OUT/out/usr/share/licenses/python-sphinxcontrib-applehelp/"; fi',
+    ])
+
+c_package(
+    name = "python-sphinxcontrib-applehelp",
+    version = "2.0.0",
+    default = True,
+    description = "Sphinx extension which outputs Apple help books",
+    license = "BSD-2-Clause",
+    homepage = "https://www.sphinx-doc.org/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/ba/6e/b837e84a1a704953c62ef8776d45c3e8d759876b4a84fe14eba2859106fe/sphinxcontrib_applehelp-2.0.0.tar.gz",
+        hash = "sha256:2f29ef331735ce958efa4734873f084941970894c6090408b079c61b2e1c06d1",
+        strip_prefix = "sphinxcontrib_applehelp-2.0.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = (
+        "python3 -c \"" +
+        "import importlib.metadata, pathlib; " +
+        "assert importlib.metadata.version('sphinxcontrib-applehelp') == '2.0.0'; " +
+        "p = pathlib.Path('/usr/lib/python3.13/site-packages/sphinxcontrib/applehelp'); " +
+        "assert (p / 'py.typed').is_file(); " +
+        "assert (p / 'templates' / '_access.html_t').is_file(); " +
+        "assert (p / 'locales').is_dir(); " +
+        "[compile(f.read_text(), str(f), 'exec') for f in p.glob('*.py')]; " +
+        "print('ok')\""
+    ),
+)
