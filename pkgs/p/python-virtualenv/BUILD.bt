@@ -1,0 +1,105 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/virtualenv-21.19.0.dist-info"',
+        'mkdir -p "$SITE" "$DIST" "$OUT/out/usr/bin"',
+        'cp -r src/virtualenv "$SITE/virtualenv"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: virtualenv",
+        "Version: 21.19.0",
+        "Summary: Virtual Python Environment builder",
+        "License: MIT",
+        "Requires-Dist: distlib<1,>=0.4.3",
+        "Requires-Dist: filelock>=3.24.2,<5",
+        "Requires-Dist: packaging>=26.3",
+        "Requires-Dist: platformdirs<5,>=4.4",
+        "Requires-Dist: python-discovery>=1.9.2",
+        "EOF",
+        "cat <<'EP' > \"$DIST/entry_points.txt\"",
+        "[console_scripts]",
+        "virtualenv = virtualenv.__main__:run_with_catch",
+        "",
+        "[virtualenv.activate]",
+        "bash = virtualenv.activation.bash:BashActivator",
+        "batch = virtualenv.activation.batch:BatchActivator",
+        "cshell = virtualenv.activation.cshell:CShellActivator",
+        "fish = virtualenv.activation.fish:FishActivator",
+        "nushell = virtualenv.activation.nushell:NushellActivator",
+        "powershell = virtualenv.activation.powershell:PowerShellActivator",
+        "python = virtualenv.activation.python:PythonActivator",
+        "xonsh = virtualenv.activation.xonsh:XonshActivator",
+        "",
+        "[virtualenv.create]",
+        "cpython3-mac-brew = virtualenv.create.via_global_ref.builtin.cpython.mac_os:CPython3macOsBrew",
+        "cpython3-mac-framework = virtualenv.create.via_global_ref.builtin.cpython.mac_os:CPython3macOsFramework",
+        "cpython3-posix = virtualenv.create.via_global_ref.builtin.cpython.cpython3:CPython3Posix",
+        "cpython3-win = virtualenv.create.via_global_ref.builtin.cpython.cpython3:CPython3Windows",
+        "graalpy-posix = virtualenv.create.via_global_ref.builtin.graalpy:GraalPyPosix",
+        "graalpy-win = virtualenv.create.via_global_ref.builtin.graalpy:GraalPyWindows",
+        "pypy3-posix = virtualenv.create.via_global_ref.builtin.pypy.pypy3:PyPy3Posix",
+        "pypy3-win = virtualenv.create.via_global_ref.builtin.pypy.pypy3:Pypy3Windows",
+        "rustpython-posix = virtualenv.create.via_global_ref.builtin.rustpython:RustPythonPosix",
+        "rustpython-win = virtualenv.create.via_global_ref.builtin.rustpython:RustPythonWindows",
+        "venv = virtualenv.create.via_global_ref.venv:Venv",
+        "",
+        "[virtualenv.discovery]",
+        "builtin = virtualenv.discovery.builtin:Builtin",
+        "",
+        "[virtualenv.seed]",
+        "app-data = virtualenv.seed.embed.via_app_data.via_app_data:FromAppData",
+        "pip = virtualenv.seed.embed.pip_invoke:PipInvoke",
+        "EP",
+        "cat <<'SCRIPT' > \"$OUT/out/usr/bin/virtualenv\"",
+        shebang,
+        "import sys",
+        "from virtualenv.__main__ import run_with_catch",
+        "if __name__ == '__main__':",
+        "    sys.exit(run_with_catch())",
+        "SCRIPT",
+        'chmod 0755 "$OUT/out/usr/bin/virtualenv"',
+        'mkdir -p "$OUT/out/usr/share/licenses/python-virtualenv"',
+        'if [ -f LICENSE ]; then cp LICENSE "$OUT/out/usr/share/licenses/python-virtualenv/"; fi',
+        'if [ -f THIRD-PARTY-NOTICES.md ]; then cp THIRD-PARTY-NOTICES.md "$OUT/out/usr/share/licenses/python-virtualenv/"; fi',
+    ])
+
+c_package(
+    name = "python-virtualenv",
+    version = "21.19.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/pypa/virtualenv",
+    description = "Virtual Python Environment builder",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/d8/fe/7ffc0db3b7c8b7e0dcfbfd5e4299022eaf6d49dcb826fd7fb3e614bce2ba/virtualenv-21.19.0.tar.gz",
+        hash = "sha256:123b198e16bd4700b02c01513d1c3c4e97fb0efb19cdb76c434bb1a3585e9d05",
+        strip_prefix = "virtualenv-21.19.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-distlib",
+        "//pkgs/p/python-filelock",
+        "//pkgs/p/python-platformdirs",
+        "//pkgs/p/python-discovery",
+        "//pkgs/p/python-packaging",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = (
+        "virtualenv --version && " +
+        "python3 -c \"" +
+        "import importlib.metadata, virtualenv; " +
+        "assert importlib.metadata.version('virtualenv') == '21.19.0'\" && " +
+        "virtualenv --no-seed /tmp/venv-test && " +
+        "/tmp/venv-test/bin/python -c \"print('ok')\" && " +
+        "rm -rf /tmp/venv-test"
+    ),
+)
