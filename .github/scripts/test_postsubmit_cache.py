@@ -1068,6 +1068,65 @@ print(json.dumps(graphs[sha]))
             self.assertEqual(pbe["total_allowed"], 0)
             self.assertEqual(pbe["target_hashes"], [])
 
+    def test_diff_mode_includes_meta_package(self) -> None:
+        from postsubmit_cache import cmd_plan_wave
+
+        parser = build_parser()
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            shas = self._init_repo_with_commits(
+                t, ["2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"]
+            )
+            base_sha, head_sha = shas
+            graphs = {
+                base_sha: {
+                    "roots": ["labwc"],
+                    "nodes": {
+                        "labwc": _node("labwc", "labwc", "sha256:l1", lic="MIT"),
+                    },
+                },
+                head_sha: {
+                    "roots": ["labwc", "desktop"],
+                    "nodes": {
+                        "labwc": _node("labwc", "labwc", "sha256:l1", lic="MIT"),
+                        "desktop": _node(
+                            "desktop",
+                            "desktop-labwc",
+                            "sha256:d1",
+                            lic="MIT",
+                            kind="meta",
+                            runtime_deps=["labwc"],
+                        ),
+                    },
+                },
+            }
+            mock_bin = self._write_mock_bomtree(t, graphs, t / "eval.log")
+            allow = self._write_allowlist(t)
+            cache_dir = t / "cache"
+            (cache_dir / "realisations").mkdir(parents=True)
+            (cache_dir / "realisations" / "l1.json").write_text("{}", encoding="utf-8")
+
+            out = t / "plan-meta.json"
+            args = parser.parse_args([
+                "plan-wave",
+                "--repo", str(t / "repo"),
+                "--allowlist", str(allow),
+                "--mode", "diff",
+                "--base", base_sha,
+                "--head", head_sha,
+                "--check-cache", f"file://{cache_dir}",
+                "--bomtree", str(mock_bin),
+                "--store", str(t / "store"),
+                "--arch", "x86_64",
+                "--round", "1",
+                "--out-json", str(out),
+            ])
+            self.assertEqual(cmd_plan_wave(args), 0)
+            plan = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(plan["total_allowed"], 1)
+            self.assertEqual([i["package"] for i in plan["ready"]], ["desktop-labwc"])
+            self.assertEqual(plan["target_hashes"], ["sha256:d1"])
+
 
 class TestRunBuildStreaming(unittest.TestCase):
     def test_captures_bounded_stderr_tail_and_truncates(self) -> None:
