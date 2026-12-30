@@ -33,9 +33,10 @@ c_package(
     outputs = ["out", "doc"],
     build_cmd = "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
-        'GIT_FLAGS="prefix=/usr sysconfdir=/etc NO_EXPAT=1 NO_GETTEXT=1 NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 USE_LIBPCRE2=1 NO_INSTALL_HARDLINKS=1 NO_RUST=1"',
-        'make -j"$JOBS" $GIT_FLAGS all',
-        'make $GIT_FLAGS DESTDIR="$OUT/out" install',
+        'GIT_FLAGS="prefix=/usr sysconfdir=/etc NO_EXPAT=1 NO_GETTEXT=1 NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 USE_LIBPCRE2=1 NO_INSTALL_HARDLINKS=1 INSTALL_SYMLINKS=1 NO_RUST=1"',
+        'make -j"$JOBS" $GIT_FLAGS CFLAGS="-O2 -g0" all',
+        'make $GIT_FLAGS CFLAGS="-O2 -g0" DESTDIR="$OUT/out" install',
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
     ]),
+    test_cmd = 'git --version | grep -q "^git version " && test -x "$(git --exec-path)/git-remote-https" && test -x "$(git --exec-path)/git-receive-pack"',
 )
