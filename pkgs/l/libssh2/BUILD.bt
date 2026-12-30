@@ -13,6 +13,18 @@ autotools_package(
         hash = "sha256:9954cb54c4f548198a7cbebad248bdc87dd64bd26185708a294b2b50771e3769",
         strip_prefix = "libssh2-1.11.1",
     ),
+    patches = [
+        patch("cve-2025-15661.patch", fixes = ["CVE-2025-15661"]),
+        patch("cve-2026-66032.patch", fixes = ["CVE-2026-66032"]),
+        patch("cve-2026-55200.patch", fixes = ["CVE-2026-55200"]),
+        patch("cve-2026-66035.patch", fixes = ["CVE-2026-66035"]),
+        patch("cve-2026-55199.patch", fixes = ["CVE-2026-55199"]),
+        patch("cve-2026-7598.patch", fixes = ["CVE-2026-7598"]),
+        patch("cve-2026-66033.patch", fixes = ["CVE-2026-66033"]),
+        patch("cve-2026-58051.patch", fixes = ["CVE-2026-58051"]),
+        patch("cve-2026-66034.patch", fixes = ["CVE-2026-66034"]),
+        patch("cve-2026-58050.patch", fixes = ["CVE-2026-58050"]),
+    ],
     build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
         "//pkgs/m/make",
