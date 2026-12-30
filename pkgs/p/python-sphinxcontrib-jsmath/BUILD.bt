@@ -1,0 +1,53 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    _ = ctx
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/sphinxcontrib_jsmath-2.0.0.dist-info"',
+        'mkdir -p "$SITE/sphinxcontrib" "$DIST"',
+        'cp -r sphinxcontrib/jsmath "$SITE/sphinxcontrib/jsmath"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: sphinxcontrib-jsmath",
+        "Version: 2.0.0",
+        "Summary: sphinxcontrib-jsmath is a sphinx extension which renders displayed maths in HTML via JavaScript",
+        "License: BSD-2-Clause",
+        "EOF",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+        'if [ -f LICENCE.rst ]; then mkdir -p "$OUT/out/usr/share/licenses/python-sphinxcontrib-jsmath" && cp LICENCE.rst "$OUT/out/usr/share/licenses/python-sphinxcontrib-jsmath/"; fi',
+    ])
+
+c_package(
+    name = "python-sphinxcontrib-jsmath",
+    version = "2.0.0",
+    default = True,
+    description = "Sphinx extension which renders displayed maths in HTML via JavaScript",
+    license = "BSD-2-Clause",
+    homepage = "https://www.sphinx-doc.org/",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/59/02/4f334c7fc3e54c51d2364575a41cd2fae6847e7f53001949f0be5f32e18b/sphinxcontrib_jsmath-2.0.0.tar.gz",
+        hash = "sha256:551f780cf9687f9c3c74f0cf9f18aca06e0d6958853453f3803fe4d357c5b924",
+        strip_prefix = "sphinxcontrib_jsmath-2.0.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = (
+        "python3 -c \"" +
+        "import importlib.metadata, pathlib; " +
+        "assert importlib.metadata.version('sphinxcontrib-jsmath') == '2.0.0'; " +
+        "p = pathlib.Path('/usr/lib/python3.13/site-packages/sphinxcontrib/jsmath'); " +
+        "assert (p / 'py.typed').is_file(); " +
+        "assert (p / 'locales').is_dir(); " +
+        "[compile(f.read_text(), str(f), 'exec') for f in p.glob('*.py')]; " +
+        "print('ok')\""
+    ),
+)
