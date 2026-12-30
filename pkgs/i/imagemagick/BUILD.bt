@@ -8,6 +8,11 @@ autotools_package(
     license = "ImageMagick",
     homepage = "https://imagemagick.org/",
     description = "Software suite for creating, editing, and converting bitmap images",
+    ignored_cves = {
+        "CVE-2024-41817": "Not affected / already fixed: AppImage AppRun issue fixed in 7.1.1-36 (GHSA-8rxc-922v-phg8; CVE record typo < 7.11-36). Bomtree builds 7.1.2-39 from source, not AppImage.",
+        "CVE-2025-57807": "Already fixed upstream in ImageMagick 7.1.2-3 (GHSA-23hg-53q6-hqfg, commit 077a417a19a5ea8c85559b602754a5b928eef23e); scanner matched Magick.NET range < 14.8.2.",
+        "CVE-2026-23952": "Already fixed upstream in ImageMagick 7.1.2-13 (GHSA-5vx3-wx4q-6cj8); scanner matched Magick.NET range < 14.10.2.",
+    },
     src = https_tarball(
         url = "https://github.com/ImageMagick/ImageMagick/archive/refs/tags/7.1.2-39.tar.gz",
         hash = "sha256:963130f248a8282fc5caa3cb65b1dada8cd6092229b08976839a24c9ee5a5f74",
