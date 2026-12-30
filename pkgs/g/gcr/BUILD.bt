@@ -2,6 +2,7 @@ load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _gcr_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
     rpath_filter = (
         "python3 -c '" +
         "import pickle; p=\"build/meson-private/install.dat\"; " +
@@ -9,11 +10,20 @@ def _gcr_build_cmd(ctx):
         "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
         "pickle.dump(d,open(p,\"wb\"))'"
     )
-    return "\n".join([
+    lines = [
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
         "sed -i \"s/subdir('po')/# subdir('po')/\" meson.build",
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_prefix = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if not is_darwin else "meson setup build"
+    lines.extend([
         " ".join([
-            "meson setup build",
+            setup_prefix,
             "--prefix=/usr",
             "--libdir=lib",
             "--buildtype=release",
@@ -23,7 +33,7 @@ def _gcr_build_cmd(ctx):
             "-Dcrypto=libgcrypt",
             "-Dgtk4=false",
             "-Dgtk_doc=false",
-            "-Dintrospection=false",
+            "-Dintrospection=true",
             "-Dvapi=false",
             "-Dsystemd=disabled",
             "-Dssh_agent=true",
@@ -34,15 +44,22 @@ def _gcr_build_cmd(ctx):
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
         'find "$OUT/out" \\( -name "*.la" -o -name "*.a" \\) -delete',
     ])
+    return "\n".join(lines)
 
 def _gcr_test_cmd(ctx):
+    gir_check = (
+        " && test -f /usr/share/gir-1.0/Gck-2.gir" +
+        " && test -f /usr/share/gir-1.0/Gcr-4.gir" +
+        " && test -f /usr/lib/girepository-1.0/Gck-2.typelib" +
+        " && test -f /usr/lib/girepository-1.0/Gcr-4.typelib"
+    )
     if ctx.target.os == "darwin":
-        return 'test -n "$(ls /usr/lib/libgcr-4.*dylib /usr/lib/bomtree/gcr-*/libgcr-4.*dylib 2>/dev/null)" && test -n "$(ls /usr/lib/libgck-2.*dylib /usr/lib/bomtree/gcr-*/libgck-2.*dylib 2>/dev/null)"'
+        return 'test -n "$(ls /usr/lib/libgcr-4.*dylib /usr/lib/bomtree/gcr-*/libgcr-4.*dylib 2>/dev/null)" && test -n "$(ls /usr/lib/libgck-2.*dylib /usr/lib/bomtree/gcr-*/libgck-2.*dylib 2>/dev/null)"' + gir_check
     return (
         'test -n "$(ls /usr/lib/libgcr-4.so* /usr/lib/bomtree/gcr-*/libgcr-4.so* 2>/dev/null)" && ' +
         'test -n "$(ls /usr/lib/libgck-2.so* /usr/lib/bomtree/gcr-*/libgck-2.so* 2>/dev/null)" && ' +
         'test -x /usr/libexec/gcr4-ssh-askpass && ' +
-        'test -x /usr/libexec/gcr-ssh-agent'
+        'test -x /usr/libexec/gcr-ssh-agent' + gir_check
     )
 
 c_package(
@@ -58,12 +75,14 @@ c_package(
         strip_prefix = "gcr-4.4.1",
     ),
     build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
         "//pkgs/p/python:3.13",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
@@ -137,7 +156,7 @@ def _gcr3_build_cmd(ctx):
         "-Db_lto=false",
         "-Dgtk=true",
         "-Dgtk_doc=false",
-        "-Dintrospection=false",
+        "-Dintrospection=true",
         "-Dsystemd=disabled",
         "-Dssh_agent=false",
         "-Dgpg_path=/usr/bin/gpg",
@@ -157,19 +176,25 @@ def _gcr3_build_cmd(ctx):
     return "\n".join(lines)
 
 def _gcr3_test_cmd(ctx):
+    gir_check = (
+        " && test -f /usr/share/gir-1.0/Gck-1.gir" +
+        " && test -f /usr/share/gir-1.0/Gcr-3.gir" +
+        " && test -f /usr/lib/girepository-1.0/Gck-1.typelib" +
+        " && test -f /usr/lib/girepository-1.0/Gcr-3.typelib"
+    )
     if ctx.target.os == "darwin":
         return (
             'test -n "$(ls /usr/lib/libgcr-3.*dylib /usr/lib/bomtree/gcr-*/libgcr-3.*dylib 2>/dev/null)" && ' +
             'test -n "$(ls /usr/lib/libgcr-ui-3.*dylib /usr/lib/bomtree/gcr-*/libgcr-ui-3.*dylib 2>/dev/null)" && ' +
             'test -n "$(ls /usr/lib/libgcr-base-3.*dylib /usr/lib/bomtree/gcr-*/libgcr-base-3.*dylib 2>/dev/null)" && ' +
-            'test -n "$(ls /usr/lib/libgck-1.*dylib /usr/lib/bomtree/gcr-*/libgck-1.*dylib 2>/dev/null)"'
+            'test -n "$(ls /usr/lib/libgck-1.*dylib /usr/lib/bomtree/gcr-*/libgck-1.*dylib 2>/dev/null)"' + gir_check
         )
     return (
         'test -n "$(ls /usr/lib/libgcr-3.so* /usr/lib/bomtree/gcr-*/libgcr-3.so* 2>/dev/null)" && ' +
         'test -n "$(ls /usr/lib/libgcr-ui-3.so* /usr/lib/bomtree/gcr-*/libgcr-ui-3.so* 2>/dev/null)" && ' +
         'test -n "$(ls /usr/lib/libgcr-base-3.so* /usr/lib/bomtree/gcr-*/libgcr-base-3.so* 2>/dev/null)" && ' +
         'test -n "$(ls /usr/lib/libgck-1.so* /usr/lib/bomtree/gcr-*/libgck-1.so* 2>/dev/null)" && ' +
-        'test -x /usr/bin/gcr-viewer'
+        'test -x /usr/bin/gcr-viewer' + gir_check
     )
 
 c_package(
@@ -186,17 +211,21 @@ c_package(
     ),
     build_deps = lambda ctx: [
         "//pkgs/g/gettext",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
         "//pkgs/p/python:3.13",
+        "//pkgs/v/vala",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
         "//pkgs/g/gettext",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
         "//pkgs/p/python:3.13",
+        "//pkgs/v/vala",
     ],
     runtime_deps = lambda ctx: [
         "//pkgs/g/glib",

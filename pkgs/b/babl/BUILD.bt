@@ -2,15 +2,25 @@ load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _babl_build_cmd(ctx):
-    return "\n".join([
+    is_darwin = ctx.target.os == "darwin"
+    lines = [
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_prefix = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if not is_darwin else "meson setup build"
+    lines.extend([
         " ".join([
-            "meson setup build",
+            setup_prefix,
             "--prefix=/usr",
             "--libdir=lib",
             "--buildtype=release",
             "-Dwith-docs=false",
-            "-Denable-gir=false",
+            "-Denable-gir=true",
             "-Denable-vapi=false",
             "-Dgi-docgen=disabled",
             "-Dwith-lcms=enabled",
@@ -20,6 +30,16 @@ def _babl_build_cmd(ctx):
         'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
         'rm -f "$OUT/out/usr/lib/"*.la',
     ])
+    return "\n".join(lines)
+
+def _babl_test_cmd(ctx):
+    gir_check = (
+        " && test -f /usr/share/gir-1.0/Babl-0.1.gir" +
+        " && test -f /usr/lib/girepository-1.0/Babl-0.1.typelib"
+    )
+    if ctx.target.os == "darwin":
+        return "babl --version" + gir_check
+    return 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/babl-* | tr \' \' \':\')" babl --version' + gir_check
 
 c_package(
     name = "babl",
@@ -33,8 +53,14 @@ c_package(
         hash = "sha256:e676507b421d414d49db8627415dc1eadbd787536baa7d6fe94a1f1971cbe73e",
         strip_prefix = "babl-0.1.128",
     ),
-    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+    build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+    ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
@@ -48,5 +74,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _babl_build_cmd,
-    test_cmd = 'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/babl-* | tr \' \' \':\')" babl --version',
+    test_cmd = _babl_test_cmd,
 )

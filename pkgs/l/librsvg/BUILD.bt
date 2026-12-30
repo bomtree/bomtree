@@ -28,7 +28,7 @@ def _build_cmd(ctx):
         "    --libdir=lib \\",
         "    --buildtype=release \\",
         "    -Dwrap_mode=nodownload \\",
-        "    -Dintrospection=disabled \\",
+        "    -Dintrospection=enabled \\",
         "    -Dvala=disabled \\",
         "    -Davif=disabled \\",
         "    -Ddocs=disabled \\",
@@ -54,6 +54,8 @@ def _test_cmd(ctx):
         'printf \'<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="red"/></svg>\' | rsvg-convert -f png > /tmp/test.png',
         "test -s /tmp/test.png",
         "rm -f /tmp/test.png",
+        "test -f /usr/share/gir-1.0/Rsvg-2.0.gir",
+        "test -f /usr/lib/girepository-1.0/Rsvg-2.0.typelib",
     ]
     if ctx.target.os != "darwin":
         lines.extend([
@@ -79,6 +81,7 @@ c_package(
         "update-smallvec-1.16.7.patch",
     ],
     build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
@@ -86,6 +89,7 @@ c_package(
         "//pkgs/p/python:3.13",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
