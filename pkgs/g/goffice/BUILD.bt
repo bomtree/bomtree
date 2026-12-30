@@ -1,0 +1,102 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "autotools_package")
+
+def _goffice_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    lines = ["set -eu"]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+            'export LDFLAGS="$RPATH_LINK ${LDFLAGS:-}"',
+        ])
+    flags = [
+        "--prefix=/usr",
+        "--libdir=/usr/lib",
+        "--enable-shared",
+        "--disable-static",
+        "--disable-nls",
+        "--disable-rpath",
+        "--disable-introspection",
+        "--disable-gtk-doc",
+        "--with-lasem=no",
+        "--with-config-backend=gsettings",
+    ]
+    lines.extend([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'find . \\( -name aclocal.m4 -o -name configure -o -name config.h.in -o -name Makefile.in -o -name "*.info" \\) -exec touch {} +',
+        # Transitive gtk+-3.0 -> at-spi2-core -> dbus-1.pc references a relocated private dbus-1.0/include path.
+        "sed -i 's/-Werror=missing-include-dirs//g' configure",
+        "./configure " + " ".join(flags),
+        'make -j"$JOBS" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'make install DESTDIR="$OUT/out" MAKEINFO=true ACLOCAL=true AUTOCONF=true AUTOMAKE=true AUTOHEADER=true',
+        'find "$OUT/out/usr/lib" -name "*.la" -delete',
+    ])
+    return "\n".join(lines)
+
+def _goffice_test_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "ls /usr/lib/bomtree/goffice-*/libgoffice-0.10*.dylib >/dev/null || test -f /usr/lib/libgoffice-0.10.dylib"
+    return (
+        'test -n "$(ls /usr/lib/bomtree/goffice-*/libgoffice-0.10.so* 2>/dev/null)" && ' +
+        "test -d /usr/lib/goffice/0.10.63/plugins"
+    )
+
+autotools_package(
+    name = "goffice",
+    version = "0.10.63",
+    default = True,
+    description = "GLib/GTK library of document-centric objects and utilities",
+    license = "GPL-2.0-only OR GPL-3.0-only",
+    homepage = "https://gitlab.gnome.org/GNOME/goffice",
+    src = https_tarball(
+        url = "https://download.gnome.org/sources/goffice/0.10/goffice-0.10.63.tar.xz",
+        hash = "sha256:ccadf51f861084571c2d3507a0d0ece45a399bfeae4a6cad8201ee1c0ebf2cce",
+        strip_prefix = "goffice-0.10.63",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/p/pkg-config",
+        "//pkgs/g/gettext",
+        "//pkgs/p/perl",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/make",
+        "//pkgs/p/pkg-config",
+        "//pkgs/g/gettext",
+        "//pkgs/p/perl",
+        "//pkgs/g/gawk",
+    ],
+    runtime_deps = lambda ctx: [
+        "//pkgs/a/at-spi2-core",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/g/glib",
+        "//pkgs/g/gtk:3",
+        "//pkgs/h/harfbuzz",
+        "//pkgs/l/libgsf",
+        "//pkgs/l/librsvg",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxslt",
+        "//pkgs/p/pango",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/a/at-spi2-core",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/g/glib",
+        "//pkgs/g/gtk:3",
+        "//pkgs/h/harfbuzz",
+        "//pkgs/l/libgsf",
+        "//pkgs/l/librsvg",
+        "//pkgs/l/libxml2",
+        "//pkgs/l/libxslt",
+        "//pkgs/p/pango",
+    ],
+    outputs = ["out", "dev"],
+    env = {
+        "ac_cv_lib_gs_gsapi_new_instance": "no",
+    },
+    build_cmd = _goffice_build_cmd,
+    test_cmd = _goffice_test_cmd,
+)
