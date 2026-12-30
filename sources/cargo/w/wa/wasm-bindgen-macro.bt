@@ -15,15 +15,20 @@ crate_versions(
             hash = "sha256:008b239d9c740232e71bd39e8ef6429d27097518b6b30bdf9086833bd5b6d608",
             strip_prefix = "wasm-bindgen-macro-0.2.108",
         ),
-        "0.2.130": https_tarball(
-            url = "https://static.crates.io/crates/wasm-bindgen-macro/wasm-bindgen-macro-0.2.130.crate",
-            hash = "sha256:6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9",
-            strip_prefix = "wasm-bindgen-macro-0.2.130",
-        ),
         "0.2.114": https_tarball(
             url = "https://static.crates.io/crates/wasm-bindgen-macro/wasm-bindgen-macro-0.2.114.crate",
             hash = "sha256:18a2d50fcf105fb33bb15f00e7a77b772945a2ee45dcf454961fd843e74c18e6",
             strip_prefix = "wasm-bindgen-macro-0.2.114",
+        ),
+        "0.2.118": https_tarball(
+            url = "https://static.crates.io/crates/wasm-bindgen-macro/wasm-bindgen-macro-0.2.118.crate",
+            hash = "sha256:eeff24f84126c0ec2db7a449f0c2ec963c6a49efe0698c4242929da037ca28ed",
+            strip_prefix = "wasm-bindgen-macro-0.2.118",
+        ),
+        "0.2.130": https_tarball(
+            url = "https://static.crates.io/crates/wasm-bindgen-macro/wasm-bindgen-macro-0.2.130.crate",
+            hash = "sha256:6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9",
+            strip_prefix = "wasm-bindgen-macro-0.2.130",
         ),
     },
 )

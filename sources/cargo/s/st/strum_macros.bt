@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/strum_macros",
     license = "NOASSERTION",
     versions = {
+        "0.26.4": https_tarball(
+            url = "https://static.crates.io/crates/strum_macros/strum_macros-0.26.4.crate",
+            hash = "sha256:4c6bee85a5a24955dc440386795aa378cd9cf82acd5f764469152d2270e581be",
+            strip_prefix = "strum_macros-0.26.4",
+        ),
         "0.28.0": https_tarball(
             url = "https://static.crates.io/crates/strum_macros/strum_macros-0.28.0.crate",
             hash = "sha256:ab85eea0270ee17587ed4156089e10b9e6880ee688791d45a905f5b1ca36f664",

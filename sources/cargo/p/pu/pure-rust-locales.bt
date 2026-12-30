@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/pure-rust-locales",
+    license = "MIT OR Apache-2.0",
+    versions = {
+        "0.8.2": https_tarball(
+            url = "https://static.crates.io/crates/pure-rust-locales/pure-rust-locales-0.8.2.crate",
+            hash = "sha256:869675ad2d7541aea90c6d88c81f46a7f4ea9af8cd0395d38f11a95126998a0d",
+            strip_prefix = "pure-rust-locales-0.8.2",
+        ),
+    },
+)

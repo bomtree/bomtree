@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/type-map",
+    license = "MIT OR Apache-2.0",
+    versions = {
+        "0.5.1": https_tarball(
+            url = "https://static.crates.io/crates/type-map/type-map-0.5.1.crate",
+            hash = "sha256:cb30dbbd9036155e74adad6812e9898d03ec374946234fbcebd5dfc7b9187b90",
+            strip_prefix = "type-map-0.5.1",
+        ),
+    },
+)

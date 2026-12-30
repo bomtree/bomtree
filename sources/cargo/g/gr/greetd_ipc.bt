@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/greetd_ipc",
+    license = "GPL-3.0-only",
+    versions = {
+        "0.10.3": https_tarball(
+            url = "https://static.crates.io/crates/greetd_ipc/greetd_ipc-0.10.3.crate",
+            hash = "sha256:700d2e5bfc91a042d1d531b46de245085c6a179debedf149aa97c7ca71492078",
+            strip_prefix = "greetd_ipc-0.10.3",
+        ),
+    },
+)

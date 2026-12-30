@@ -30,6 +30,11 @@ crate_versions(
             hash = "sha256:139ef39800118c7683f2fd3c98c1b23c09ae076556b435f8e9064ae108aaeeec",
             strip_prefix = "getrandom-0.4.1",
         ),
+        "0.4.2": https_tarball(
+            url = "https://static.crates.io/crates/getrandom/getrandom-0.4.2.crate",
+            hash = "sha256:0de51e6874e94e7bf76d726fc5d13ba782deca734ff60d5bb2fb2607c7406555",
+            strip_prefix = "getrandom-0.4.2",
+        ),
         "0.4.3": https_tarball(
             url = "https://static.crates.io/crates/getrandom/getrandom-0.4.3.crate",
             hash = "sha256:300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099",

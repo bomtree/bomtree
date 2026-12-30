@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/cassowary",
+    license = "MIT OR Apache-2.0",
+    versions = {
+        "0.3.0": https_tarball(
+            url = "https://static.crates.io/crates/cassowary/cassowary-0.3.0.crate",
+            hash = "sha256:df8670b8c7b9dae1793364eafadf7239c40d669904660c5960d74cfd80b46a53",
+            strip_prefix = "cassowary-0.3.0",
+        ),
+    },
+)

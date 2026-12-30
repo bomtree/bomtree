@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/unic-langid-impl",
+    license = "MIT OR Apache-2.0",
+    versions = {
+        "0.9.6": https_tarball(
+            url = "https://static.crates.io/crates/unic-langid-impl/unic-langid-impl-0.9.6.crate",
+            hash = "sha256:dce1bf08044d4b7a94028c93786f8566047edc11110595914de93362559bc658",
+            strip_prefix = "unic-langid-impl-0.9.6",
+        ),
+    },
+)

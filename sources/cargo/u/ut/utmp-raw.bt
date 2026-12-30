@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/utmp-raw",
+    license = "MIT",
+    versions = {
+        "0.4.0": https_tarball(
+            url = "https://static.crates.io/crates/utmp-raw/utmp-raw-0.4.0.crate",
+            hash = "sha256:3beeac103419c41dad57dc6cbff2bb5fde2d6bcf095251741da8a2faec0601f0",
+            strip_prefix = "utmp-raw-0.4.0",
+        ),
+    },
+)

@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:1adbebffeca75fcfd058afa480fb6c0b81e165a0323f9c9d39c9697e37c46787",
             strip_prefix = "tokio-1.37.0",
         ),
+        "1.52.3": https_tarball(
+            url = "https://static.crates.io/crates/tokio/tokio-1.52.3.crate",
+            hash = "sha256:8fc7f01b389ac15039e4dc9531aa973a135d7a4135281b12d7c1bc79fd57fffe",
+            strip_prefix = "tokio-1.52.3",
+        ),
         "1.54.1": https_tarball(
             url = "https://static.crates.io/crates/tokio/tokio-1.54.1.crate",
             hash = "sha256:b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3",

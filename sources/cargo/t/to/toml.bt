@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/toml",
     license = "NOASSERTION",
     versions = {
+        "0.5.11": https_tarball(
+            url = "https://static.crates.io/crates/toml/toml-0.5.11.crate",
+            hash = "sha256:f4f7f0dd8d50a853a531c426359045b1998f04219d88799810762cd4ad314234",
+            strip_prefix = "toml-0.5.11",
+        ),
         "0.9.11+spec-1.1.0": https_tarball(
             url = "https://static.crates.io/crates/toml/toml-0.9.11+spec-1.1.0.crate",
             hash = "sha256:f3afc9a848309fe1aaffaed6e1546a7a14de1f935dc9d89d32afd9a44bab7c46",
@@ -25,15 +30,15 @@ crate_versions(
             hash = "sha256:81f3d15e84cbcd896376e6730314d59fb5a87f31e4b038454184435cd57defee",
             strip_prefix = "toml-1.1.2+spec-1.1.0",
         ),
-        "1.2.3+spec-1.1.0": https_tarball(
-            url = "https://static.crates.io/crates/toml/toml-1.2.3+spec-1.1.0.crate",
-            hash = "sha256:26b1f26e9485c1fa43ee89fe76e9f3fb9e2e52bb227f8594b4d687496b83d073",
-            strip_prefix = "toml-1.2.3+spec-1.1.0",
-        ),
         "1.2.1+spec-1.1.0": https_tarball(
             url = "https://static.crates.io/crates/toml/toml-1.2.1+spec-1.1.0.crate",
             hash = "sha256:d5755c51863cdac711f1956baf8eb9588e060755f7d3c4c979e70ea1e1f32cd7",
             strip_prefix = "toml-1.2.1+spec-1.1.0",
+        ),
+        "1.2.3+spec-1.1.0": https_tarball(
+            url = "https://static.crates.io/crates/toml/toml-1.2.3+spec-1.1.0.crate",
+            hash = "sha256:26b1f26e9485c1fa43ee89fe76e9f3fb9e2e52bb227f8594b4d687496b83d073",
+            strip_prefix = "toml-1.2.3+spec-1.1.0",
         ),
     },
 )

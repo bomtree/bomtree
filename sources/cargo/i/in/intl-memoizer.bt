@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/intl-memoizer",
+    license = "Apache-2.0 OR MIT",
+    versions = {
+        "0.5.3": https_tarball(
+            url = "https://static.crates.io/crates/intl-memoizer/intl-memoizer-0.5.3.crate",
+            hash = "sha256:310da2e345f5eb861e7a07ee182262e94975051db9e4223e909ba90f392f163f",
+            strip_prefix = "intl-memoizer-0.5.3",
+        ),
+    },
+)

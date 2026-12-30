@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/greetd-stub",
+    license = "GPL-3.0-only",
+    versions = {
+        "0.3.0": https_tarball(
+            url = "https://static.crates.io/crates/greetd-stub/greetd-stub-0.3.0.crate",
+            hash = "sha256:5813b31008b93f6a134866a206c5e383edb1257e85891f6b7b5e942a611d2c68",
+            strip_prefix = "greetd-stub-0.3.0",
+        ),
+    },
+)

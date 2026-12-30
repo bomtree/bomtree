@@ -15,6 +15,11 @@ crate_versions(
             hash = "sha256:7714e70437a7dc3ac8eb7e6f8df75fd8eb422675fc7678aff7364301092b1017",
             strip_prefix = "indexmap-2.13.0",
         ),
+        "2.14.0": https_tarball(
+            url = "https://static.crates.io/crates/indexmap/indexmap-2.14.0.crate",
+            hash = "sha256:d466e9454f08e4a911e14806c24e16fba1b4c121d1ea474396f396069cf949d9",
+            strip_prefix = "indexmap-2.14.0",
+        ),
         "2.14.2": https_tarball(
             url = "https://static.crates.io/crates/indexmap/indexmap-2.14.2.crate",
             hash = "sha256:cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855",

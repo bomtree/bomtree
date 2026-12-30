@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/castaway",
+    license = "MIT",
+    versions = {
+        "0.2.4": https_tarball(
+            url = "https://static.crates.io/crates/castaway/castaway-0.2.4.crate",
+            hash = "sha256:dec551ab6e7578819132c713a93c022a05d60159dc86e7a7050223577484c55a",
+            strip_prefix = "castaway-0.2.4",
+        ),
+    },
+)

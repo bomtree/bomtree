@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/ratatui",
+    license = "MIT",
+    versions = {
+        "0.29.0": https_tarball(
+            url = "https://static.crates.io/crates/ratatui/ratatui-0.29.0.crate",
+            hash = "sha256:eabd94c2f37801c20583fc49dd5cd6b0ba68c716787c2dd6ed18571e1e63117b",
+            strip_prefix = "ratatui-0.29.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/find-crate",
+    license = "Apache-2.0 OR MIT",
+    versions = {
+        "0.6.3": https_tarball(
+            url = "https://static.crates.io/crates/find-crate/find-crate-0.6.3.crate",
+            hash = "sha256:59a98bbaacea1c0eb6a0876280051b892eb73594fd90cf3b20e9c817029c57d2",
+            strip_prefix = "find-crate-0.6.3",
+        ),
+    },
+)
