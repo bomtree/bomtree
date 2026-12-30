@@ -20,6 +20,9 @@ autotools_package(
     runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
     ],
+    patches = [
+        patch("cve-2026-116741.patch", fixes = ["CVE-2026-116741"]),
+    ],
     outputs = ["out", "dev", "doc"],
     configure_flags = [
         "--prefix=/usr",
