@@ -4,6 +4,16 @@ load("//lib/rust.bt", "crate_versions")
 crate_versions(
     name = "cargo/archery",
     license = "MIT",
+    ignored_cves = {
+        "CVE-2023-30552": "Not affected: unrelated product-name collision (hhyo/Archery SQL audit platform <= 1.9.0); this package is the Rust archery crate (orium/archery).",
+        "CVE-2023-30553": "Not affected: unrelated product-name collision (hhyo/Archery SQL audit platform <= 1.9.0); this package is the Rust archery crate (orium/archery).",
+        "CVE-2023-30554": "Not affected: unrelated product-name collision (hhyo/Archery SQL audit platform <= 1.9.0); this package is the Rust archery crate (orium/archery).",
+        "CVE-2023-30555": "Not affected: unrelated product-name collision (hhyo/Archery SQL audit platform <= 1.9.0); this package is the Rust archery crate (orium/archery).",
+        "CVE-2023-30556": "Not affected: unrelated product-name collision (hhyo/Archery SQL audit platform <= 1.9.0); this package is the Rust archery crate (orium/archery).",
+        "CVE-2023-30557": "Not affected: unrelated product-name collision (hhyo/Archery SQL audit platform <= 1.9.0); this package is the Rust archery crate (orium/archery).",
+        "CVE-2023-30558": "Not affected: unrelated product-name collision (hhyo/Archery SQL audit platform <= 1.9.0); this package is the Rust archery crate (orium/archery).",
+        "CVE-2023-30605": "Not affected: unrelated product-name collision (hhyo/Archery SQL audit platform <= 1.9.0); this package is the Rust archery crate (orium/archery).",
+    },
     versions = {
         "1.2.3": https_tarball(
             url = "https://static.crates.io/crates/archery/archery-1.2.3.crate",
