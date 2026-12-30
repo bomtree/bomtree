@@ -73,7 +73,7 @@ package(
         "//sources/cargo/pyo3:0.30.1",
         "//sources/cargo/quote:1.0.42",
         "//sources/cargo/rpds:1.2.1",
-        "//sources/cargo/smallvec:1.15.1",
+        "//sources/cargo/smallvec:1.16.7",
         "//sources/cargo/syn:3.0.9",
         "//sources/cargo/target-lexicon:0.13.3",
         "//sources/cargo/triomphe:0.1.16",
