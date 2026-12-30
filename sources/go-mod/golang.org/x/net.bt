@@ -5,6 +5,14 @@ go_module_versions(
     name = "go-mod/golang.org/x/net",
     license = "NOASSERTION",
     homepage = "https://pkg.go.dev/golang.org/x/net",
+    patches = {
+        "0.60.0": [
+            patch("cve-2026-78661.patch", fixes = ["CVE-2026-78661"]),
+            patch("cve-2026-97045.patch", fixes = ["CVE-2026-97045"]),
+            patch("cve-2026-97044.patch", fixes = ["CVE-2026-97044"]),
+            patch("cve-2026-97047.patch", fixes = ["CVE-2026-97047"]),
+        ],
+    },
     versions = {
         "0.60.0": https(
             url = "https://proxy.golang.org/golang.org/x/net/@v/v0.60.0.zip",
