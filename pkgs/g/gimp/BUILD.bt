@@ -1,0 +1,187 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _gimp_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    lines = [
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'GI_TYPELIB_PATH="/usr/lib/girepository-1.0"',
+        'for d in /usr/lib/bomtree/*/girepository-1.0; do [ -d "$d" ] && GI_TYPELIB_PATH="${GI_TYPELIB_PATH:+$GI_TYPELIB_PATH:}$d"; done',
+        'export GI_TYPELIB_PATH',
+        'GIO_EXTRA_MODULES=""',
+        'for d in /usr/lib/bomtree/glib-networking-*/gio/modules /usr/lib/gio/modules; do [ -d "$d" ] && GIO_EXTRA_MODULES="${GIO_EXTRA_MODULES:+$GIO_EXTRA_MODULES:}$d"; done',
+        'export GIO_EXTRA_MODULES',
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_prefix = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if not is_darwin else "meson setup build"
+    lines.extend([
+        " ".join([
+            setup_prefix,
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "-Dwrap_mode=nodownload",
+            "-Db_lto=false",
+            "-Dbuild-id=bomtree",
+            "-Dcheck-update=no",
+            "-Drelocatable-bundle=no",
+            "-Denable-console-bin=true",
+            "-Denable-default-bin=enabled",
+            "-Dlibunwind=false",
+            "-Dlibbacktrace=false",
+            "-Daa=disabled",
+            "-Dalsa=disabled",
+            "-Dappdata-test=disabled",
+            "-Dbash-completion=disabled",
+            "-Dcairo-pdf=disabled",
+            "-Dfits=disabled",
+            "-Dghostscript=disabled",
+            "-Dgudev=disabled",
+            "-Dheif=disabled",
+            "-Djpeg2000=disabled",
+            "-Djpeg-xl=disabled",
+            "-Dmng=disabled",
+            "-Dopenexr=disabled",
+            "-Dopenmp=disabled",
+            "-Dprint=false",
+            "-Dwebp=disabled",
+            "-Dwmf=disabled",
+            "-Dxcursor=disabled",
+            "-Dxpm=disabled",
+            "-Dheadless-tests=disabled",
+            "-Dcan-crosscompile-gir=false",
+            "-Dgi-docgen=disabled",
+            "-Dlinux-input=disabled",
+            "-Dvector-icons=true",
+            "-Dvala=disabled",
+            "-Djavascript=disabled",
+            "-Dlua=false",
+        ]) + " || { cat build/meson-logs/meson-log.txt >&2; exit 1; }",
+        'meson compile -C build -j"$JOBS"',
+    ])
+    if not is_darwin:
+        lines.append(rpath_filter)
+    lines.extend([
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
+        'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
+    ])
+    return "\n".join(lines)
+
+def _gimp_test_cmd(ctx):
+    return " && ".join([
+        "gimp-console-3.2 --version",
+        "gimp-3.2 --version",
+        "test -f /usr/share/gir-1.0/Gimp-3.0.gir",
+        "test -f /usr/share/gir-1.0/GimpUi-3.0.gir",
+        "test -f /usr/lib/girepository-1.0/Gimp-3.0.typelib",
+        "test -f /usr/lib/girepository-1.0/GimpUi-3.0.typelib",
+    ])
+
+def _gimp_build_deps(ctx):
+    deps = [
+        "//pkgs/g/gettext",
+        "//pkgs/g/gobject-introspection",
+        "//pkgs/l/libxslt",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/perl",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-pycairo",
+        "//pkgs/p/python-pygobject",
+        "//pkgs/s/shared-mime-info",
+    ]
+    if ctx.target.os != "darwin":
+        deps = [
+            "//pkgs/g/gcc",
+            "//pkgs/x/xorgproto",
+        ] + deps
+    return deps
+
+def _gimp_runtime_deps(ctx):
+    deps = [
+        "//pkgs/a/appstream",
+        "//pkgs/a/at-spi2-core",
+        "//pkgs/b/babl",
+        "//pkgs/b/bzip2",
+        "//pkgs/c/cairo-graphics-library",
+        "//pkgs/e/exiv2",
+        "//pkgs/f/fontconfig",
+        "//pkgs/f/freetype",
+        "//pkgs/f/fribidi",
+        "//pkgs/g/gdk-pixbuf",
+        "//pkgs/g/gegl",
+        "//pkgs/g/gexiv2",
+        "//pkgs/g/glib",
+        "//pkgs/g/glib-networking",
+        "//pkgs/g/gobject-introspection",
+        "//pkgs/g/gtk:3",
+        "//pkgs/h/harfbuzz",
+        "//pkgs/j/json-glib",
+        "//pkgs/l/lcms",
+        "//pkgs/l/libarchive",
+        "//pkgs/l/libjpeg-turbo",
+        "//pkgs/l/libmypaint",
+        "//pkgs/l/libpng",
+        "//pkgs/l/librsvg",
+        "//pkgs/m/mypaint-brushes",
+        "//pkgs/p/pango",
+        "//pkgs/p/poppler",
+        "//pkgs/p/poppler-data",
+        "//pkgs/t/tiff",
+        "//pkgs/x/xz",
+        "//pkgs/z/zlib",
+    ]
+    if ctx.target.os != "darwin":
+        deps = [
+            "//pkgs/g/glibc",
+            "//pkgs/g/gcc",
+            "//pkgs/l/libx11",
+            "//pkgs/l/libxext",
+            "//pkgs/l/libxfixes",
+            "//pkgs/l/libxmu",
+        ] + deps
+    return deps
+
+c_package(
+    name = "gimp",
+    version = "3.2.8",
+    default = True,
+    description = "GNU Image Manipulation Program",
+    license = "GPL-3.0-or-later AND LGPL-3.0-or-later",
+    homepage = "https://www.gimp.org/",
+    src = https_tarball(
+        url = "https://download.gimp.org/gimp/v3.2/gimp-3.2.8.tar.xz",
+        hash = "sha256:16a2696cadc9e03a2ef97ccb895e062f654cb2b8211fb57074db85f26646c847",
+        strip_prefix = "gimp-3.2.8",
+    ),
+    ignored_cves = {
+        "CVE-2026-66758": "Already fixed upstream in GIMP 3.2.6 (issue #16528, commits 89ae907fea5ccc8bd1f626dbe01fdcfe29940ac9 and 6fc258d9208dce6466294969b6ac6310100ba21f); verified g_size_checked_mul guards are present in plug-ins/file-fits/fits.c (and -Dfits=disabled is also passed). The CVE record lists defaultStatus=affected without an upper bound.",
+        "CVE-2026-66759": "Already fixed upstream in GIMP 3.2.6 (issue #16528, commits b65e155871c628e178ab67ff4f4ad8f362f76eaf and 05562fdc944eaa4677ddada5a7f631403cdc9b38); verified g_size_checked_add and mask bounds guards are present in plug-ins/file-icns/file-icns-load.c. The CVE record lists lessThan=* without an upper bound.",
+        "CVE-2026-78465": "Already fixed upstream in GIMP 3.2.6 (issue #16578, commit 56e580c43a2de9c0005f57018013998999535e4d); verified g_size_checked_mul and g_new0 guards are present in plug-ins/common/file-pcx.c (also affects 32-bit builds only). The CVE record lists defaultStatus=affected without an upper bound.",
+        "CVE-2026-92248": "Already fixed upstream in GIMP 3.2.8 (issue #16775, commits 308f7779b34853a055a61fd8bdd3339c899a964b and 9c4773d23fcea0a34b78c1fa6f9c15babedaca3a); verified g_size_checked_mul and GIMP_MAX_IMAGE_SIZE guards are present in plug-ins/file-psd/psd-image-res-load.c. The CVE record lists defaultStatus=affected without an upper bound.",
+    },
+    patches = [
+        patch("cve-2026-132150.patch", fixes = ["CVE-2026-132150"]),
+        patch("cve-2026-136328.patch", fixes = ["CVE-2026-136328"]),
+        patch("cve-2026-136329.patch", fixes = ["CVE-2026-136329"]),
+    ],
+    build_deps = _gimp_build_deps,
+    runtime_deps = _gimp_runtime_deps,
+    outputs = ["out", "dev"],
+    build_cmd = _gimp_build_cmd,
+    test_cmd = _gimp_test_cmd,
+)
