@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/rpds",
+    license = "MIT",
+    versions = {
+        "1.2.1": https_tarball(
+            url = "https://static.crates.io/crates/rpds/rpds-1.2.1.crate",
+            hash = "sha256:e025feb26210bc196b908e72deb063b1b4000754304341cbc168a1e72c857ebc",
+            strip_prefix = "rpds-1.2.1",
+        ),
+    },
+)

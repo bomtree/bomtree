@@ -1,0 +1,86 @@
+load("//lib/fetch.bt", "https_tarball")
+
+def _build_cmd(ctx):
+    lines = [
+        "set -eu",
+        "export HOME=/tmp",
+        "export CARGO_NET_OFFLINE=true",
+        "export CARGO_TARGET_DIR=$PWD/target",
+        'export PYO3_PYTHON="$(command -v python3)"',
+        "export PYTHONDONTWRITEBYTECODE=1",
+    ]
+    if ctx.target.os == "darwin":
+        lines.append('export RUSTFLAGS="${RUSTFLAGS:-} -C link-arg=-undefined -C link-arg=dynamic_lookup"')
+    lines.extend([
+        'maturin build --release --offline --locked --interpreter "$PYO3_PYTHON" --compatibility off --out dist',
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'mkdir -p "$SITE"',
+        'python3 - "$SITE" <<\'PY\'',
+        "import glob, os, sys, zipfile",
+        "site = sys.argv[1]",
+        "whl = glob.glob('dist/*.whl')[0]",
+        "with zipfile.ZipFile(whl) as zf:",
+        "    zf.extractall(site)",
+        "for root, _, files in os.walk(site):",
+        "    for f in files:",
+        "        if f.endswith(('.so', '.dylib')):",
+        "            os.chmod(os.path.join(root, f), 0o755)",
+        "PY",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+        'if [ -f LICENSE ]; then mkdir -p "$OUT/out/usr/share/licenses/python-rpds-py" && cp LICENSE "$OUT/out/usr/share/licenses/python-rpds-py/"; fi',
+    ])
+    return "\n".join(lines)
+
+package(
+    name = "python-rpds-py",
+    version = "2026.12.2",
+    kind = "binary",
+    default = True,
+    license = "MIT",
+    purl = "pkg:bomtree/python-rpds-py@2026.12.2",
+    homepage = "https://github.com/crate-py/rpds",
+    description = "Python bindings to Rust's persistent data structures (rpds)",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/df/04/a77c9b884034402146cfca306ee4d350f2d42551f21a4b8a31a51755f740/rpds_py-2026.12.2.tar.gz",
+        hash = "sha256:25ef24f80492d603a231817ccbbb31c89807cc871b4cc092f326eb16d2682f81",
+        strip_prefix = "rpds_py-2026.12.2",
+    ),
+    build_deps = lambda ctx: [
+        "//pkgs/r/rust",
+        "//pkgs/m/maturin",
+    ] if ctx.target.os == "darwin" else [
+        "//pkgs/r/rust",
+        "//pkgs/m/maturin",
+        "//pkgs/p/python:3.13",
+        "//pkgs/g/gcc",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/g/gcc",
+        "//pkgs/p/python:3.13",
+    ],
+    source_deps = [
+        "//sources/cargo/archery:1.2.3",
+        "//sources/cargo/heck:0.5.0",
+        "//sources/cargo/libc:0.2.177",
+        "//sources/cargo/once_cell:1.21.3",
+        "//sources/cargo/portable-atomic:1.11.1",
+        "//sources/cargo/proc-macro2:1.0.103",
+        "//sources/cargo/pyo3-build-config:0.30.1",
+        "//sources/cargo/pyo3-ffi:0.30.1",
+        "//sources/cargo/pyo3-macros-backend:0.30.1",
+        "//sources/cargo/pyo3-macros:0.30.1",
+        "//sources/cargo/pyo3:0.30.1",
+        "//sources/cargo/quote:1.0.42",
+        "//sources/cargo/rpds:1.2.1",
+        "//sources/cargo/smallvec:1.15.1",
+        "//sources/cargo/syn:3.0.9",
+        "//sources/cargo/target-lexicon:0.13.3",
+        "//sources/cargo/triomphe:0.1.16",
+        "//sources/cargo/unicode-ident:1.0.22",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import rpds, importlib.metadata; assert importlib.metadata.version('rpds-py') == '2026.12.2'; m = rpds.HashTrieMap({'a': 1}); assert m['a'] == 1; print('ok')\"",
+)
