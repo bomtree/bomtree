@@ -1253,6 +1253,8 @@ def load_packages(bomtree_bin: str, repo_dir: str, kind_filter: str, pkg_filter:
     grouped: dict[tuple[str, str], list[dict]] = {}
     for entry in raw_entries:
         kind = (entry.get("kind") or "binary").strip()
+        if kind == "meta":
+            continue
         name = (entry.get("name") or "").strip()
         if not name:
             continue

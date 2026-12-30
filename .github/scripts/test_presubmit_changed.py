@@ -12,7 +12,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from presubmit_changed import format_ref, node_enabled_features  # noqa: E402
+from presubmit_changed import format_ref, node_enabled_features, order_changed_items  # noqa: E402
 
 
 class TestFormatRef(unittest.TestCase):
@@ -50,6 +50,48 @@ class TestFormatRef(unittest.TestCase):
         }
         self.assertEqual(node_enabled_features(node), ["brotli", "http3"])
         self.assertEqual(format_ref(node), "bomtree#nginx:1.27.3[brotli,http3]")
+
+
+class TestOrderChangedItems(unittest.TestCase):
+    def test_meta_package_ordered_after_binary_dep(self) -> None:
+        head_nodes = {
+            "bin1": {
+                "kind": "binary",
+                "package": "labwc",
+                "version": "0.8.4",
+                "input_hash": "sha256:bin1",
+                "build_deps": [],
+                "runtime_deps": [],
+            },
+            "meta1": {
+                "kind": "meta",
+                "package": "desktop-labwc",
+                "version": "1.0.0",
+                "input_hash": "sha256:meta1",
+                "build_deps": [],
+                "runtime_deps": ["bin1"],
+            },
+        }
+        changed = [
+            {
+                "ref": "bomtree#desktop-labwc:1.0.0",
+                "package": "desktop-labwc",
+                "version": "1.0.0",
+                "directly_changed": True,
+                "old_input_hash": "",
+                "new_input_hash": "sha256:meta1",
+            },
+            {
+                "ref": "bomtree#labwc:0.8.4",
+                "package": "labwc",
+                "version": "0.8.4",
+                "directly_changed": True,
+                "old_input_hash": "",
+                "new_input_hash": "sha256:bin1",
+            },
+        ]
+        ordered = order_changed_items(changed, head_nodes)
+        self.assertEqual([it["package"] for it in ordered], ["labwc", "desktop-labwc"])
 
 
 if __name__ == "__main__":

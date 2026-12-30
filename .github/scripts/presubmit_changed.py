@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path
 
 DEFAULT_BUILD_SECONDS = 60.0
+BUILDABLE_KINDS = ("binary", "meta")
 
 
 def format_duration(seconds: float | None, *, precise: bool = False) -> str:
@@ -335,7 +336,7 @@ def order_changed_items(
     if item_node_ids is None:
         item_node_ids = {}
         for nid, n in head_nodes.items():
-            if n.get("kind") == "binary":
+            if n.get("kind") in BUILDABLE_KINDS:
                 key = (format_ref(n), n.get("input_hash", ""))
                 item_node_ids.setdefault(key, nid)
 
@@ -462,8 +463,8 @@ def main() -> int:
             bomtree_bin, store_dir, args.arch, mirror_url, head_sha, tmp_path / "head.bt", head_refs, "head"
         )
 
-    base_bins = [n for n in base_nodes.values() if n.get("kind") == "binary"]
-    head_bins = [(nid, n) for nid, n in head_nodes.items() if n.get("kind") == "binary"]
+    base_bins = [n for n in base_nodes.values() if n.get("kind") in BUILDABLE_KINDS]
+    head_bins = [(nid, n) for nid, n in head_nodes.items() if n.get("kind") in BUILDABLE_KINDS]
 
     directly_changed_pkgs = discover_directly_changed_packages(repo, base_sha, head_sha)
 
