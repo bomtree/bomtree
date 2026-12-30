@@ -8,6 +8,11 @@ c_package(
     license = "LicenseRef-UnRAR",
     homepage = "https://www.rarlab.com/rar_add.htm",
     description = "Utility for extracting RAR archives",
+    ignored_cves = {
+        "CVE-2024-33899": "Already fixed upstream in UnRAR 7.00; unrarsrc-7.3.3.tar.gz is UnRAR 7.30 (version.hpp: RARVER_MAJOR 7, RARVER_MINOR 30).",
+        "CVE-2026-141223": "Already fixed upstream in UnRAR 7.30; unrarsrc-7.3.3.tar.gz is UnRAR 7.30 (version.hpp: RARVER_MAJOR 7, RARVER_MINOR 30), mismatched due to 7.3.3 < 7.30.",
+        "CVE-2026-14191": "Already fixed upstream after UnRAR 7.21; unrarsrc-7.3.3.tar.gz is UnRAR 7.30 (version.hpp: RARVER_MAJOR 7, RARVER_MINOR 30).",
+    },
     src = https_tarball(
         url = "https://www.rarlab.com/rar/unrarsrc-7.3.3.tar.gz",
         hash = "sha256:d4221a218c58be33154e0aba4249b6f5eb022e9f72fa7ba3d61906f63be8c970",

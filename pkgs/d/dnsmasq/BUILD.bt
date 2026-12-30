@@ -20,6 +20,9 @@ c_package(
     runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
     ],
+    patches = [
+        patch("cve-2026-149676.patch", fixes = ["CVE-2026-149676"]),
+    ],
     outputs = ["out", "doc"],
     build_cmd = "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',

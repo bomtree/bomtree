@@ -31,6 +31,13 @@ c_package(
     license = "BSL-1.0",
     homepage = "https://www.boost.org/",
     description = "Free peer-reviewed portable C++ source libraries",
+    ignored_cves = {
+        "CVE-2026-158277": "Not affected: unrelated Laravel Boost PHP package (laravel/boost < 2.11.2); this package is the C++ Boost libraries.",
+        "CVE-2026-32555": "Not affected: unrelated WordPress \"Boost\" plugin by PixelYourSite (<= 2.0.4); this package is the C++ Boost libraries.",
+        "CVE-2026-32556": "Not affected: unrelated WordPress \"Boost\" plugin by PixelYourSite (<= 2.0.4); this package is the C++ Boost libraries.",
+        "CVE-2026-7637": "Not affected: unrelated WordPress \"Boost\" plugin by PixelYourSite (<= 2.0.3); this package is the C++ Boost libraries.",
+        "CVE-2026-9010": "Not affected: unrelated WordPress \"Boost\" plugin by PixelYourSite (<= 2.0.3); this package is the C++ Boost libraries.",
+    },
     src = https_tarball(
         url = "https://github.com/boostorg/boost/releases/download/boost-1.93.0/boost-1.93.0-b2-nodocs.tar.xz",
         hash = "sha256:1baff5ff15cf3a36b09711761b2487bab4ad8a32b752419e60ea0c99ee04320f",

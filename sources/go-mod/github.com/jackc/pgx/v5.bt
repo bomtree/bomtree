@@ -5,6 +5,11 @@ go_module_versions(
     name = "go-mod/github.com/jackc/pgx/v5",
     license = "NOASSERTION",
     homepage = "https://pkg.go.dev/github.com/jackc/pgx/v5",
+    patches = {
+        "5.11.0": [
+            patch("cve-2026-160082.patch", fixes = ["CVE-2026-160082"]),
+        ],
+    },
     versions = {
         "5.11.0": https(
             url = "https://proxy.golang.org/github.com/jackc/pgx/v5/@v/v5.11.0.zip",

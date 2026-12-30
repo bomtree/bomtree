@@ -33,6 +33,9 @@ autotools_package(
     license = "Ruby OR BSD-2-Clause",
     homepage = "https://www.ruby-lang.org/",
     description = "Dynamic, open-source programming language focused on simplicity",
+    ignored_cves = {
+        "CVE-2025-0306": "Mitigated by linked OpenSSL 3.5.10 (//pkgs/o/openssl:3): OpenSSL 3.2+ mitigates the Marvin Attack by default via implicit rejection (openssl/openssl#27297).",
+    },
     src = https_tarball(
         url = "https://cache.ruby-lang.org/pub/ruby/4.1/ruby-4.1.0.tar.xz",
         hash = "sha256:8376efd7f7bc01d7ab3af91da06f84eac2116092a06f1d01123eef4c0aba0236",
