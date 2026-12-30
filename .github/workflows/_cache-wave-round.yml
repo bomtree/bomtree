@@ -480,6 +480,7 @@ jobs:
         if: steps.check.outputs.has_artifacts == 'true'
         with:
           go-version-file: .bomtree-system/go.mod
+          cache: false
 
       - name: Build bomtree
         if: steps.check.outputs.has_artifacts == 'true'
