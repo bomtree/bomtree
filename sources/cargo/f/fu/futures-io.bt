@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:9e5c1b78ca4aae1ac06c48a526a655760685149f0d465d21f37abfe57ce075c6",
             strip_prefix = "futures-io-0.3.31",
         ),
+        "0.3.32": https_tarball(
+            url = "https://static.crates.io/crates/futures-io/futures-io-0.3.32.crate",
+            hash = "sha256:cecba35d7ad927e23624b22ad55235f2239cfa44fd10428eecbeba6d6a717718",
+            strip_prefix = "futures-io-0.3.32",
+        ),
         "0.3.34": https_tarball(
             url = "https://static.crates.io/crates/futures-io/futures-io-0.3.34.crate",
             hash = "sha256:53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed",

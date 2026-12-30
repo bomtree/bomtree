@@ -30,6 +30,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from presubmit_changed import (  # noqa: E402
+    BUILDABLE_KINDS,
     DEFAULT_BUILD_SECONDS,
     build_time_key,
     discover_refs,
@@ -831,11 +832,11 @@ def cmd_plan(args: argparse.Namespace) -> int:
                     head_refs,
                     "head",
                 )
-                base_bins = [n for n in base_nodes.values() if n.get("kind") == "binary"]
+                base_bins = [n for n in base_nodes.values() if n.get("kind") in BUILDABLE_KINDS]
                 base_hashes = {n["input_hash"] for n in base_bins}
                 base_by_ident = {node_ident(n): n["input_hash"] for n in base_bins}
                 for nid, n in head_nodes.items():
-                    if n.get("kind") != "binary":
+                    if n.get("kind") not in BUILDABLE_KINDS:
                         continue
                     if n["input_hash"] in base_hashes:
                         continue
@@ -867,7 +868,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
                         "min",
                     )
                 min_hashes = {
-                    n["input_hash"] for n in min_nodes.values() if n.get("kind") == "binary"
+                    n["input_hash"] for n in min_nodes.values() if n.get("kind") in BUILDABLE_KINDS
                 }
                 max_hashes: set[str] = set()
                 if max_sha:
@@ -883,10 +884,10 @@ def cmd_plan(args: argparse.Namespace) -> int:
                         "max",
                     )
                     max_hashes = {
-                        n["input_hash"] for n in max_nodes.values() if n.get("kind") == "binary"
+                        n["input_hash"] for n in max_nodes.values() if n.get("kind") in BUILDABLE_KINDS
                     }
                 for nid, n in head_nodes.items():
-                    if n.get("kind") != "binary":
+                    if n.get("kind") not in BUILDABLE_KINDS:
                         continue
                     in_hash = n["input_hash"]
                     if in_hash in min_hashes and in_hash not in max_hashes:
@@ -904,7 +905,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
                     "head",
                 )
                 candidate_entries = [
-                    (nid, n, "") for nid, n in head_nodes.items() if n.get("kind") == "binary"
+                    (nid, n, "") for nid, n in head_nodes.items() if n.get("kind") in BUILDABLE_KINDS
                 ]
             else:
                 roots, head_nodes = eval_graph(
@@ -919,12 +920,12 @@ def cmd_plan(args: argparse.Namespace) -> int:
                 )
                 for nid in roots:
                     n = head_nodes.get(nid)
-                    if n and n.get("kind") == "binary":
+                    if n and n.get("kind") in BUILDABLE_KINDS:
                         candidate_entries.append((nid, n, ""))
 
     license_by_input_hash: dict[str, dict] = {}
     for n in head_nodes.values():
-        if n.get("kind") != "binary":
+        if n.get("kind") not in BUILDABLE_KINDS:
             continue
         in_hash = n.get("input_hash", "")
         if not in_hash:
@@ -1311,13 +1312,13 @@ def cmd_build_and_push(args: argparse.Namespace) -> int:
             built_binary_ids = [
                 nid
                 for nid in order
-                if (nodes.get(nid) or {}).get("kind") == "binary"
+                if (nodes.get(nid) or {}).get("kind") in BUILDABLE_KINDS
                 and (nodes.get(nid) or {}).get("status") == "built"
             ]
             target_status = ""
             for node_id in order:
                 nr = nodes.get(node_id)
-                if not nr or nr.get("kind") != "binary":
+                if not nr or nr.get("kind") not in BUILDABLE_KINDS:
                     continue
                 in_hash = nr.get("input_hash", "")
                 status = nr.get("status", "")
@@ -1680,7 +1681,7 @@ def compute_wave(
     # Index binary nodes by input_hash.
     node_hash_by_id: dict[str, str] = {}
     for nid, n in head_nodes.items():
-        if n.get("kind") != "binary":
+        if n.get("kind") not in BUILDABLE_KINDS:
             continue
         in_hash = normalize_input_hash(n.get("input_hash", ""))
         if not in_hash:
@@ -2197,12 +2198,12 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
             base_hashes = {
                 normalize_input_hash(n.get("input_hash", ""))
                 for n in base_nodes.values()
-                if n.get("kind") == "binary" and n.get("input_hash")
+                if n.get("kind") in BUILDABLE_KINDS and n.get("input_hash")
             }
             candidate_hashes = {
                 normalize_input_hash(n.get("input_hash", ""))
                 for n in head_nodes.values()
-                if n.get("kind") == "binary"
+                if n.get("kind") in BUILDABLE_KINDS
                 and n.get("input_hash")
                 and normalize_input_hash(n["input_hash"]) not in base_hashes
             }
@@ -2235,7 +2236,7 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
             min_hashes = {
                 normalize_input_hash(n.get("input_hash", ""))
                 for n in min_nodes.values()
-                if n.get("kind") == "binary" and n.get("input_hash")
+                if n.get("kind") in BUILDABLE_KINDS and n.get("input_hash")
             }
             max_hashes: set[str] = set()
             if max_sha:
@@ -2253,12 +2254,12 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
                 max_hashes = {
                     normalize_input_hash(n.get("input_hash", ""))
                     for n in max_nodes.values()
-                    if n.get("kind") == "binary" and n.get("input_hash")
+                    if n.get("kind") in BUILDABLE_KINDS and n.get("input_hash")
                 }
             candidate_hashes = {
                 normalize_input_hash(n.get("input_hash", ""))
                 for n in head_nodes.values()
-                if n.get("kind") == "binary"
+                if n.get("kind") in BUILDABLE_KINDS
                 and n.get("input_hash")
                 and normalize_input_hash(n["input_hash"]) in min_hashes
                 and normalize_input_hash(n["input_hash"]) not in max_hashes
@@ -2277,7 +2278,7 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
             candidate_hashes = set()
             for nid in roots:
                 n = head_nodes.get(nid)
-                if n and n.get("kind") == "binary" and n.get("input_hash"):
+                if n and n.get("kind") in BUILDABLE_KINDS and n.get("input_hash"):
                     candidate_hashes.add(normalize_input_hash(n["input_hash"]))
         else:
             head_refs = discover_refs(repo, head_sha)
@@ -2295,7 +2296,7 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
 
     allowed_probe_hashes: set[str] = set()
     for n in head_nodes.values():
-        if n.get("kind") != "binary":
+        if n.get("kind") not in BUILDABLE_KINDS:
             continue
         in_hash = normalize_input_hash(n.get("input_hash", ""))
         if not in_hash:
@@ -2329,7 +2330,7 @@ def cmd_plan_wave(args: argparse.Namespace) -> int:
         if len(uncached_allowed) > max_packages:
             item_by_hash: dict[str, dict] = {}
             for nid, n in head_nodes.items():
-                if n.get("kind") != "binary":
+                if n.get("kind") not in BUILDABLE_KINDS:
                     continue
                 in_hash = normalize_input_hash(n.get("input_hash", ""))
                 if in_hash not in uncached_allowed:

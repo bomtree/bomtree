@@ -10,6 +10,11 @@ crate_versions(
             hash = "sha256:fac4744fb15ae8337dc853fee7fb3f4e48c0fbaa23d0afe49c447b4fab126118",
             strip_prefix = "chrono-0.4.43",
         ),
+        "0.4.44": https_tarball(
+            url = "https://static.crates.io/crates/chrono/chrono-0.4.44.crate",
+            hash = "sha256:c673075a2e0e5f4a1dde27ce9dee1ea4558c7ffe648f576438a20ca1d2acc4b0",
+            strip_prefix = "chrono-0.4.44",
+        ),
         "0.4.46": https_tarball(
             url = "https://static.crates.io/crates/chrono/chrono-0.4.46.crate",
             hash = "sha256:5431821880927e54cba8ee9780c01a498b96e7ae3e8fc9916bdd85c073c1e8cb",

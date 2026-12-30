@@ -1,0 +1,70 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _fcft_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    rpath_filter = (
+        "python3 -c '" +
+        "import pickle; p=\"build/meson-private/install.dat\"; " +
+        "d=pickle.load(open(p,\"rb\")); " +
+        "[t.rpath_dirs_to_remove.difference_update({r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" in r}) for t in d.targets]; " +
+        "pickle.dump(d,open(p,\"wb\"))'"
+    )
+    return "\n".join([
+        'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+        'RPATH_LINK=""',
+        'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+        'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        " ".join([
+            'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build',
+            "--prefix=/usr",
+            "--libdir=lib",
+            "--buildtype=release",
+            "--default-library=shared",
+            "-Dsvg-backend=none",
+            "-Dgrapheme-shaping=enabled",
+            "-Drun-shaping=enabled",
+            "-Ddocs=disabled",
+            "-Dexamples=false",
+            "-Dtest-text-shaping=false",
+            "-Dwrap_mode=nodownload",
+        ]),
+        'ninja -C build -j"$JOBS"',
+        rpath_filter,
+        'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
+        'find "$OUT/out" -name "*.la" -delete',
+    ])
+
+c_package(
+    name = "fcft",
+    version = "3.3.3",
+    default = True,
+    description = "Simple library for font loading and glyph rasterization",
+    license = "MIT",
+    homepage = "https://codeberg.org/dnkl/fcft",
+    src = https_tarball(
+        url = "https://codeberg.org/dnkl/fcft/archive/3.3.3.tar.gz",
+        hash = "sha256:b0c0f4a599f43723736c8565b8b84337c4195077f07f1bb8bb3252bb13a2306a",
+        strip_prefix = "fcft",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/gcc",
+        "//pkgs/m/meson",
+        "//pkgs/n/ninja",
+        "//pkgs/p/pkg-config",
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/g/glibc",
+        "//pkgs/f/fontconfig",
+        "//pkgs/f/freetype",
+        "//pkgs/h/harfbuzz",
+        "//pkgs/p/pixman",
+        "//pkgs/t/tllist",
+        "//pkgs/u/utf8proc",
+    ],
+    outputs = ["out", "dev"],
+    build_cmd = _fcft_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'test -n "$(ls /usr/lib/bomtree/fcft-*/libfcft.so* 2>/dev/null)"',
+)

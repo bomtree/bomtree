@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/unicode-truncate",
+    license = "MIT OR Apache-2.0",
+    versions = {
+        "1.1.0": https_tarball(
+            url = "https://static.crates.io/crates/unicode-truncate/unicode-truncate-1.1.0.crate",
+            hash = "sha256:b3644627a5af5fa321c95b9b235a72fd24cd29c648c2c379431e6628655627bf",
+            strip_prefix = "unicode-truncate-1.1.0",
+        ),
+    },
+)

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/fluent-syntax",
+    license = "Apache-2.0 OR MIT",
+    versions = {
+        "0.12.0": https_tarball(
+            url = "https://static.crates.io/crates/fluent-syntax/fluent-syntax-0.12.0.crate",
+            hash = "sha256:54f0d287c53ffd184d04d8677f590f4ac5379785529e5e08b1c8083acdd5c198",
+            strip_prefix = "fluent-syntax-0.12.0",
+        ),
+    },
+)

@@ -15,6 +15,11 @@ crate_versions(
             hash = "sha256:843867be96c8daad0d758b57df9392b6d8d271134fce549de6ce169ff98a92af",
             strip_prefix = "bitflags-2.11.0",
         ),
+        "2.11.1": https_tarball(
+            url = "https://static.crates.io/crates/bitflags/bitflags-2.11.1.crate",
+            hash = "sha256:c4512299f36f043ab09a583e57bceb5a5aab7a73db1805848e8fef3c9e8c78b3",
+            strip_prefix = "bitflags-2.11.1",
+        ),
         "2.13.2": https_tarball(
             url = "https://static.crates.io/crates/bitflags/bitflags-2.13.2.crate",
             hash = "sha256:3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06",

@@ -422,7 +422,7 @@ def main() -> int:
     head_sha = run(["git", "-C", str(repo), "rev-parse", "--verify", "HEAD^{commit}"]).stdout.strip()
     all_pkgs = list_packages(bomtree_bin, repo)
     source_pkgs = [p for p in all_pkgs if p.get("kind") == "source"]
-    binary_pkgs = [p for p in all_pkgs if p.get("kind") == "binary"]
+    binary_pkgs = [p for p in all_pkgs if p.get("kind") in ("binary", "meta")]
 
     used_eval = find_used_sources_via_eval(bomtree_bin, repo, head_sha, binary_pkgs)
     used_static = find_used_sources_statically(repo, source_pkgs)

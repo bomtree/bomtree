@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/futures-core",
     license = "NOASSERTION",
     versions = {
+        "0.3.32": https_tarball(
+            url = "https://static.crates.io/crates/futures-core/futures-core-0.3.32.crate",
+            hash = "sha256:7e3450815272ef58cec6d564423f6e755e25379b217b0bc688e295ba24df6b1d",
+            strip_prefix = "futures-core-0.3.32",
+        ),
         "0.3.34": https_tarball(
             url = "https://static.crates.io/crates/futures-core/futures-core-0.3.34.crate",
             hash = "sha256:92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e",

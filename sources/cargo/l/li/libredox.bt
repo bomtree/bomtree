@@ -15,15 +15,20 @@ crate_versions(
             hash = "sha256:3d0b95e02c851351f877147b7deea7b1afb1df71b63aa5f8270716e0c5720616",
             strip_prefix = "libredox-0.1.12",
         ),
-        "0.1.25": https_tarball(
-            url = "https://static.crates.io/crates/libredox/libredox-0.1.25.crate",
-            hash = "sha256:61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d",
-            strip_prefix = "libredox-0.1.25",
-        ),
         "0.1.14": https_tarball(
             url = "https://static.crates.io/crates/libredox/libredox-0.1.14.crate",
             hash = "sha256:1744e39d1d6a9948f4f388969627434e31128196de472883b39f148769bfe30a",
             strip_prefix = "libredox-0.1.14",
+        ),
+        "0.1.16": https_tarball(
+            url = "https://static.crates.io/crates/libredox/libredox-0.1.16.crate",
+            hash = "sha256:e02f3bb43d335493c96bf3fd3a321600bf6bd07ed34bc64118e9293bdffea46c",
+            strip_prefix = "libredox-0.1.16",
+        ),
+        "0.1.25": https_tarball(
+            url = "https://static.crates.io/crates/libredox/libredox-0.1.25.crate",
+            hash = "sha256:61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d",
+            strip_prefix = "libredox-0.1.25",
         ),
     },
 )

@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/intl_pluralrules",
+    license = "Apache-2.0 OR MIT",
+    versions = {
+        "7.0.2": https_tarball(
+            url = "https://static.crates.io/crates/intl_pluralrules/intl_pluralrules-7.0.2.crate",
+            hash = "sha256:078ea7b7c29a2b4df841a7f6ac8775ff6074020c6776d48491ce2268e068f972",
+            strip_prefix = "intl_pluralrules-7.0.2",
+        ),
+    },
+)

@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/zerocopy",
     license = "NOASSERTION",
     versions = {
+        "0.7.35": https_tarball(
+            url = "https://static.crates.io/crates/zerocopy/zerocopy-0.7.35.crate",
+            hash = "sha256:1b9b4fd18abc82b8136838da5d50bae7bdea537c574d8dc1a34ed098d6c166f0",
+            strip_prefix = "zerocopy-0.7.35",
+        ),
         "0.8.27": https_tarball(
             url = "https://static.crates.io/crates/zerocopy/zerocopy-0.8.27.crate",
             hash = "sha256:0894878a5fa3edfd6da3f88c4805f4c8558e2b996227a3d864f47fe11e38282c",
@@ -15,15 +20,15 @@ crate_versions(
             hash = "sha256:db6d35d663eadb6c932438e763b262fe1a70987f9ae936e60158176d710cae4a",
             strip_prefix = "zerocopy-0.8.39",
         ),
-        "0.8.66": https_tarball(
-            url = "https://static.crates.io/crates/zerocopy/zerocopy-0.8.66.crate",
-            hash = "sha256:cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a",
-            strip_prefix = "zerocopy-0.8.66",
-        ),
         "0.8.63": https_tarball(
             url = "https://static.crates.io/crates/zerocopy/zerocopy-0.8.63.crate",
             hash = "sha256:e5fe1f8f1b06191a00962174c61aa5005e0bb391a6d80d07e24d115c01a92ed8",
             strip_prefix = "zerocopy-0.8.63",
+        ),
+        "0.8.66": https_tarball(
+            url = "https://static.crates.io/crates/zerocopy/zerocopy-0.8.66.crate",
+            hash = "sha256:cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a",
+            strip_prefix = "zerocopy-0.8.66",
         ),
     },
 )

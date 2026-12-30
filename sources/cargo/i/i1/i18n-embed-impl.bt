@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/i18n-embed-impl",
+    license = "MIT",
+    versions = {
+        "0.8.4": https_tarball(
+            url = "https://static.crates.io/crates/i18n-embed-impl/i18n-embed-impl-0.8.4.crate",
+            hash = "sha256:0f2cc0e0523d1fe6fc2c6f66e5038624ea8091b3e7748b5e8e0c84b1698db6c2",
+            strip_prefix = "i18n-embed-impl-0.8.4",
+        ),
+    },
+)

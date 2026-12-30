@@ -10,5 +10,10 @@ crate_versions(
             hash = "sha256:14dbbfd5c71d70241ecf9e6f13737f7b5ce823821063188d7e46c41d371eebd5",
             strip_prefix = "getopts-0.2.21",
         ),
+        "0.2.24": https_tarball(
+            url = "https://static.crates.io/crates/getopts/getopts-0.2.24.crate",
+            hash = "sha256:cfe4fbac503b8d1f88e6676011885f34b7174f46e59956bba534ba83abded4df",
+            strip_prefix = "getopts-0.2.24",
+        ),
     },
 )

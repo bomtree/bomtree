@@ -93,9 +93,11 @@ def make_scan_dir(pkgs: list[dict], fetch_bt_src: Path, dest_dir: Path) -> None:
     build_dir = dest_dir / "pkgs" / "s" / "scan"
     build_dir.mkdir(parents=True, exist_ok=True)
 
-    lines = ['load("//lib/fetch.bt", "https")', ""]
+    has_non_meta = any((p.get("kind") or "binary") != "meta" for p in pkgs)
+    lines = ['load("//lib/fetch.bt", "https")', ""] if has_non_meta else []
     for idx, p in enumerate(pkgs):
         kind = p.get("kind") or "binary"
+        is_meta = kind == "meta"
         lic = p.get("license") or "UNKNOWN"
         lines.append("package(")
         lines.append(f"    name = {starlark_str(p['name'])},")
@@ -106,26 +108,26 @@ def make_scan_dir(pkgs: list[dict], fetch_bt_src: Path, dest_dir: Path) -> None:
             lines.append(f"    purl = {starlark_str(p['purl'])},")
         if p.get("homepage"):
             lines.append(f"    homepage = {starlark_str(p['homepage'])},")
-        patches = list(p.get("patches") or [])
-        patched_cves = list(p.get("patched_cves") or [])
-        if patched_cves:
-            fixes_list = ", ".join(starlark_str(cid) for cid in patched_cves)
-            if patches:
-                first_patch = patches[0]
-                rest_patches = patches[1:]
-                entries_expr = [f"patch({starlark_str(first_patch)}, fixes = [{fixes_list}])"]
-                entries_expr.extend(starlark_str(name) for name in rest_patches)
+        touch_names = []
+        if not is_meta:
+            patches = list(p.get("patches") or [])
+            patched_cves = list(p.get("patched_cves") or [])
+            if patched_cves:
+                fixes_list = ", ".join(starlark_str(cid) for cid in patched_cves)
+                if patches:
+                    first_patch = patches[0]
+                    rest_patches = patches[1:]
+                    entries_expr = [f"patch({starlark_str(first_patch)}, fixes = [{fixes_list}])"]
+                    entries_expr.extend(starlark_str(name) for name in rest_patches)
+                    touch_names = patches
+                else:
+                    entries_expr = [f'patch("cve-fixes.patch", fixes = [{fixes_list}])']
+                    touch_names = ["cve-fixes.patch"]
+                lines.append(f"    patches = [{', '.join(entries_expr)}],")
+            elif patches:
+                patch_list = ", ".join(starlark_str(name) for name in patches)
+                lines.append(f"    patches = [{patch_list}],")
                 touch_names = patches
-            else:
-                entries_expr = [f'patch("cve-fixes.patch", fixes = [{fixes_list}])']
-                touch_names = ["cve-fixes.patch"]
-            lines.append(f"    patches = [{', '.join(entries_expr)}],")
-        elif patches:
-            patch_list = ", ".join(starlark_str(name) for name in patches)
-            lines.append(f"    patches = [{patch_list}],")
-            touch_names = patches
-        else:
-            touch_names = []
         if touch_names:
             build_dir_resolved = build_dir.resolve()
             for name in touch_names:
@@ -140,9 +142,10 @@ def make_scan_dir(pkgs: list[dict], fetch_bt_src: Path, dest_dir: Path) -> None:
             for cid, reason in sorted(p["ignored_cves"].items()):
                 lines.append(f"        {starlark_str(cid)}: {starlark_str(reason)},")
             lines.append("    },")
-        lines.append(
-            f'    src = https(url = "https://example.invalid/scan-{idx}", hash = "sha256:{"0" * 64}"),'
-        )
+        if not is_meta:
+            lines.append(
+                f'    src = https(url = "https://example.invalid/scan-{idx}", hash = "sha256:{"0" * 64}"),'
+            )
         lines.append(")")
         lines.append("")
 

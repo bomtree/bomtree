@@ -1,0 +1,101 @@
+load("//lib/systemd.bt", "factory_config")
+
+_RC_XML = """<?xml version="1.0"?>
+<labwc_config>
+  <theme>
+    <cornerRadius>8</cornerRadius>
+    <font name="DejaVu Sans" size="10" />
+  </theme>
+
+  <keyboard>
+    <default />
+    <keybind key="W-Return">
+      <action name="Execute" command="foot" />
+    </keybind>
+    <keybind key="W-d">
+      <action name="Execute" command="fuzzel" />
+    </keybind>
+  </keyboard>
+
+  <mouse>
+    <default />
+    <context name="Root">
+      <mousebind button="Right" action="Press">
+        <action name="ShowMenu" menu="root-menu" />
+      </mousebind>
+    </context>
+  </mouse>
+</labwc_config>
+"""
+
+_MENU_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu>
+  <menu id="root-menu">
+    <item label="Terminal">
+      <action name="Execute" command="foot" />
+    </item>
+    <item label="Applications">
+      <action name="Execute" command="fuzzel" />
+    </item>
+    <separator />
+    <item label="Reconfigure">
+      <action name="Reconfigure" />
+    </item>
+    <item label="Log Out">
+      <action name="Exit" />
+    </item>
+  </menu>
+</openbox_menu>
+"""
+
+_AUTOSTART = """#!/bin/sh
+# Bomtree OS default labwc autostart
+swaybg -c '#1b2838' >/dev/null 2>&1 &
+sfwbar >/dev/null 2>&1 &
+mako >/dev/null 2>&1 &
+if command -v bomtree-tour >/dev/null 2>&1 && [ ! -e "${XDG_STATE_HOME:-$HOME/.local/state}/bomtree-tour-shown" ]; then
+    mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}"
+    : > "${XDG_STATE_HOME:-$HOME/.local/state}/bomtree-tour-shown"
+    foot -T "Bomtree Tour" sh -lc 'bomtree-tour; exec bash -l' >/dev/null 2>&1 &
+fi
+"""
+
+def _desktop_labwc_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return 'mkdir -p "$OUT/out/usr"'
+    return "\n".join([
+        "set -eu",
+        factory_config("xdg/labwc/rc.xml", _RC_XML, mode = "0644"),
+        factory_config("xdg/labwc/menu.xml", _MENU_XML, mode = "0644"),
+        factory_config("xdg/labwc/autostart", _AUTOSTART, mode = "0755"),
+    ])
+
+# /usr/share/wayland-sessions/labwc.desktop is already owned by //pkgs/l/labwc.
+package(
+    name = "desktop-labwc",
+    version = "1.0.0",
+    kind = "meta",
+    default = True,
+    license = "MIT",
+    homepage = "https://bomtree.org",
+    description = "Lightweight Wayland stacking desktop environment based on labwc",
+    build_deps = [],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/a/adwaita-icon-theme",
+        "//pkgs/d/dbus",
+        "//pkgs/f/fonts-dejavu",
+        "//pkgs/f/foot",
+        "//pkgs/f/fuzzel",
+        "//pkgs/g/greetd",
+        "//pkgs/h/hicolor-icon-theme",
+        "//pkgs/l/labwc",
+        "//pkgs/m/mako",
+        "//pkgs/s/sfwbar",
+        "//pkgs/s/swaybg",
+        "//pkgs/t/tuigreet",
+        "//pkgs/x/xkeyboard-config",
+    ],
+    outputs = ["out"],
+    build_cmd = _desktop_labwc_build_cmd,
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else "labwc --version && foot --version && fuzzel --version && sfwbar -h 2>&1 | grep -qi sfwbar && swaybg -v && mako --help >/dev/null && greetd --help >/dev/null && tuigreet --version && test -f /usr/share/wayland-sessions/labwc.desktop && test -f /usr/share/factory/etc/xdg/labwc/rc.xml && test -f /usr/share/factory/etc/xdg/labwc/menu.xml && test -x /usr/share/factory/etc/xdg/labwc/autostart",
+)

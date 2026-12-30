@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/basic-toml",
+    license = "MIT OR Apache-2.0",
+    versions = {
+        "0.1.10": https_tarball(
+            url = "https://static.crates.io/crates/basic-toml/basic-toml-0.1.10.crate",
+            hash = "sha256:ba62675e8242a4c4e806d12f11d136e626e6c8361d6b829310732241652a178a",
+            strip_prefix = "basic-toml-0.1.10",
+        ),
+    },
+)

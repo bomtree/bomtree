@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/lru",
+    license = "MIT",
+    versions = {
+        "0.12.5": https_tarball(
+            url = "https://static.crates.io/crates/lru/lru-0.12.5.crate",
+            hash = "sha256:234cf4f4a04dc1f57e24b96cc0cd600cf2af460d4161ac5ecdd0af8e1f3b2a38",
+            strip_prefix = "lru-0.12.5",
+        ),
+    },
+)

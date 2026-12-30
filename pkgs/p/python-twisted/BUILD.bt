@@ -1,0 +1,95 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+_SCRIPTS = [
+    ("cftp", "twisted.conch.scripts.cftp", "run"),
+    ("ckeygen", "twisted.conch.scripts.ckeygen", "run"),
+    ("conch", "twisted.conch.scripts.conch", "run"),
+    ("mailmail", "twisted.mail.scripts.mailmail", "run"),
+    ("pyhtmlizer", "twisted.scripts.htmlizer", "run"),
+    ("tkconch", "twisted.conch.scripts.tkconch", "run"),
+    ("trial", "twisted.scripts.trial", "run"),
+    ("twist", "twisted.application.twist._twist", "Twist.main"),
+    ("twistd", "twisted.scripts.twistd", "run"),
+]
+
+def _build_cmd(ctx):
+    shebang = "#!/usr/bin/env python3" if ctx.target.os == "darwin" else "#!/usr/bin/python3"
+    lines = [
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/twisted-26.10.0.dist-info"',
+        'mkdir -p "$SITE" "$DIST" "$OUT/out/usr/bin"',
+        'cp -r src/twisted "$SITE/twisted"',
+        'find "$SITE/twisted" \\( -name "*.pxi" -o -name "*.pyx" -o -name "build.bat" \\) -delete',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: Twisted",
+        "Version: 26.10.0",
+        "Summary: An asynchronous networking framework written in Python",
+        "License: MIT",
+        "Requires-Dist: attrs>=22.2.0",
+        "Requires-Dist: automat>=24.8.1",
+        "Requires-Dist: constantly>=15.1",
+        "Requires-Dist: hyperlink>=18.0.0",
+        "Requires-Dist: incremental>=24.7.0",
+        "Requires-Dist: typing-extensions>=4.13.2",
+        "Requires-Dist: zope-interface>=8",
+        "EOF",
+        "cat <<'EP' > \"$DIST/entry_points.txt\"",
+        "[console_scripts]",
+    ]
+    for name, mod, attr in _SCRIPTS:
+        lines.append("{} = {}:{}".format(name, mod, attr))
+    lines.append("EP")
+    for name, mod, attr in _SCRIPTS:
+        root_attr = attr.split(".")[0]
+        lines.extend([
+            'cat <<\'SCRIPT\' > "$OUT/out/usr/bin/{}"'.format(name),
+            shebang,
+            "import sys",
+            "from {} import {}".format(mod, root_attr),
+            "if __name__ == '__main__':",
+            "    sys.exit({}())".format(attr),
+            "SCRIPT",
+            'chmod 0755 "$OUT/out/usr/bin/{}"'.format(name),
+        ])
+    lines.append(
+        'if [ -f LICENSE ]; then mkdir -p "$OUT/out/usr/share/licenses/python-twisted" && cp LICENSE "$OUT/out/usr/share/licenses/python-twisted/"; fi'
+    )
+    return "\n".join(lines)
+
+c_package(
+    name = "python-twisted",
+    version = "26.10.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://twisted.org/",
+    description = "Asynchronous networking framework written in Python",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/fe/31/a5f99ae7f1550914b0702b8f78118d95a79da20525d26fbc1b2ab42bc8ae/twisted-26.10.0.tar.gz",
+        hash = "sha256:5f0355403e507fc23ceea85e9dbb4bc59335aabde41dd324e8b8cea180dd38de",
+        strip_prefix = "twisted-26.10.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-attrs",
+        "//pkgs/p/python-automat",
+        "//pkgs/p/python-constantly",
+        "//pkgs/p/python-hyperlink",
+        "//pkgs/p/python-incremental",
+        "//pkgs/p/python-typing-extensions",
+        "//pkgs/p/python-zope-interface",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = (
+        "python3 -c \"" +
+        "import twisted, twisted.internet.reactor, importlib.metadata; " +
+        "assert importlib.metadata.version('Twisted') == '26.10.0'\" && " +
+        "twist --version && trial --version"
+    ),
+)
