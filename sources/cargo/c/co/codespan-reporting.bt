@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/codespan-reporting",
+    license = "Apache-2.0",
+    versions = {
+        "0.13.1": https_tarball(
+            url = "https://static.crates.io/crates/codespan-reporting/codespan-reporting-0.13.1.crate",
+            hash = "sha256:af491d569909a7e4dee0ad7db7f5341fef5c614d5b8ec8cf765732aba3cff681",
+            strip_prefix = "codespan-reporting-0.13.1",
+        ),
+    },
+)

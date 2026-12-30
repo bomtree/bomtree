@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/fluent-langneg",
+    license = "Apache-2.0 OR MIT",
+    versions = {
+        "0.13.1": https_tarball(
+            url = "https://static.crates.io/crates/fluent-langneg/fluent-langneg-0.13.1.crate",
+            hash = "sha256:7eebbe59450baee8282d71676f3bfed5689aeab00b27545e83e5f14b1195e8b0",
+            strip_prefix = "fluent-langneg-0.13.1",
+        ),
+    },
+)

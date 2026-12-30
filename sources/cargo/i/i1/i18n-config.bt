@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/i18n-config",
+    license = "MIT",
+    versions = {
+        "0.4.8": https_tarball(
+            url = "https://static.crates.io/crates/i18n-config/i18n-config-0.4.8.crate",
+            hash = "sha256:3e06b90c8a0d252e203c94344b21e35a30f3a3a85dc7db5af8f8df9f3e0c63ef",
+            strip_prefix = "i18n-config-0.4.8",
+        ),
+    },
+)

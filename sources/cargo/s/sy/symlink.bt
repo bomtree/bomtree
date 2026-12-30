@@ -1,0 +1,14 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/rust.bt", "crate_versions")
+
+crate_versions(
+    name = "cargo/symlink",
+    license = "MIT OR Apache-2.0",
+    versions = {
+        "0.1.0": https_tarball(
+            url = "https://static.crates.io/crates/symlink/symlink-0.1.0.crate",
+            hash = "sha256:a7973cce6668464ea31f176d85b13c7ab3bba2cb3b77a2ed26abd7801688010a",
+            strip_prefix = "symlink-0.1.0",
+        ),
+    },
+)

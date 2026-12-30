@@ -5,6 +5,11 @@ crate_versions(
     name = "cargo/crossterm",
     license = "NOASSERTION",
     versions = {
+        "0.28.1": https_tarball(
+            url = "https://static.crates.io/crates/crossterm/crossterm-0.28.1.crate",
+            hash = "sha256:829d955a0bb380ef178a640b91779e3987da38c9aea133b20614cfed8cdea9c6",
+            strip_prefix = "crossterm-0.28.1",
+        ),
         "0.29.0": https_tarball(
             url = "https://static.crates.io/crates/crossterm/crossterm-0.29.0.crate",
             hash = "sha256:d8b9f2e4c67f833b660cdb0a3523065869fb35570177239812ed4c905aeff87b",
