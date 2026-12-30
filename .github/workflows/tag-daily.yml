@@ -281,12 +281,100 @@ jobs:
       prev_state_artifact: ${{ needs.round-4.outputs.state_artifact }}
     secrets: inherit
 
-  tag-daily:
-    name: Tag daily & daily-yyyy-mm-dd
+  push-tags:
+    name: Push daily tags
     needs: [select-commit, round-1, round-2, round-3, round-4, round-5]
     if: ${{ !cancelled() && needs.select-commit.result == 'success' }}
+    environment: tag-daily
     permissions:
       contents: write
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.tag.outputs.sha }}
+      date_tag: ${{ steps.tag.outputs.date_tag }}
+    steps:
+      - name: Check GitHub App credentials
+        id: auth
+        env:
+          APP_CLIENT_ID: ${{ vars.TAG_DAILY_APP_CLIENT_ID || secrets.TAG_DAILY_APP_CLIENT_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.TAG_DAILY_APP_PRIVATE_KEY }}
+        run: |
+          if [ -n "$APP_CLIENT_ID" ] && [ -n "$APP_PRIVATE_KEY" ]; then
+            echo "use_app=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "use_app=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mint GitHub App token
+        id: app_token
+        if: steps.auth.outputs.use_app == 'true' && needs.select-commit.outputs.dry_run_tag != 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.TAG_DAILY_APP_CLIENT_ID || secrets.TAG_DAILY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.TAG_DAILY_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-workflows: write
+
+      - name: Checkout target commit
+        if: needs.select-commit.outputs.dry_run_tag != 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.select-commit.outputs.target_sha }}
+          fetch-depth: 1
+          token: ${{ steps.app_token.outputs.token || secrets.GITHUB_TOKEN }}
+
+      - name: Update daily and daily-yyyy-mm-dd tags
+        id: tag
+        env:
+          TARGET_SHA: ${{ needs.select-commit.outputs.target_sha }}
+          ALREADY_TAGGED: ${{ needs.select-commit.outputs.already_tagged }}
+          DRY_RUN: ${{ needs.select-commit.outputs.dry_run_tag }}
+          USE_APP: ${{ steps.auth.outputs.use_app }}
+        run: |
+          set -euo pipefail
+          DATE_TAG="daily-$(date -u +%Y-%m-%d)"
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "dry_run_tag=true; skipping tag pushes for 'daily' and '${DATE_TAG}' -> ${TARGET_SHA}."
+          else
+            if [ "$USE_APP" != "true" ]; then
+              echo "::notice::TAG_DAILY_APP_CLIENT_ID / TAG_DAILY_APP_PRIVATE_KEY are not configured in the 'tag-daily' environment; falling back to GITHUB_TOKEN. Pushing tags across commits modifying .github/workflows/* requires the GitHub App credentials."
+            fi
+            if [ "$ALREADY_TAGGED" = "true" ]; then
+              echo "Tag 'daily' already points to ${TARGET_SHA}; skipping tag push."
+            else
+              git tag -f daily "$TARGET_SHA"
+              git push --force origin refs/tags/daily
+              echo "Updated tag 'daily' -> ${TARGET_SHA}"
+            fi
+
+            CURRENT_DATE_TAG="$(git ls-remote --tags origin "refs/tags/${DATE_TAG}" | awk '{print $1}')"
+            if [ "$CURRENT_DATE_TAG" = "$TARGET_SHA" ]; then
+              echo "Tag '${DATE_TAG}' already points to ${TARGET_SHA}; skipping tag push."
+            else
+              git tag -f "$DATE_TAG" "$TARGET_SHA"
+              git push --force origin "refs/tags/${DATE_TAG}"
+              echo "Updated tag '${DATE_TAG}' -> ${TARGET_SHA}"
+            fi
+          fi
+          {
+            echo "sha=${TARGET_SHA}"
+            echo "date_tag=${DATE_TAG}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "### Tags"
+            echo ""
+            echo "- \`daily\` -> \`${TARGET_SHA}\`"
+            echo "- \`${DATE_TAG}\` -> \`${TARGET_SHA}\`"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  export-daily:
+    name: Summarize & export daily packages
+    needs: [select-commit, round-1, round-2, round-3, round-4, round-5, push-tags]
+    if: ${{ !cancelled() && needs.select-commit.result == 'success' && needs.push-tags.result == 'success' }}
+    permissions:
+      contents: read
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout target commit
@@ -294,9 +382,7 @@ jobs:
         with:
           ref: ${{ needs.select-commit.outputs.target_sha }}
           fetch-depth: 1
-          # Use TAG_DAILY_TOKEN (with contents:write + workflows:write) when configured so
-          # pushing daily tags across commits modifying .github/workflows/* succeeds.
-          token: ${{ secrets.TAG_DAILY_TOKEN || secrets.GITHUB_TOKEN }}
+          persist-credentials: false
 
       - name: Download warm-up state artifacts
         continue-on-error: true
@@ -370,53 +456,6 @@ jobs:
           print(note)
           PY
 
-      - name: Update daily and daily-yyyy-mm-dd tags
-        id: tag
-        env:
-          TARGET_SHA: ${{ needs.select-commit.outputs.target_sha }}
-          ALREADY_TAGGED: ${{ needs.select-commit.outputs.already_tagged }}
-          DRY_RUN: ${{ needs.select-commit.outputs.dry_run_tag }}
-          CACHE_NOTE: ${{ steps.coverage.outputs.summary_note }}
-          HAS_TAG_DAILY_TOKEN: ${{ secrets.TAG_DAILY_TOKEN != '' }}
-        run: |
-          set -euo pipefail
-          DATE_TAG="daily-$(date -u +%Y-%m-%d)"
-          if [ "$DRY_RUN" = "true" ]; then
-            echo "dry_run_tag=true; skipping tag pushes for 'daily' and '${DATE_TAG}' -> ${TARGET_SHA}."
-          else
-            if [ "$HAS_TAG_DAILY_TOKEN" != "true" ]; then
-              echo "::notice::TAG_DAILY_TOKEN secret is not configured; using GITHUB_TOKEN. Pushing tags across commits modifying .github/workflows/* requires TAG_DAILY_TOKEN (contents:write + workflows:write)."
-            fi
-            if [ "$ALREADY_TAGGED" = "true" ]; then
-              echo "Tag 'daily' already points to ${TARGET_SHA}; skipping tag push."
-            else
-              git tag -f daily "$TARGET_SHA"
-              git push --force origin refs/tags/daily
-              echo "Updated tag 'daily' -> ${TARGET_SHA}"
-            fi
-
-            CURRENT_DATE_TAG="$(git ls-remote --tags origin "refs/tags/${DATE_TAG}" | awk '{print $1}')"
-            if [ "$CURRENT_DATE_TAG" = "$TARGET_SHA" ]; then
-              echo "Tag '${DATE_TAG}' already points to ${TARGET_SHA}; skipping tag push."
-            else
-              git tag -f "$DATE_TAG" "$TARGET_SHA"
-              git push --force origin "refs/tags/${DATE_TAG}"
-              echo "Updated tag '${DATE_TAG}' -> ${TARGET_SHA}"
-            fi
-          fi
-          {
-            echo "sha=${TARGET_SHA}"
-            echo "date_tag=${DATE_TAG}"
-          } >> "$GITHUB_OUTPUT"
-          {
-            echo "### Tags"
-            echo ""
-            echo "- \`daily\` -> \`${TARGET_SHA}\`"
-            echo "- \`${DATE_TAG}\` -> \`${TARGET_SHA}\`"
-            echo "- ${CACHE_NOTE}"
-            echo ""
-          } >> "$GITHUB_STEP_SUMMARY"
-
       - name: Download prebuilt bomtree binary (x86_64)
         id: dl_bin
         continue-on-error: true
@@ -438,7 +477,7 @@ jobs:
 
       - name: Generate Repology packages.json
         env:
-          TARGET_SHA: ${{ steps.tag.outputs.sha }}
+          TARGET_SHA: ${{ needs.push-tags.outputs.sha }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/dist"
