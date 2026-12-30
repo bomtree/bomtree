@@ -1,0 +1,52 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    _ = ctx
+    return "\n".join([
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DIST="$SITE/snowballstemmer-3.2.1.dist-info"',
+        'mkdir -p "$SITE" "$DIST"',
+        'cp -r src/snowballstemmer "$SITE/snowballstemmer"',
+        "cat <<'EOF' > \"$DIST/METADATA\"",
+        "Metadata-Version: 2.1",
+        "Name: snowballstemmer",
+        "Version: 3.2.1",
+        "Summary: This package provides 38 stemmers for 36 languages generated from Snowball algorithms.",
+        "License: BSD-3-Clause",
+        "EOF",
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+        'if [ -f COPYING ]; then mkdir -p "$OUT/out/usr/share/licenses/python-snowballstemmer" && cp COPYING "$OUT/out/usr/share/licenses/python-snowballstemmer/"; fi',
+    ])
+
+c_package(
+    name = "python-snowballstemmer",
+    version = "3.2.1",
+    default = True,
+    description = "Snowball stemming algorithms for Python",
+    license = "BSD-3-Clause",
+    homepage = "https://github.com/snowballstem/snowball",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/d3/f5/04e7d0d3e5a8c4cb340e79379b84660ef9e68d080d786e56bbfe8a4a9eac/snowballstemmer-3.2.1.tar.gz",
+        hash = "sha256:9fb598dd17dafe7b3679605b40aa54452dc5fad2fb67c860fffef05f67867fe7",
+        strip_prefix = "snowballstemmer-3.2.1",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = (
+        "python3 -c \"" +
+        "import importlib.metadata, snowballstemmer; " +
+        "assert importlib.metadata.version('snowballstemmer') == '3.2.1'; " +
+        "assert len(snowballstemmer.algorithms()) == 38; " +
+        "s = snowballstemmer.stemmer('english'); " +
+        "assert s.stemWords(['running', 'runs', 'easily', 'fairly']) == ['run', 'run', 'easili', 'fair']; " +
+        "print('ok')\""
+    ),
+)
