@@ -1,0 +1,87 @@
+load("//lib/fetch.bt", "https", "https_tarball")
+
+_VERSION = "0.10.28"
+
+_BASE = "https://github.com/lu-zero/cargo-c/releases/download/v{v}".format(v = _VERSION)
+
+_LINUX_ARCHIVES = {
+    "x86_64": (
+        "{base}/cargo-c-x86_64-unknown-linux-musl.tar.gz".format(base = _BASE),
+        "sha256:debde8114216946e3f48cd8ec0c92e79734ec728baacd73e99d2889b56f18b3b",
+    ),
+    "aarch64": (
+        "{base}/cargo-c-aarch64-unknown-linux-musl.tar.gz".format(base = _BASE),
+        "sha256:8a04c74e5e430a8d508142cdbe6174583b9f268f16904484484d75bbffcb01c0",
+    ),
+}
+
+_MACOS_URL = "{base}/cargo-c-macos.zip".format(base = _BASE)
+_MACOS_HASH = "sha256:6fe6bafcf55d357eed1afa7c2114a793d264993898f60d46e4bef4558b2b2ed4"
+
+_BINS = ["cargo-capi", "cargo-cbuild", "cargo-cinstall", "cargo-ctest"]
+
+def _cargo_c_extra_srcs(ctx):
+    if ctx.target.os == "darwin":
+        if ctx.target.arch != "aarch64":
+            fail("cargo-c {v}: upstream macOS prebuilt binary only supports aarch64, not {a}".format(
+                v = _VERSION,
+                a = ctx.target.arch,
+            ))
+        return {
+            "dist": https(url = _MACOS_URL, hash = _MACOS_HASH),
+        }
+    url, hash = _LINUX_ARCHIVES[ctx.target.arch]
+    return {
+        "dist": https_tarball(url = url, hash = hash),
+    }
+
+def _cargo_c_build_cmd(ctx):
+    if ctx.target.os == "darwin":
+        return "\n".join([
+            "set -eu",
+            'install -d "$OUT/out/usr/bin"',
+            """python3 - "$SRC_EXTRA/dist/cargo-c-macos.zip" "$OUT/out/usr/bin" <<'PY'
+import os, sys, zipfile
+zip_path, dst = sys.argv[1], sys.argv[2]
+bins = ["cargo-capi", "cargo-cbuild", "cargo-cinstall", "cargo-ctest"]
+with zipfile.ZipFile(zip_path) as zf:
+    for name in bins:
+        out_path = os.path.join(dst, name)
+        with zf.open(name) as src, open(out_path, "wb") as out:
+            out.write(src.read())
+        os.chmod(out_path, 0o755)
+PY""",
+        ])
+    lines = [
+        "set -eu",
+        'install -d "$OUT/out/usr/bin"',
+    ]
+    for b in _BINS:
+        lines.append('install -m 755 "$SRC_EXTRA/dist/{b}" "$OUT/out/usr/bin/{b}"'.format(b = b))
+    return "\n".join(lines)
+
+package(
+    name = "cargo-c",
+    version = _VERSION,
+    default = True,
+    kind = "binary",
+    license = "MIT",
+    purl = "pkg:bomtree/cargo-c@{v}".format(v = _VERSION),
+    homepage = "https://github.com/lu-zero/cargo-c",
+    description = "Cargo subcommands to build and install C-ABI compatible dynamic and static libraries",
+    # Official release companion lockfile serves as the arch-independent src anchor;
+    # target-specific prebuilt binaries from the same release are selected via extra_srcs.
+    src = https(
+        url = "{base}/Cargo.lock".format(base = _BASE),
+        hash = "sha256:7272f5fdbaa92f4e29750286b6c9f3fde299c306ab21734be879f3b82159c12e",
+    ),
+    extra_srcs = _cargo_c_extra_srcs,
+    build_deps = [],
+    runtime_deps = [],
+    outputs = ["out"],
+    build_cmd = _cargo_c_build_cmd,
+    test_cmd = " && ".join([
+        "{b} --version".format(b = b)
+        for b in _BINS
+    ]),
+)
