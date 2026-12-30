@@ -28,6 +28,13 @@ c_package(
         "//pkgs/z/zlib",
         "//pkgs/p/pcre2",
     ],
+    patches = [
+        patch("cve-2026-58469.patch", fixes = ["CVE-2026-58469"]),
+        patch("cve-2026-58470.patch", fixes = ["CVE-2026-58470"]),
+        patch("cve-2026-58471.patch", fixes = ["CVE-2026-58471"]),
+        patch("cve-2026-58472.patch", fixes = ["CVE-2026-58472"]),
+        patch("cve-2026-16599.patch", fixes = ["CVE-2026-16599"]),
+    ],
     outputs = ["out", "doc"],
     build_cmd = "\n".join([
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
