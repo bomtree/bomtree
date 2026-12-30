@@ -63,6 +63,7 @@ c_package(
     ],
     runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
         "//pkgs/g/glibc",
+        "//pkgs/g/glibc-locales",
         "//pkgs/f/fcft",
         "//pkgs/f/fontconfig",
         "//pkgs/l/libxkbcommon",
@@ -72,5 +73,5 @@ c_package(
     ],
     outputs = ["out"],
     build_cmd = _foot_build_cmd,
-    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else "foot --version && footclient --version && test -f /usr/share/factory/etc/xdg/foot/foot.ini && ! test -e /usr/share/terminfo/f/foot",
+    test_cmd = lambda ctx: "true" if ctx.target.os == "darwin" else 'foot --version && footclient --version && test "$(LC_ALL=C.UTF-8 locale charmap)" = "UTF-8" && test -f /usr/share/factory/etc/xdg/foot/foot.ini && ! test -e /usr/share/terminfo/f/foot',
 )
