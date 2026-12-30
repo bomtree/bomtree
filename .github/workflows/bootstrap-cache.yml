@@ -49,6 +49,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: .bomtree-system/go.mod
+          cache: false
 
       - name: Install Stage 0 host build tools and enable unprivileged userns
         run: |
@@ -169,6 +170,7 @@ jobs:
         if: steps.check.outputs.has_artifacts == 'true'
         with:
           go-version-file: .bomtree-system/go.mod
+          cache: false
 
       - name: Build bomtree
         if: steps.check.outputs.has_artifacts == 'true'
