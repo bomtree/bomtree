@@ -8,6 +8,9 @@ c_package(
     license = "GPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-3-Clause",
     homepage = "https://github.com/util-linux/util-linux",
     description = "Essential suite of Linux system utilities",
+    ignored_cves = {
+        "CVE-2026-53613": "Already fixed in util-linux 2.42.4 (GHSA-8gj5-72r3-428g, commits 0b010025a0e429bc80355c94db86a843395d49e2 / 0d3d55975aa3492c62fd345eac38f41cd166c0b0): mnt_context_get_target_fd() pins targets for the new mount API and via /proc/self/fd in hook_mount_legacy.c. The unpinned legacy fallback without /proc is not applicable on Linux with /proc.",
+    },
     src = https_tarball(
         url = "https://cdn.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.xz",
         hash = "sha256:fbd62a100ab7bb8746ba0661255c3c48185b1e9021507c624da01fbc696330ec",
