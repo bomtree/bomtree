@@ -2,6 +2,7 @@ load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _gdk_pixbuf_build_cmd(ctx):
+    is_darwin = ctx.target.os == "darwin"
     rpath_filter = (
         "python3 -c '" +
         "import pickle; p=\"build/meson-private/install.dat\"; " +
@@ -9,8 +10,15 @@ def _gdk_pixbuf_build_cmd(ctx):
         "[setattr(t,\"rpath_dirs_to_remove\",{r for r in t.rpath_dirs_to_remove if b\"/usr/lib/bomtree/\" not in r}) for t in d.targets]; " +
         "pickle.dump(d,open(p,\"wb\"))'"
     )
-    return "\n".join([
-        "meson setup build \\",
+    lines = []
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    lines.extend([
+        ('LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build \\' if not is_darwin else "meson setup build \\"),
         "  --prefix=/usr \\",
         "  --libdir=lib \\",
         "  -Dpng=enabled \\",
@@ -20,7 +28,7 @@ def _gdk_pixbuf_build_cmd(ctx):
         "  -Dglycin=disabled \\",
         "  -Dandroid=disabled \\",
         "  -Dothers=disabled \\",
-        "  -Dintrospection=disabled \\",
+        "  -Dintrospection=enabled \\",
         "  -Ddocumentation=false \\",
         "  -Dgtk_doc=false \\",
         "  -Dman=false \\",
@@ -34,13 +42,18 @@ def _gdk_pixbuf_build_cmd(ctx):
         'DESTDIR="$OUT/out" meson install -C build --no-rebuild',
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run"',
     ])
+    return "\n".join(lines)
 
 def _gdk_pixbuf_test_cmd(ctx):
+    gir_check = (
+        " && test -f /usr/share/gir-1.0/GdkPixbuf-2.0.gir" +
+        " && test -f /usr/lib/girepository-1.0/GdkPixbuf-2.0.typelib"
+    )
     if ctx.target.os == "darwin":
-        return "ls /usr/lib/bomtree/gdk-pixbuf-*/libgdk_pixbuf-2.0*.dylib >/dev/null || test -f /usr/lib/libgdk_pixbuf-2.0.dylib"
+        return "(ls /usr/lib/bomtree/gdk-pixbuf-*/libgdk_pixbuf-2.0*.dylib >/dev/null || test -f /usr/lib/libgdk_pixbuf-2.0.dylib)" + gir_check
     return (
         'LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/gdk-pixbuf-* /usr/lib/bomtree/glib-* /usr/lib/bomtree/libffi-* /usr/lib/bomtree/pcre2-* /usr/lib/bomtree/zlib-* /usr/lib/bomtree/libpng-* /usr/lib/bomtree/libjpeg-turbo-* /usr/lib/bomtree/tiff-* | tr \' \' \':\')" ' +
-        "gdk-pixbuf-query-loaders >/dev/null"
+        "gdk-pixbuf-query-loaders >/dev/null" + gir_check
     )
 
 c_package(
@@ -56,11 +69,13 @@ c_package(
         strip_prefix = "gdk-pixbuf-2.44.8",
     ),
     build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",

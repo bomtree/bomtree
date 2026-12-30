@@ -2,10 +2,20 @@ load("//lib/fetch.bt", "https_tarball")
 load("//lib/c.bt", "c_package")
 
 def _gegl_build_cmd(ctx):
-    return "\n".join([
+    is_darwin = ctx.target.os == "darwin"
+    lines = [
         'JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 1)"',
+    ]
+    if not is_darwin:
+        lines.extend([
+            'RPATH_LINK=""',
+            'for d in /usr/lib/bomtree/*; do [ -d "$d" ] && RPATH_LINK="${RPATH_LINK:+$RPATH_LINK }-Wl,-rpath-link,$d"; done',
+            'export LD_LIBRARY_PATH="$(echo /usr/lib/bomtree/* | tr " " ":")${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"',
+        ])
+    setup_prefix = 'LDFLAGS="$RPATH_LINK ${LDFLAGS:-}" meson setup build' if not is_darwin else "meson setup build"
+    lines.extend([
         " ".join([
-            "meson setup build",
+            setup_prefix,
             "--prefix=/usr",
             "--libdir=lib",
             "--buildtype=release",
@@ -14,7 +24,7 @@ def _gegl_build_cmd(ctx):
             "-Dgtk-doc=false",
             "-Dgi-docgen=disabled",
             "-Dworkshop=false",
-            "-Dintrospection=false",
+            "-Dintrospection=true",
             "-Dvapigen=disabled",
             "-Dopenmp=disabled",
             "-Dwebp=disabled",
@@ -53,6 +63,7 @@ def _gegl_build_cmd(ctx):
         'rm -f "$OUT/out/usr/lib/"*.la "$OUT/out/usr/lib/"*.a',
         'rm -rf "$OUT/out/etc" "$OUT/out/var" "$OUT/out/run" "$OUT/out/lib" "$OUT/out/lib64" "$OUT/out/sbin" "$OUT/out/usr/sbin"',
     ])
+    return "\n".join(lines)
 
 c_package(
     name = "gegl",
@@ -67,12 +78,14 @@ c_package(
         strip_prefix = "gegl-0.4.72",
     ),
     build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
         "//pkgs/p/python",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
@@ -97,5 +110,5 @@ c_package(
     ],
     outputs = ["out", "dev"],
     build_cmd = _gegl_build_cmd,
-    test_cmd = "gegl --version",
+    test_cmd = "gegl --version && test -f /usr/share/gir-1.0/Gegl-0.4.gir && test -f /usr/lib/girepository-1.0/Gegl-0.4.typelib",
 )

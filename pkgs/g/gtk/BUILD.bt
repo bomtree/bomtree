@@ -41,7 +41,7 @@ def _gtk_build_cmd(ctx):
         "-Dtracker=disabled",
         "-Dcolord=disabled",
         "-Daccesskit=disabled",
-        "-Dintrospection=disabled",
+        "-Dintrospection=enabled",
         "-Ddocumentation=false",
         "-Dscreenshots=false",
         "-Dman-pages=false",
@@ -64,9 +64,17 @@ def _gtk_build_cmd(ctx):
     return "\n".join(lines)
 
 def _gtk_test_cmd(ctx):
+    gir_check = (
+        " && test -f /usr/share/gir-1.0/Gtk-4.0.gir" +
+        " && test -f /usr/share/gir-1.0/Gdk-4.0.gir" +
+        " && test -f /usr/share/gir-1.0/Gsk-4.0.gir" +
+        " && test -f /usr/lib/girepository-1.0/Gtk-4.0.typelib" +
+        " && test -f /usr/lib/girepository-1.0/Gdk-4.0.typelib" +
+        " && test -f /usr/lib/girepository-1.0/Gsk-4.0.typelib"
+    )
     if ctx.target.os == "darwin":
-        return "test -n \"$(ls /usr/lib/bomtree/gtk-*/libgtk-4*.dylib 2>/dev/null)\""
-    return 'gtk4-launch --version >/dev/null && test -n "$(ls /usr/lib/bomtree/gtk-*/libgtk-4.so* 2>/dev/null)"'
+        return "test -n \"$(ls /usr/lib/bomtree/gtk-*/libgtk-4*.dylib 2>/dev/null)\"" + gir_check
+    return 'gtk4-launch --version >/dev/null && test -n "$(ls /usr/lib/bomtree/gtk-*/libgtk-4.so* 2>/dev/null)"' + gir_check
 
 c_package(
     name = "gtk",
@@ -80,16 +88,15 @@ c_package(
         hash = "sha256:05561abc25d1b1400136bf79ab68830cb4b053d1922ae97e551b3f19755bf3cb",
         strip_prefix = "gtk-4.24.2",
     ),
-    patches = [
-        "harfbuzz-no-glib.patch",
-    ],
     build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
         "//pkgs/p/python:3.13",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
@@ -186,7 +193,7 @@ def _gtk3_build_cmd(ctx):
         "-Dquartz_backend=true" if is_darwin else "-Dquartz_backend=false",
         "-Dprint_backends=file",
         "-Dcolord=no",
-        "-Dintrospection=false",
+        "-Dintrospection=true",
         "-Ddemos=false",
         "-Dexamples=false",
         "-Dtests=false",
@@ -211,9 +218,15 @@ def _gtk3_build_cmd(ctx):
     return "\n".join(lines)
 
 def _gtk3_test_cmd(ctx):
+    gir_check = (
+        " && test -f /usr/share/gir-1.0/Gtk-3.0.gir" +
+        " && test -f /usr/share/gir-1.0/Gdk-3.0.gir" +
+        " && test -f /usr/lib/girepository-1.0/Gtk-3.0.typelib" +
+        " && test -f /usr/lib/girepository-1.0/Gdk-3.0.typelib"
+    )
     if ctx.target.os == "darwin":
-        return 'test -x /usr/bin/gtk-query-immodules-3.0 && test -n "$(ls /usr/lib/bomtree/gtk-*/libgtk-3*.dylib 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/gtk-*/libgdk-3*.dylib 2>/dev/null)"'
-    return 'test -x /usr/bin/gtk-query-immodules-3.0 && test -n "$(ls /usr/lib/bomtree/gtk-*/libgtk-3.so* 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/gtk-*/libgdk-3.so* 2>/dev/null)"'
+        return 'test -x /usr/bin/gtk-query-immodules-3.0 && test -n "$(ls /usr/lib/bomtree/gtk-*/libgtk-3*.dylib 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/gtk-*/libgdk-3*.dylib 2>/dev/null)"' + gir_check
+    return 'test -x /usr/bin/gtk-query-immodules-3.0 && test -n "$(ls /usr/lib/bomtree/gtk-*/libgtk-3.so* 2>/dev/null)" && test -n "$(ls /usr/lib/bomtree/gtk-*/libgdk-3.so* 2>/dev/null)"' + gir_check
 
 c_package(
     name = "gtk",
@@ -228,12 +241,14 @@ c_package(
         strip_prefix = "gtk+-3.24.43",
     ),
     build_deps = lambda ctx: [
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
         "//pkgs/p/python:3.13",
     ] if ctx.target.os == "darwin" else [
         "//pkgs/g/gcc",
+        "//pkgs/g/gobject-introspection",
         "//pkgs/m/meson",
         "//pkgs/n/ninja",
         "//pkgs/p/pkg-config",
