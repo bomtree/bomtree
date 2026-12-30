@@ -129,6 +129,7 @@ c_package(
     ),
     patches = [
         "gstreamer-optional-components.patch",
+        "dmabuf-without-gstreamer-gl.patch",
     ],
     ignored_cves = {
         "CVE-2026-78376": "Already fixed upstream in WebKitGTK 2.54.0 (WebKit PR #72142, commit 9fa946d9a72f9ebd5703e0a301849482f6c8463b; Debian fixed_version 2.54.0-1; Red Hat unaffected >= 2.54.0). Verified Source/JavaScriptCore/API/glib/JSCValue.cpp in 2.54.6 uses JSC::MarkedVector<JSValueRef> and std::span<const JSValueRef>. The CVE record lists lessThan=* without an upper bound.",
