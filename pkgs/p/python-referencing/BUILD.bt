@@ -1,0 +1,50 @@
+load("//lib/fetch.bt", "https_tarball")
+load("//lib/c.bt", "c_package")
+
+def _build_cmd(ctx):
+    return "\n".join([
+        "set -eu",
+        'SITE="$OUT/out/usr/lib/python3.13/site-packages"',
+        'DISTINFO="$SITE/referencing-0.37.0.dist-info"',
+        'mkdir -p "$SITE" "$DISTINFO" "$OUT/out/usr/share/licenses/python-referencing"',
+        'cp -r referencing "$SITE/referencing"',
+        'find "$SITE" -type d -name __pycache__ -exec rm -rf {} +',
+        'cp COPYING "$OUT/out/usr/share/licenses/python-referencing/COPYING"',
+        "cat <<'EOF' > \"$DISTINFO/METADATA\"",
+        "Metadata-Version: 2.4",
+        "Name: referencing",
+        "Version: 0.37.0",
+        "Summary: JSON Referencing + Python",
+        "License-Expression: MIT",
+        "Requires-Python: >=3.10",
+        "Requires-Dist: attrs>=22.2.0",
+        "Requires-Dist: rpds-py>=0.7.0",
+        "Requires-Dist: typing-extensions>=4.4.0; python_version < '3.13'",
+        "EOF",
+    ])
+
+c_package(
+    name = "python-referencing",
+    version = "0.37.0",
+    default = True,
+    license = "MIT",
+    homepage = "https://github.com/python-jsonschema/referencing",
+    description = "JSON Referencing + Python",
+    src = https_tarball(
+        url = "https://files.pythonhosted.org/packages/22/f5/df4e9027acead3ecc63e50fe1e36aca1523e1719559c499951bb4b53188f/referencing-0.37.0.tar.gz",
+        hash = "sha256:44aefc3142c5b842538163acb373e24cce6632bd54bdb01b21ad5863489f50d8",
+        strip_prefix = "referencing-0.37.0",
+    ),
+    build_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+    ],
+    runtime_deps = lambda ctx: [] if ctx.target.os == "darwin" else [
+        "//pkgs/p/python:3.13",
+        "//pkgs/p/python-attrs",
+        "//pkgs/p/python-rpds-py",
+    ],
+    outputs = ["out"],
+    env = {"PYTHONDONTWRITEBYTECODE": "1"},
+    build_cmd = _build_cmd,
+    test_cmd = "python3 -c \"import referencing, importlib.metadata; assert importlib.metadata.version('referencing') == '0.37.0'; r = referencing.Registry(); print('ok')\"",
+)
