@@ -144,7 +144,7 @@ class TestRepoAllowlistIntegration(unittest.TestCase):
         cls.allowset = set(cls.allowlist)
 
     def test_allowlist_entry_count(self) -> None:
-        self.assertEqual(len(self.allowlist), 51)
+        self.assertEqual(len(self.allowlist), 52)
 
     def test_run_52099118284_allowed_expressions(self) -> None:
         allowed_cases = {
@@ -158,6 +158,7 @@ class TestRepoAllowlistIntegration(unittest.TestCase):
             "libbsd": "BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware",
             "manpages": "Linux-man-pages-copyleft AND GPL-2.0-or-later AND BSD-3-Clause AND MIT",
             "ffmpeg": "LGPL-3.0-or-later",
+            "ghostscript": "AGPL-3.0-or-later",
             "nss": "MPL-2.0",
             "zlib": "Zlib",
             "boost": "BSL-1.0",

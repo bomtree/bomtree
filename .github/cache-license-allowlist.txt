@@ -43,6 +43,7 @@ libpng-2.0
 libtiff
 
 # Copyleft and weak-copyleft licenses
+AGPL-3.0-or-later
 CDDL-1.0
 EPL-2.0
 GPL-1.0-or-later
